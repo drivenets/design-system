@@ -19,7 +19,7 @@ const FIELDS: ReadonlyArray<DsFilterField> = [
 ];
 
 const SAVED_FILTERS: DsFiltersBarSavedFiltersConfig = {
-	items: [{ id: 'night', name: 'Night shift', document: { conditions: [], query: null } }],
+	items: [{ id: 'night', name: 'Night shift', document: { conditions: [] } }],
 	onSaveAs: vi.fn(),
 	onUpdate: vi.fn(),
 	onRename: vi.fn(),
@@ -241,8 +241,8 @@ describe('DsFiltersBar disclosure layout', () => {
 				<DisclosureBar
 					defaultExpanded
 					savedFilters={SAVED_FILTERS}
-					views={['filters', 'builder', 'advanced']}
-					defaultValue={{ conditions: [ACTIVE, ROUTER], query: null }}
+					views={['filters', 'builder']}
+					defaultValue={{ conditions: [ACTIVE, ROUTER] }}
 				/>,
 			);
 
@@ -262,27 +262,6 @@ describe('DsFiltersBar disclosure layout', () => {
 					searchChip: page.getByRole('button', { name: /router/ }).first(),
 				},
 				disclosure,
-			);
-		});
-
-		it('keeps the advanced query on the same 28 px line', async () => {
-			await page.render(
-				<DisclosureBar
-					defaultExpanded
-					savedFilters={SAVED_FILTERS}
-					views={['filters', 'advanced']}
-					defaultView="advanced"
-				/>,
-			);
-
-			const query = page.getByRole('textbox', { name: 'Advanced query' });
-
-			await expect.element(query).toBeVisible();
-			await settleAnimations();
-
-			expectOnControlLine(
-				{ savedFilters: savedFiltersTag(), query: toolbarItemOf(query), viewSwitch: viewSwitch() },
-				rectOf(hideButton()),
 			);
 		});
 

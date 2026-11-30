@@ -1,4 +1,3 @@
-@use '../../../../styles/mixin' as mixins;
 @use '../../styles/variables';
 
 // Doubled to outrank the segment group's own padding.
@@ -6,12 +5,4 @@
 	flex-shrink: 0;
 	height: variables.$control-height;
 	padding-block: 0;
-}
-
-.viewSwitchItem {
-	display: flex;
-}
-
-.visuallyHidden {
-	@include mixins.visually-hidden;
 }
