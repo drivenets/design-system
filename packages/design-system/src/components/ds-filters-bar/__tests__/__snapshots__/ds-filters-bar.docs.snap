@@ -640,6 +640,86 @@ const SearchOnly = () => <DsFiltersBar
     defaultExpanded
     defaultValue={{ conditions: [{ kind: 'search', text: 'router' }] }} />;
 
+## Search Scopes
+
+### Show code
+<DsFiltersBar
+  defaultExpanded
+  defaultValue={{
+    conditions: [
+      {
+        kind: 'search',
+        scopes: [
+          'basic',
+          'inputs'
+        ],
+        text: 'router'
+      }
+    ]
+  }}
+  fields={[
+    {
+      id: 'status',
+      label: 'Status',
+      options: [
+        {
+          label: 'Active',
+          value: 'active'
+        },
+        {
+          label: 'Failed',
+          value: 'failed'
+        }
+      ],
+      type: 'enum'
+    }
+  ]}
+  slotProps={{
+    search: {
+      defaultScopes: [
+        'basic'
+      ],
+      scopes: [
+        {
+          label: 'Basic',
+          value: 'basic'
+        },
+        {
+          label: 'Inputs',
+          value: 'inputs'
+        }
+      ]
+    }
+  }}
+/>
+
+### MCP manifest
+const SearchScopes = () => <DsFiltersBar
+    defaultExpanded
+    fields={[
+        {
+            type: 'enum',
+            id: 'status',
+            label: 'Status',
+            options: [
+                { value: 'active', label: 'Active' },
+                { value: 'failed', label: 'Failed' },
+            ],
+        },
+    ]}
+    defaultValue={{
+        conditions: [{ kind: 'search', text: 'router', scopes: ['basic', 'inputs'] }],
+    }}
+    slotProps={{
+        search: {
+            scopes: [
+                { value: 'basic', label: 'Basic' },
+                { value: 'inputs', label: 'Inputs' },
+            ],
+            defaultScopes: ['basic'],
+        },
+    }} />;
+
 ## Views
 
 ### Show code

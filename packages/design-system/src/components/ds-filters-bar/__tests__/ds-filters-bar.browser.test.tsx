@@ -121,7 +121,7 @@ describe('DsFiltersBar composition', () => {
 			<DsFiltersBar
 				fields={FIELDS}
 				defaultExpanded
-				defaultValue={{ conditions: [SEARCH] }}
+				defaultValue={{ conditions: [SEARCH, STATUS] }}
 				savedFilters={savedFiltersConfig()}
 			/>,
 		);
@@ -132,7 +132,7 @@ describe('DsFiltersBar composition', () => {
 			search: searchInput().element(),
 			viewSwitch: viewSwitch().element(),
 			addFilter: addFilterButton().element(),
-			chip: removeChip('AAA').element(),
+			chip: removeChip('Status equals Active').element(),
 			saveFilter: saveFilterButton().element(),
 			clearAll: clearAllButton().element(),
 		};
@@ -193,7 +193,7 @@ describe('DsFiltersBar filter document', () => {
 		await search('AAA');
 
 		expect(onValueChange).toHaveBeenCalledExactlyOnceWith({
-			conditions: [STATUS, expect.objectContaining({ kind: 'search', text: 'AAA' })],
+			conditions: [expect.objectContaining({ kind: 'search', text: 'AAA' }), STATUS],
 		});
 
 		await removeChip('Status equals Active').click();
@@ -232,10 +232,11 @@ describe('DsFiltersBar filter document', () => {
 		await page.render(<ControlledBar />);
 
 		await search('AAA');
-		await expect.element(removeChip('AAA')).toBeVisible();
+		await expect.element(clearAllButton()).toBeVisible();
 
-		await removeChip('AAA').click();
-		await expect.element(removeChip('AAA')).not.toBeInTheDocument();
+		await page.getByRole('button', { name: 'Clear search', exact: true }).click();
+		await expect.element(searchInput()).toHaveValue('');
+		await expect.element(clearAllButton()).not.toBeInTheDocument();
 	});
 });
 

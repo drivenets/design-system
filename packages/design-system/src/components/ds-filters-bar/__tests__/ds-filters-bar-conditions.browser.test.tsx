@@ -119,7 +119,7 @@ const filtersDialog = () => page.getByRole('dialog', { name: 'Filters' });
 const fieldTab = (label: string) => page.getByRole('tab', { name: new RegExp(`^${label}(\\s|$)`) });
 
 describe('DsFiltersBar filters view field chips', () => {
-	it('renders one chip per condition, in document order, with the field path and value', async () => {
+	it('renders one chip per field condition, in document order, with the field path and value', async () => {
 		await page.render(<ConditionsBar defaultValue={conditions(STATUS, AAA, INPUT_NAME)} />);
 
 		await expect.element(chip('Status').getByText('Active, Pending', { exact: true })).toBeVisible();
@@ -132,7 +132,6 @@ describe('DsFiltersBar filters view field chips', () => {
 
 		expect(removeNames).toEqual([
 			'Remove filter: Status not equals Active, Pending',
-			'Remove filter: AAA',
 			'Remove filter: Input Name contains WF456',
 		]);
 	});

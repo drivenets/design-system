@@ -195,10 +195,18 @@ export type DsFilterValue =
 	| DsFilterRange<number>
 	| DsFilterRange<string>;
 
+/**
+ * The free-text search. A document holds at most one.
+ */
 export interface DsFilterSearchCondition {
 	kind: 'search';
 	id: string;
 	text: string;
+	/**
+	 * Values of the scopes the text is searched in, from `slotProps.search.scopes`. Absent when the
+	 * search has no scopes. The row matcher ignores them.
+	 */
+	scopes?: ReadonlyArray<string>;
 }
 
 export interface DsFilterFieldCondition {
@@ -287,7 +295,7 @@ export interface DsFiltersBarSummaryLocale {
 	emptyLabel?: string;
 	emptyValue?: string;
 	/**
-	 * Label shown before the text of a search condition, as in `Search: AAA`
+	 * Label shown before the text of a search condition without scopes, as in `Search: AAA`
 	 */
 	search?: string;
 }
@@ -296,9 +304,21 @@ export interface DsFiltersBarSearchLocale {
 	label?: string;
 	placeholder?: string;
 	/**
-	 * Accessible name of the button that clears the pending text
+	 * Accessible name of the button that clears the search
 	 */
 	clear?: string;
+	/**
+	 * Accessible name of the button that applies the typed text
+	 */
+	apply?: string;
+	/**
+	 * Caption above the scope checkboxes
+	 */
+	scopesCaption?: string;
+	/**
+	 * Tooltip of the last checked scope, which cannot be switched off
+	 */
+	lastScopeHint?: string;
 }
 
 export interface DsFiltersBarViewSwitchLocale {
@@ -457,6 +477,9 @@ export const defaultDsFiltersBarLocale: DsFiltersBarResolvedLocale = Object.free
 		label: 'Search',
 		placeholder: 'Type ‘/’ to search',
 		clear: 'Clear search',
+		apply: 'Apply search',
+		scopesCaption: 'Search in',
+		lastScopeHint: 'At least one scope stays on',
 	}),
 	viewSwitch: Object.freeze({
 		label: 'Filter view',
@@ -585,18 +608,37 @@ export interface DsFiltersBarSaveFilterSlotProps extends DsFiltersBarPartSlotPro
  */
 export interface DsFiltersBarSearchSlotProps extends DsFiltersBarPartSlotProps<HTMLInputElement> {
 	/**
-	 * Pending text, before Enter adds it as a search condition. Pair with `onValueChange`.
+	 * Typed text. Enter or the Apply button writes it to the document's search condition. Pair with
+	 * `onValueChange`, which also reports the applied text after Clear all or a loaded saved filter.
+	 * While uncontrolled, the field shows the applied text again whenever the search condition
+	 * changes.
 	 */
 	value?: string;
 	/**
-	 * @default ''
+	 * @default the text of the document's search condition
 	 */
 	defaultValue?: string;
 	/**
 	 * @default false
 	 */
 	disabled?: boolean;
+	/**
+	 * Where the text can be searched, in display order. With scopes the field shows the checked ones
+	 * and a popover to change them; at least one stays checked. Omit for a plain search.
+	 * @default []
+	 */
+	scopes?: ReadonlyArray<DsFilterOption>;
+	/**
+	 * Values of the scopes checked at first and after Clear all
+	 * @default the first of `scopes`
+	 */
+	defaultScopes?: ReadonlyArray<string>;
 	onValueChange?: (value: string) => void;
+	/**
+	 * Reports the checked scopes when the user changes them, and when Clear all or a loaded saved
+	 * filter changes them. A `value` set by the host does not report.
+	 */
+	onScopesChange?: (scopes: ReadonlyArray<string>) => void;
 }
 
 export type DsFiltersBarViewSwitchSlotProps = DsFiltersBarPartSlotProps<HTMLDivElement>;

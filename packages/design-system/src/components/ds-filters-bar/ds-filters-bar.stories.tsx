@@ -317,8 +317,9 @@ export const Localized: Story = {
 };
 
 /**
- * Collapsed, the bar reads as one line: each condition as `Label operator: value;`, a search as
- * `Search: text;`, then `resultCount`. It starts collapsed unless `defaultExpanded` is set.
+ * Collapsed, the bar reads as one line: each condition as `Label operator: value;`, the search as
+ * `Search: text;` (or `Scope: text;` with scopes), then `resultCount`. It starts collapsed unless
+ * `defaultExpanded` is set.
  */
 export const Collapsed: Story = {
 	args: {
@@ -344,13 +345,49 @@ export const Collapsed: Story = {
 };
 
 /**
- * Without `fields`, the bar filters by free text only: Enter adds the typed text as a search chip.
- * `/` focuses the search from anywhere outside a text field or dialog.
+ * Without `fields`, the bar filters by free text only. The field holds the one applied search:
+ * typing changes nothing until Enter or the Apply button, and the Clear button removes it. `/`
+ * focuses the search from anywhere outside a text field or dialog.
  */
 export const SearchOnly: Story = {
 	args: {
 		defaultExpanded: true,
 		defaultValue: { conditions: [{ kind: 'search', text: 'router' }] },
+	},
+};
+
+/**
+ * `slotProps.search.scopes` names where the text is searched, for an API that searches in several
+ * places. Focus the empty field or click the scope label to check scopes; at least one stays
+ * checked, and each change applies at once. The search condition keeps `{ text, scopes }`, the
+ * collapsed summary reads `Basic + Inputs: router`, and Clear all checks `defaultScopes` again.
+ */
+export const SearchScopes: Story = {
+	args: {
+		defaultExpanded: true,
+		fields: [
+			{
+				type: 'enum',
+				id: 'status',
+				label: 'Status',
+				options: [
+					{ value: 'active', label: 'Active' },
+					{ value: 'failed', label: 'Failed' },
+				],
+			},
+		],
+		defaultValue: {
+			conditions: [{ kind: 'search', text: 'router', scopes: ['basic', 'inputs'] }],
+		},
+		slotProps: {
+			search: {
+				scopes: [
+					{ value: 'basic', label: 'Basic' },
+					{ value: 'inputs', label: 'Inputs' },
+				],
+				defaultScopes: ['basic'],
+			},
+		},
 	},
 };
 

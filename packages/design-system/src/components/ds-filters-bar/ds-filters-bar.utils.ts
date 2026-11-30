@@ -51,15 +51,78 @@ export const createConditionId = (): string => {
 	return `condition-${Array.from(words, (word) => word.toString(HEX_RADIX)).join('')}`;
 };
 
-export const createSearchCondition = (text: string): DsFilterSearchCondition | null => {
+const labelFor = (options: ReadonlyArray<DsFilterOption>, value: string) =>
+	options.find((option) => option.value === value)?.label ?? value;
+
+/**
+ * The trimmed text as a search condition, or `null` when blank. `scopes` is left out when empty.
+ */
+export const createSearchCondition = (
+	text: string,
+	scopes: ReadonlyArray<string> = [],
+	id: string = createConditionId(),
+): DsFilterSearchCondition | null => {
 	const trimmed = text.trim();
 
 	if (!trimmed) {
 		return null;
 	}
 
-	return { kind: 'search', id: createConditionId(), text: trimmed };
+	return { kind: 'search', id, text: trimmed, ...(scopes.length > 0 && { scopes }) };
 };
+
+/**
+ * The document's search condition. A document holds at most one; of a hand-written one with more,
+ * the first counts.
+ */
+export const searchConditionOf = (
+	conditions: ReadonlyArray<DsFilterCondition>,
+): DsFilterSearchCondition | undefined =>
+	conditions.find((condition): condition is DsFilterSearchCondition => condition.kind === 'search');
+
+/**
+ * Puts `search` in place of every search condition, where the first one was, else first. `null`
+ * removes them.
+ */
+export const withSearchCondition = (
+	conditions: ReadonlyArray<DsFilterCondition>,
+	search: DsFilterSearchCondition | null,
+): ReadonlyArray<DsFilterCondition> => {
+	const index = conditions.findIndex((condition) => condition.kind === 'search');
+	const others = conditions.filter((condition) => condition.kind !== 'search');
+
+	if (!search) {
+		return others;
+	}
+
+	const at = Math.max(index, 0);
+
+	return [...others.slice(0, at), search, ...others.slice(at)];
+};
+
+export const isSameScopes = (a: ReadonlyArray<string>, b: ReadonlyArray<string>) =>
+	a.length === b.length && a.every((value) => b.includes(value));
+
+/**
+ * Checked values in `options` order, any value missing from `options` last
+ */
+export const orderScopes = (
+	options: ReadonlyArray<DsFilterOption>,
+	values: ReadonlyArray<string>,
+): ReadonlyArray<string> => [
+	...options.flatMap((option) => (values.includes(option.value) ? [option.value] : [])),
+	...values.filter((value) => !options.some((option) => option.value === value)),
+];
+
+const SCOPE_SEPARATOR = ' + ';
+
+/**
+ * The checked scopes as one label, for example `Basic + Inputs`
+ */
+export const scopesLabel = (options: ReadonlyArray<DsFilterOption>, values: ReadonlyArray<string>): string =>
+	orderScopes(options, values)
+		.map((value) => labelFor(options, value))
+		.join(SCOPE_SEPARATOR);
 
 export const appendCondition = (
 	conditions: ReadonlyArray<DsFilterCondition>,
@@ -97,9 +160,6 @@ export interface DsFilterConditionDescription {
 }
 
 const RANGE_SEPARATOR = ' – ';
-
-const labelFor = (options: ReadonlyArray<DsFilterOption>, value: string) =>
-	options.find((option) => option.value === value)?.label ?? value;
 
 export const isRange = (value: DsFilterValue): value is DsFilterRange<number> | DsFilterRange<string> =>
 	typeof value === 'object' && 'from' in value;
@@ -161,7 +221,15 @@ export const describeCondition = (
 export type DsFiltersBarSummaryItem =
 	| { kind: 'empty' }
 	| { kind: 'savedFilter'; name: string }
-	| { kind: 'search'; id: string; value: string }
+	| {
+			kind: 'search';
+			id: string;
+			/**
+			 * The checked scopes, as in `Basic + Inputs`. Absent for a search without scopes.
+			 */
+			label?: string;
+			value: string;
+	  }
 	| {
 			kind: 'condition';
 			id: string;
@@ -176,6 +244,7 @@ export type DsFiltersBarSummaryItem =
 export interface DsFiltersBarSummarySource {
 	conditions: ReadonlyArray<DsFilterCondition>;
 	fields: ReadonlyArray<DsFilterResolvedField>;
+	searchScopeOptions?: ReadonlyArray<DsFilterOption>;
 	activeSavedFilterName?: string;
 }
 
@@ -185,11 +254,19 @@ const FIELD_PATH_SEPARATOR = ' › ';
 const toSummaryCondition = (
 	condition: DsFilterCondition,
 	fields: ReadonlyArray<DsFilterResolvedField>,
+	searchScopeOptions: ReadonlyArray<DsFilterOption>,
 ): DsFiltersBarSummaryItem => {
 	const { fieldPath, operator, value } = describeCondition(condition, fields);
 
 	if (condition.kind === 'search') {
-		return { kind: 'search', id: condition.id, value };
+		const scopes = condition.scopes ?? [];
+
+		return {
+			kind: 'search',
+			id: condition.id,
+			...(scopes.length > 0 && { label: scopesLabel(searchScopeOptions, scopes) }),
+			value,
+		};
 	}
 
 	const shownOperator = condition.operator === EQUALS_OPERATOR ? undefined : operator;
@@ -210,9 +287,10 @@ const toSummaryCondition = (
 export const toSummaryItems = ({
 	conditions,
 	fields,
+	searchScopeOptions = [],
 	activeSavedFilterName,
 }: DsFiltersBarSummarySource): DsFiltersBarSummaryItem[] => {
-	const items = conditions.map((condition) => toSummaryCondition(condition, fields));
+	const items = conditions.map((condition) => toSummaryCondition(condition, fields, searchScopeOptions));
 
 	if (activeSavedFilterName) {
 		return [{ kind: 'savedFilter', name: activeSavedFilterName }, ...items];
@@ -698,7 +776,16 @@ export const isEmptyDocument = (document: DsFilterDocument) => document.conditio
 /**
  * Two documents with the same key filter the same way, whatever their condition ids
  */
-export const documentKey = (document: DsFilterDocument): string => serializeFilterQuery(document.conditions);
+export const documentKey = (document: DsFilterDocument): string => {
+	const search = searchConditionOf(document.conditions);
+	const fieldConditions = document.conditions.filter((condition) => condition.kind === 'field');
+
+	return JSON.stringify([
+		serializeFilterQuery(fieldConditions),
+		search?.text ?? null,
+		[...(search?.scopes ?? [])].sort(),
+	]);
+};
 
 /**
  * The asked-for view if listed, else the first listed one
