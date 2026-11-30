@@ -9,11 +9,7 @@
 		"./packages/eslint-plugin-internal/src/rules/__tests__/fixtures/*.ts",
 		"./packages/design-system/vitest/jsdom-26.mjs"
 	],
-	"ignoreDependencies": [
-		"jsdom-26",
-		// No source import, but the published .d.ts references `import("csstype")` for DsStack props.
-		"csstype"
-	],
+	"ignoreDependencies": ["jsdom-26"],
 	"ignoreExportsUsedInFile": {
 		"interface": true,
 		"type": true
