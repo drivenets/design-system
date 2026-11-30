@@ -626,7 +626,7 @@
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.8s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.8s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -15738,7 +15738,7 @@ columns?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 = 6
 defaultFullScreen?: boolean = false
 
 /**
- * Show full-width dividers between header, body, and footer sections
+ * Show a full-width divider between the body and the footer. The header always has one.
  * @default false
  */
 dividers?: boolean = false
@@ -15799,7 +15799,7 @@ style?: CSSProperties</code></pre>
                 <span class="badge ok">story ok</span>
               </div>
               
-              <div class="hint">The default modal has an inset header underline and no footer border. Compose
+              <div class="hint">The default modal has a full-width header divider and no footer border. Compose
 DsModal.Header, DsModal.Body, and DsModal.Footer to build a standard confirmation
 dialog, and drive the open state from the component that renders it.</div>
               <pre><code>const Default = () =&gt; {
@@ -15836,8 +15836,8 @@ dialog, and drive the open state from the component that renders it.</div>
                 <span class="badge ok">story ok</span>
               </div>
               
-              <div class="hint">Set `dividers` to add full-width borders above the footer and below the header,
-giving clearer visual separation when the body holds a form or scrollable content.
+              <div class="hint">Set `dividers` to add a full-width border above the footer, giving clearer visual
+separation when the body holds a form or scrollable content.
 Compose DsFormControl fields inside DsModal.Body for standard form layouts.</div>
               <pre><code>const Divided = () =&gt; {
     const [open, setOpen] = useState(false);

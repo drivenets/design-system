@@ -10801,7 +10801,7 @@
             "tsType": {
               "name": "boolean"
             },
-            "description": "Show full-width dividers between header, body, and footer sections\n@default false",
+            "description": "Show a full-width divider between the body and the footer. The header always has one.\n@default false",
             "defaultValue": {
               "value": "false",
               "computed": false
@@ -10882,13 +10882,13 @@
           "id": "components-modal--default",
           "name": "Default",
           "snippet": "const Default = () => {\n    const [open, setOpen] = useState(false);\n\n    return (\n        <>\n            <DsButtonV3 onClick={() => setOpen(true)}>Open modal</DsButtonV3>\n            <DsModal columns={4} open={open} onOpenChange={setOpen}>\n                <DsModal.Header>\n                    <DsModal.Title>Modal title</DsModal.Title>\n                    <DsModal.CloseTrigger />\n                </DsModal.Header>\n                <DsModal.Body>\n                    <DsTypography variant=\"body-md-reg\">This is the default modal variant with simple content.\n                                                </DsTypography>\n                </DsModal.Body>\n                <DsModal.Footer>\n                    <DsModal.Actions>\n                        <DsButtonV3 variant=\"secondary\" onClick={() => setOpen(false)}>Cancel\n                                                        </DsButtonV3>\n                        <DsButtonV3 onClick={() => setOpen(false)}>Confirm</DsButtonV3>\n                    </DsModal.Actions>\n                </DsModal.Footer>\n            </DsModal>\n        </>\n    );\n};",
-          "description": "The default modal has an inset header underline and no footer border. Compose\nDsModal.Header, DsModal.Body, and DsModal.Footer to build a standard confirmation\ndialog, and drive the open state from the component that renders it."
+          "description": "The default modal has a full-width header divider and no footer border. Compose\nDsModal.Header, DsModal.Body, and DsModal.Footer to build a standard confirmation\ndialog, and drive the open state from the component that renders it."
         },
         {
           "id": "components-modal--divided",
           "name": "Divided",
           "snippet": "const Divided = () => {\n    const [open, setOpen] = useState(false);\n\n    return (\n        <>\n            <DsButtonV3 onClick={() => setOpen(true)}>Open modal</DsButtonV3>\n            <DsModal columns={6} dividers open={open} onOpenChange={setOpen}>\n                <DsModal.Header>\n                    <DsModal.Title>User profile</DsModal.Title>\n                    <DsModal.CloseTrigger />\n                </DsModal.Header>\n                <DsModal.Body>\n                    <DsStack direction=\"column\" gap=\"var(--sm)\">\n                        <DsFormControl label=\"Full name\" required>\n                            <DsFormControl.TextInput placeholder=\"Enter full name\" />\n                        </DsFormControl>\n                        <DsFormControl label=\"Email address\" required>\n                            <DsFormControl.TextInput type=\"email\" placeholder=\"Enter email address\" />\n                        </DsFormControl>\n                    </DsStack>\n                </DsModal.Body>\n                <DsModal.Footer>\n                    <DsModal.Actions>\n                        <DsButtonV3 variant=\"secondary\" onClick={() => setOpen(false)}>Cancel\n                                                        </DsButtonV3>\n                        <DsButtonV3 onClick={() => setOpen(false)}>Save changes</DsButtonV3>\n                    </DsModal.Actions>\n                </DsModal.Footer>\n            </DsModal>\n        </>\n    );\n};",
-          "description": "Set `dividers` to add full-width borders above the footer and below the header,\ngiving clearer visual separation when the body holds a form or scrollable content.\nCompose DsFormControl fields inside DsModal.Body for standard form layouts."
+          "description": "Set `dividers` to add a full-width border above the footer, giving clearer visual\nseparation when the body holds a form or scrollable content.\nCompose DsFormControl fields inside DsModal.Body for standard form layouts."
         },
         {
           "id": "components-modal--custom",
@@ -36574,6 +36574,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 5821
+    "durationMs": 4761
   }
 }
