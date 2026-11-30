@@ -55,7 +55,8 @@ const preventTypeahead = (event: KeyboardEvent<HTMLDivElement>) => {
 	}
 };
 
-const DsTreeRoot = <T extends DsTreeNode = DsTreeNode>({
+// Exported for Storybook's component manifest: react-docgen skips components that aren't exported.
+export const DsTreeRoot = <T extends DsTreeNode = DsTreeNode>({
 	collection,
 	size = 'medium',
 	ref,

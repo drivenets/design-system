@@ -7,14 +7,21 @@ import { DsTextInput } from '../../../ds-text-input';
 import { DsTypography } from '../../../ds-typography';
 import { useDsFiltersBarContext } from '../../ds-filters-bar.context';
 import { conditionsNormalizer, createConditionId, draftWithoutField } from '../../ds-filters-bar.utils';
+import { useOptionLoader } from '../../use-option-loader';
 import { ConditionChips } from '../ds-filters-bar-condition-chips';
-import type { DsFiltersBarBuilderSlotProps } from '../../ds-filters-bar.types';
+import {
+	emptyFilterDocument,
+	type DsFilterDocument,
+	type DsFilterFieldCondition,
+	type DsFiltersBarBuilderSlotProps,
+} from '../../ds-filters-bar.types';
 import {
 	type BuilderChoice,
 	type BuilderDraft,
 	type BuilderPathSegment,
 	builderDraftConditions,
 	builderDraftFromCondition,
+	builderScalar,
 	chooseBuilderOption,
 	describeBuilderStep,
 	emptyBuilderDraft,
@@ -22,6 +29,7 @@ import {
 	normalizeBuilderDraft,
 	setBuilderInput,
 	toFieldCondition,
+	withLoadedOptions,
 } from './ds-filters-bar-builder.utils';
 import styles from './ds-filters-bar-builder.module.scss';
 
@@ -83,7 +91,7 @@ const SelectionPath = ({ segments, clearLabel, onClear }: SelectionPathProps) =>
  */
 export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBarBuilderSlotProps) => {
 	const {
-		fields,
+		fields: schemaFields,
 		document,
 		conditions,
 		locale: barLocale,
@@ -95,21 +103,34 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 	const [draft, setDraft] = useState(emptyBuilderDraft);
 	const [conditionId, setConditionId] = useState('');
 	const inputId = useId();
-
-	const builtOf = (next: BuilderDraft, id: string) => {
-		const built = toFieldCondition(fields, next);
+	const scalar = open ? builderScalar(schemaFields, draft) : null;
+	const loadOptions = scalar?.type === 'enum' ? scalar.loadOptions : undefined;
+	const normalizeConditions = conditionsNormalizer(document, normalizeDraft);
+	const buildFrom = (from: typeof schemaFields, next: BuilderDraft, id: string) => {
+		const built = toFieldCondition(from, next);
 
 		return built && { ...built, id };
 	};
-	const normalizeConditions = conditionsNormalizer(document, normalizeDraft);
+	const documentWith = (built: DsFilterFieldCondition | null) => ({
+		...document,
+		conditions: open ? builderDraftConditions(conditions, built, normalizeConditions) : conditions,
+	});
+	const withoutOwnField = (source: DsFilterDocument) =>
+		draft.fieldId ? draftWithoutField(source, draft.fieldId, draft.subfieldId ?? undefined) : source;
+	const loader = useOptionLoader({
+		load: loadOptions,
+		search: draft.query,
+		// Built from the schema options: the loaded ones depend on this draft.
+		draft: loadOptions
+			? withoutOwnField(documentWith(buildFrom(schemaFields, draft, conditionId)))
+			: emptyFilterDocument,
+		scope: [draft.fieldId, draft.subfieldId].join('.'),
+	});
+	const fields = loadOptions ? withLoadedOptions(schemaFields, draft, loader.items) : schemaFields;
+
+	const builtOf = (next: BuilderDraft, id: string) => buildFrom(fields, next, id);
 	const condition = builtOf(draft, conditionId);
-	const draftConditions = open
-		? builderDraftConditions(conditions, condition, normalizeConditions)
-		: conditions;
-	const draftDocument = { ...document, conditions: draftConditions };
-	const optionsDraft = draft.fieldId
-		? draftWithoutField(draftDocument, draft.fieldId, draft.subfieldId ?? undefined)
-		: draftDocument;
+	const optionsDraft = withoutOwnField(documentWith(condition));
 	const view = describeBuilderStep(
 		fields,
 		draft,
@@ -165,8 +186,10 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 		}
 
 		const [onlyChoice] = view.choices;
+		// While a new search loads, the only choice may be from the previous one.
+		const isSettled = !loadOptions || loader.status === 'ready';
 
-		if (view.choices.length === 1 && onlyChoice && !onlyChoice.disabled) {
+		if (view.choices.length === 1 && onlyChoice && !onlyChoice.disabled && isSettled) {
 			choose(onlyChoice);
 		}
 	};
@@ -216,7 +239,12 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 					</div>
 
 					{view.caption && (
-						<div className={styles.options} role="group" aria-label={view.caption}>
+						<div
+							className={styles.options}
+							role="group"
+							aria-label={view.caption}
+							aria-busy={!!loadOptions && loader.status === 'loading'}
+						>
 							<DsTypography variant="body-xs-reg" className={styles.caption}>
 								{view.caption}
 							</DsTypography>
@@ -240,6 +268,26 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 									/>
 								))}
 							</div>
+							{loadOptions && (
+								<>
+									<div className={styles.loadState} role="status">
+										{loader.status === 'loading' && (
+											<DsTypography variant="body-sm-reg">{locale.loading}</DsTypography>
+										)}
+										{loader.status === 'ready' && !view.choices.length && (
+											<DsTypography variant="body-sm-reg">{locale.noOptions}</DsTypography>
+										)}
+									</div>
+									{loader.status === 'error' && (
+										<div className={styles.loadState} role="alert">
+											<DsTypography variant="body-sm-reg">{locale.loadError}</DsTypography>
+											<DsButtonV3 variant="secondary" size="small" onClick={loader.retry}>
+												{locale.retry}
+											</DsButtonV3>
+										</div>
+									)}
+								</>
+							)}
 						</div>
 					)}
 				</DsModal.Body>

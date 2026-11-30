@@ -80,6 +80,7 @@ export const Conditions = ({ ref, className, style }: DsFiltersBarConditionsSlot
 				open={open}
 				tabs={filtersDialogTabs(fields)}
 				value={draft}
+				draft={open ? draftDocument : undefined}
 				initialTab={initialTab}
 				isOptionDisabled={isOptionDisabled}
 				locale={locale.conditions}
