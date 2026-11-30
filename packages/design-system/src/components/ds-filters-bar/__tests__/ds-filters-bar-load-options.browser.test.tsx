@@ -58,7 +58,7 @@ const fieldsWith = (loadOptions: NonNullable<Extract<DsFilterField, { type: 'enu
 	{ type: 'enum', id: 'editors', label: 'Editors', loadOptions } satisfies DsFilterField,
 ];
 
-const conditions = (...items: DsFilterCondition[]): DsFilterDocument => ({ conditions: items, query: null });
+const conditions = (...items: DsFilterCondition[]): DsFilterDocument => ({ conditions: items });
 
 const filtersDialog = () => page.getByRole('dialog', { name: 'Filters' });
 const builderDialog = () => page.getByRole('dialog', { name: 'Query builder' });
