@@ -11,7 +11,6 @@ import type {
 	DsFilterFieldCondition,
 	DsFilterResolvedOperator,
 	DsFilterOperatorValue,
-	DsFilterSearchCondition,
 } from '../../ds-filters-bar.types';
 import { conditionOperators, conditionText, describeCondition, isRange } from '../../ds-filters-bar.utils';
 import type { ConditionChipsProps } from './ds-filters-bar-condition-chips.types';
@@ -19,34 +18,6 @@ import type { ConditionChipsProps } from './ds-filters-bar-condition-chips.types
 const FIELD_PATH_SEPARATOR = ' › ';
 
 type Locale = ConditionChipsProps['locale'];
-
-interface SearchChipProps {
-	condition: DsFilterSearchCondition;
-	locale: Locale;
-}
-
-const SearchChip = ({ condition, locale }: SearchChipProps) => {
-	const { search, removeCondition } = useDsFiltersBarContext();
-
-	// Editing hands the text back to the search input, where Enter adds it again.
-	const handleEdit = search
-		? () => {
-				search.edit(condition.text);
-				removeCondition(condition.id);
-			}
-		: undefined;
-
-	return (
-		<DsTag
-			selected
-			label={condition.text}
-			locale={{ deleteAriaLabel: locale.removeCondition(condition.text) }}
-			slots={{ icon: <DsIcon icon="search" size="tiny" aria-hidden /> }}
-			onClick={handleEdit}
-			onDelete={() => removeCondition(condition.id)}
-		/>
-	);
-};
 
 interface OperatorMenuProps {
 	value: DsFilterOperatorValue;
@@ -154,9 +125,9 @@ const FieldChip = ({ condition, locale, onEdit }: FieldChipProps) => {
 };
 
 /**
- * The add button and one chip per condition, shared by the filters and builder views. A field chip
- * switches its operator in place; which dialog the add button and a chip click open is the view's
- * choice.
+ * The add button and one chip per field condition, shared by the filters and builder views; the
+ * search shows in the search field only. A chip switches its operator in place; which dialog the
+ * add button and a chip click open is the view's choice.
  */
 export const ConditionChips = ({
 	locale,
@@ -183,17 +154,16 @@ export const ConditionChips = ({
 				/>
 			)}
 			{children}
-			{conditions.map((condition) =>
-				condition.kind === 'search' ? (
-					<SearchChip key={condition.id} condition={condition} locale={locale} />
-				) : (
-					<FieldChip
-						key={condition.id}
-						condition={condition}
-						locale={locale}
-						onEdit={canEdit(condition) ? () => onEdit(condition) : undefined}
-					/>
-				),
+			{conditions.map(
+				(condition) =>
+					condition.kind === 'field' && (
+						<FieldChip
+							key={condition.id}
+							condition={condition}
+							locale={locale}
+							onEdit={canEdit(condition) ? () => onEdit(condition) : undefined}
+						/>
+					),
 			)}
 		</div>
 	);

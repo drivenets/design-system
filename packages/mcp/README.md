@@ -38,11 +38,11 @@ args = ["-y", "@drivenets/design-system-mcp"]
 
 ## Tools exposed
 
-| Tool (MCP name)               | Description                                            |
-| ----------------------------- | ------------------------------------------------------ |
-| `list-all-documentation`      | List every component and docs entry with IDs           |
-| `get-documentation`           | Full props, stories, and code snippets for a component |
-| `get-documentation-for-story` | Docs for a specific story variant                      |
+| Tool (MCP name)   | Description                                            |
+| ----------------- | ------------------------------------------------------ |
+| `docs-list`       | List every component and docs entry with IDs           |
+| `docs-show`       | Full props, stories, and code snippets for a component |
+| `docs-show-story` | Docs for a specific story variant                      |
 
 ## Manifest source
 

@@ -28,7 +28,12 @@ const toPhrase = (
 		case 'empty':
 			return { key: 'empty', label: locale.emptyLabel, value: locale.emptyValue, delimited: true };
 		case 'search':
-			return { key: `search:${item.id}`, label: locale.search, value: item.value, delimited: true };
+			return {
+				key: `search:${item.id}`,
+				label: item.label ?? locale.search,
+				value: item.value,
+				delimited: true,
+			};
 		case 'condition':
 			return {
 				key: `condition:${item.id}`,
@@ -74,6 +79,7 @@ export const Summary = ({ ref, className, style }: DsFiltersBarSummarySlotProps)
 	const {
 		fields,
 		conditions,
+		searchScopeOptions,
 		activeSavedFilter,
 		resultCount: count,
 		locale: barLocale,
@@ -81,7 +87,12 @@ export const Summary = ({ ref, className, style }: DsFiltersBarSummarySlotProps)
 	const locale = barLocale.summary;
 	const activeSavedFilterName = activeSavedFilter?.name;
 
-	const items = toSummaryItems({ conditions, fields, activeSavedFilterName });
+	const items = toSummaryItems({
+		conditions,
+		fields,
+		searchScopeOptions,
+		activeSavedFilterName,
+	});
 	const phrases = items.map((item) => toPhrase(item, locale, items.length === 1));
 	const savedFilter = items[0]?.kind === 'savedFilter' ? phrases[0] : undefined;
 	const documentPhrases = savedFilter ? phrases.slice(1) : phrases;

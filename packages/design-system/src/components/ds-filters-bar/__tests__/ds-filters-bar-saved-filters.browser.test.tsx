@@ -125,8 +125,10 @@ const loadSavedFilter = async (name: string, tagName?: string) => {
 	await row(name).click();
 };
 
+const searchInput = () => page.getByRole('textbox', { name: 'Search' });
+
 const search = async (text: string) => {
-	await page.getByRole('textbox', { name: 'Search' }).fill(text);
+	await searchInput().fill(text);
 	await userEvent.keyboard('{Enter}');
 };
 
@@ -164,7 +166,7 @@ describe('DsFiltersBar saved filters picker', () => {
 		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(FAILED_RUNS.document);
 		expect(onActiveIdChange).toHaveBeenCalledExactlyOnceWith('failed');
 		await expect.element(tag('Failed runs')).toBeVisible();
-		await expect.element(page.getByRole('button', { name: 'Remove filter: router' })).toBeVisible();
+		await expect.element(searchInput()).toHaveValue('router');
 
 		await page.getByRole('button', { name: 'Hide filters' }).click();
 
@@ -192,7 +194,7 @@ describe('DsFiltersBar saved filters picker', () => {
 
 		await expect.element(tag('Night shift, Unsaved changes')).toBeVisible();
 
-		await page.getByRole('button', { name: 'Remove filter: edge' }).click();
+		await page.getByRole('button', { name: 'Clear search', exact: true }).click();
 
 		await expect.element(tag('Night shift')).toBeVisible();
 	});
@@ -224,7 +226,7 @@ describe('DsFiltersBar saved filters picker', () => {
 		);
 
 		await expect.element(tag('Failed runs')).toBeVisible();
-		await expect.element(page.getByRole('button', { name: 'Remove filter: router' })).toBeVisible();
+		await expect.element(searchInput()).toHaveValue('router');
 		await expect
 			.element(page.getByRole('button', { name: 'Remove filter: Status equals Failed' }))
 			.toBeVisible();
@@ -237,7 +239,7 @@ describe('DsFiltersBar saved filters picker', () => {
 		);
 
 		await expect.element(tag('Failed runs, Unsaved changes')).toBeVisible();
-		await expect.element(page.getByRole('button', { name: 'Remove filter: router' })).not.toBeInTheDocument();
+		await expect.element(searchInput()).toHaveValue('');
 	});
 
 	it('follows a controlled activeId', async () => {
@@ -324,7 +326,7 @@ describe('DsFiltersBar saving filters', () => {
 		await page.getByRole('menuitem', { name: 'Update “Night shift”' }).click();
 
 		expect(onUpdate).toHaveBeenCalledExactlyOnceWith('night', {
-			conditions: [ACTIVE, expect.objectContaining({ kind: 'search', text: 'edge' })],
+			conditions: [expect.objectContaining({ kind: 'search', text: 'edge' }), ACTIVE],
 		});
 	});
 

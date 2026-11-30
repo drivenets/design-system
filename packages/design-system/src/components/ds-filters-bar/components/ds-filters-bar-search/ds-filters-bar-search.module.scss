@@ -1,6 +1,50 @@
 $search-width: 240px;
+$search-width-with-scopes: 280px;
+$scope-label-max-width: 112px;
 
 .search {
 	width: $search-width;
 	min-width: 0;
+}
+
+.withScopes {
+	width: $search-width-with-scopes;
+}
+
+.scopeTrigger {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	margin-inline-end: var(--4xs);
+	padding: 0;
+	color: var(--font-main);
+	background: none;
+	border: 0;
+	cursor: pointer;
+
+	&:focus-visible {
+		outline: 2px solid var(--border-action-primary);
+		outline-offset: 2px;
+	}
+
+	&:disabled {
+		color: var(--font-disabled);
+		cursor: not-allowed;
+	}
+}
+
+.scopeLabel {
+	max-width: $scope-label-max-width;
+}
+
+.actions {
+	display: inline-flex;
+	align-items: center;
+}
+
+.scopes {
+	display: flex;
+	flex-direction: column;
+	gap: var(--3xs);
+	padding: var(--xs);
 }
