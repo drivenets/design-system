@@ -3,6 +3,7 @@ import type {
 	DsFilterCondition,
 	DsFilterDocument,
 	DsFilterDocumentInput,
+	DsFilterOption,
 	DsFilterPin,
 	DsFilterResolvedField,
 	DsFiltersBarResolvedLocale,
@@ -12,13 +13,9 @@ import type {
 } from './ds-filters-bar.types';
 
 /**
- * What the mounted `Search` lets other parts do with its pending text
+ * What the mounted `Search` lets other parts do
  */
 export interface DsFiltersBarSearchHandle {
-	/**
-	 * Replaces the pending text and focuses the input
-	 */
-	edit: (text: string) => void;
 	focus: () => void;
 }
 
@@ -71,7 +68,8 @@ export interface DsFiltersBarContextValue {
 	 */
 	normalizeDraft: (draft: DsFilterDocument) => DsFilterDocumentInput;
 	/**
-	 * Replaces the whole document and reports it once
+	 * Replaces the whole document and reports it once. The search field shows its search, whose
+	 * scopes become the checked ones.
 	 */
 	setDocument: (document: DsFilterDocument) => void;
 	setConditions: (conditions: ReadonlyArray<DsFilterCondition>) => void;
@@ -88,11 +86,35 @@ export interface DsFiltersBarContextValue {
 	setActiveToggles: (activeToggles: ReadonlyArray<DsFilterPin>) => void;
 	setActiveSavedFilterId: (id: string | null) => void;
 	/**
-	 * Empties the document. Pins, toggles and the active saved filter stay.
+	 * Empties the document and the search field, and checks the default scopes again. Pins, toggles
+	 * and the active saved filter stay.
 	 */
 	clear: () => void;
 	setExpanded: (expanded: boolean) => void;
 	setView: (view: DsFiltersBarView) => void;
+	/**
+	 * Typed text of the uncontrolled search: the applied text, or what was typed over it since
+	 */
+	searchText: string;
+	setSearchText: (text: string) => void;
+	/**
+	 * `slotProps.search.scopes`
+	 */
+	searchScopeOptions: ReadonlyArray<DsFilterOption>;
+	/**
+	 * Checked scope values, in `searchScopeOptions` order: the search condition's, else the last
+	 * ones checked. Empty without scopes.
+	 */
+	searchScopes: ReadonlyArray<string>;
+	/**
+	 * Writes the trimmed text, with the checked scopes, as the document's one search condition, or
+	 * removes it when blank. Does nothing when the document already has that search.
+	 */
+	applySearch: (text: string) => void;
+	/**
+	 * Checks these scopes and applies them to the search condition, if any
+	 */
+	setSearchScopes: (scopes: ReadonlyArray<string>) => void;
 	/**
 	 * The mounted `Search`, or `null` before it mounts
 	 */

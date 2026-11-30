@@ -167,6 +167,28 @@ describe('DsFiltersBar summary text', () => {
 		await expect.element(region()).not.toMatchTextContent('equals');
 	});
 
+	it('labels the search by its scopes, joined by ` + `, or `Search` without scopes', async () => {
+		const { rerender } = await page.render(
+			<SummaryBar
+				defaultValue={conditions({ ...SEARCH_AAA, text: 'foo', scopes: ['inputs', 'basic'] })}
+				slotProps={{
+					search: {
+						scopes: [
+							{ value: 'basic', label: 'Basic' },
+							{ value: 'inputs', label: 'Inputs' },
+						],
+					},
+				}}
+			/>,
+		);
+
+		await expect.element(region()).toMatchTextContent('Basic + Inputs: foo;');
+
+		await rerender(<SummaryBar key="plain" defaultValue={conditions(SEARCH_AAA)} />);
+
+		await expect.element(region()).toMatchTextContent('Search: AAA;');
+	});
+
 	it('joins a compound field path with ` › `', async () => {
 		await page.render(<SummaryBar defaultValue={conditions(INPUT_NAME)} />);
 

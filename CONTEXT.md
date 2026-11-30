@@ -220,6 +220,10 @@ _Avoid_: savedSearch, preset, bookmark (the icon is not the concept)
 One chip or clause in a filter document. A **Saved filter**'s `count` is how many **Filter conditions** that snapshot holds.
 _Avoid_: individual filter (as a synonym for **Saved filter**), sub-filter
 
+**Search scope**:
+A named place the free search text is looked for in, such as _Basic_ or _Inputs_, offered through `slotProps.search.scopes`. The search **Filter condition** stores the checked ones; the **Row matcher** ignores them.
+_Avoid_: search mode, search field (that is the input)
+
 **Active saved filter**:
 The **Saved filter** currently applied. Distinct from merely having items in the list.
 _Avoid_: selected filter, current filter (when meaning the snapshot, not the working document)
@@ -283,8 +287,9 @@ _Avoid_: maintenance branch, hotfix branch
 - A **Filter document** is driven by its **Filter conditions** only: they combine with `AND`, and the values inside one condition with `OR`
 - A **Filter summary** lists the **Filter conditions**
 - A **Filter condition** names a field from the **Field schema**, or is free search text
+- A **Filter document** holds at most one search **Filter condition**, with at least one **Search scope** when the bar offers scopes; it shows in the search field, never as a chip
 - Anything that adds filters to a **Filters bar** writes **Filter conditions** — the query builder too
-- The filters and builder **Filter views** show the same chips for the **Filter conditions**; they differ only in the dialog that adding a condition or clicking a chip opens — the filters dialog or the query builder
+- The filters and builder **Filter views** show the same chips for the field **Filter conditions**; they differ only in the dialog that adding a condition or clicking a chip opens — the filters dialog or the query builder
 - A **Pin** shows as a toggle in the pinned row; turning it on narrows the results the **Filter document** produced. Like the **Pin** itself, whether it is on lives outside the **Filter document** and never appears in the **Filter summary**
 - A **Filters bar** owns which **Pins** are switched on and its **Active saved filter**; clearing it empties the **Filter document**, switches every **Pin** off and drops the **Active saved filter**, but keeps the **Pins**
 - A **Row matcher** serves client-side data only; a server-filtered product evaluates the **Filter document** itself and passes the counts to the **Filters bar**
