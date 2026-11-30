@@ -6,7 +6,8 @@ import { DsTabsContent } from './components/ds-tabs-content';
 import type { DsTabsProps } from './ds-tabs.types';
 import styles from './ds-tabs.module.scss';
 
-const DsTabsRoot = ({
+// Exported for Storybook's component manifest: react-docgen skips components that aren't exported.
+export const DsTabsRoot = ({
 	value,
 	defaultValue,
 	onValueChange,

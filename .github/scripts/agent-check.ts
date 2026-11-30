@@ -51,7 +51,7 @@ const SHARED_CONFIG_FILES = new Set([
 const PACKAGE_CONFIG_FILE =
 	/^packages\/[^/]+\/(package\.json|eslint\.config\.[cm]?[jt]s|tsconfig[^/]*\.json|vitest\.config\.[cm]?[jt]s)$/;
 const DOCS_TESTS_INPUT =
-	/^packages\/design-system\/(.*\.stories\.tsx?|.*\/stories\/.*|.*\.docs\.(test\.ts|snap)|tests\/storybook\/.*)$/;
+	/^packages\/design-system\/(src\/.*\.tsx?|.*\/stories\/.*|.*\.docs\.(test\.ts|snap)|tests\/storybook\/.*)$/;
 const SCRIPT_FILE = /\.[cm]?[jt]sx?$/;
 const STYLE_FILE = /\.scss$/;
 const STYLELINT_CONFIG_FILE = /^packages\/[^/]+\/stylelint\.config\.[cm]?js$/;
@@ -66,7 +66,7 @@ const CHANGESET_PACKAGE = /^\s*['"]?([^'":\s]+)['"]?\s*:/gm;
 const NON_PUBLISHED_SOURCE =
 	/(\/__tests__\/|\/stories\/|\/__screenshots__\/|\.test\.|\.stories\.|\.figma\.|\.mdx?$)/;
 
-const DOCS_TESTS_COMMAND = 'pnpm test:storybook-docs -- tests/storybook/docs-snippets.docs.test.ts --run';
+const DOCS_TESTS_COMMAND = 'pnpm test:storybook-docs -- --run';
 const VISUAL_TESTS_COMMAND = `pnpm --filter ${DS_PACKAGE} test:visual --run`;
 const VISUAL_SERVER_COMMAND = `pnpm --filter ${DS_PACKAGE} test:visual:server`;
 
@@ -412,7 +412,7 @@ function getChangesetPackageNames() {
 
 function runDocsTests(): StepResult {
 	if (!changedFiles.some((file) => DOCS_TESTS_INPUT.test(file))) {
-		return skip('docs tests', 'no stories or docs snapshots changed');
+		return skip('docs tests', 'no component sources, stories or docs snapshots changed');
 	}
 
 	if (!options.full) {
