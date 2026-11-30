@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">5/109 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">64/109 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/109 without API description</a><span class="filter-pill ok" aria-disabled="true">690 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/690 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">7 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">5/109 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">64/109 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/109 without API description</a><span class="filter-pill ok" aria-disabled="true">689 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/689 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">7 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>6.1s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.8s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -10482,15 +10482,15 @@ adapter.</div>
       <div class="badges">
         <label for="c-34-components-filtersbar-props" class="badge ok as-toggle">25 prop types</label>
         <label for="c-34-components-filtersbar-info" class="badge info as-toggle">1 info</label>
-        <label for="c-34-components-filtersbar-stories" class="badge ok as-toggle">10 stories</label>
+        <label for="c-34-components-filtersbar-stories" class="badge ok as-toggle">9 stories</label>
         
         
       </div>
     </div>
     <div class="meta" title="./src/components/ds-filters-bar/ds-filters-bar.stories.tsx">components-filtersbar · ./src/components/ds-filters-bar/ds-filters-bar.stories.tsx</div>
-    <div>Filters a table or list by one **Filter document**: search, filter chips, a query builder and an advanced query, with a pinned row of quick toggles and optional saved filters.</div>
+    <div>Filters a table or list by one **Filter document**: search, filter chips and a query builder, with a pinned row of quick toggles and optional saved filters.</div>
     
-    <div class="kv"><span class="chip">summary: Filters a table or list by one **Filter document**: search, filter chips, a query builder and an advanced query, with a pinned row of quick toggles and optional saved filters.</span></div>
+    <div class="kv"><span class="chip">summary: Filters a table or list by one **Filter document**: search, filter chips and a query builder, with a pinned row of quick toggles and optional saved filters.</span></div>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
@@ -10617,19 +10617,16 @@ style?: CSSProperties
 value?: DsFilterDocumentInput
 
 /**
- * Asked-for view. While an Advanced query is the source, the bar shows the advanced view
- * instead, and shows this one again once the query is cleared; `onViewChange` does not fire for
- * either. A view missing from `views` falls back to the first of `views`. Pair with
+ * Shown view. A view missing from `views` falls back to the first of `views`. Pair with
  * `onViewChange`.
  */
 view?: (typeof filtersBarViews)[number]
 
 /**
- * Views the view switch offers. With one view the switch is hidden. An Advanced query still
- * shows the advanced view, so it stays visible and clearable.
- * @default [&#39;filters&#39;, &#39;builder&#39;, &#39;advanced&#39;]
+ * Views the view switch offers. With one view the switch is hidden.
+ * @default [&#39;filters&#39;, &#39;builder&#39;]
  */
-views?: ReadonlyArray&lt;DsFiltersBarView&gt; = [&#39;filters&#39;, &#39;builder&#39;, &#39;advanced&#39;]</code></pre>
+views?: ReadonlyArray&lt;DsFiltersBarView&gt; = [&#39;filters&#39;, &#39;builder&#39;]</code></pre>
           </div>
         </div>
     
@@ -10669,7 +10666,12 @@ The result count is fixed here; **With Table** computes it.</div>
         {
             id: &#39;saved-attention&#39;,
             name: &#39;Needs attention&#39;,
-            document: { query: &#39;status = &quot;inactive&quot; OR ports &gt; 40&#39; },
+            document: {
+                conditions: [
+                    { kind: &#39;field&#39;, field: &#39;status&#39;, operator: &#39;=&#39;, value: [&#39;inactive&#39;] },
+                    { kind: &#39;field&#39;, field: &#39;ports&#39;, operator: &#39;&gt;&#39;, value: 40 },
+                ],
+            },
         },
     ]);
 
@@ -10740,7 +10742,7 @@ The result count is fixed here; **With Table** computes it.</div>
               
               <div class="hint">The full loop, with the bar as a sibling above `DsTable`. The story controls the document and the
 active toggles, and `useFilteredRows` turns them into the table&#39;s rows, the summary count and
-each pin&#39;s count. Every edit — a chip, a builder condition, a typed query, a loaded **Saved
+each pin&#39;s count. Every edit — a chip, a builder condition, a search, a loaded **Saved
 filter**, a pinned toggle, Clear all — changes the table.
 
 Keep the matcher&#39;s inputs stable: `fields` and `now` live at module scope, the document and
@@ -10874,13 +10876,11 @@ words go in `locale.operators` by field type, and built-in date preset labels in
                 search: { label: &#39;Find&#39;, placeholder: &#39;Press ‘/’ to find&#39;, clear: &#39;Clear text&#39; },
                 viewSwitch: {
                     label: &#39;Presentation&#39;,
-                    views: { filters: &#39;Quick filters&#39;, builder: &#39;Guided query&#39;, advanced: &#39;Query editor&#39; },
-                    lockedView: &#39;Remove the custom query to switch&#39;,
+                    views: { filters: &#39;Quick filters&#39;, builder: &#39;Guided query&#39; },
                 },
                 chips: { addFilter: &#39;Add refinement&#39; },
                 conditions: { title: &#39;Refinements&#39;, save: &#39;Apply&#39; },
                 builder: { title: &#39;Build a condition&#39;, save: &#39;Add condition&#39; },
-                query: { label: &#39;Query editor&#39;, help: &#39;Syntax&#39; },
                 savedFilters: {
                     savedFilters: &#39;Presets&#39;,
                     saveFilter: &#39;Save preset&#39;,
@@ -10947,11 +10947,10 @@ words go in `locale.operators` by field type, and built-in date preset labels in
                 <span class="badge ok">story ok</span>
               </div>
               
-              <div class="hint">`views` limits the view switch to the listed views, in their usual order. With one view the
-switch is hidden.</div>
+              <div class="hint">`views` limits the view switch to the listed views. With one view, as here, the switch is hidden.</div>
               <pre><code>const Views = () =&gt; &lt;DsFiltersBar
     defaultExpanded
-    views={[&#39;filters&#39;, &#39;advanced&#39;]}
+    views={[&#39;builder&#39;]}
     fields={[
         {
             type: &#39;enum&#39;,
@@ -10967,32 +10966,6 @@ switch is hidden.</div>
     defaultValue={{
         conditions: [{ kind: &#39;field&#39;, field: &#39;status&#39;, operator: &#39;=&#39;, value: [&#39;active&#39;] }],
     }} /&gt;;</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Advanced Query</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">A query with `OR` or parentheses cannot be shown as conditions, so it becomes the document&#39;s
-only source: the bar shows the advanced view, disables search, and locks the filters and builder
-views until the query is cleared.</div>
-              <pre><code>const AdvancedQuery = () =&gt; &lt;DsFiltersBar
-    defaultExpanded
-    fields={[
-        {
-            type: &#39;enum&#39;,
-            id: &#39;status&#39;,
-            label: &#39;Status&#39;,
-            options: [
-                { value: &#39;active&#39;, label: &#39;Active&#39; },
-                { value: &#39;inactive&#39;, label: &#39;Inactive&#39; },
-            ],
-        },
-        { type: &#39;number&#39;, id: &#39;ports&#39;, label: &#39;Ports&#39;, operators: [&#39;=&#39;, &#39;&gt;&#39;, &#39;&lt;&#39;] },
-    ]}
-    defaultValue={{ query: &#39;status = &quot;inactive&quot; OR ports &gt; 40&#39; }} /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -11045,7 +11018,7 @@ disables a toggle with none; see **With Table** for counts from `useFilteredRows
               
               <div class="hint">The product owns the items and persists them; every callback may return a Promise, and the
 control that launched it stays loading until it settles. Save as returns the new id, which
-becomes the **Active saved filter**. A saved **Advanced query** loads into the advanced view.</div>
+becomes the **Active saved filter**.</div>
               <pre><code>const SavedFilters = function Render() {
     const [items, setItems] = useState&lt;ReadonlyArray&lt;DsFiltersBarSavedFilter&gt;&gt;([
         {
@@ -11056,7 +11029,7 @@ becomes the **Active saved filter**. A saved **Advanced query** loads into the a
         {
             id: &#39;core-or-edge&#39;,
             name: &#39;Core or edge&#39;,
-            document: { query: &#39;role = &quot;core&quot; OR role = &quot;edge&quot;&#39; },
+            document: { conditions: [{ kind: &#39;field&#39;, field: &#39;role&#39;, operator: &#39;=&#39;, value: [&#39;core&#39;, &#39;edge&#39;] }] },
         },
     ]);
 
@@ -11122,9 +11095,8 @@ becomes the **Active saved filter**. A saved **Advanced query** loads into the a
                 <span class="badge ok">story ok</span>
               </div>
               
-              <div class="hint">`slotProps` forwards props to one part. Here `search.ref` lets a button focus the search,
-`builder.suggestedFields` lists Role first in the query builder, and `query.slots.help` replaces
-the advanced view&#39;s syntax reference.</div>
+              <div class="hint">`slotProps` forwards props to one part. Here `search.ref` lets a button focus the search, and
+`builder.suggestedFields` lists Role first in the query builder.</div>
               <pre><code>const SlotProps = function Render() {
     const searchRef = useRef&lt;HTMLInputElement&gt;(null);
 
@@ -11163,7 +11135,6 @@ the advanced view&#39;s syntax reference.</div>
                 slotProps={{
                     search: { ref: searchRef },
                     builder: { suggestedFields: [&#39;role&#39;, &#39;status&#39;] },
-                    query: { slots: { help: &#39;Combine clauses with AND or OR. See the product docs for more.&#39; } },
                 }}
             /&gt;
         &lt;/DsStack&gt;

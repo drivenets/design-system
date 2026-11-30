@@ -1,0 +1,1 @@
+import{t as e}from"./iframe-VDOG0_Rs.js";e();
