@@ -74,8 +74,7 @@ const SelectionPath = ({ segments, clearLabel, onClear }: SelectionPathProps) =>
  * decides the steps: compound: subfield, then operator and value; text, number and date: operator,
  * then value; enum: value. Date presets and enum options are offered on the value step. A condition
  * the dialog cannot hold, such as several enum values or a range, opens at its value step with the
- * value empty. Save and close keep the builder view. Renders nothing while an Advanced query is the
- * source.
+ * value empty. Save and close keep the builder view.
  *
  * Owns the dialog and its draft: empty when opened from the add button, filled from the condition
  * when opened from a field chip. On open and on each change, the conditions Save would leave pass
@@ -87,7 +86,6 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 		fields,
 		document,
 		conditions,
-		query,
 		locale: barLocale,
 		normalizeDraft,
 		setConditions,
@@ -97,16 +95,6 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 	const [draft, setDraft] = useState(emptyBuilderDraft);
 	const [conditionId, setConditionId] = useState('');
 	const inputId = useId();
-
-	// The conditions are ignored while an Advanced query filters, so neither show them nor add to them.
-	// A dialog left open would come back with a stale draft once the query clears.
-	if (query !== null) {
-		if (open) {
-			setOpen(false);
-		}
-
-		return null;
-	}
 
 	const builtOf = (next: BuilderDraft, id: string) => {
 		const built = toFieldCondition(fields, next);

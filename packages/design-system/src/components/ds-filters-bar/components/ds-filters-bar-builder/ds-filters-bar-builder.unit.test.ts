@@ -284,7 +284,6 @@ describe('builder draft conditions', () => {
 
 		const view = describeBuilderStep(fields, draft, undefined, defaultDsFiltersBarBuilderLocale, {
 			conditions: [OUTPUT],
-			query: null,
 		});
 
 		expect(view.choices).toEqual([

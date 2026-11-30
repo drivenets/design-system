@@ -105,7 +105,7 @@ const SCHEDULED: DsFilterCondition = {
 	value: ['scheduled'],
 };
 
-const conditions = (...items: DsFilterCondition[]): DsFilterDocument => ({ conditions: items, query: null });
+const conditions = (...items: DsFilterCondition[]): DsFilterDocument => ({ conditions: items });
 
 const FiltersBar = (props: DsFiltersBarProps) => <DsFiltersBar defaultExpanded fields={FIELDS} {...props} />;
 
@@ -287,7 +287,6 @@ describe('DsFiltersBar normalizeDraft', () => {
 		expect(onValueChange).toHaveBeenCalledOnce();
 		const saved = lastDocument(onValueChange);
 
-		expect(saved?.query).toBeNull();
 		expect(saved?.conditions).toHaveLength(2);
 		expect(saved?.conditions).toEqual(
 			expect.arrayContaining([
