@@ -9,25 +9,63 @@ const skillDocs = ['SKILL.md', 'setup.md'];
 
 const readSkillDoc = (name: string) => fs.readFileSync(path.join(skillDir, name), 'utf8');
 
-const getPackageExports = () => {
-	const entry = path.join(packageRoot, 'src/index.ts');
-	const program = ts.createProgram([entry], { noEmit: true, skipLibCheck: true });
-	const checker = program.getTypeChecker();
-	const sourceFile = program.getSourceFile(entry);
-	const moduleSymbol = sourceFile && checker.getSymbolAtLocation(sourceFile);
+const resolveModule = (fromFile: string, specifier: string) => {
+	const base = path.resolve(path.dirname(fromFile), specifier.replace(/\.(js|ts|tsx)$/, ''));
+	const candidates = [`${base}.ts`, `${base}.tsx`, path.join(base, 'index.ts'), path.join(base, 'index.tsx')];
+	const resolved = candidates.find((candidate) => fs.existsSync(candidate));
 
-	if (!moduleSymbol) {
-		throw new Error(`Cannot read the exports of ${entry}`);
+	if (!resolved) {
+		throw new Error(`Cannot resolve '${specifier}' from ${fromFile}`);
 	}
 
-	return new Set(checker.getExportsOfModule(moduleSymbol).map((symbol) => symbol.name));
+	return resolved;
+};
+
+const isExported = (statement: ts.Statement) =>
+	ts.canHaveModifiers(statement) &&
+	(ts.getModifiers(statement) ?? []).some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword);
+
+// Parses barrels without a type checker: a full program over the package is too slow under CI coverage.
+const collectExports = (file: string, names = new Set<string>()) => {
+	const source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest);
+
+	for (const statement of source.statements) {
+		if (ts.isExportDeclaration(statement)) {
+			const clause = statement.exportClause;
+
+			if (clause && ts.isNamedExports(clause)) {
+				clause.elements.forEach((element) => names.add(element.name.text));
+			} else if (clause) {
+				names.add(clause.name.text);
+			} else if (statement.moduleSpecifier && ts.isStringLiteral(statement.moduleSpecifier)) {
+				collectExports(resolveModule(file, statement.moduleSpecifier.text), names);
+			}
+		} else if (isExported(statement)) {
+			if (ts.isVariableStatement(statement)) {
+				statement.declarationList.declarations.forEach(
+					(declaration) => ts.isIdentifier(declaration.name) && names.add(declaration.name.text),
+				);
+			} else if (
+				(ts.isFunctionDeclaration(statement) ||
+					ts.isClassDeclaration(statement) ||
+					ts.isInterfaceDeclaration(statement) ||
+					ts.isTypeAliasDeclaration(statement) ||
+					ts.isEnumDeclaration(statement)) &&
+				statement.name
+			) {
+				names.add(statement.name.text);
+			}
+		}
+	}
+
+	return names;
 };
 
 describe('drivenets-design-system agent skill', () => {
 	let packageExports: Set<string>;
 
 	beforeAll(() => {
-		packageExports = getPackageExports();
+		packageExports = collectExports(path.join(packageRoot, 'src/index.ts'));
 	});
 
 	it.each(skillDocs)('%s names only components the package exports', (name) => {
