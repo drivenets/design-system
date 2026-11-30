@@ -9,10 +9,11 @@ import {
 	type DsSegmentGroupRootProps,
 } from './ds-segment-group.types';
 
+// Exported for Storybook's component manifest: react-docgen skips components that aren't exported.
 /**
  * Root component - provides segment group context
  */
-const Root: React.FC<DsSegmentGroupRootProps> = ({
+export const Root: React.FC<DsSegmentGroupRootProps> = ({
 	className,
 	children,
 	onValueChange,

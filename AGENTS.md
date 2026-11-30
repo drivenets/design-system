@@ -19,7 +19,7 @@ It runs a package's full lint, typecheck and tests when shared config changed (r
 
 It prints one PASS / FAIL / SKIP / HINT line per step, shows a step's output only when it fails, and exits non-zero on any failure. A HINT is a slower check that applies to this diff; the line gives the command. `pnpm agent:check --full` runs them too:
 
-- docs snippet tests when stories changed (see [`docs-tests`](.agents/skills/docs-tests/SKILL.md))
+- docs tests (Show code snippets and manifest docgen) when design-system sources or stories changed (see [`docs-tests`](.agents/skills/docs-tests/SKILL.md))
 - visual tests when design-system source changed. They need the Playwright server running (see [Visual tests](#visual-tests-screenshots)).
 
 While iterating, run a single check directly:
@@ -75,7 +75,7 @@ ds-{name}/
 - `*.module.scss` — [`scss`](.agents/skills/scss/SKILL.md)
 - `*.stories.tsx` — [`storybook`](.agents/skills/storybook/SKILL.md)
 - `*.browser.test.tsx` — [`browser-tests`](.agents/skills/browser-tests/SKILL.md)
-- `docs-snippets.docs.test.ts` — [`docs-tests`](.agents/skills/docs-tests/SKILL.md)
+- `*.docs.test.ts` (Show code snippets, manifest docgen) — [`docs-tests`](.agents/skills/docs-tests/SKILL.md)
 - Storybook `play` → tests — [`migrate-story-tests`](.agents/skills/migrate-story-tests/SKILL.md)
 - PR / review — [`code-review`](.agents/skills/code-review/SKILL.md), [`pr-prep`](.agents/skills/pr-prep/SKILL.md), [`create-pr`](.agents/skills/create-pr/SKILL.md)
 - Ticket / bug workflow — [`implement`](.agents/skills/implement/SKILL.md) (`.md` ticket → tested), [`fix`](.agents/skills/fix/SKILL.md) (small bug / adjustment)
