@@ -1,4 +1,4 @@
-// url=https://www.figma.com/design/nha3m67y7S57cHCSuQO2gp/DAP-Design-System-1.2?node-id=34864-124515
+// url=https://www.figma.com/design/nha3m67y7S57cHCSuQO2gp/DAP-Design-System-1.2?node-id=48066-111273
 // source=https://github.com/drivenets/design-system/tree/main/packages/design-system/src/components/ds-radio-group
 // component=DsRadioGroup.Root
 import figma from 'figma';
