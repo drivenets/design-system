@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">109 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">61/109 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/109 without API description</a><span class="filter-pill ok" aria-disabled="true">692 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/692 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">109 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">61/109 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/109 without API description</a><span class="filter-pill ok" aria-disabled="true">693 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/693 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.7s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.2s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -10240,7 +10240,7 @@ adapter.</div>
       <div class="badges">
         <label for="c-34-components-filtersbar-props" class="badge ok as-toggle">26 prop types</label>
         <label for="c-34-components-filtersbar-info" class="badge info as-toggle">1 info</label>
-        <label for="c-34-components-filtersbar-stories" class="badge ok as-toggle">12 stories</label>
+        <label for="c-34-components-filtersbar-stories" class="badge ok as-toggle">13 stories</label>
         
         
       </div>
@@ -10677,8 +10677,9 @@ words go in `locale.operators` by field type, and built-in date preset labels in
                 <span class="badge ok">story ok</span>
               </div>
               
-              <div class="hint">Collapsed, the bar reads as one line: each condition as `Label operator: value;`, a search as
-`Search: text;`, then `resultCount`. It starts collapsed unless `defaultExpanded` is set.</div>
+              <div class="hint">Collapsed, the bar reads as one line: each condition as `Label operator: value;`, the search as
+`Search: text;` (or `Scope: text;` with scopes), then `resultCount`. It starts collapsed unless
+`defaultExpanded` is set.</div>
               <pre><code>const Collapsed = () =&gt; &lt;DsFiltersBar
     fields={[
         {
@@ -10706,11 +10707,49 @@ words go in `locale.operators` by field type, and built-in date preset labels in
                 <span class="badge ok">story ok</span>
               </div>
               
-              <div class="hint">Without `fields`, the bar filters by free text only: Enter adds the typed text as a search chip.
-`/` focuses the search from anywhere outside a text field or dialog.</div>
+              <div class="hint">Without `fields`, the bar filters by free text only. The field holds the one applied search:
+typing changes nothing until Enter or the Apply button, and the Clear button removes it. `/`
+focuses the search from anywhere outside a text field or dialog.</div>
               <pre><code>const SearchOnly = () =&gt; &lt;DsFiltersBar
     defaultExpanded
     defaultValue={{ conditions: [{ kind: &#39;search&#39;, text: &#39;router&#39; }] }} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Search Scopes</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">`slotProps.search.scopes` names where the text is searched, for an API that searches in several
+places. Focus the empty field or click the scope label to check scopes; at least one stays
+checked, and each change applies at once. The search condition keeps `{ text, scopes }`, the
+collapsed summary reads `Basic + Inputs: router`, and Clear all checks `defaultScopes` again.</div>
+              <pre><code>const SearchScopes = () =&gt; &lt;DsFiltersBar
+    defaultExpanded
+    fields={[
+        {
+            type: &#39;enum&#39;,
+            id: &#39;status&#39;,
+            label: &#39;Status&#39;,
+            options: [
+                { value: &#39;active&#39;, label: &#39;Active&#39; },
+                { value: &#39;failed&#39;, label: &#39;Failed&#39; },
+            ],
+        },
+    ]}
+    defaultValue={{
+        conditions: [{ kind: &#39;search&#39;, text: &#39;router&#39;, scopes: [&#39;basic&#39;, &#39;inputs&#39;] }],
+    }}
+    slotProps={{
+        search: {
+            scopes: [
+                { value: &#39;basic&#39;, label: &#39;Basic&#39; },
+                { value: &#39;inputs&#39;, label: &#39;Inputs&#39; },
+            ],
+            defaultScopes: [&#39;basic&#39;],
+        },
+    }} /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
