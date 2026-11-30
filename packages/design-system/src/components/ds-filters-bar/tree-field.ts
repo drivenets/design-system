@@ -14,7 +14,7 @@ const isBranch = (
 /**
  * Every node by value, with the value of its parent
  */
-export const indexFilterTree = (nodes: ReadonlyArray<DsFilterTreeNode>): ReadonlyMap<string, IndexedNode> => {
+const indexFilterTree = (nodes: ReadonlyArray<DsFilterTreeNode>): ReadonlyMap<string, IndexedNode> => {
 	const index = new Map<string, IndexedNode>();
 
 	const visit = (level: ReadonlyArray<DsFilterTreeNode>, parent?: string) => {
