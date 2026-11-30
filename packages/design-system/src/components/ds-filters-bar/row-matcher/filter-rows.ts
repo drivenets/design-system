@@ -121,7 +121,8 @@ const matchesText = (actual: string, operator: DsFilterOperatorValue, expected: 
 };
 
 /**
- * A row may hold one option or several; it is included when any of them is one of `expected`
+ * A row may hold one option (or tree node) or several; it is included when any of them is one of
+ * `expected`
  */
 const matchesEnum = (actual: unknown, operator: DsFilterOperatorValue, expected: DsFilterValue) => {
 	const values: unknown[] = Array.isArray(actual) ? actual : [actual];
@@ -213,6 +214,7 @@ const matchesClause = <TRow extends object>(row: TRow, clause: FieldClause, cont
 
 	switch (scalar.type) {
 		case 'enum':
+		case 'tree':
 			return matchesEnum(actual, clause.operator, clause.value);
 		case 'text':
 			return (

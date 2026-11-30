@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type {
 	DsFilterComparisonOperator,
+	DsFilterConditionOption,
 	DsFilterDocument,
 	DsFilterEnumOperator,
 	DsFilterOption,
@@ -8,6 +9,7 @@ import type {
 	DsFilterRange,
 	DsFilterScalarField,
 	DsFilterTextOperator,
+	DsFilterTreeOperator,
 } from '../../ds-filters-bar.types';
 
 /**
@@ -68,6 +70,20 @@ export interface DsFiltersBarFiltersDialogEnumEntry extends DsFiltersBarFiltersD
 	pinned: ReadonlyArray<string>;
 }
 
+export interface DsFiltersBarFiltersDialogTreeEntry extends DsFiltersBarFiltersDialogEntryBase {
+	type: 'tree';
+	operator: DsFilterTreeOperator;
+	/**
+	 * Checked node values, normalized: a fully checked branch with all its descendants
+	 */
+	selected: ReadonlyArray<string>;
+	/**
+	 * Checked nodes as the dialog listed them, with their parents, so Save keeps their labels and
+	 * `data` when the field's nodes do not have them
+	 */
+	selectedOptions?: ReadonlyArray<DsFilterConditionOption>;
+}
+
 export interface DsFiltersBarFiltersDialogTextEntry extends DsFiltersBarFiltersDialogEntryBase {
 	type: 'text';
 	operator: DsFilterTextOperator;
@@ -109,6 +125,7 @@ export interface DsFiltersBarFiltersDialogDateEntry extends DsFiltersBarFiltersD
  */
 export type DsFiltersBarFiltersDialogEntry =
 	| DsFiltersBarFiltersDialogEnumEntry
+	| DsFiltersBarFiltersDialogTreeEntry
 	| DsFiltersBarFiltersDialogTextEntry
 	| DsFiltersBarFiltersDialogNumberEntry
 	| DsFiltersBarFiltersDialogDateEntry;
@@ -153,7 +170,8 @@ export interface DsFiltersBarFiltersDialogLocale {
 	 */
 	presets?: (fieldLabel: string) => string;
 	/**
-	 * Screen reader text for a tab's checked count, shown visually as `• N`
+	 * Screen reader text for a tab's checked count, shown visually as `• N`. A tree tab counts its
+	 * topmost fully checked nodes.
 	 */
 	selectedCount?: (count: number) => string;
 	/**
@@ -168,6 +186,10 @@ export interface DsFiltersBarFiltersDialogLocale {
 	 * Shown when a field's `loadOptions` finds no options
 	 */
 	noOptions?: string;
+	/**
+	 * Shown when the search of a tree field matches no node
+	 */
+	noMatches?: string;
 	/**
 	 * Shown when a field's `loadOptions` fails
 	 */
@@ -197,6 +219,7 @@ export const defaultDsFiltersBarFiltersDialogLocale: Required<DsFiltersBarFilter
 		pinned: 'Pinned',
 		loading: 'Loading…',
 		noOptions: 'No results',
+		noMatches: 'No matches',
 		loadError: 'Could not load the options',
 		retry: 'Try again',
 	});

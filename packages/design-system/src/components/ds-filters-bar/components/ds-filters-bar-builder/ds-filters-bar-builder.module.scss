@@ -2,6 +2,7 @@
 
 $dialog-width: 400px;
 $dialog-max-width: 90vw;
+$tree-height: 320px;
 
 // Figma's caption-to-chips gap has no spacing token.
 .dialog {
@@ -81,6 +82,11 @@ $dialog-max-width: 90vw;
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--xs);
+}
+
+.tree {
+	flex-shrink: 0;
+	block-size: $tree-height;
 }
 
 .loadState {

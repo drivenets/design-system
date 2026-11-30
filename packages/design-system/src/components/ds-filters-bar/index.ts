@@ -8,12 +8,14 @@ export {
 	filterOperatorValues,
 	filtersBarViews,
 	textFilterOperators,
+	treeFilterOperators,
 } from './ds-filters-bar.types';
 export type {
 	DsFilterComparisonOperator,
 	DsFilterCompoundField,
 	DsFilterCondition,
 	DsFilterConditionInput,
+	DsFilterConditionOption,
 	DsFilterDateField,
 	DsFilterDatePresetValue,
 	DsFilterDocument,
@@ -38,6 +40,10 @@ export type {
 	DsFilterSearchConditionInput,
 	DsFilterTextField,
 	DsFilterTextOperator,
+	DsFilterTreeField,
+	DsFilterTreeLoader,
+	DsFilterTreeNode,
+	DsFilterTreeOperator,
 	DsFilterValue,
 	DsFiltersBarBuilderLocale,
 	DsFiltersBarBuilderSlotProps,
@@ -71,6 +77,8 @@ export type {
 	DsFiltersBarViewSwitchLocale,
 	DsFiltersBarViewSwitchSlotProps,
 } from './ds-filters-bar.types';
+
+export { normalizeFilterTreeValue } from './tree-field';
 
 export { serializeFilterQuery } from './query-language';
 

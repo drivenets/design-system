@@ -1162,6 +1162,391 @@ const LoadedOptions = function Render() {
     );
 };
 
+## Tree Field
+
+### Show code
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  render: () => <DsFiltersBar defaultExpanded fields={[{
+    type: 'tree',
+    id: 'category',
+    label: 'Category',
+    nodes: [{
+      value: 'network',
+      label: 'Network infra',
+      children: [{
+        value: 'routing',
+        label: 'Routing',
+        children: [{
+          value: 'bgp',
+          label: 'BGP'
+        }, {
+          value: 'ospf',
+          label: 'OSPF'
+        }]
+      }, {
+        value: 'switching',
+        label: 'Switching',
+        children: [{
+          value: 'vlan',
+          label: 'VLAN'
+        }, {
+          value: 'stp',
+          label: 'STP'
+        }]
+      }]
+    }, {
+      value: 'security',
+      label: 'Security',
+      children: [{
+        value: 'firewall',
+        label: 'Firewall'
+      }, {
+        value: 'vpn',
+        label: 'VPN'
+      }]
+    }, {
+      value: 'monitoring',
+      label: 'Monitoring',
+      children: [{
+        value: 'alerts',
+        label: 'Alerts'
+      }, {
+        value: 'metrics',
+        label: 'Metrics'
+      }]
+    }]
+  }]} defaultValue={{
+    conditions: [{
+      kind: 'field',
+      field: 'category',
+      operator: '=',
+      value: ['routing', 'bgp', 'ospf', 'security', 'firewall', 'vpn']
+    }]
+  }} />
+}
+
+### MCP manifest
+const TreeField = () => (
+    <DsFiltersBar
+        defaultExpanded
+        fields={[
+            {
+                type: 'tree',
+                id: 'category',
+                label: 'Category',
+                nodes: [
+                    {
+                        value: 'network',
+                        label: 'Network infra',
+                        children: [
+                            {
+                                value: 'routing',
+                                label: 'Routing',
+                                children: [
+                                    { value: 'bgp', label: 'BGP' },
+                                    { value: 'ospf', label: 'OSPF' },
+                                ],
+                            },
+                            {
+                                value: 'switching',
+                                label: 'Switching',
+                                children: [
+                                    { value: 'vlan', label: 'VLAN' },
+                                    { value: 'stp', label: 'STP' },
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        value: 'security',
+                        label: 'Security',
+                        children: [
+                            { value: 'firewall', label: 'Firewall' },
+                            { value: 'vpn', label: 'VPN' },
+                        ],
+                    },
+                    {
+                        value: 'monitoring',
+                        label: 'Monitoring',
+                        children: [
+                            { value: 'alerts', label: 'Alerts' },
+                            { value: 'metrics', label: 'Metrics' },
+                        ],
+                    },
+                ],
+            },
+        ]}
+        defaultValue={{
+            conditions: [
+                {
+                    kind: 'field',
+                    field: 'category',
+                    operator: '=',
+                    value: ['routing', 'bgp', 'ospf', 'security', 'firewall', 'vpn'],
+                },
+            ],
+        }}
+    />
+);
+
+## Tree Side Tree
+
+### Show code
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  render: function Render() {
+    const nodes: ReadonlyArray<DsFilterTreeNode> = [{
+      value: 'network',
+      label: 'Network infra',
+      children: [{
+        value: 'routing',
+        label: 'Routing',
+        children: [{
+          value: 'bgp',
+          label: 'BGP'
+        }, {
+          value: 'ospf',
+          label: 'OSPF'
+        }]
+      }, {
+        value: 'switching',
+        label: 'Switching',
+        children: [{
+          value: 'vlan',
+          label: 'VLAN'
+        }, {
+          value: 'stp',
+          label: 'STP'
+        }]
+      }]
+    }, {
+      value: 'security',
+      label: 'Security',
+      children: [{
+        value: 'firewall',
+        label: 'Firewall'
+      }, {
+        value: 'vpn',
+        label: 'VPN'
+      }]
+    }, {
+      value: 'monitoring',
+      label: 'Monitoring',
+      children: [{
+        value: 'alerts',
+        label: 'Alerts'
+      }, {
+        value: 'metrics',
+        label: 'Metrics'
+      }]
+    }];
+    const [value, setValue] = useState<DsFilterDocument>({
+      conditions: [{
+        kind: 'field',
+        id: 'category-1',
+        field: 'category',
+        operator: '=',
+        value: ['vlan']
+      }]
+    });
+    const isCategory = (condition: DsFilterCondition): condition is DsFilterFieldCondition => condition.kind === 'field' && condition.field === 'category';
+    const category = value.conditions.find(isCategory);
+    const checked = category?.value as ReadonlyArray<string> | undefined ?? [];
+    const toTreeNodes = (items: ReadonlyArray<DsFilterTreeNode>): DsTreeNode[] => items.map(item => ({
+      id: item.value,
+      name: item.label,
+      ...(item.children && {
+        children: toTreeNodes(item.children)
+      })
+    }));
+    const collection = createDsTreeCollection(toTreeNodes(nodes));
+    const handleCheckedChange = (next: string[]) => {
+      const others = value.conditions.filter(condition => !isCategory(condition));
+      const normalized = normalizeFilterTreeValue(nodes, next);
+      setValue({
+        conditions: normalized.length ? [...others, category ? {
+          ...category,
+          value: normalized
+        } : {
+          kind: 'field',
+          id: 'category-1',
+          field: 'category',
+          operator: '=',
+          value: normalized
+        }] : others
+      });
+    };
+    const renderNode = (node: DsTreeNode, indexPath: number[]): ReactNode => <DsTree.NodeProvider key={node.id} node={node} indexPath={indexPath}>
+                {node.children ? <DsTree.Branch>
+                        <DsTree.BranchControl>
+                            <DsTree.BranchIndicator />
+                            <DsTree.NodeCheckbox />
+                            <DsTree.BranchText>{node.name}</DsTree.BranchText>
+                        </DsTree.BranchControl>
+                        <DsTree.BranchContent>
+                            {node.children.map((child, index) => renderNode(child, [...indexPath, index]))}
+                        </DsTree.BranchContent>
+                    </DsTree.Branch> : <DsTree.Item>
+                        <DsTree.ItemIndicator />
+                        <DsTree.NodeCheckbox />
+                        <DsTree.ItemText>{node.name}</DsTree.ItemText>
+                    </DsTree.Item>}
+            </DsTree.NodeProvider>;
+    return <DsStack direction="row" gap="var(--lg)" alignItems="flex-start">
+                <DsStack width="240px" flex="none">
+                    <DsTree.Root collection={collection} checkedValue={[...checked]} defaultExpandedValue={['network', 'switching']} onCheckedChange={details => handleCheckedChange(details.checkedValue)}>
+                        <DsTree.Tree>
+                            {collection.rootNode.children?.map((node, index) => renderNode(node, [index]))}
+                        </DsTree.Tree>
+                    </DsTree.Root>
+                </DsStack>
+                <DsStack flex="1 1 0">
+                    <DsFiltersBar defaultExpanded fields={[{
+          type: 'tree',
+          id: 'category',
+          label: 'Category',
+          nodes
+        }]} value={value} onValueChange={setValue} />
+                </DsStack>
+            </DsStack>;
+  }
+}
+
+### MCP manifest
+const TreeSideTree = function Render() {
+    const nodes: ReadonlyArray<DsFilterTreeNode> = [
+        {
+            value: 'network',
+            label: 'Network infra',
+            children: [
+                {
+                    value: 'routing',
+                    label: 'Routing',
+                    children: [
+                        { value: 'bgp', label: 'BGP' },
+                        { value: 'ospf', label: 'OSPF' },
+                    ],
+                },
+                {
+                    value: 'switching',
+                    label: 'Switching',
+                    children: [
+                        { value: 'vlan', label: 'VLAN' },
+                        { value: 'stp', label: 'STP' },
+                    ],
+                },
+            ],
+        },
+        {
+            value: 'security',
+            label: 'Security',
+            children: [
+                { value: 'firewall', label: 'Firewall' },
+                { value: 'vpn', label: 'VPN' },
+            ],
+        },
+        {
+            value: 'monitoring',
+            label: 'Monitoring',
+            children: [
+                { value: 'alerts', label: 'Alerts' },
+                { value: 'metrics', label: 'Metrics' },
+            ],
+        },
+    ];
+    const [value, setValue] = useState<DsFilterDocument>({
+        conditions: [{ kind: 'field', id: 'category-1', field: 'category', operator: '=', value: ['vlan'] }],
+    });
+    const isCategory = (condition: DsFilterCondition): condition is DsFilterFieldCondition =>
+        condition.kind === 'field' && condition.field === 'category';
+    const category = value.conditions.find(isCategory);
+    const checked = (category?.value as ReadonlyArray<string> | undefined) ?? [];
+    const toTreeNodes = (items: ReadonlyArray<DsFilterTreeNode>): DsTreeNode[] =>
+        items.map((item) => ({
+            id: item.value,
+            name: item.label,
+            ...(item.children && { children: toTreeNodes(item.children) }),
+        }));
+    const collection = createDsTreeCollection(toTreeNodes(nodes));
+
+    const handleCheckedChange = (next: string[]) => {
+        const others = value.conditions.filter((condition) => !isCategory(condition));
+        const normalized = normalizeFilterTreeValue(nodes, next);
+
+        setValue({
+            conditions: normalized.length
+                ? [
+                        ...others,
+                        category
+                            ? { ...category, value: normalized }
+                            : { kind: 'field', id: 'category-1', field: 'category', operator: '=', value: normalized },
+                    ]
+                : others,
+        });
+    };
+
+    const renderNode = (node: DsTreeNode, indexPath: number[]): ReactNode => (
+        <DsTree.NodeProvider key={node.id} node={node} indexPath={indexPath}>
+            {node.children ? (
+                <DsTree.Branch>
+                    <DsTree.BranchControl>
+                        <DsTree.BranchIndicator />
+                        <DsTree.NodeCheckbox />
+                        <DsTree.BranchText>{node.name}</DsTree.BranchText>
+                    </DsTree.BranchControl>
+                    <DsTree.BranchContent>
+                        {node.children.map((child, index) => renderNode(child, [...indexPath, index]))}
+                    </DsTree.BranchContent>
+                </DsTree.Branch>
+            ) : (
+                <DsTree.Item>
+                    <DsTree.ItemIndicator />
+                    <DsTree.NodeCheckbox />
+                    <DsTree.ItemText>{node.name}</DsTree.ItemText>
+                </DsTree.Item>
+            )}
+        </DsTree.NodeProvider>
+    );
+
+    return (
+        <DsStack direction="row" gap="var(--lg)" alignItems="flex-start">
+            <DsStack width="240px" flex="none">
+                <DsTree.Root
+                    collection={collection}
+                    checkedValue={[...checked]}
+                    defaultExpandedValue={['network', 'switching']}
+                    onCheckedChange={(details) => handleCheckedChange(details.checkedValue)}
+                >
+                    <DsTree.Tree>
+                        {collection.rootNode.children?.map((node, index) => renderNode(node, [index]))}
+                    </DsTree.Tree>
+                </DsTree.Root>
+            </DsStack>
+            <DsStack flex="1 1 0">
+                <DsFiltersBar
+                    defaultExpanded
+                    fields={[{ type: 'tree', id: 'category', label: 'Category', nodes }]}
+                    value={value}
+                    onValueChange={setValue}
+                />
+            </DsStack>
+        </DsStack>
+    );
+};
+
 ## Saved Filters
 
 ### Show code

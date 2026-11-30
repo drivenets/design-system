@@ -3,6 +3,7 @@ import { DsButtonV3 } from '../../../ds-button-v3';
 import { DsDropdownMenu } from '../../../ds-dropdown-menu';
 import { DsIcon } from '../../../ds-icon';
 import { DsTag } from '../../../ds-tag';
+import { DsTooltip } from '../../../ds-tooltip';
 import { DsTypography } from '../../../ds-typography';
 import { useDsFiltersBarContext } from '../../ds-filters-bar.context';
 import styles from './ds-filters-bar-condition-chips.module.scss';
@@ -135,7 +136,15 @@ const FieldChip = ({ condition, locale, onEdit }: FieldChipProps) => {
 			selected
 			variant="operator-filter"
 			label={description.fieldPath.join(FIELD_PATH_SEPARATOR)}
-			value={description.value}
+			value={
+				description.valueNames ? (
+					<DsTooltip content={description.value}>
+						<span className={styles.treeValue}>{description.value}</span>
+					</DsTooltip>
+				) : (
+					description.value
+				)
+			}
 			locale={{ deleteAriaLabel: locale.removeCondition(conditionText(description)) }}
 			slots={{ operator: renderOperator() }}
 			onClick={onEdit}

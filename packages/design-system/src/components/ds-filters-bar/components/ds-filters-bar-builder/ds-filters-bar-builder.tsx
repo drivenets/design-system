@@ -7,13 +7,16 @@ import { DsTextInput } from '../../../ds-text-input';
 import { DsTypography } from '../../../ds-typography';
 import { useDsFiltersBarContext } from '../../ds-filters-bar.context';
 import { conditionsNormalizer, createConditionId, draftWithoutField } from '../../ds-filters-bar.utils';
-import { useOptionLoader } from '../../use-option-loader';
+import { filterTreeSnapshot } from '../../tree-field';
+import { type OptionLoaderFn, useOptionLoader } from '../../use-option-loader';
 import { ConditionChips } from '../ds-filters-bar-condition-chips';
+import { TreeOptions } from '../ds-filters-bar-tree-options';
 import {
 	emptyFilterDocument,
 	type DsFilterDocument,
 	type DsFilterFieldCondition,
 	type DsFiltersBarBuilderSlotProps,
+	type DsFilterTreeNode,
 } from '../../ds-filters-bar.types';
 import {
 	type BuilderChoice,
@@ -79,10 +82,11 @@ const SelectionPath = ({ segments, clearLabel, onClear }: SelectionPathProps) =>
  * Builder view: the add button and the same condition chips as the filters view. The add button
  * opens the query builder dialog empty to add a condition; a field chip opens it filled from that
  * condition, and Save replaces it. The dialog builds one condition step by step — the field's type
- * decides the steps: compound: subfield, then operator and value; text, number and date: operator,
- * then value; enum: value. Date presets and enum options are offered on the value step. A condition
- * the dialog cannot hold, such as several enum values or a range, opens at its value step with the
- * value empty. Save and close keep the builder view.
+ * decides the steps: compound: subfield, then operator and value; text, number, date and tree:
+ * operator, then value; enum: value. Date presets and enum options are offered on the value step,
+ * a tree field shows its tree there. A condition the dialog cannot hold, such as several enum
+ * values or a range, opens at its value step with the value empty. Save and close keep the builder
+ * view.
  *
  * Owns the dialog and its draft: empty when opened from the add button, filled from the condition
  * when opened from a field chip. On open and on each change, the conditions Save would leave pass
@@ -104,7 +108,11 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 	const [conditionId, setConditionId] = useState('');
 	const inputId = useId();
 	const scalar = open ? builderScalar(schemaFields, draft) : null;
-	const loadOptions = scalar?.type === 'enum' ? scalar.loadOptions : undefined;
+	const loadTree = scalar?.type === 'tree' ? scalar.loadOptions : undefined;
+	const loadOptions: OptionLoaderFn<DsFilterTreeNode> | undefined =
+		scalar?.type === 'enum'
+			? scalar.loadOptions
+			: loadTree && ((_search, current, signal) => loadTree(current, signal));
 	const normalizeConditions = conditionsNormalizer(document, normalizeDraft);
 	const buildFrom = (from: typeof schemaFields, next: BuilderDraft, id: string) => {
 		const built = toFieldCondition(from, next);
@@ -119,7 +127,8 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 		draft.fieldId ? draftWithoutField(source, draft.fieldId, draft.subfieldId ?? undefined) : source;
 	const loader = useOptionLoader({
 		load: loadOptions,
-		search: draft.query,
+		// A tree loads whole and is searched on the client.
+		search: loadTree ? '' : draft.query,
 		// Built from the schema options: the loaded ones depend on this draft.
 		draft: loadOptions
 			? withoutOwnField(documentWith(buildFrom(schemaFields, draft, conditionId)))
@@ -128,6 +137,7 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 	});
 	const fields = loadOptions ? withLoadedOptions(schemaFields, draft, loader.items) : schemaFields;
 
+	const treeScalar = open ? builderScalar(fields, draft) : null;
 	const builtOf = (next: BuilderDraft, id: string) => buildFrom(fields, next, id);
 	const condition = builtOf(draft, conditionId);
 	const optionsDraft = withoutOwnField(documentWith(condition));
@@ -179,7 +189,7 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 
 		event.preventDefault();
 
-		if (view.inputMode === 'value') {
+		if (view.inputMode === 'value' || view.showsTree) {
 			save();
 
 			return;
@@ -237,6 +247,27 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 							onKeyDown={handleInputKeyDown}
 						/>
 					</div>
+
+					{view.showsTree && treeScalar?.type === 'tree' && (
+						<TreeOptions
+							label={treeScalar.label}
+							nodes={treeScalar.nodes}
+							value={draft.treeValues}
+							search={draft.query}
+							status={loadTree ? loader.status : undefined}
+							locale={locale}
+							className={styles.tree}
+							renderOption={treeScalar.renderOption}
+							onRetry={loader.retry}
+							onValueChange={(treeValues) =>
+								update({
+									...draft,
+									treeValues,
+									treeOptions: filterTreeSnapshot(treeScalar.nodes, treeValues, draft.treeOptions),
+								})
+							}
+						/>
+					)}
 
 					{view.caption && (
 						<div

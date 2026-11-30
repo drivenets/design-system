@@ -1,0 +1,32 @@
+@use '../../../../styles/typography';
+@use '../../../../styles/mixin' as mixins;
+
+.root {
+	display: flex;
+	flex-direction: column;
+	gap: var(--xs);
+	min-height: 0;
+	padding: var(--xs) var(--sm);
+	overflow-y: auto;
+}
+
+.label {
+	@include typography.ellipsis;
+	min-width: 0;
+}
+
+.loadState {
+	display: flex;
+	align-items: center;
+	gap: var(--xs);
+	color: var(--font-secondary);
+}
+
+.noMatches {
+	flex: 1;
+	text-align: center;
+}
+
+.visuallyHidden {
+	@include mixins.visually-hidden;
+}

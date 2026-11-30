@@ -19,6 +19,7 @@ import {
 	type DsFilterRange,
 	type DsFilterResolvedOperator,
 	type DsFilterResolvedScalarField,
+	type DsFilterTreeNode,
 } from '../../ds-filters-bar.types';
 import {
 	canPinOptions,
@@ -28,7 +29,9 @@ import {
 	preferredOptions,
 } from '../../ds-filters-bar.utils';
 import { resolveScalarField } from '../../resolve-fields';
+import { filterTreeNames, filterTreeSnapshot } from '../../tree-field';
 import { type OptionLoader, useOptionLoader } from '../../use-option-loader';
+import { TreeOptions } from '../ds-filters-bar-tree-options';
 import {
 	type DsFiltersBarFiltersDialogDateEntry,
 	type DsFiltersBarFiltersDialogEntry,
@@ -37,6 +40,7 @@ import {
 	type DsFiltersBarFiltersDialogProps,
 	type DsFiltersBarFiltersDialogTab,
 	type DsFiltersBarFiltersDialogTextEntry,
+	type DsFiltersBarFiltersDialogTreeEntry,
 	type DsFiltersBarFiltersDialogValue,
 	defaultDsFiltersBarFiltersDialogLocale,
 } from './ds-filters-bar-filters-dialog.types';
@@ -90,8 +94,22 @@ interface TabLabelProps {
 	locale: Locale;
 }
 
+const setCountOf = (tab: DsFiltersBarFiltersDialogTab, entry: DsFiltersBarFiltersDialogEntry) => {
+	switch (entry.type) {
+		case 'enum':
+			return entry.selected.length;
+		case 'tree': {
+			const nodes = tab.schema.type === 'tree' ? (tab.schema.nodes ?? []) : [];
+
+			return filterTreeNames(nodes, entry.selected, entry.selectedOptions).length;
+		}
+		default:
+			return Number(isFiltersDialogEntrySet(entry));
+	}
+};
+
 const TabLabel = ({ tab, entry, locale }: TabLabelProps) => {
-	const setCount = entry.type === 'enum' ? entry.selected.length : Number(isFiltersDialogEntrySet(entry));
+	const setCount = setCountOf(tab, entry);
 	const hasPins = entry.type === 'enum' && entry.pinned.length > 0;
 
 	return (
@@ -423,6 +441,84 @@ const EnumPanel = ({
 	);
 };
 
+interface TreePanelProps extends PanelProps<DsFiltersBarFiltersDialogTreeEntry> {
+	open: boolean;
+	search: string;
+	draft: DsFilterDocument;
+	onSearchChange: (search: string) => void;
+}
+
+const TreePanel = ({
+	tab,
+	entry,
+	open,
+	search,
+	draft,
+	locale,
+	onSearchChange,
+	onEntryChange,
+}: TreePanelProps) => {
+	const loadOptions = tab.schema.type === 'tree' ? tab.schema.loadOptions : undefined;
+	const loader = useOptionLoader<DsFilterTreeNode>({
+		// The dialog stays mounted while closed, so it must not load then.
+		load: open && loadOptions ? (_search, current, signal) => loadOptions(current, signal) : undefined,
+		search: '',
+		draft: draftWithoutField(draft, tab.field, tab.subfield),
+		scope: tab.id,
+	});
+
+	if (tab.schema.type !== 'tree') {
+		return null;
+	}
+
+	const nodes = loadOptions ? loader.items : tab.schema.nodes;
+
+	return (
+		<>
+			<div className={styles.panelHeader}>
+				<OperatorSelect
+					label={tab.label}
+					operators={tab.schema.operators}
+					value={entry.operator}
+					locale={locale}
+					onValueChange={(operator) => onEntryChange({ ...entry, operator })}
+				/>
+				<LabeledInput label={locale.search(tab.label)}>
+					{(id) => (
+						<DsTextInput
+							id={id}
+							className={styles.control}
+							value={search}
+							placeholder={locale.searchPlaceholder(tab.label)}
+							slots={{ startAdornment: <DsIcon icon="search" size="tiny" aria-hidden /> }}
+							onValueChange={onSearchChange}
+						/>
+					)}
+				</LabeledInput>
+			</div>
+
+			<TreeOptions
+				label={tab.label}
+				nodes={nodes}
+				value={entry.selected}
+				search={search}
+				status={loadOptions ? loader.status : undefined}
+				locale={locale}
+				className={styles.treeOptions}
+				renderOption={tab.schema.renderOption}
+				onRetry={loader.retry}
+				onValueChange={(selected) =>
+					onEntryChange({
+						...entry,
+						selected,
+						selectedOptions: filterTreeSnapshot(nodes, selected, entry.selectedOptions),
+					})
+				}
+			/>
+		</>
+	);
+};
+
 const TextPanel = ({ tab, entry, locale, onEntryChange }: PanelProps<DsFiltersBarFiltersDialogTextEntry>) => {
 	if (tab.schema.type !== 'text') {
 		return null;
@@ -629,6 +725,17 @@ const TabPanel = ({
 					search={search}
 					draft={draft}
 					isOptionDisabled={isOptionDisabled}
+					onSearchChange={onSearchChange}
+					{...props}
+				/>
+			);
+		case 'tree':
+			return (
+				<TreePanel
+					entry={entry}
+					open={open}
+					search={search}
+					draft={draft}
 					onSearchChange={onSearchChange}
 					{...props}
 				/>
