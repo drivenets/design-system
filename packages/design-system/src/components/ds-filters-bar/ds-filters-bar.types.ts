@@ -1,4 +1,4 @@
-import type { CSSProperties, Ref } from 'react';
+import type { CSSProperties, ReactNode, Ref } from 'react';
 import { defaultDsSavedFiltersLocale, type DsSavedFiltersLocale } from '../ds-saved-filters';
 import {
 	defaultDsFiltersBarBuilderLocale,
@@ -89,6 +89,20 @@ export interface DsFilterEnumField extends DsFilterFieldBase {
 	 */
 	operators?: DsFilterOperators<DsFilterEnumOperator>;
 	options: ReadonlyArray<DsFilterOption>;
+	/**
+	 * Draws an option row in the filters dialog and the query builder, for example with a status
+	 * badge. Chips, the summary and saved filters still show `label`. The row keeps `label` as its
+	 * accessible name and hides this content from screen readers, so it must not be interactive.
+	 * @default the option's `label`
+	 */
+	renderOption?: (option: DsFilterOption) => ReactNode;
+	/**
+	 * Disables an option while a filters dialog or query builder is open. `draft` is the document
+	 * Save would produce now, without the conditions on this field (or subfield), so an option is
+	 * judged against the other fields. An option the edited condition already holds stays enabled,
+	 * so it can be unchecked.
+	 */
+	isOptionDisabled?: (option: DsFilterOption, draft: DsFilterDocument) => boolean;
 }
 
 export interface DsFilterTextField extends DsFilterFieldBase {
@@ -700,6 +714,19 @@ export interface DsFiltersBarProps {
 	 * Count shown on a pin's toggle, which is disabled at 0 unless switched on. Omit to show no counts.
 	 */
 	getPinCount?: (pin: DsFilterPin) => number;
+	/**
+	 * Applies rules across fields while the filters dialog or the query builder is open: for example,
+	 * checking an option of one field sets another field. Runs when they open, after each change in
+	 * them and on their Save, so it must be pure and keep a draft it already normalized as it is. The
+	 * query builder shows only the condition it builds, but its Save keeps what this changed in the
+	 * others. It does not run for edits outside them, such as removing a chip, switching a chip's
+	 * operator, applying a saved filter or clearing; to keep the rule there too, apply it to a
+	 * controlled `value` in `onValueChange`.
+	 *
+	 * `draft` is the document Save would produce now. Return `draft` itself to keep it. A condition
+	 * you add may leave out `id`.
+	 */
+	normalizeDraft?: (draft: DsFilterDocument) => DsFilterDocumentInput;
 	locale?: DsFiltersBarLocale;
 	/**
 	 * Props forwarded to one part
