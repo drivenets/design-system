@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">5/109 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">64/109 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/109 without API description</a><span class="filter-pill ok" aria-disabled="true">689 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/689 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">5/109 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">64/109 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/109 without API description</a><span class="filter-pill ok" aria-disabled="true">691 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/691 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.9s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.7s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -10480,9 +10480,9 @@ adapter.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsFiltersBar</h2>
       <div class="badges">
-        <label for="c-34-components-filtersbar-props" class="badge ok as-toggle">25 prop types</label>
+        <label for="c-34-components-filtersbar-props" class="badge ok as-toggle">26 prop types</label>
         <label for="c-34-components-filtersbar-info" class="badge info as-toggle">1 info</label>
-        <label for="c-34-components-filtersbar-stories" class="badge ok as-toggle">9 stories</label>
+        <label for="c-34-components-filtersbar-stories" class="badge ok as-toggle">11 stories</label>
         
         
       </div>
@@ -10516,7 +10516,7 @@ adapter.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">25 prop types</span>
+              <span class="badge ok">26 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-filters-bar/ds-filters-bar.tsx::DsFiltersBar</code></pre>
             <pre><code>Props:</code></pre>
@@ -10572,6 +10572,20 @@ fields?: ReadonlyArray&lt;DsFilterField&gt; = Object.freeze([])
 getPinCount?: (pin: DsFilterPin) =&gt; number
 
 locale?: DsFiltersBarLocale
+
+/**
+ * Applies rules across fields while the filters dialog or the query builder is open: for example,
+ * checking an option of one field sets another field. Runs when they open, after each change in
+ * them and on their Save, so it must be pure and keep a draft it already normalized as it is. The
+ * query builder shows only the condition it builds, but its Save keeps what this changed in the
+ * others. It does not run for edits outside them, such as removing a chip, switching a chip&#39;s
+ * operator, applying a saved filter or clearing; to keep the rule there too, apply it to a
+ * controlled `value` in `onValueChange`.
+ * 
+ * `draft` is the document Save would produce now. Return `draft` itself to keep it. A condition
+ * you add may leave out `id`.
+ */
+normalizeDraft?: (draft: DsFilterDocument) =&gt; DsFilterDocumentInput = (draft: DsFilterDocument): DsFilterDocumentInput =&gt; draft
 
 onActiveTogglesChange?: (activeToggles: ReadonlyArray&lt;DsFilterPin&gt;) =&gt; void
 
@@ -10638,7 +10652,7 @@ views?: ReadonlyArray&lt;DsFiltersBarView&gt; = [&#39;filters&#39;, &#39;builder
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { DsButtonV3, DsFiltersBar, DsStack, DsTable } from '@drivenets/design-system';</code></pre>
+                <pre><code>import { DsButtonV3, DsFiltersBar, DsStack, DsStatusBadgeV2, DsTable } from '@drivenets/design-system';</code></pre>
               </div>
           
           
@@ -10966,6 +10980,125 @@ words go in `locale.operators` by field type, and built-in date preset labels in
     defaultValue={{
         conditions: [{ kind: &#39;field&#39;, field: &#39;status&#39;, operator: &#39;=&#39;, value: [&#39;active&#39;] }],
     }} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Custom Option Rows</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">`renderOption` draws an enum field&#39;s option rows, in the filters dialog and the query builder,
+with a status badge. Chips, the collapsed summary and saved filters still show the
+option&#39;s `label`.</div>
+              <pre><code>const CustomOptionRows = () =&gt; (
+    &lt;DsFiltersBar
+        defaultExpanded
+        fields={[
+            {
+                type: &#39;enum&#39;,
+                id: &#39;result&#39;,
+                label: &#39;Result&#39;,
+                options: [
+                    { value: &#39;passed&#39;, label: &#39;Passed&#39; },
+                    { value: &#39;warning&#39;, label: &#39;Warning&#39; },
+                    { value: &#39;failed&#39;, label: &#39;Failed&#39; },
+                ],
+                renderOption: (option) =&gt; (
+                    &lt;DsStatusBadgeV2
+                        size=&quot;small&quot;
+                        label={option.label}
+                        phase={
+                            option.value === &#39;passed&#39;
+                                ? &#39;result-succeeded&#39;
+                                : option.value === &#39;warning&#39;
+                                    ? &#39;result-warning&#39;
+                                    : &#39;result-failed&#39;
+                        }
+                    /&gt;
+                ),
+            },
+        ]}
+        defaultValue={{
+            conditions: [{ kind: &#39;field&#39;, field: &#39;result&#39;, operator: &#39;IN&#39;, value: [&#39;failed&#39;] }],
+        }}
+    /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Coupled Fields</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Rules across fields act while the filters dialog or query builder is open, before Save.
+`isOptionDisabled` disables Regular and Moved while Type is only Scheduled. `normalizeDraft`
+runs on open and after each change: checking Regular or Moved sets Type to Recurrent.</div>
+              <pre><code>const CoupledFields = () =&gt; (
+    &lt;DsFiltersBar
+        defaultExpanded
+        fields={[
+            {
+                type: &#39;enum&#39;,
+                id: &#39;type&#39;,
+                label: &#39;Type&#39;,
+                options: [
+                    { value: &#39;scheduled&#39;, label: &#39;Scheduled&#39; },
+                    { value: &#39;recurrent&#39;, label: &#39;Recurrent&#39; },
+                ],
+            },
+            {
+                type: &#39;enum&#39;,
+                id: &#39;recurrence&#39;,
+                label: &#39;Recurrence&#39;,
+                options: [
+                    { value: &#39;regular&#39;, label: &#39;Regular&#39; },
+                    { value: &#39;moved&#39;, label: &#39;Moved&#39; },
+                ],
+                isOptionDisabled: (_option, draft) =&gt;
+                    draft.conditions.some(
+                        (condition) =&gt;
+                            condition.kind === &#39;field&#39; &amp;&amp;
+                            condition.field === &#39;type&#39; &amp;&amp;
+                            Array.isArray(condition.value) &amp;&amp;
+                            condition.value.length === 1 &amp;&amp;
+                            condition.value[0] === &#39;scheduled&#39;,
+                    ),
+            },
+        ]}
+        normalizeDraft={(draft) =&gt; {
+            const { conditions } = draft;
+            const isOnlyScheduled = (condition: DsFilterCondition) =&gt;
+                condition.kind === &#39;field&#39; &amp;&amp;
+                condition.field === &#39;type&#39; &amp;&amp;
+                Array.isArray(condition.value) &amp;&amp;
+                condition.value.length === 1 &amp;&amp;
+                condition.value[0] === &#39;scheduled&#39;;
+
+            if (conditions.some(isOnlyScheduled)) {
+                return {
+                    ...draft,
+                    conditions: conditions.filter(
+                        (condition) =&gt; condition.kind !== &#39;field&#39; || condition.field !== &#39;recurrence&#39;,
+                    ),
+                };
+            }
+
+            if (!conditions.some((condition) =&gt; condition.kind === &#39;field&#39; &amp;&amp; condition.field === &#39;recurrence&#39;)) {
+                return draft;
+            }
+
+            const others = conditions.filter(
+                (condition) =&gt; condition.kind !== &#39;field&#39; || condition.field !== &#39;type&#39;,
+            );
+            return {
+                ...draft,
+                conditions: [...others, { kind: &#39;field&#39;, field: &#39;type&#39;, operator: &#39;IN&#39;, value: [&#39;recurrent&#39;] }],
+            };
+        }}
+    /&gt;
+);</code></pre>
               
             </div>
             <div class="note ok">

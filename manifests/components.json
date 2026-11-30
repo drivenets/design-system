@@ -7436,6 +7436,32 @@
             },
             "description": "Count shown on a pin's toggle, which is disabled at 0 unless switched on. Omit to show no counts."
           },
+          "normalizeDraft": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(draft: DsFilterDocument) => DsFilterDocumentInput",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "DsFilterDocument"
+                    },
+                    "name": "draft"
+                  }
+                ],
+                "return": {
+                  "name": "DsFilterDocumentInput"
+                }
+              }
+            },
+            "description": "Applies rules across fields while the filters dialog or the query builder is open: for example,\nchecking an option of one field sets another field. Runs when they open, after each change in\nthem and on their Save, so it must be pure and keep a draft it already normalized as it is. The\nquery builder shows only the condition it builds, but its Save keeps what this changed in the\nothers. It does not run for edits outside them, such as removing a chip, switching a chip's\noperator, applying a saved filter or clearing; to keep the rule there too, apply it to a\ncontrolled `value` in `onValueChange`.\n\n`draft` is the document Save would produce now. Return `draft` itself to keep it. A condition\nyou add may leave out `id`.",
+            "defaultValue": {
+              "value": "(draft: DsFilterDocument): DsFilterDocumentInput => draft",
+              "computed": false
+            }
+          },
           "locale": {
             "required": false,
             "tsType": {
@@ -7640,6 +7666,18 @@
           "description": "`views` limits the view switch to the listed views. With one view, as here, the switch is hidden."
         },
         {
+          "id": "components-filtersbar--custom-option-rows",
+          "name": "Custom Option Rows",
+          "snippet": "const CustomOptionRows = () => (\n    <DsFiltersBar\n        defaultExpanded\n        fields={[\n            {\n                type: 'enum',\n                id: 'result',\n                label: 'Result',\n                options: [\n                    { value: 'passed', label: 'Passed' },\n                    { value: 'warning', label: 'Warning' },\n                    { value: 'failed', label: 'Failed' },\n                ],\n                renderOption: (option) => (\n                    <DsStatusBadgeV2\n                        size=\"small\"\n                        label={option.label}\n                        phase={\n                            option.value === 'passed'\n                                ? 'result-succeeded'\n                                : option.value === 'warning'\n                                    ? 'result-warning'\n                                    : 'result-failed'\n                        }\n                    />\n                ),\n            },\n        ]}\n        defaultValue={{\n            conditions: [{ kind: 'field', field: 'result', operator: 'IN', value: ['failed'] }],\n        }}\n    />\n);",
+          "description": "`renderOption` draws an enum field's option rows, in the filters dialog and the query builder,\nwith a status badge. Chips, the collapsed summary and saved filters still show the\noption's `label`."
+        },
+        {
+          "id": "components-filtersbar--coupled-fields",
+          "name": "Coupled Fields",
+          "snippet": "const CoupledFields = () => (\n    <DsFiltersBar\n        defaultExpanded\n        fields={[\n            {\n                type: 'enum',\n                id: 'type',\n                label: 'Type',\n                options: [\n                    { value: 'scheduled', label: 'Scheduled' },\n                    { value: 'recurrent', label: 'Recurrent' },\n                ],\n            },\n            {\n                type: 'enum',\n                id: 'recurrence',\n                label: 'Recurrence',\n                options: [\n                    { value: 'regular', label: 'Regular' },\n                    { value: 'moved', label: 'Moved' },\n                ],\n                isOptionDisabled: (_option, draft) =>\n                    draft.conditions.some(\n                        (condition) =>\n                            condition.kind === 'field' &&\n                            condition.field === 'type' &&\n                            Array.isArray(condition.value) &&\n                            condition.value.length === 1 &&\n                            condition.value[0] === 'scheduled',\n                    ),\n            },\n        ]}\n        normalizeDraft={(draft) => {\n            const { conditions } = draft;\n            const isOnlyScheduled = (condition: DsFilterCondition) =>\n                condition.kind === 'field' &&\n                condition.field === 'type' &&\n                Array.isArray(condition.value) &&\n                condition.value.length === 1 &&\n                condition.value[0] === 'scheduled';\n\n            if (conditions.some(isOnlyScheduled)) {\n                return {\n                    ...draft,\n                    conditions: conditions.filter(\n                        (condition) => condition.kind !== 'field' || condition.field !== 'recurrence',\n                    ),\n                };\n            }\n\n            if (!conditions.some((condition) => condition.kind === 'field' && condition.field === 'recurrence')) {\n                return draft;\n            }\n\n            const others = conditions.filter(\n                (condition) => condition.kind !== 'field' || condition.field !== 'type',\n            );\n            return {\n                ...draft,\n                conditions: [...others, { kind: 'field', field: 'type', operator: 'IN', value: ['recurrent'] }],\n            };\n        }}\n    />\n);",
+          "description": "Rules across fields act while the filters dialog or query builder is open, before Save.\n`isOptionDisabled` disables Regular and Moved while Type is only Scheduled. `normalizeDraft`\nruns on open and after each change: checking Regular or Moved sets Type to Recurrent."
+        },
+        {
           "id": "components-filtersbar--pinned",
           "name": "Pinned",
           "snippet": "const Pinned = () => (\n    <DsFiltersBar\n        fields={[\n            {\n                type: 'enum',\n                id: 'status',\n                label: 'Status',\n                operators: ['='],\n                options: [\n                    { value: 'active', label: 'Active' },\n                    { value: 'pending', label: 'Pending' },\n                    { value: 'deprecated', label: 'Deprecated' },\n                ],\n            },\n            {\n                type: 'date',\n                id: 'lastSeen',\n                label: 'Last seen',\n                operators: ['='],\n                presets: ['today', 'last7Days'],\n            },\n        ]}\n        defaultPins={[\n            { field: 'status', value: 'active' },\n            { field: 'status', value: 'deprecated' },\n            { field: 'lastSeen', value: 'today' },\n        ]}\n        defaultActiveToggles={[{ field: 'status', value: 'active' }]}\n        getPinCount={(pin) => (pin.value === 'deprecated' ? 0 : 8)}\n    />\n);",
@@ -7658,7 +7696,7 @@
           "description": "`slotProps` forwards props to one part. Here `search.ref` lets a button focus the search, and\n`builder.suggestedFields` lists Role first in the query builder."
         }
       ],
-      "import": "import { DsButtonV3, DsFiltersBar, DsStack, DsTable } from '@drivenets/design-system';"
+      "import": "import { DsButtonV3, DsFiltersBar, DsStack, DsStatusBadgeV2, DsTable } from '@drivenets/design-system';"
     },
     "components-formcontrol-codeinput": {
       "id": "components-formcontrol-codeinput",
@@ -36574,6 +36612,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 5907
+    "durationMs": 4700
   }
 }
