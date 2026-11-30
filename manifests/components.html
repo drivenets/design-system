@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">5/109 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">64/109 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/109 without API description</a><span class="filter-pill ok" aria-disabled="true">689 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/689 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">7 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">5/109 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">64/109 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/109 without API description</a><span class="filter-pill ok" aria-disabled="true">689 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/689 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>6.1s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.8s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -45497,10 +45497,114 @@ Every row tagged `Changed` in the tables above. Visual retesting is required whe
   aria-label="Docs">
   <div class="head">
     <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Guidelines/Testing</h2>
+      <div class="badges">
+        
+        <label for="doc-6-guidelines-testing-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./src/stories/testing.mdx">guidelines-testing--docs · ./src/stories/testing.mdx</div>
+    <div># Testing with JSDOM Components render and respond to user events in JSDOM-based test runn...</div>
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-6-guidelines-testing-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta } from &#39;@storybook/addon-docs/blocks&#39;;
+
+&lt;Meta title=&quot;Guidelines/Testing&quot; /&gt;
+
+# Testing with JSDOM
+
+Components render and respond to user events in JSDOM-based test runners (Vitest or Jest with `jsdom`). JSDOM lacks a
+few browser APIs the components use, so add these stubs to your test setup file:
+
+```typescript
+// vitest.setup.ts or jest.setup.ts
+window.matchMedia = (query: string) =&gt; ({
+	matches: false,
+	media: query,
+	onchange: null,
+	addEventListener: () =&gt; {},
+	removeEventListener: () =&gt; {},
+	addListener: () =&gt; {},
+	removeListener: () =&gt; {},
+	dispatchEvent: () =&gt; false,
+});
+
+globalThis.ResizeObserver = class {
+	observe() {}
+	unobserve() {}
+	disconnect() {}
+};
+
+Element.prototype.scrollTo = () =&gt; {};
+Element.prototype.scrollIntoView = () =&gt; {};
+```
+
+Without them:
+
+- Components with responsive props (`DsButton`, `DsStack`, `DsGrid`, `DsDrawer`, `DsPanel` and anything built on
+  them, such as `DsDatePicker` and `DsTable`) throw `window.matchMedia is not a function` on render.
+- Opening `DsSelect`, `DsAutocomplete` or another positioned overlay throws `ResizeObserver is not defined`, and so do
+  components that measure their content, such as `DsTable`.
+- `DsSelect` never commits the chosen option, and `DsTimePicker` throws when it opens (`scrollTo`).
+- `DsCommentThread` throws on render (`scrollIntoView`).
+
+## Older JSDOM versions
+
+Jest 29 and 30 ship jsdom 20 and 26.
+
+- Before jsdom 30 there is no `CSS.escape`. Keyboard navigation in `DsAutocomplete` and `DsRadioGroup`, and
+  `DsTable` column sizing, call it and throw `CSS is not defined`. `@testing-library/jest-dom` installs a polyfill;
+  without it, install `css.escape` and import it in your setup file.
+- Before jsdom 27, highlighted option text is split, so `DsAutocomplete` options are named &quot;Ban ana&quot; instead of
+  &quot;Banana&quot;. Match on text content instead
+  (`getByRole(&#39;option&#39;, { name: (_name, element) =&gt; element.textContent.includes(&#39;Banana&#39;) })`), or use jsdom 27 or
+  later.
+
+## CSS imports in Jest
+
+If a test imports `@drivenets/design-system/index.min.css`, map CSS files to a stub in Jest
+(`moduleNameMapper: { &#39;\\.css$&#39;: &#39;&lt;rootDir&gt;/style-stub.js&#39; }`). Vitest handles CSS imports on its own.
+
+## Known limitations
+
+- JSDOM does no layout. Elements have no size, so a `DsTable` with `virtualized` set renders no data rows. Leave
+  `virtualized` off in tests that check rows.
+- Truncation (tooltips on truncated text), overlay positioning and scroll behavior can&#39;t be asserted. Cover them in a
+  real browser (for example Vitest browser mode or Playwright).
+- The `matchMedia` stub never matches, so responsive props resolve to the `md` breakpoint. Return `matches: true` to
+  test `lg`.
+- The `DsSlider` thumb appears one tick after render, so find it with `findByRole(&#39;slider&#39;)`.
+- `DsCodeInput` logs JSDOM&#39;s &quot;Not implemented: HTMLCanvasElement&#39;s getContext()&quot; message. It is harmless.
+
+## Writing tests
+
+Query components by role and accessible name (`getByRole(&#39;combobox&#39;)`, `getByRole(&#39;dialog&#39;, { name: &#39;Title&#39; })`) and
+drive them with `@testing-library/user-event`. The design system runs its own scenarios with exactly this setup, on
+jsdom 26 and the latest jsdom, in [`tests/jsdom`](https://github.com/drivenets/design-system/tree/main/packages/design-system/tests/jsdom).
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
       <h2><span class="status-dot dot-ok"></span> Guidelines/Z-index</h2>
       <div class="badges">
         
-        <label for="doc-6-guidelines-z-index-docs-content" class="badge ok as-toggle">view content</label>
+        <label for="doc-7-guidelines-z-index-docs-content" class="badge ok as-toggle">view content</label>
       </div>
     </div>
     <div class="meta" title="./src/stories/z-index.mdx">guidelines-z-index--docs · ./src/stories/z-index.mdx</div>
@@ -45509,7 +45613,7 @@ Every row tagged `Changed` in the tables above. Visual retesting is required whe
 
   <!-- Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="doc-6-guidelines-z-index-docs-content" class="tg tg-content" type="checkbox" hidden />
+  <input id="doc-7-guidelines-z-index-docs-content" class="tg tg-content" type="checkbox" hidden />
 
   <div class="panels">
     
