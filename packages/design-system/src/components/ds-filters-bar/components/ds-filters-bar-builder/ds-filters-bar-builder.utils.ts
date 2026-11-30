@@ -267,7 +267,7 @@ const valueLabel = (scalar: DsFilterResolvedScalarField | null, draft: BuilderDr
 	}
 
 	if (scalar.type === 'enum') {
-		return selectedOptionOf(scalar, draft)?.label ?? null;
+		return selectedOptionOf(scalar, draft)?.label ?? (scalar.loadOptions ? draft.optionValue : null);
 	}
 
 	const text = draft.valueText.trim();
@@ -518,7 +518,11 @@ export const toFieldCondition = (
 	if (scalar.type === 'enum') {
 		const option = selectedOptionOf(scalar, draft);
 
-		return option ? { ...base, value: [option.value], options: [option] } : null;
+		if (option) {
+			return { ...base, value: [option.value], options: [option] };
+		}
+
+		return scalar.loadOptions && draft.optionValue ? { ...base, value: [draft.optionValue] } : null;
 	}
 
 	const text = draft.valueText.trim();
@@ -565,12 +569,11 @@ const valueDraft = (
 	}
 
 	const [optionValue = null] = value;
-	const listed = optionValue
-		? preferredOptions(scalar, condition.options ?? []).find((option) => option.value === optionValue)
-		: undefined;
-	const unlisted = optionValue && scalar.loadOptions ? { value: optionValue, label: optionValue } : null;
+	const listed = preferredOptions(scalar, condition.options ?? []).find(
+		(option) => option.value === optionValue,
+	);
 
-	return { valueText: '', optionValue, selectedOption: listed ?? unlisted };
+	return { valueText: '', optionValue, selectedOption: listed ?? null };
 };
 
 /**

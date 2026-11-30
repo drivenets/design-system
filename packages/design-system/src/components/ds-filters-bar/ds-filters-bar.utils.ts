@@ -595,8 +595,8 @@ const isSameSaved = (a: SavedCondition | null, b: SavedCondition | null) =>
 	a === null || b === null ? a === b : a.operator === b.operator && isSameValue(a.value, b.value);
 
 /**
- * The checked options of an enum entry, in value order, labeled as `preferredOptions` says, else
- * named by their value
+ * The checked options of an enum entry, in value order, labeled as `preferredOptions` says. Values
+ * no known option names are left out.
  */
 const selectedOptionsOf = (
 	entry: DsFiltersBarFiltersDialogEnumEntry,
@@ -605,9 +605,7 @@ const selectedOptionsOf = (
 	const schema = schemaOf(tab);
 	const known = schema.type === 'enum' ? preferredOptions(schema, entry.selectedOptions ?? []) : [];
 
-	return entry.selected.map(
-		(value) => known.find((option) => option.value === value) ?? { value, label: value },
-	);
+	return entry.selected.flatMap((value) => known.find((option) => option.value === value) ?? []);
 };
 
 const toCondition = (

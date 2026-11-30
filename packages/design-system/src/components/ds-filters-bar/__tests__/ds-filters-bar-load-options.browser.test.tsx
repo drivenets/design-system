@@ -5,6 +5,7 @@ import type {
 	DsFilterCondition,
 	DsFilterDocument,
 	DsFilterField,
+	DsFilterFieldCondition,
 	DsFilterOption,
 	DsFiltersBarProps,
 } from '../ds-filters-bar.types';
@@ -321,6 +322,76 @@ describe('DsFiltersBar loadOptions', () => {
 			await expect.element(optionCheckbox('u-9')).toBeChecked();
 		});
 
+		it('snapshots a checked value without one from the loaded options on Save', async () => {
+			const server = createServer();
+			const onValueChange = vi.fn();
+			await page.render(
+				<Bar
+					fields={fieldsWith(server.loadOptions)}
+					defaultValue={conditions({
+						kind: 'field',
+						id: 'editors-1',
+						field: 'editors',
+						operator: '=',
+						value: ['u-1'],
+					})}
+					onValueChange={onValueChange}
+				/>,
+			);
+
+			await chip('Editors').getByText('Editors', { exact: true }).click();
+			(await server.request(0)).resolve([ALICE, BRUNO]);
+			await optionCheckbox('Bruno Hale').click();
+			await button('Save filters').click();
+
+			expect(onValueChange).toHaveBeenCalledExactlyOnceWith(
+				conditions({
+					kind: 'field',
+					id: 'editors-1',
+					field: 'editors',
+					operator: '=',
+					value: ['u-1', 'u-2'],
+					options: [ALICE, BRUNO],
+				}),
+			);
+			await expect.element(chip('Editors').getByText('Alice Moss, Bruno Hale')).toBeVisible();
+		});
+
+		it('leaves a checked value that no result listed out of the snapshot', async () => {
+			const server = createServer();
+			const onValueChange = vi.fn();
+			await page.render(
+				<Bar
+					fields={fieldsWith(server.loadOptions)}
+					defaultValue={conditions({
+						kind: 'field',
+						id: 'editors-1',
+						field: 'editors',
+						operator: '=',
+						value: ['u-9'],
+					})}
+					onValueChange={onValueChange}
+				/>,
+			);
+
+			await chip('Editors').getByText('Editors', { exact: true }).click();
+			(await server.request(0)).resolve([BRUNO]);
+			await optionCheckbox('Bruno Hale').click();
+			await button('Save filters').click();
+
+			expect(onValueChange).toHaveBeenCalledExactlyOnceWith(
+				conditions({
+					kind: 'field',
+					id: 'editors-1',
+					field: 'editors',
+					operator: '=',
+					value: ['u-9', 'u-2'],
+					options: [BRUNO],
+				}),
+			);
+			await expect.element(chip('Editors').getByText('u-9, Bruno Hale')).toBeVisible();
+		});
+
 		it('leaves the field’s own conditions out of the draft', async () => {
 			const server = createServer();
 			await page.render(
@@ -389,6 +460,53 @@ describe('DsFiltersBar loadOptions', () => {
 					options: [BRUNO],
 				}),
 			);
+		});
+
+		it('snapshots an edited value without one from the loaded options, or leaves the snapshot out', async () => {
+			const server = createServer();
+			const onValueChange = vi.fn();
+			const editorsCondition = (value: string): DsFilterFieldCondition => ({
+				kind: 'field',
+				id: 'editors-1',
+				field: 'editors',
+				operator: '=',
+				value: [value],
+			});
+			const { rerender } = await page.render(
+				<Bar
+					key="listed"
+					fields={fieldsWith(server.loadOptions)}
+					defaultView="builder"
+					defaultValue={conditions(editorsCondition('u-1'))}
+					onValueChange={onValueChange}
+				/>,
+			);
+
+			await chip('Editors').getByText('Editors', { exact: true }).click();
+			(await server.request(0)).resolve([ALICE, BRUNO]);
+			await expect.element(button('Alice Moss')).toHaveAttribute('aria-pressed', 'true');
+			await button('Save query').click();
+
+			expect(onValueChange).toHaveBeenLastCalledWith(
+				conditions({ ...editorsCondition('u-1'), options: [ALICE] }),
+			);
+
+			await rerender(
+				<Bar
+					key="unlisted"
+					fields={fieldsWith(server.loadOptions)}
+					defaultView="builder"
+					defaultValue={conditions(editorsCondition('u-9'))}
+					onValueChange={onValueChange}
+				/>,
+			);
+
+			await chip('Editors').getByText('Editors', { exact: true }).click();
+			(await server.request(1)).resolve([BRUNO]);
+			await expect.element(button('Bruno Hale')).toBeVisible();
+			await button('Save query').click();
+
+			expect(onValueChange).toHaveBeenLastCalledWith(conditions(editorsCondition('u-9')));
 		});
 
 		it('does not pick the only choice with Enter while a new search loads', async () => {

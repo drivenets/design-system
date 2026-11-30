@@ -254,7 +254,8 @@ export interface DsFilterFieldCondition {
 	/**
 	 * The selected options of an enum value, with their labels and `data`, so chips and the host
 	 * need no option list. The filters dialog and the query builder fill it on every enum condition
-	 * they save. Chips take labels from it first only on a field with `loadOptions`.
+	 * they save, leaving out values whose option they never had. Chips take labels from it first only
+	 * on a field with `loadOptions`, and show any other value as it is.
 	 */
 	options?: ReadonlyArray<DsFilterOption>;
 }

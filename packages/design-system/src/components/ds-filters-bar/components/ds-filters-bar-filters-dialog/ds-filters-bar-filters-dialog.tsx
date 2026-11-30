@@ -16,7 +16,6 @@ import {
 	emptyFilterDocument,
 	type DsFilterDocument,
 	type DsFilterOption,
-	type DsFilterOptionsLoader,
 	type DsFilterRange,
 	type DsFilterResolvedOperator,
 	type DsFilterResolvedScalarField,
@@ -29,7 +28,7 @@ import {
 	preferredOptions,
 } from '../../ds-filters-bar.utils';
 import { resolveScalarField } from '../../resolve-fields';
-import { useOptionLoader } from '../../use-option-loader';
+import { type OptionLoader, useOptionLoader } from '../../use-option-loader';
 import {
 	type DsFiltersBarFiltersDialogDateEntry,
 	type DsFiltersBarFiltersDialogEntry,
@@ -264,10 +263,7 @@ const OptionList = ({ tab, entry, options, busy = false, children, onEntryChange
 };
 
 interface LoadedOptionListProps extends Omit<OptionListProps, 'options' | 'busy' | 'children'> {
-	loadOptions: DsFilterOptionsLoader;
-	open: boolean;
-	search: string;
-	draft: DsFilterDocument;
+	loader: OptionLoader<DsFilterOption>;
 	locale: Locale;
 }
 
@@ -275,21 +271,11 @@ interface LoadedOptionListProps extends Omit<OptionListProps, 'options' | 'busy'
  * Checked options the latest result leaves out stay listed first, so they can still be unchecked
  */
 const LoadedOptionList = ({
-	loadOptions,
-	open,
-	search,
-	draft,
+	loader: { status, items, retry },
 	locale,
 	...listProps
 }: LoadedOptionListProps) => {
 	const { tab, entry } = listProps;
-	const { status, items, retry } = useOptionLoader({
-		// The dialog stays mounted while closed, so it must not load then.
-		load: open ? loadOptions : undefined,
-		search,
-		draft: draftForField(draft, tab.field, tab.subfield),
-		scope: tab.id,
-	});
 	const known = tab.schema.type === 'enum' ? preferredOptions(tab.schema, entry.selectedOptions ?? []) : [];
 	const missing = entry.selected
 		.filter((value) => !items.some((item) => item.value === value))
@@ -316,6 +302,26 @@ const LoadedOptionList = ({
 	);
 };
 
+/**
+ * The checked options of `entry`, from its snapshot or else from `seen`, leaving out values that
+ * neither holds
+ */
+const withSeenOptions = (
+	entry: DsFiltersBarFiltersDialogEntry,
+	seen: ReadonlyArray<DsFilterOption>,
+): DsFiltersBarFiltersDialogEntry => {
+	if (entry.type !== 'enum') {
+		return entry;
+	}
+
+	const known = [...(entry.selectedOptions ?? []), ...seen];
+
+	return {
+		...entry,
+		selectedOptions: entry.selected.flatMap((value) => known.find((option) => option.value === value) ?? []),
+	};
+};
+
 const EnumPanel = ({
 	tab,
 	entry,
@@ -326,12 +332,24 @@ const EnumPanel = ({
 	onSearchChange,
 	onEntryChange,
 }: EnumPanelProps) => {
+	const loadOptions = tab.schema.type === 'enum' ? tab.schema.loadOptions : undefined;
+	const loader = useOptionLoader({
+		// The dialog stays mounted while closed, so it must not load then.
+		load: open ? loadOptions : undefined,
+		search,
+		draft: draftForField(draft, tab.field, tab.subfield),
+		scope: tab.id,
+	});
+
 	if (tab.schema.type !== 'enum') {
 		return null;
 	}
 
-	const { loadOptions, options } = tab.schema;
+	const { options } = tab.schema;
 	const query = search.trim().toLowerCase();
+	const changeEntry = loadOptions
+		? (next: DsFiltersBarFiltersDialogEntry) => onEntryChange(withSeenOptions(next, loader.items))
+		: onEntryChange;
 
 	return (
 		<>
@@ -341,7 +359,7 @@ const EnumPanel = ({
 					operators={tab.schema.operators}
 					value={entry.operator}
 					locale={locale}
-					onValueChange={(operator) => onEntryChange({ ...entry, operator })}
+					onValueChange={(operator) => changeEntry({ ...entry, operator })}
 				/>
 				<LabeledInput label={locale.search(tab.label)}>
 					{(id) => (
@@ -361,12 +379,9 @@ const EnumPanel = ({
 				<LoadedOptionList
 					tab={tab}
 					entry={entry}
-					loadOptions={loadOptions}
-					open={open}
-					search={search}
-					draft={draft}
+					loader={loader}
 					locale={locale}
-					onEntryChange={onEntryChange}
+					onEntryChange={changeEntry}
 				/>
 			) : (
 				<OptionList
