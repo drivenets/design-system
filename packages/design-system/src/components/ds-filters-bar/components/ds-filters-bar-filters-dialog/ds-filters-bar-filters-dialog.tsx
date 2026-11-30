@@ -22,7 +22,7 @@ import {
 } from '../../ds-filters-bar.types';
 import {
 	canPinOptions,
-	draftForField,
+	draftWithoutField,
 	emptyFiltersDialogEntry,
 	isFiltersDialogEntrySet,
 	preferredOptions,
@@ -203,6 +203,7 @@ interface EnumPanelProps extends PanelProps<DsFiltersBarFiltersDialogEnumEntry> 
 	open: boolean;
 	search: string;
 	draft: DsFilterDocument;
+	isOptionDisabled: (option: DsFilterOption) => boolean;
 	onSearchChange: (search: string) => void;
 }
 
@@ -221,42 +222,66 @@ interface OptionListProps {
 	options: ReadonlyArray<DsFilterOption>;
 	busy?: boolean;
 	children?: ReactNode;
+	isOptionDisabled: (option: DsFilterOption) => boolean;
 	onEntryChange: (entry: DsFiltersBarFiltersDialogEntry) => void;
 }
 
-const OptionList = ({ tab, entry, options, busy = false, children, onEntryChange }: OptionListProps) => {
+const OptionList = ({
+	tab,
+	entry,
+	options,
+	busy = false,
+	children,
+	isOptionDisabled,
+	onEntryChange,
+}: OptionListProps) => {
 	const canPin = canPinOptions(tab);
+	const renderOption = tab.schema.type === 'enum' ? tab.schema.renderOption : undefined;
 
 	return (
 		<div className={styles.options} role="group" aria-label={tab.label} aria-busy={busy}>
-			{options.map((option) => (
-				<DsCheckbox
-					key={option.value}
-					size="large"
-					className={styles.option}
-					label={option.label}
-					checked={entry.selected.includes(option.value)}
-					actions={
-						canPin && (
-							<DsPinToggle
-								className={styles.optionPin}
-								itemLabel={option.label}
-								pinned={entry.pinned.includes(option.value)}
-								onPinnedChange={(next) =>
-									onEntryChange({ ...entry, pinned: toggle(entry.pinned, option.value, next) })
-								}
-							/>
-						)
-					}
-					onCheckedChange={(checked) =>
-						onEntryChange({
-							...entry,
-							selected: toggle(entry.selected, option.value, checked === true),
-							selectedOptions: toggleOption(entry.selectedOptions ?? [], option, checked === true),
-						})
-					}
-				/>
-			))}
+			{options.map((option) => {
+				const checked = entry.selected.includes(option.value);
+
+				return (
+					<DsCheckbox
+						key={option.value}
+						size="large"
+						className={styles.option}
+						label={
+							renderOption ? (
+								<>
+									<span aria-hidden>{renderOption(option)}</span>
+									<span className={styles.visuallyHidden}>{option.label}</span>
+								</>
+							) : (
+								option.label
+							)
+						}
+						checked={checked}
+						disabled={!checked && isOptionDisabled(option)}
+						actions={
+							canPin && (
+								<DsPinToggle
+									className={styles.optionPin}
+									itemLabel={option.label}
+									pinned={entry.pinned.includes(option.value)}
+									onPinnedChange={(next) =>
+										onEntryChange({ ...entry, pinned: toggle(entry.pinned, option.value, next) })
+									}
+								/>
+							)
+						}
+						onCheckedChange={(next) =>
+							onEntryChange({
+								...entry,
+								selected: toggle(entry.selected, option.value, next === true),
+								selectedOptions: toggleOption(entry.selectedOptions ?? [], option, next === true),
+							})
+						}
+					/>
+				);
+			})}
 			{children}
 		</div>
 	);
@@ -329,6 +354,7 @@ const EnumPanel = ({
 	search,
 	draft,
 	locale,
+	isOptionDisabled,
 	onSearchChange,
 	onEntryChange,
 }: EnumPanelProps) => {
@@ -337,7 +363,7 @@ const EnumPanel = ({
 		// The dialog stays mounted while closed, so it must not load then.
 		load: open ? loadOptions : undefined,
 		search,
-		draft: draftForField(draft, tab.field, tab.subfield),
+		draft: draftWithoutField(draft, tab.field, tab.subfield),
 		scope: tab.id,
 	});
 
@@ -381,6 +407,7 @@ const EnumPanel = ({
 					entry={entry}
 					loader={loader}
 					locale={locale}
+					isOptionDisabled={isOptionDisabled}
 					onEntryChange={changeEntry}
 				/>
 			) : (
@@ -388,6 +415,7 @@ const EnumPanel = ({
 					tab={tab}
 					entry={entry}
 					options={options.filter((option) => option.label.toLowerCase().includes(query))}
+					isOptionDisabled={isOptionDisabled}
 					onEntryChange={onEntryChange}
 				/>
 			)}
@@ -574,11 +602,21 @@ interface TabPanelProps {
 	search: string;
 	draft: DsFilterDocument;
 	locale: Locale;
+	isOptionDisabled: (option: DsFilterOption) => boolean;
 	onSearchChange: (search: string) => void;
 	onEntryChange: (entry: DsFiltersBarFiltersDialogEntry) => void;
 }
 
-const TabPanel = ({ tab, entry, open, search, draft, onSearchChange, ...rest }: TabPanelProps) => {
+const TabPanel = ({
+	tab,
+	entry,
+	open,
+	search,
+	draft,
+	isOptionDisabled,
+	onSearchChange,
+	...rest
+}: TabPanelProps) => {
 	// The bar passes resolved fields; a tab built elsewhere gets the default operators and presets.
 	const props = { ...rest, tab: { ...tab, schema: resolveScalarField(tab.schema) } };
 
@@ -590,6 +628,7 @@ const TabPanel = ({ tab, entry, open, search, draft, onSearchChange, ...rest }: 
 					open={open}
 					search={search}
 					draft={draft}
+					isOptionDisabled={isOptionDisabled}
 					onSearchChange={onSearchChange}
 					{...props}
 				/>
@@ -613,6 +652,7 @@ export const FiltersDialog = ({
 	value,
 	draft = emptyFilterDocument,
 	initialTab,
+	isOptionDisabled,
 	locale: localeProp,
 	className,
 	style,
@@ -697,6 +737,7 @@ export const FiltersDialog = ({
 								search={search}
 								draft={draft}
 								locale={locale}
+								isOptionDisabled={(option) => isOptionDisabled?.(activeTab, option) ?? false}
 								onSearchChange={setSearch}
 								onEntryChange={handleEntryChange}
 							/>

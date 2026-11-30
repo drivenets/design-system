@@ -6,19 +6,27 @@ import { DsTag } from '../../../ds-tag';
 import { DsTextInput } from '../../../ds-text-input';
 import { DsTypography } from '../../../ds-typography';
 import { useDsFiltersBarContext } from '../../ds-filters-bar.context';
-import { createConditionId, draftForField } from '../../ds-filters-bar.utils';
+import { conditionsNormalizer, createConditionId, draftWithoutField } from '../../ds-filters-bar.utils';
 import { useOptionLoader } from '../../use-option-loader';
 import { ConditionChips } from '../ds-filters-bar-condition-chips';
-import { emptyFilterDocument, type DsFiltersBarBuilderSlotProps } from '../../ds-filters-bar.types';
+import {
+	emptyFilterDocument,
+	type DsFilterDocument,
+	type DsFilterFieldCondition,
+	type DsFiltersBarBuilderSlotProps,
+} from '../../ds-filters-bar.types';
 import {
 	type BuilderChoice,
 	type BuilderDraft,
 	type BuilderPathSegment,
+	builderDraftConditions,
 	builderDraftFromCondition,
 	builderScalar,
 	chooseBuilderOption,
 	describeBuilderStep,
 	emptyBuilderDraft,
+	heldOptionValues,
+	normalizeBuilderDraft,
 	setBuilderInput,
 	toFieldCondition,
 	withLoadedOptions,
@@ -77,62 +85,91 @@ const SelectionPath = ({ segments, clearLabel, onClear }: SelectionPathProps) =>
  * value empty. Save and close keep the builder view.
  *
  * Owns the dialog and its draft: empty when opened from the add button, filled from the condition
- * when opened from a field chip. Save adds or replaces that one condition and closes; any other close
- * drops the draft.
+ * when opened from a field chip. On open and on each change, the conditions Save would leave pass
+ * through the host's `normalizeDraft`. Save adds or replaces that one condition, keeps what `normalizeDraft`
+ * changed, and closes; any other close drops the draft.
  */
 export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBarBuilderSlotProps) => {
 	const {
 		fields: schemaFields,
+		document,
 		conditions,
 		locale: barLocale,
-		addCondition,
-		updateCondition,
+		normalizeDraft,
+		setConditions,
 	} = useDsFiltersBarContext();
 	const locale = barLocale.builder;
 	const [open, setOpen] = useState(false);
 	const [draft, setDraft] = useState(emptyBuilderDraft);
-	// The condition being edited, or `null` while adding one
-	const [editingId, setEditingId] = useState<string | null>(null);
+	const [conditionId, setConditionId] = useState('');
 	const inputId = useId();
 	const scalar = open ? builderScalar(schemaFields, draft) : null;
 	const loadOptions = scalar?.type === 'enum' ? scalar.loadOptions : undefined;
+	const normalizeConditions = conditionsNormalizer(document, normalizeDraft);
+	const buildFrom = (from: typeof schemaFields, next: BuilderDraft, id: string) => {
+		const built = toFieldCondition(from, next);
+
+		return built && { ...built, id };
+	};
+	const documentWith = (built: DsFilterFieldCondition | null) => ({
+		...document,
+		conditions: open ? builderDraftConditions(conditions, built, normalizeConditions) : conditions,
+	});
+	const withoutOwnField = (source: DsFilterDocument) =>
+		draft.fieldId ? draftWithoutField(source, draft.fieldId, draft.subfieldId ?? undefined) : source;
 	const loader = useOptionLoader({
 		load: loadOptions,
 		search: draft.query,
-		draft: draftForField(
-			{ ...emptyFilterDocument, conditions: conditions.filter((item) => item.id !== editingId) },
-			draft.fieldId ?? '',
-			draft.subfieldId ?? undefined,
-		),
+		// Built from the schema options: the loaded ones depend on this draft.
+		draft: loadOptions
+			? withoutOwnField(documentWith(buildFrom(schemaFields, draft, conditionId)))
+			: emptyFilterDocument,
 		scope: [draft.fieldId, draft.subfieldId].join('.'),
 	});
 	const fields = loadOptions ? withLoadedOptions(schemaFields, draft, loader.items) : schemaFields;
 
-	const view = describeBuilderStep(fields, draft, suggestedFields, locale);
-	const condition = toFieldCondition(fields, draft);
+	const builtOf = (next: BuilderDraft, id: string) => buildFrom(fields, next, id);
+	const condition = builtOf(draft, conditionId);
+	const optionsDraft = withoutOwnField(documentWith(condition));
+	const view = describeBuilderStep(
+		fields,
+		draft,
+		suggestedFields,
+		locale,
+		optionsDraft,
+		heldOptionValues(conditions, conditionId, draft),
+	);
 
-	const openWith = (next: BuilderDraft, id: string | null) => {
-		setDraft(next);
-		setEditingId(id);
+	const normalizeWith = (next: BuilderDraft, id: string) => {
+		const built = builtOf(next, id);
+		const normalized = builderDraftConditions(conditions, built, normalizeConditions);
+
+		return normalizeBuilderDraft(fields, next, built, normalized);
+	};
+
+	const openWith = (next: BuilderDraft, id: string) => {
+		setDraft(normalizeWith(next, id));
+		setConditionId(id);
 		setOpen(true);
 	};
+
+	const update = (next: BuilderDraft) => setDraft(normalizeWith(next, conditionId));
 
 	const save = () => {
 		if (!condition) {
 			return;
 		}
 
-		if (editingId) {
-			updateCondition({ ...condition, id: editingId });
-		} else {
-			addCondition({ ...condition, id: createConditionId() });
-		}
-
+		setConditions(builderDraftConditions(conditions, condition, normalizeConditions));
 		setOpen(false);
 	};
 
 	const choose = (choice: BuilderChoice) => {
-		setDraft(chooseBuilderOption(fields, draft, choice));
+		if (choice.disabled) {
+			return;
+		}
+
+		update(chooseBuilderOption(fields, draft, choice));
 	};
 
 	const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -152,7 +189,7 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 		// While a new search loads, the only choice may be from the previous one.
 		const isSettled = !loadOptions || loader.status === 'ready';
 
-		if (view.choices.length === 1 && onlyChoice && isSettled) {
+		if (view.choices.length === 1 && onlyChoice && !onlyChoice.disabled && isSettled) {
 			choose(onlyChoice);
 		}
 	};
@@ -164,7 +201,7 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 			className={className}
 			style={style}
 			canEdit={(chip) => fields.some((field) => field.id === chip.field)}
-			onAdd={() => openWith(emptyBuilderDraft(), null)}
+			onAdd={() => openWith(emptyBuilderDraft(), createConditionId())}
 			onEdit={(chip) => openWith(builderDraftFromCondition(fields, chip), chip.id)}
 		>
 			<DsModal open={open} dividers closeOnInteractOutside className={styles.dialog} onOpenChange={setOpen}>
@@ -183,7 +220,7 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 					<SelectionPath
 						segments={view.path}
 						clearLabel={locale.clear}
-						onClear={() => setDraft(emptyBuilderDraft())}
+						onClear={() => update(emptyBuilderDraft())}
 					/>
 
 					<div className={styles.search}>
@@ -196,7 +233,7 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 							value={view.inputValue}
 							placeholder={view.placeholder}
 							slots={{ startAdornment: <DsIcon icon="search" size="tiny" aria-hidden /> }}
-							onValueChange={(value) => setDraft(setBuilderInput(fields, draft, value))}
+							onValueChange={(value) => update(setBuilderInput(fields, draft, value))}
 							onKeyDown={handleInputKeyDown}
 						/>
 					</div>
@@ -215,8 +252,18 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 								{view.choices.map((choice) => (
 									<DsTag
 										key={`${choice.kind}-${choice.id}`}
-										label={choice.label}
+										label={
+											choice.content === undefined ? (
+												choice.label
+											) : (
+												<>
+													<span aria-hidden>{choice.content}</span>
+													<span className={styles.visuallyHidden}>{choice.label}</span>
+												</>
+											)
+										}
 										selected={choice.id === view.selectedChoiceId}
+										disabled={choice.disabled}
 										onClick={() => choose(choice)}
 									/>
 								))}
