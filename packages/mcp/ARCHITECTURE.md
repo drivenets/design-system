@@ -161,7 +161,7 @@ Release (release.yml, build job)
 
 Push to main (deploy-storybook.yml)
   → storybook-static/ (including manifests/) published to GitHub Pages
-  → used when the project's design system has no manifests (0.28.x and older) or isn't found
+  → used when the project's design system has no manifests (older releases) or isn't found
 ```
 
 At startup the server logs the chosen source to stderr and, unless a flag chose it, appends a "Docs Source" note to its instructions: either the installed version the docs match, or a warning that the Pages docs come from unreleased `main`.

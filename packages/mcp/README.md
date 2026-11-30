@@ -48,7 +48,7 @@ args = ["-y", "@drivenets/design-system-mcp"]
 
 The server serves the docs of the `@drivenets/design-system` version your project has installed. At startup it looks for `node_modules/@drivenets/design-system/manifests/` in the project directory and each parent directory, so hoisted and pnpm installs both work.
 
-If the installed version has no manifests (0.28.x and older) or the package isn't found, it falls back to `https://drivenets.github.io/design-system/manifests/*.json`, the Storybook on GitHub Pages built from unreleased `main`. That may document components or props your version doesn't have.
+If the installed version doesn't include `manifests/` (older releases) or the package isn't found, it falls back to `https://drivenets.github.io/design-system/manifests/*.json`, the Storybook on GitHub Pages built from unreleased `main`. That may document components or props your version doesn't have.
 
 The server appends a "Docs Source" note to its instructions saying which of the two the agent gets, and logs the source to stderr.
 
