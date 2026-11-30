@@ -6,7 +6,7 @@ import { DsTag } from '../../../ds-tag';
 import { DsTextInput } from '../../../ds-text-input';
 import { DsTypography } from '../../../ds-typography';
 import { useDsFiltersBarContext } from '../../ds-filters-bar.context';
-import { conditionsNormalizer, createConditionId } from '../../ds-filters-bar.utils';
+import { conditionsNormalizer, createConditionId, draftWithoutField } from '../../ds-filters-bar.utils';
 import { ConditionChips } from '../ds-filters-bar-condition-chips';
 import type { DsFiltersBarBuilderSlotProps } from '../../ds-filters-bar.types';
 import {
@@ -18,6 +18,7 @@ import {
 	chooseBuilderOption,
 	describeBuilderStep,
 	emptyBuilderDraft,
+	heldOptionValues,
 	normalizeBuilderDraft,
 	setBuilderInput,
 	toFieldCondition,
@@ -77,8 +78,8 @@ const SelectionPath = ({ segments, clearLabel, onClear }: SelectionPathProps) =>
  * source.
  *
  * Owns the dialog and its draft: empty when opened from the add button, filled from the condition
- * when opened from a field chip. Each change passes the conditions Save would leave through the
- * host's `normalizeDraft`. Save adds or replaces that one condition, keeps what `normalizeDraft`
+ * when opened from a field chip. On open and on each change, the conditions Save would leave pass
+ * through the host's `normalizeDraft`. Save adds or replaces that one condition, keeps what `normalizeDraft`
  * changed, and closes; any other close drops the draft.
  */
 export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBarBuilderSlotProps) => {
@@ -107,32 +108,43 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 		return null;
 	}
 
-	const builtOf = (next: BuilderDraft) => {
+	const builtOf = (next: BuilderDraft, id: string) => {
 		const built = toFieldCondition(fields, next);
 
-		return built && { ...built, id: conditionId };
+		return built && { ...built, id };
 	};
 	const normalizeConditions = conditionsNormalizer(document, normalizeDraft);
-	const condition = builtOf(draft);
+	const condition = builtOf(draft, conditionId);
 	const draftConditions = open
 		? builderDraftConditions(conditions, condition, normalizeConditions)
 		: conditions;
-	// The value step replaces the built condition's value, so its options are judged without it.
-	const optionsDraft = { ...document, conditions: draftConditions.filter((item) => item.id !== conditionId) };
-	const view = describeBuilderStep(fields, draft, suggestedFields, locale, optionsDraft);
+	const draftDocument = { ...document, conditions: draftConditions };
+	const optionsDraft = draft.fieldId
+		? draftWithoutField(draftDocument, draft.fieldId, draft.subfieldId ?? undefined)
+		: draftDocument;
+	const view = describeBuilderStep(
+		fields,
+		draft,
+		suggestedFields,
+		locale,
+		optionsDraft,
+		heldOptionValues(conditions, conditionId, draft),
+	);
+
+	const normalizeWith = (next: BuilderDraft, id: string) => {
+		const built = builtOf(next, id);
+		const normalized = builderDraftConditions(conditions, built, normalizeConditions);
+
+		return normalizeBuilderDraft(fields, next, built, normalized);
+	};
 
 	const openWith = (next: BuilderDraft, id: string) => {
-		setDraft(next);
+		setDraft(normalizeWith(next, id));
 		setConditionId(id);
 		setOpen(true);
 	};
 
-	const update = (next: BuilderDraft) => {
-		const built = builtOf(next);
-		const normalized = builderDraftConditions(conditions, built, normalizeConditions);
-
-		setDraft(normalizeBuilderDraft(fields, next, built, normalized));
-	};
+	const update = (next: BuilderDraft) => setDraft(normalizeWith(next, conditionId));
 
 	const save = () => {
 		if (!condition) {

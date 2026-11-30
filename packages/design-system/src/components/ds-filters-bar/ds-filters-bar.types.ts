@@ -103,8 +103,9 @@ export interface DsFilterEnumField extends DsFilterFieldBase {
 	renderOption?: (option: DsFilterOption) => ReactNode;
 	/**
 	 * Disables an option while a filters dialog or query builder is open. `draft` is the document
-	 * Save would produce now; in the query builder it leaves out the condition being built, since
-	 * picking an option replaces its value. A checked option stays enabled, so it can be unchecked.
+	 * Save would produce now, without the conditions on this field (or subfield), so an option is
+	 * judged against the other fields. An option the edited condition already holds stays enabled,
+	 * so it can be unchecked.
 	 */
 	isOptionDisabled?: (option: DsFilterOption, draft: DsFilterDocument) => boolean;
 }
@@ -768,9 +769,12 @@ export interface DsFiltersBarProps {
 	getPinCount?: (pin: DsFilterPin) => number;
 	/**
 	 * Applies rules across fields while the filters dialog or the query builder is open: for example,
-	 * checking an option of one field sets another field. Runs after each change in them and again
-	 * on their Save, so it must be pure and keep a draft it already normalized as it is. It does not
-	 * run when they open, or for edits outside them, such as removing a chip.
+	 * checking an option of one field sets another field. Runs when they open, after each change in
+	 * them and on their Save, so it must be pure and keep a draft it already normalized as it is. The
+	 * query builder shows only the condition it builds, but its Save keeps what this changed in the
+	 * others. It does not run for edits outside them, such as removing a chip, switching a chip's
+	 * operator, applying a saved filter or clearing; to keep the rule there too, apply it to a
+	 * controlled `value` in `onValueChange`.
 	 *
 	 * `draft` is the document Save would produce now; only its conditions are used. Return `draft`
 	 * itself to keep it. A condition you add may leave out `id`.

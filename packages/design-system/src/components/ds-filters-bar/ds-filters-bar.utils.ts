@@ -650,6 +650,21 @@ export const fromFiltersDialogValue = (
 };
 
 /**
+ * The draft an option of `field` (or of its `subfield`) is judged against: the document without the
+ * conditions on that field or subfield, whose value picking the option changes
+ */
+export const draftWithoutField = (
+	draft: DsFilterDocument,
+	field: string,
+	subfield?: string,
+): DsFilterDocument => ({
+	...draft,
+	conditions: draft.conditions.filter(
+		(condition) => condition.kind !== 'field' || condition.field !== field || condition.subfield !== subfield,
+	),
+});
+
+/**
  * The host's `normalizeDraft` on conditions alone, for the parts that edit them. Returns `draft`
  * itself when the host keeps the document, and gives an id to each condition the host added
  * without one.

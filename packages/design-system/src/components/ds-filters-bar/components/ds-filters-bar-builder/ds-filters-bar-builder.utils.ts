@@ -189,7 +189,7 @@ const optionChoices = (
 	scalar: DsFilterResolvedScalarField,
 	query: string,
 	draft: DsFilterDocument,
-	selected: string | null,
+	held: ReadonlyArray<string>,
 ): ReadonlyArray<BuilderChoice> => {
 	if (scalar.type === 'enum') {
 		const { renderOption, isOptionDisabled } = scalar;
@@ -201,7 +201,7 @@ const optionChoices = (
 				id: option.value,
 				label: option.label,
 				...(renderOption ? { content: renderOption(option) } : {}),
-				...(option.value !== selected && isOptionDisabled?.(option, draft) ? { disabled: true } : {}),
+				...(!held.includes(option.value) && isOptionDisabled?.(option, draft) ? { disabled: true } : {}),
 			}));
 	}
 
@@ -290,6 +290,7 @@ export const describeBuilderStep = (
 	suggestedFields: ReadonlyArray<string> | undefined,
 	locale: Locale,
 	optionsDraft: DsFilterDocument = emptyFilterDocument,
+	heldValues: ReadonlyArray<string> = [],
 ): BuilderStepView => {
 	const resolved = resolveField(fields, draft);
 	const step = stepOf(resolved, draft);
@@ -332,7 +333,12 @@ export const describeBuilderStep = (
 	}
 
 	const choices = scalar
-		? optionChoices(scalar, scalar.type === 'enum' ? draft.query : '', optionsDraft, draft.optionValue)
+		? optionChoices(
+				scalar,
+				scalar.type === 'enum' ? draft.query : '',
+				optionsDraft,
+				draft.optionValue ? [...heldValues, draft.optionValue] : heldValues,
+			)
 		: [];
 	const searchingOptions = scalar?.type === 'enum';
 	const presetLabel =
@@ -556,6 +562,30 @@ export const builderDraftFromCondition = (
 	const rebuilt = toFieldCondition(fields, filled);
 
 	return rebuilt && sameValue(rebuilt.value, condition.value) ? filled : withOperator;
+};
+
+/**
+ * The enum values the edited condition `id` holds, while the draft is still on its field. They stay
+ * enabled, as checked options do in the filters dialog.
+ */
+export const heldOptionValues = (
+	conditions: ReadonlyArray<DsFilterCondition>,
+	id: string,
+	draft: BuilderDraft,
+): ReadonlyArray<string> => {
+	const edited = conditions.find((condition) => condition.id === id);
+
+	if (
+		edited?.kind !== 'field' ||
+		edited.field !== draft.fieldId ||
+		(edited.subfield ?? null) !== draft.subfieldId ||
+		typeof edited.value !== 'object' ||
+		isRange(edited.value)
+	) {
+		return [];
+	}
+
+	return edited.value;
 };
 
 /**

@@ -193,6 +193,26 @@ describe('DsFiltersBar isOptionDisabled', () => {
 		await expect.element(optionCheckbox('Regular')).toBeDisabled();
 	});
 
+	it('judges a filters dialog option without the conditions on its own field', async () => {
+		const typeExclusive: ReadonlyArray<DsFilterField> = FIELDS.map((field) =>
+			field.id === 'type' && field.type === 'enum'
+				? {
+						...field,
+						isOptionDisabled: (_option, draft) =>
+							draft.conditions.some((condition) => isFieldCondition(condition, 'type')),
+					}
+				: field,
+		);
+
+		await page.render(<FiltersBar fields={typeExclusive} />);
+
+		await addFilterButton().click();
+		await fieldTab('Type').click();
+		await optionCheckbox('Scheduled').click();
+
+		await expect.element(optionCheckbox('Recurrent')).toBeEnabled();
+	});
+
 	it('disables options in the filters dialog from the unsaved draft', async () => {
 		await page.render(<FiltersBar />);
 
@@ -210,6 +230,23 @@ describe('DsFiltersBar isOptionDisabled', () => {
 
 		await expect.element(optionCheckbox('Regular')).toBeEnabled();
 		await expect.element(optionCheckbox('Moved')).toBeEnabled();
+	});
+
+	it('keeps the values of an edited multi-value builder chip enabled', async () => {
+		const both: DsFilterCondition = {
+			kind: 'field',
+			id: 'recurrence-1',
+			field: 'recurrence',
+			operator: 'IN',
+			value: ['regular', 'moved'],
+		};
+
+		await page.render(<BuilderBar defaultValue={conditions(SCHEDULED, both)} />);
+
+		await chip('Recurrence').click();
+
+		await expect.element(choice('Regular')).toBeEnabled();
+		await expect.element(choice('Moved')).toBeEnabled();
 	});
 
 	it('disables a builder value that cannot be picked against the saved conditions', async () => {
@@ -258,6 +295,35 @@ describe('DsFiltersBar normalizeDraft', () => {
 				expect.objectContaining({ field: 'recurrence', value: ['regular'] }),
 			]),
 		);
+	});
+
+	it('applies to the filters dialog draft when it opens, and closing keeps the value', async () => {
+		const onValueChange = vi.fn();
+		const regular: DsFilterCondition = {
+			kind: 'field',
+			id: 'recurrence-1',
+			field: 'recurrence',
+			operator: '=',
+			value: ['regular'],
+		};
+
+		await page.render(
+			<FiltersBar
+				defaultValue={conditions(regular)}
+				normalizeDraft={normalizeDraft}
+				onValueChange={onValueChange}
+			/>,
+		);
+
+		await addFilterButton().click();
+		await fieldTab('Type').click();
+
+		await expect.element(optionCheckbox('Recurrent')).toBeChecked();
+
+		await page.getByRole('button', { name: 'Close', exact: true }).click();
+
+		await expect.element(filtersDialog()).not.toBeInTheDocument();
+		expect(onValueChange).not.toHaveBeenCalled();
 	});
 
 	it('applies to the builder, and Save commits the whole normalized condition list', async () => {

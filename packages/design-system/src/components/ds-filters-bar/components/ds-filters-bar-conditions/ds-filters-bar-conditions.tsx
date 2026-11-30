@@ -5,6 +5,7 @@ import {
 	filtersDialogTabs,
 	fromFiltersDialogValue,
 	conditionsNormalizer,
+	draftWithoutField,
 	normalizeFiltersDialogValue,
 	toFiltersDialogValue,
 } from '../../ds-filters-bar.utils';
@@ -24,7 +25,8 @@ const EMPTY_DRAFT: DsFiltersBarFiltersDialogValue = Object.freeze([]);
  * nothing while an Advanced query is the source.
  *
  * Owns the dialog draft: seeded from the filter document on open, passed through the host's
- * `normalizeDraft` on every change, written back only on Save, and dropped on any other close.
+ * `normalizeDraft` on open and on every change, written back only on Save, and dropped on any other
+ * close.
  */
 export const Conditions = ({ ref, className, style }: DsFiltersBarConditionsSlotProps) => {
 	const { fields, document, conditions, query, pins, locale, normalizeDraft, setConditions, setPins } =
@@ -44,8 +46,17 @@ export const Conditions = ({ ref, className, style }: DsFiltersBarConditionsSlot
 		return null;
 	}
 
+	const normalize = (value: DsFiltersBarFiltersDialogValue) =>
+		normalizeFiltersDialogValue(
+			fields,
+			conditions,
+			pins,
+			value,
+			conditionsNormalizer(document, normalizeDraft),
+		);
+
 	const handleOpen = (tabId?: string) => {
-		setDraft(toFiltersDialogValue(fields, conditions, pins));
+		setDraft(normalize(toFiltersDialogValue(fields, conditions, pins)));
 		setInitialTab(tabId);
 		setOpen(true);
 	};
@@ -56,7 +67,8 @@ export const Conditions = ({ ref, className, style }: DsFiltersBarConditionsSlot
 	};
 
 	const isOptionDisabled = (tab: DsFiltersBarFiltersDialogTab, option: DsFilterOption) =>
-		tab.schema.type === 'enum' && !!tab.schema.isOptionDisabled?.(option, draftDocument);
+		tab.schema.type === 'enum' &&
+		!!tab.schema.isOptionDisabled?.(option, draftWithoutField(draftDocument, tab.field, tab.subfield));
 
 	const handleSave = (value: DsFiltersBarFiltersDialogValue) => {
 		const next = fromFiltersDialogValue(fields, conditions, pins, value);
@@ -83,17 +95,7 @@ export const Conditions = ({ ref, className, style }: DsFiltersBarConditionsSlot
 				isOptionDisabled={isOptionDisabled}
 				locale={locale.conditions}
 				onOpenChange={setOpen}
-				onChange={(_changed, value) =>
-					setDraft(
-						normalizeFiltersDialogValue(
-							fields,
-							conditions,
-							pins,
-							value,
-							conditionsNormalizer(document, normalizeDraft),
-						),
-					)
-				}
+				onChange={(_changed, value) => setDraft(normalize(value))}
 				onSave={handleSave}
 			/>
 		</ConditionChips>
