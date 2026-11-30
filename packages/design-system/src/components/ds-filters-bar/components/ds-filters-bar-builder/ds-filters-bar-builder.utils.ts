@@ -1,11 +1,16 @@
-import type {
-	DsFilterResolvedField,
-	DsFilterFieldCondition,
-	DsFilterOperatorValue,
-	DsFilterResolvedScalarField,
-	DsFilterValue,
+import type { ReactNode } from 'react';
+import {
+	emptyFilterDocument,
+	type DsFilterCondition,
+	type DsFilterDocument,
+	type DsFilterResolvedField,
+	type DsFilterFieldCondition,
+	type DsFilterOperatorValue,
+	type DsFilterOption,
+	type DsFilterResolvedScalarField,
+	type DsFilterValue,
 } from '../../ds-filters-bar.types';
-import { isRange } from '../../ds-filters-bar.utils';
+import { isRange, preferredOptions } from '../../ds-filters-bar.utils';
 import type { DsFiltersBarBuilderLocale } from './ds-filters-bar-builder.types';
 
 const COMPLETE_NUMBER = /^-?\d+(\.\d+)?$/;
@@ -23,6 +28,11 @@ export interface BuilderDraft {
 	 */
 	optionValue: string | null;
 	/**
+	 * The selected enum option as it was listed, kept for its label and `data` once the list
+	 * changes
+	 */
+	selectedOption: DsFilterOption | null;
+	/**
 	 * Text filtering the current list of choices. Unused while the input is the value itself.
 	 */
 	query: string;
@@ -32,6 +42,11 @@ export interface BuilderChoice {
 	kind: 'field' | 'subfield' | 'operator' | 'option';
 	id: string;
 	label: string;
+	/**
+	 * What the choice shows instead of `label`, from the field's `renderOption`
+	 */
+	content?: ReactNode;
+	disabled?: boolean;
 }
 
 export interface BuilderPathSegment {
@@ -65,6 +80,7 @@ export const emptyBuilderDraft = (): BuilderDraft => ({
 	operator: null,
 	valueText: '',
 	optionValue: null,
+	selectedOption: null,
 	query: '',
 });
 
@@ -101,6 +117,48 @@ const offeredFields = (
 		const field = fields.find((item) => item.id === id);
 
 		return field ? [field] : [];
+	});
+};
+
+/**
+ * The scalar field the draft has reached, or `null` before one is chosen
+ */
+export const builderScalar = (
+	fields: ReadonlyArray<DsFilterResolvedField>,
+	draft: BuilderDraft,
+): DsFilterResolvedScalarField | null => resolveField(fields, draft)?.scalar ?? null;
+
+/**
+ * `fields` with the draft's enum field listing `loaded` instead of its own options, and the
+ * selected option kept first when `loaded` leaves it out
+ */
+export const withLoadedOptions = (
+	fields: ReadonlyArray<DsFilterResolvedField>,
+	draft: BuilderDraft,
+	loaded: ReadonlyArray<DsFilterOption>,
+): ReadonlyArray<DsFilterResolvedField> => {
+	const { selectedOption } = draft;
+	const kept =
+		selectedOption && !loaded.some((option) => option.value === selectedOption.value) ? [selectedOption] : [];
+	const options = [...kept, ...loaded];
+	const replace = (scalar: DsFilterResolvedScalarField): DsFilterResolvedScalarField =>
+		scalar.type === 'enum' && scalar.loadOptions ? { ...scalar, options } : scalar;
+
+	return fields.map((field) => {
+		if (field.id !== draft.fieldId) {
+			return field;
+		}
+
+		if (field.type !== 'compound') {
+			return replace(field);
+		}
+
+		return {
+			...field,
+			subfields: field.subfields.map((subfield) =>
+				subfield.id === draft.subfieldId ? replace(subfield) : subfield,
+			),
+		};
 	});
 };
 
@@ -176,11 +234,25 @@ const operatorChoices = (scalar: DsFilterResolvedScalarField, query: string): Re
 		.filter((operator) => matchesQuery(operator.label, query))
 		.map((operator) => ({ kind: 'operator', id: operator.value, label: operator.label }));
 
-const optionChoices = (scalar: DsFilterResolvedScalarField, query: string): ReadonlyArray<BuilderChoice> => {
+const optionChoices = (
+	scalar: DsFilterResolvedScalarField,
+	query: string,
+	draft: DsFilterDocument,
+	held: ReadonlyArray<string>,
+): ReadonlyArray<BuilderChoice> => {
 	if (scalar.type === 'enum') {
+		const { renderOption, isOptionDisabled } = scalar;
+
+		// The loader already searched, possibly by more than the label.
 		return scalar.options
-			.filter((option) => matchesQuery(option.label, query))
-			.map((option) => ({ kind: 'option', id: option.value, label: option.label }));
+			.filter((option) => !!scalar.loadOptions || matchesQuery(option.label, query))
+			.map((option) => ({
+				kind: 'option',
+				id: option.value,
+				label: option.label,
+				...(renderOption ? { content: renderOption(option) } : {}),
+				...(!held.includes(option.value) && isOptionDisabled?.(option, draft) ? { disabled: true } : {}),
+			}));
 	}
 
 	if (scalar.type === 'date') {
@@ -194,13 +266,30 @@ const optionChoices = (scalar: DsFilterResolvedScalarField, query: string): Read
 	return [];
 };
 
+const selectedOptionOf = (
+	scalar: DsFilterResolvedScalarField,
+	draft: BuilderDraft,
+): DsFilterOption | null => {
+	if (scalar.type !== 'enum' || !draft.optionValue) {
+		return null;
+	}
+
+	const listed = scalar.options.find((option) => option.value === draft.optionValue);
+
+	if (listed || !scalar.loadOptions) {
+		return listed ?? null;
+	}
+
+	return draft.selectedOption?.value === draft.optionValue ? draft.selectedOption : null;
+};
+
 const valueLabel = (scalar: DsFilterResolvedScalarField | null, draft: BuilderDraft): string | null => {
 	if (!scalar) {
 		return null;
 	}
 
 	if (scalar.type === 'enum') {
-		return scalar.options.find((option) => option.value === draft.optionValue)?.label ?? null;
+		return selectedOptionOf(scalar, draft)?.label ?? (scalar.loadOptions ? draft.optionValue : null);
 	}
 
 	const text = draft.valueText.trim();
@@ -260,12 +349,15 @@ const selectedChoiceId = (scalar: DsFilterResolvedScalarField | null, draft: Bui
 
 /**
  * What the dialog shows for the current draft: the input, the caption, and the choices.
+ * `optionsDraft` is the document enum options are disabled against.
  */
 export const describeBuilderStep = (
 	fields: ReadonlyArray<DsFilterResolvedField>,
 	draft: BuilderDraft,
 	suggestedFields: ReadonlyArray<string> | undefined,
 	locale: Locale,
+	optionsDraft: DsFilterDocument = emptyFilterDocument,
+	heldValues: ReadonlyArray<string> = [],
 ): BuilderStepView => {
 	const resolved = resolveField(fields, draft);
 	const step = stepOf(resolved, draft);
@@ -307,7 +399,14 @@ export const describeBuilderStep = (
 		};
 	}
 
-	const choices = scalar ? optionChoices(scalar, scalar.type === 'enum' ? draft.query : '') : [];
+	const choices = scalar
+		? optionChoices(
+				scalar,
+				scalar.type === 'enum' ? draft.query : '',
+				optionsDraft,
+				draft.optionValue ? [...heldValues, draft.optionValue] : heldValues,
+			)
+		: [];
 	const searchingOptions = scalar?.type === 'enum';
 	const presetLabel =
 		scalar?.type === 'date'
@@ -328,6 +427,7 @@ export const describeBuilderStep = (
 const clearedValue = {
 	valueText: '',
 	optionValue: null,
+	selectedOption: null,
 	query: '',
 } as const;
 
@@ -391,7 +491,7 @@ export const chooseBuilderOption = (
 			return draft;
 		}
 
-		return { ...draft, query: '', optionValue: option.value };
+		return { ...draft, query: '', optionValue: option.value, selectedOption: option };
 	}
 
 	if (choice.kind === 'option' && resolved.scalar?.type === 'date') {
@@ -448,11 +548,13 @@ export const toFieldCondition = (
 	};
 
 	if (scalar.type === 'enum') {
-		if (!draft.optionValue || !scalar.options.some((option) => option.value === draft.optionValue)) {
-			return null;
+		const option = selectedOptionOf(scalar, draft);
+
+		if (option) {
+			return { ...base, value: [option.value], options: [option] };
 		}
 
-		return { ...base, value: [draft.optionValue] };
+		return scalar.loadOptions && draft.optionValue ? { ...base, value: [draft.optionValue] } : null;
 	}
 
 	const text = draft.valueText.trim();
@@ -482,17 +584,28 @@ const sameValue = (a: DsFilterValue, b: DsFilterValue): boolean => {
 
 const valueDraft = (
 	scalar: DsFilterResolvedScalarField,
-	value: DsFilterValue,
-): Pick<BuilderDraft, 'valueText' | 'optionValue'> => {
+	condition: DsFilterFieldCondition,
+): Pick<BuilderDraft, 'valueText' | 'optionValue' | 'selectedOption'> => {
+	const { value } = condition;
+
 	if (typeof value === 'string' || typeof value === 'number') {
-		return { valueText: scalar.type === 'enum' ? '' : String(value), optionValue: null };
+		return {
+			valueText: scalar.type === 'enum' ? '' : String(value),
+			optionValue: null,
+			selectedOption: null,
+		};
 	}
 
 	if (isRange(value) || scalar.type !== 'enum') {
-		return { valueText: '', optionValue: null };
+		return { valueText: '', optionValue: null, selectedOption: null };
 	}
 
-	return { valueText: '', optionValue: value[0] ?? null };
+	const [optionValue = null] = value;
+	const listed = preferredOptions(scalar, condition.options ?? []).find(
+		(option) => option.value === optionValue,
+	);
+
+	return { valueText: '', optionValue, selectedOption: listed ?? null };
 };
 
 /**
@@ -526,8 +639,87 @@ export const builderDraftFromCondition = (
 	}
 
 	const withOperator: BuilderDraft = { ...base, operator: condition.operator };
-	const filled: BuilderDraft = { ...withOperator, ...valueDraft(scalar, condition.value) };
+	const filled: BuilderDraft = { ...withOperator, ...valueDraft(scalar, condition) };
 	const rebuilt = toFieldCondition(fields, filled);
 
 	return rebuilt && sameValue(rebuilt.value, condition.value) ? filled : withOperator;
+};
+
+/**
+ * The enum values the edited condition `id` holds, while the draft is still on its field. They stay
+ * enabled, as checked options do in the filters dialog.
+ */
+export const heldOptionValues = (
+	conditions: ReadonlyArray<DsFilterCondition>,
+	id: string,
+	draft: BuilderDraft,
+): ReadonlyArray<string> => {
+	const edited = conditions.find((condition) => condition.id === id);
+
+	if (
+		edited?.kind !== 'field' ||
+		edited.field !== draft.fieldId ||
+		(edited.subfield ?? null) !== draft.subfieldId ||
+		typeof edited.value !== 'object' ||
+		isRange(edited.value)
+	) {
+		return [];
+	}
+
+	return edited.value;
+};
+
+/**
+ * The conditions Save would leave: the built condition added, or in place of the one with its
+ * `id`, then passed through `normalizeConditions`. With no complete condition yet, the
+ * conditions as they are.
+ */
+export const builderDraftConditions = (
+	conditions: ReadonlyArray<DsFilterCondition>,
+	built: DsFilterFieldCondition | null,
+	normalizeConditions: (draft: ReadonlyArray<DsFilterCondition>) => ReadonlyArray<DsFilterCondition>,
+): ReadonlyArray<DsFilterCondition> => {
+	if (!built) {
+		return normalizeConditions(conditions);
+	}
+
+	const exists = conditions.some((condition) => condition.id === built.id);
+	const applied = exists
+		? conditions.map((condition) => (condition.id === built.id ? built : condition))
+		: [...conditions, built];
+
+	return normalizeConditions(applied);
+};
+
+/**
+ * The builder draft after the host's `normalizeDraft`: the draft that edits the built condition as
+ * the host changed it, `draft` at its value step with the value cleared when the host removed it,
+ * else `draft` as it is.
+ */
+export const normalizeBuilderDraft = (
+	fields: ReadonlyArray<DsFilterResolvedField>,
+	draft: BuilderDraft,
+	built: DsFilterFieldCondition | null,
+	normalized: ReadonlyArray<DsFilterCondition>,
+): BuilderDraft => {
+	if (!built) {
+		return draft;
+	}
+
+	const changed = normalized.find((condition) => condition.id === built.id);
+
+	if (changed?.kind !== 'field') {
+		return { ...draft, valueText: '', optionValue: null, query: '' };
+	}
+
+	if (
+		changed.field === built.field &&
+		changed.subfield === built.subfield &&
+		changed.operator === built.operator &&
+		sameValue(changed.value, built.value)
+	) {
+		return draft;
+	}
+
+	return builderDraftFromCondition(fields, changed);
 };

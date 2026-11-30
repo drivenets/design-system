@@ -2,12 +2,15 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
 import { DsButtonV3 } from '../ds-button-v3';
 import { DsStack } from '../ds-stack';
+import { DsStatusBadgeV2 } from '../ds-status-badge-v2';
 import { DsTable } from '../ds-table';
+import { DsTypography } from '../ds-typography';
 import {
 	DsFiltersBar,
 	emptyFilterDocument,
 	filtersBarViews,
 	useFilteredRows,
+	type DsFilterCondition,
 	type DsFilterDocument,
 	type DsFilterPin,
 	type DsFiltersBarSavedFilter,
@@ -23,6 +26,7 @@ import {
 const meta: Meta<typeof DsFiltersBar> = {
 	title: 'Components/FiltersBar',
 	component: DsFiltersBar,
+	tags: ['visual'],
 	parameters: {
 		layout: 'padded',
 		docs: {
@@ -380,6 +384,125 @@ export const Views: Story = {
 };
 
 /**
+ * `renderOption` draws an enum field's option rows, in the filters dialog and the query builder,
+ * with a status badge. Chips, the collapsed summary and saved filters still show the
+ * option's `label`.
+ */
+export const CustomOptionRows: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: () => (
+		<DsFiltersBar
+			defaultExpanded
+			fields={[
+				{
+					type: 'enum',
+					id: 'result',
+					label: 'Result',
+					options: [
+						{ value: 'passed', label: 'Passed' },
+						{ value: 'warning', label: 'Warning' },
+						{ value: 'failed', label: 'Failed' },
+					],
+					renderOption: (option) => (
+						<DsStatusBadgeV2
+							size="small"
+							label={option.label}
+							phase={
+								option.value === 'passed'
+									? 'result-succeeded'
+									: option.value === 'warning'
+										? 'result-warning'
+										: 'result-failed'
+							}
+						/>
+					),
+				},
+			]}
+			defaultValue={{
+				conditions: [{ kind: 'field', field: 'result', operator: 'IN', value: ['failed'] }],
+			}}
+		/>
+	),
+};
+
+/**
+ * Rules across fields act while the filters dialog or query builder is open, before Save.
+ * `isOptionDisabled` disables Regular and Moved while Type is only Scheduled. `normalizeDraft`
+ * runs on open and after each change: checking Regular or Moved sets Type to Recurrent.
+ */
+export const CoupledFields: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: () => (
+		<DsFiltersBar
+			defaultExpanded
+			fields={[
+				{
+					type: 'enum',
+					id: 'type',
+					label: 'Type',
+					options: [
+						{ value: 'scheduled', label: 'Scheduled' },
+						{ value: 'recurrent', label: 'Recurrent' },
+					],
+				},
+				{
+					type: 'enum',
+					id: 'recurrence',
+					label: 'Recurrence',
+					options: [
+						{ value: 'regular', label: 'Regular' },
+						{ value: 'moved', label: 'Moved' },
+					],
+					isOptionDisabled: (_option, draft) =>
+						draft.conditions.some(
+							(condition) =>
+								condition.kind === 'field' &&
+								condition.field === 'type' &&
+								Array.isArray(condition.value) &&
+								condition.value.length === 1 &&
+								condition.value[0] === 'scheduled',
+						),
+				},
+			]}
+			normalizeDraft={(draft) => {
+				const { conditions } = draft;
+				const isOnlyScheduled = (condition: DsFilterCondition) =>
+					condition.kind === 'field' &&
+					condition.field === 'type' &&
+					Array.isArray(condition.value) &&
+					condition.value.length === 1 &&
+					condition.value[0] === 'scheduled';
+
+				if (conditions.some(isOnlyScheduled)) {
+					return {
+						...draft,
+						conditions: conditions.filter(
+							(condition) => condition.kind !== 'field' || condition.field !== 'recurrence',
+						),
+					};
+				}
+
+				if (!conditions.some((condition) => condition.kind === 'field' && condition.field === 'recurrence')) {
+					return draft;
+				}
+
+				const others = conditions.filter(
+					(condition) => condition.kind !== 'field' || condition.field !== 'type',
+				);
+				return {
+					...draft,
+					conditions: [...others, { kind: 'field', field: 'type', operator: 'IN', value: ['recurrent'] }],
+				};
+			}}
+		/>
+	),
+};
+
+/**
  * `pins` build the pinned row below the bar: one group per field, one toggle per enum option or
  * date preset. Pin more from the filters dialog. `getPinCount` shows each toggle's count and
  * disables a toggle with none; see **With Table** for counts from `useFilteredRows`.
@@ -419,6 +542,104 @@ export const Pinned: Story = {
 			getPinCount={(pin) => (pin.value === 'deprecated' ? 0 : 8)}
 		/>
 	),
+};
+
+/**
+ * Editors are searched on the server while the user types: `loadOptions` gets the search, the open
+ * draft and an abort signal, and the bar shows loading, empty and error states. Here the mock server
+ * answers after a short delay, narrows Editors to the Team checked in the same dialog, and fails
+ * for the search `error`. Each condition keeps a snapshot of its selected options, so the chip below
+ * shows names without a request, and the host reads each editor's instance ids from `data`.
+ */
+export const LoadedOptions: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render() {
+		const [value, setValue] = useState<DsFilterDocument>({
+			conditions: [
+				{
+					kind: 'field',
+					id: 'editors-1',
+					field: 'editors',
+					operator: 'IN',
+					value: ['u-1'],
+					options: [
+						{ value: 'u-1', label: 'Alice Moss', data: { team: 'core', instances: ['i-10', 'i-11'] } },
+					],
+				},
+			],
+		});
+		const instances = value.conditions.flatMap((condition) =>
+			condition.kind === 'field' && condition.field === 'editors'
+				? (condition.options ?? []).flatMap((option) => (option.data as { instances: string[] }).instances)
+				: [],
+		);
+
+		return (
+			<DsStack direction="column" gap="var(--standard)">
+				<DsFiltersBar
+					fields={[
+						{
+							type: 'enum',
+							id: 'team',
+							label: 'Team',
+							options: [
+								{ value: 'core', label: 'Core' },
+								{ value: 'edge', label: 'Edge' },
+							],
+						},
+						{
+							type: 'enum',
+							id: 'editors',
+							label: 'Editors',
+							operators: ['IN', 'NOT IN'],
+							loadOptions: (search, draft, signal) =>
+								new Promise((resolve, reject) => {
+									const timer = setTimeout(() => {
+										if (search === 'error') {
+											reject(new Error('The editors service is down'));
+
+											return;
+										}
+
+										const teams = draft.conditions.flatMap((condition) =>
+											condition.kind === 'field' && condition.field === 'team'
+												? (condition.value as ReadonlyArray<string>)
+												: [],
+										);
+										const editors = [
+											{
+												value: 'u-1',
+												label: 'Alice Moss',
+												data: { team: 'core', instances: ['i-10', 'i-11'] },
+											},
+											{ value: 'u-2', label: 'Bruno Hale', data: { team: 'core', instances: ['i-20'] } },
+											{ value: 'u-3', label: 'Carla Reed', data: { team: 'edge', instances: ['i-30'] } },
+											{ value: 'u-4', label: 'Dan Ortiz', data: { team: 'edge', instances: [] } },
+										];
+
+										resolve(
+											editors.filter(
+												(editor) =>
+													editor.label.toLowerCase().includes(search.toLowerCase()) &&
+													(!teams.length || teams.includes(editor.data.team)),
+											),
+										);
+									}, 600);
+
+									signal.addEventListener('abort', () => clearTimeout(timer));
+								}),
+						},
+					]}
+					value={value}
+					defaultExpanded
+					onValueChange={setValue}
+				/>
+				<DsTypography variant="body-sm-reg">Instances: {instances.join(', ') || 'none'}</DsTypography>
+			</DsStack>
+		);
+	},
 };
 
 /**

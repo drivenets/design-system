@@ -702,6 +702,204 @@ const Views = () => <DsFiltersBar
         conditions: [{ kind: 'field', field: 'status', operator: '=', value: ['active'] }],
     }} />;
 
+## Custom Option Rows
+
+### Show code
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  render: () => <DsFiltersBar defaultExpanded fields={[{
+    type: 'enum',
+    id: 'result',
+    label: 'Result',
+    options: [{
+      value: 'passed',
+      label: 'Passed'
+    }, {
+      value: 'warning',
+      label: 'Warning'
+    }, {
+      value: 'failed',
+      label: 'Failed'
+    }],
+    renderOption: option => <DsStatusBadgeV2 size="small" label={option.label} phase={option.value === 'passed' ? 'result-succeeded' : option.value === 'warning' ? 'result-warning' : 'result-failed'} />
+  }]} defaultValue={{
+    conditions: [{
+      kind: 'field',
+      field: 'result',
+      operator: 'IN',
+      value: ['failed']
+    }]
+  }} />
+}
+
+### MCP manifest
+const CustomOptionRows = () => (
+    <DsFiltersBar
+        defaultExpanded
+        fields={[
+            {
+                type: 'enum',
+                id: 'result',
+                label: 'Result',
+                options: [
+                    { value: 'passed', label: 'Passed' },
+                    { value: 'warning', label: 'Warning' },
+                    { value: 'failed', label: 'Failed' },
+                ],
+                renderOption: (option) => (
+                    <DsStatusBadgeV2
+                        size="small"
+                        label={option.label}
+                        phase={
+                            option.value === 'passed'
+                                ? 'result-succeeded'
+                                : option.value === 'warning'
+                                    ? 'result-warning'
+                                    : 'result-failed'
+                        }
+                    />
+                ),
+            },
+        ]}
+        defaultValue={{
+            conditions: [{ kind: 'field', field: 'result', operator: 'IN', value: ['failed'] }],
+        }}
+    />
+);
+
+## Coupled Fields
+
+### Show code
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  render: () => <DsFiltersBar defaultExpanded fields={[{
+    type: 'enum',
+    id: 'type',
+    label: 'Type',
+    options: [{
+      value: 'scheduled',
+      label: 'Scheduled'
+    }, {
+      value: 'recurrent',
+      label: 'Recurrent'
+    }]
+  }, {
+    type: 'enum',
+    id: 'recurrence',
+    label: 'Recurrence',
+    options: [{
+      value: 'regular',
+      label: 'Regular'
+    }, {
+      value: 'moved',
+      label: 'Moved'
+    }],
+    isOptionDisabled: (_option, draft) => draft.conditions.some(condition => condition.kind === 'field' && condition.field === 'type' && Array.isArray(condition.value) && condition.value.length === 1 && condition.value[0] === 'scheduled')
+  }]} normalizeDraft={draft => {
+    const {
+      conditions
+    } = draft;
+    const isOnlyScheduled = (condition: DsFilterCondition) => condition.kind === 'field' && condition.field === 'type' && Array.isArray(condition.value) && condition.value.length === 1 && condition.value[0] === 'scheduled';
+    if (conditions.some(isOnlyScheduled)) {
+      return {
+        ...draft,
+        conditions: conditions.filter(condition => condition.kind !== 'field' || condition.field !== 'recurrence')
+      };
+    }
+    if (!conditions.some(condition => condition.kind === 'field' && condition.field === 'recurrence')) {
+      return draft;
+    }
+    const others = conditions.filter(condition => condition.kind !== 'field' || condition.field !== 'type');
+    return {
+      ...draft,
+      conditions: [...others, {
+        kind: 'field',
+        field: 'type',
+        operator: 'IN',
+        value: ['recurrent']
+      }]
+    };
+  }} />
+}
+
+### MCP manifest
+const CoupledFields = () => (
+    <DsFiltersBar
+        defaultExpanded
+        fields={[
+            {
+                type: 'enum',
+                id: 'type',
+                label: 'Type',
+                options: [
+                    { value: 'scheduled', label: 'Scheduled' },
+                    { value: 'recurrent', label: 'Recurrent' },
+                ],
+            },
+            {
+                type: 'enum',
+                id: 'recurrence',
+                label: 'Recurrence',
+                options: [
+                    { value: 'regular', label: 'Regular' },
+                    { value: 'moved', label: 'Moved' },
+                ],
+                isOptionDisabled: (_option, draft) =>
+                    draft.conditions.some(
+                        (condition) =>
+                            condition.kind === 'field' &&
+                            condition.field === 'type' &&
+                            Array.isArray(condition.value) &&
+                            condition.value.length === 1 &&
+                            condition.value[0] === 'scheduled',
+                    ),
+            },
+        ]}
+        normalizeDraft={(draft) => {
+            const { conditions } = draft;
+            const isOnlyScheduled = (condition: DsFilterCondition) =>
+                condition.kind === 'field' &&
+                condition.field === 'type' &&
+                Array.isArray(condition.value) &&
+                condition.value.length === 1 &&
+                condition.value[0] === 'scheduled';
+
+            if (conditions.some(isOnlyScheduled)) {
+                return {
+                    ...draft,
+                    conditions: conditions.filter(
+                        (condition) => condition.kind !== 'field' || condition.field !== 'recurrence',
+                    ),
+                };
+            }
+
+            if (!conditions.some((condition) => condition.kind === 'field' && condition.field === 'recurrence')) {
+                return draft;
+            }
+
+            const others = conditions.filter(
+                (condition) => condition.kind !== 'field' || condition.field !== 'type',
+            );
+            return {
+                ...draft,
+                conditions: [...others, { kind: 'field', field: 'type', operator: 'IN', value: ['recurrent'] }],
+            };
+        }}
+    />
+);
+
 ## Pinned
 
 ### Show code
@@ -781,6 +979,188 @@ const Pinned = () => (
         getPinCount={(pin) => (pin.value === 'deprecated' ? 0 : 8)}
     />
 );
+
+## Loaded Options
+
+### Show code
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  render: function Render() {
+    const [value, setValue] = useState<DsFilterDocument>({
+      conditions: [{
+        kind: 'field',
+        id: 'editors-1',
+        field: 'editors',
+        operator: 'IN',
+        value: ['u-1'],
+        options: [{
+          value: 'u-1',
+          label: 'Alice Moss',
+          data: {
+            team: 'core',
+            instances: ['i-10', 'i-11']
+          }
+        }]
+      }]
+    });
+    const instances = value.conditions.flatMap(condition => condition.kind === 'field' && condition.field === 'editors' ? (condition.options ?? []).flatMap(option => (option.data as {
+      instances: string[];
+    }).instances) : []);
+    return <DsStack direction="column" gap="var(--standard)">
+                <DsFiltersBar fields={[{
+        type: 'enum',
+        id: 'team',
+        label: 'Team',
+        options: [{
+          value: 'core',
+          label: 'Core'
+        }, {
+          value: 'edge',
+          label: 'Edge'
+        }]
+      }, {
+        type: 'enum',
+        id: 'editors',
+        label: 'Editors',
+        operators: ['IN', 'NOT IN'],
+        loadOptions: (search, draft, signal) => new Promise((resolve, reject) => {
+          const timer = setTimeout(() => {
+            if (search === 'error') {
+              reject(new Error('The editors service is down'));
+              return;
+            }
+            const teams = draft.conditions.flatMap(condition => condition.kind === 'field' && condition.field === 'team' ? condition.value as ReadonlyArray<string> : []);
+            const editors = [{
+              value: 'u-1',
+              label: 'Alice Moss',
+              data: {
+                team: 'core',
+                instances: ['i-10', 'i-11']
+              }
+            }, {
+              value: 'u-2',
+              label: 'Bruno Hale',
+              data: {
+                team: 'core',
+                instances: ['i-20']
+              }
+            }, {
+              value: 'u-3',
+              label: 'Carla Reed',
+              data: {
+                team: 'edge',
+                instances: ['i-30']
+              }
+            }, {
+              value: 'u-4',
+              label: 'Dan Ortiz',
+              data: {
+                team: 'edge',
+                instances: []
+              }
+            }];
+            resolve(editors.filter(editor => editor.label.toLowerCase().includes(search.toLowerCase()) && (!teams.length || teams.includes(editor.data.team))));
+          }, 600);
+          signal.addEventListener('abort', () => clearTimeout(timer));
+        })
+      }]} value={value} defaultExpanded onValueChange={setValue} />
+                <DsTypography variant="body-sm-reg">Instances: {instances.join(', ') || 'none'}</DsTypography>
+            </DsStack>;
+  }
+}
+
+### MCP manifest
+const LoadedOptions = function Render() {
+    const [value, setValue] = useState<DsFilterDocument>({
+        conditions: [
+            {
+                kind: 'field',
+                id: 'editors-1',
+                field: 'editors',
+                operator: 'IN',
+                value: ['u-1'],
+                options: [
+                    { value: 'u-1', label: 'Alice Moss', data: { team: 'core', instances: ['i-10', 'i-11'] } },
+                ],
+            },
+        ],
+    });
+    const instances = value.conditions.flatMap((condition) =>
+        condition.kind === 'field' && condition.field === 'editors'
+            ? (condition.options ?? []).flatMap((option) => (option.data as { instances: string[] }).instances)
+            : [],
+    );
+
+    return (
+        <DsStack direction="column" gap="var(--standard)">
+            <DsFiltersBar
+                fields={[
+                    {
+                        type: 'enum',
+                        id: 'team',
+                        label: 'Team',
+                        options: [
+                            { value: 'core', label: 'Core' },
+                            { value: 'edge', label: 'Edge' },
+                        ],
+                    },
+                    {
+                        type: 'enum',
+                        id: 'editors',
+                        label: 'Editors',
+                        operators: ['IN', 'NOT IN'],
+                        loadOptions: (search, draft, signal) =>
+                            new Promise((resolve, reject) => {
+                                const timer = setTimeout(() => {
+                                    if (search === 'error') {
+                                        reject(new Error('The editors service is down'));
+
+                                        return;
+                                    }
+
+                                    const teams = draft.conditions.flatMap((condition) =>
+                                        condition.kind === 'field' && condition.field === 'team'
+                                            ? (condition.value as ReadonlyArray<string>)
+                                            : [],
+                                    );
+                                    const editors = [
+                                        {
+                                            value: 'u-1',
+                                            label: 'Alice Moss',
+                                            data: { team: 'core', instances: ['i-10', 'i-11'] },
+                                        },
+                                        { value: 'u-2', label: 'Bruno Hale', data: { team: 'core', instances: ['i-20'] } },
+                                        { value: 'u-3', label: 'Carla Reed', data: { team: 'edge', instances: ['i-30'] } },
+                                        { value: 'u-4', label: 'Dan Ortiz', data: { team: 'edge', instances: [] } },
+                                    ];
+
+                                    resolve(
+                                        editors.filter(
+                                            (editor) =>
+                                                editor.label.toLowerCase().includes(search.toLowerCase()) &&
+                                                (!teams.length || teams.includes(editor.data.team)),
+                                        ),
+                                    );
+                                }, 600);
+
+                                signal.addEventListener('abort', () => clearTimeout(timer));
+                            }),
+                    },
+                ]}
+                value={value}
+                defaultExpanded
+                onValueChange={setValue}
+            />
+            <DsTypography variant="body-sm-reg">Instances: {instances.join(', ') || 'none'}</DsTypography>
+        </DsStack>
+    );
+};
 
 ## Saved Filters
 

@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import DsModal from '../ds-modal';
 import type { DsModalProps } from '../ds-modal.types';
 import styles from '../ds-modal.module.scss';
+import { findElement, readZIndex, resetZIndexTiers, setZIndexTier } from '../../../../vitest/z-index-tiers';
 
 const ModalExample = ({ onOpenChange }: { onOpenChange?: (open: boolean) => void } = {}) => {
 	const [open, setOpen] = useState(false);
@@ -141,6 +142,30 @@ describe('DsModal', () => {
 		await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
 	});
 
+	it('renders the close trigger as a small tertiary icon button', async () => {
+		await page.render(<ModalExample />);
+
+		await page.getByRole('button', { name: /open modal/i }).click();
+
+		const close = page.getByRole('dialog').getByRole('button', { name: 'Close' });
+		await expect.element(close).toHaveAttribute('data-variant', 'tertiary');
+		await expect.element(close).toHaveAttribute('data-size', 'small');
+		await expect.element(close).toHaveAttribute('data-icon-only');
+	});
+
+	it('names the close trigger from the locale', async () => {
+		await page.render(
+			<DsModal open onOpenChange={vi.fn()}>
+				<DsModal.Header>
+					<DsModal.Title>Localized</DsModal.Title>
+					<DsModal.CloseTrigger locale={{ close: 'Dismiss dialog' }} />
+				</DsModal.Header>
+			</DsModal>,
+		);
+
+		await expect.element(page.getByRole('button', { name: 'Dismiss dialog' })).toBeInTheDocument();
+	});
+
 	it('closes and reports the change when Escape is pressed', async () => {
 		const onOpenChange = vi.fn();
 		await page.render(<ModalExample onOpenChange={onOpenChange} />);
@@ -167,6 +192,32 @@ describe('DsModal', () => {
 
 		await expect.element(page.getByRole('dialog')).toBeVisible();
 		expect(onOpenChange).not.toHaveBeenCalled();
+	});
+
+	it('draws a full-width border in the border color under the header', async () => {
+		await page.render(<ModalExample />);
+
+		await page.getByRole('button', { name: /open modal/i }).click();
+		const dialog = page.getByRole('dialog');
+		await expect.element(dialog).toBeVisible();
+
+		const header = dialog.getByRole('heading', { name: /modal title/i }).element().parentElement;
+		if (!header) {
+			throw new Error('header not found');
+		}
+
+		const borderColor = getComputedStyle(document.documentElement).getPropertyValue('--border');
+		const swatch = document.createElement('div');
+		swatch.style.color = borderColor;
+		document.body.append(swatch);
+		const expectedColor = getComputedStyle(swatch).color;
+		swatch.remove();
+
+		const style = getComputedStyle(header);
+		expect(style.borderBottomStyle).toBe('solid');
+		expect(style.borderBottomWidth).toBe('1px');
+		expect(style.borderBottomColor).toBe(expectedColor);
+		expect(header.offsetWidth).toBe((dialog.element() as HTMLElement).offsetWidth);
 	});
 
 	it('should release body scroll-lock when unmounted while open', async () => {
@@ -224,6 +275,15 @@ describe('DsModal full screen', () => {
 		await expect.poll(() => getModalStyle().width).not.toBe(viewportWidth());
 		expect(onFullScreenChange).toHaveBeenLastCalledWith(false);
 		expect(onFullScreenChange).toHaveBeenCalledTimes(2);
+	});
+
+	it('renders the full screen trigger as a small tertiary icon button', async () => {
+		await page.render(<FullScreenModal />);
+
+		await expect.element(fullScreenTrigger()).toHaveAttribute('data-variant', 'tertiary');
+		await expect.element(fullScreenTrigger()).toHaveAttribute('data-size', 'small');
+		await expect.element(fullScreenTrigger()).toHaveAttribute('data-icon-only');
+		await expect.element(fullScreenTrigger()).not.toHaveAttribute('data-selected');
 	});
 
 	it('starts full screen when defaultFullScreen is set', async () => {
@@ -330,5 +390,39 @@ describe('DsModal full screen', () => {
 		await rerender(<FullScreenModal columns={3} />);
 		await fullScreenTrigger().click();
 		await expect.poll(() => getModalStyle().width).toBe(columnsWidth);
+	});
+});
+
+describe('DsModal stacking', () => {
+	afterEach(resetZIndexTiers);
+
+	const renderOpenModal = async () => {
+		await page.render(
+			<DsModal open onOpenChange={() => {}}>
+				<DsModal.Body>Modal body</DsModal.Body>
+			</DsModal>,
+		);
+		await expect.element(page.getByRole('dialog')).toBeVisible();
+
+		return {
+			content: page.getByRole('dialog').element(),
+			backdrop: await findElement('[data-scope="dialog"][data-part="backdrop"]'),
+		};
+	};
+
+	it('stacks the content at 1200 and the backdrop just below it by default', async () => {
+		const { content, backdrop } = await renderOpenModal();
+
+		expect(readZIndex(content)).toBe(1200);
+		expect(readZIndex(backdrop)).toBe(1199);
+	});
+
+	it('moves the content and backdrop with --z-index-modal', async () => {
+		setZIndexTier('modal', 1500);
+
+		const { content, backdrop } = await renderOpenModal();
+
+		expect(readZIndex(content)).toBe(1500);
+		expect(readZIndex(backdrop)).toBe(1499);
 	});
 });

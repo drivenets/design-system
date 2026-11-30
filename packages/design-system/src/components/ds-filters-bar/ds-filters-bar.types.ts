@@ -1,4 +1,4 @@
-import type { CSSProperties, Ref } from 'react';
+import type { CSSProperties, ReactNode, Ref } from 'react';
 import { defaultDsSavedFiltersLocale, type DsSavedFiltersLocale } from '../ds-saved-filters';
 import {
 	defaultDsFiltersBarBuilderLocale,
@@ -56,7 +56,24 @@ export type DsFilterOperators<TValue extends DsFilterOperatorValue> = ReadonlyAr
 export interface DsFilterOption {
 	value: string;
 	label: string;
+	/**
+	 * Host metadata, such as the ids behind a name. A condition keeps it with the selected option, so
+	 * a saved filter stores it too: keep it serializable.
+	 */
+	data?: unknown;
 }
+
+/**
+ * Loads the options of a field from the server while the user types. `draft` is the document the
+ * open dialog would save now, without the conditions on this field, so a field can depend on
+ * another. The bar debounces `search` and aborts `signal` when a newer request starts or the list
+ * closes.
+ */
+export type DsFilterOptionsLoader = (
+	search: string,
+	draft: DsFilterDocument,
+	signal: AbortSignal,
+) => Promise<ReadonlyArray<DsFilterOption>>;
 
 export const dateFilterPresets = [
 	'today',
@@ -88,7 +105,31 @@ export interface DsFilterEnumField extends DsFilterFieldBase {
 	 * @default enumFilterOperators
 	 */
 	operators?: DsFilterOperators<DsFilterEnumOperator>;
-	options: ReadonlyArray<DsFilterOption>;
+	/**
+	 * With `loadOptions`, these only name values in chips and the summary when a condition has no
+	 * snapshot of its options.
+	 * @default []
+	 */
+	options?: ReadonlyArray<DsFilterOption>;
+	/**
+	 * Lists the options from the server instead of `options`. Checked options stay listed and
+	 * selected when a newer result leaves them out.
+	 */
+	loadOptions?: DsFilterOptionsLoader;
+	/**
+	 * Draws an option row in the filters dialog and the query builder, for example with a status
+	 * badge. Chips, the summary and saved filters still show `label`. The row keeps `label` as its
+	 * accessible name and hides this content from screen readers, so it must not be interactive.
+	 * @default the option's `label`
+	 */
+	renderOption?: (option: DsFilterOption) => ReactNode;
+	/**
+	 * Disables an option while a filters dialog or query builder is open. `draft` is the document
+	 * Save would produce now, without the conditions on this field (or subfield), so an option is
+	 * judged against the other fields. An option the edited condition already holds stays enabled,
+	 * so it can be unchecked.
+	 */
+	isOptionDisabled?: (option: DsFilterOption, draft: DsFilterDocument) => boolean;
 }
 
 export interface DsFilterTextField extends DsFilterFieldBase {
@@ -158,7 +199,9 @@ type Resolved<TField extends DsFilterScalarField, TValue extends DsFilterOperato
  * Internal: a field with every operator and preset spelled out, as the bar's parts read it
  */
 export type DsFilterResolvedScalarField =
-	| Resolved<DsFilterEnumField, DsFilterEnumOperator>
+	| (Omit<Resolved<DsFilterEnumField, DsFilterEnumOperator>, 'options'> & {
+			options: ReadonlyArray<DsFilterOption>;
+	  })
 	| Resolved<DsFilterTextField, DsFilterTextOperator>
 	| Resolved<DsFilterNumberField, DsFilterComparisonOperator>
 	| (Omit<Resolved<DsFilterDateField, DsFilterComparisonOperator>, 'presets'> & {
@@ -217,6 +260,13 @@ export interface DsFilterFieldCondition {
 	 */
 	operator: DsFilterOperatorValue;
 	value: DsFilterValue;
+	/**
+	 * The selected options of an enum value, with their labels and `data`, so chips and the host
+	 * need no option list. The filters dialog and the query builder fill it on every enum condition
+	 * they save, leaving out values whose option they never had. Chips take labels from it first only
+	 * on a field with `loadOptions`, and show any other value as it is.
+	 */
+	options?: ReadonlyArray<DsFilterOption>;
 }
 
 /**
@@ -700,6 +750,19 @@ export interface DsFiltersBarProps {
 	 * Count shown on a pin's toggle, which is disabled at 0 unless switched on. Omit to show no counts.
 	 */
 	getPinCount?: (pin: DsFilterPin) => number;
+	/**
+	 * Applies rules across fields while the filters dialog or the query builder is open: for example,
+	 * checking an option of one field sets another field. Runs when they open, after each change in
+	 * them and on their Save, so it must be pure and keep a draft it already normalized as it is. The
+	 * query builder shows only the condition it builds, but its Save keeps what this changed in the
+	 * others. It does not run for edits outside them, such as removing a chip, switching a chip's
+	 * operator, applying a saved filter or clearing; to keep the rule there too, apply it to a
+	 * controlled `value` in `onValueChange`.
+	 *
+	 * `draft` is the document Save would produce now. Return `draft` itself to keep it. A condition
+	 * you add may leave out `id`.
+	 */
+	normalizeDraft?: (draft: DsFilterDocument) => DsFilterDocumentInput;
 	locale?: DsFiltersBarLocale;
 	/**
 	 * Props forwarded to one part
