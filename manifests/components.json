@@ -2290,9 +2290,88 @@
       "name": "DsCard.Root",
       "path": "./src/components/ds-card/ds-card.stories.tsx",
       "jsDocTags": {},
-      "error": {
-        "name": "No component definition found",
-        "message": "File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-card/index.ts\nError:\nNo suitable component definition found.\nYou can debug your component file in this playground: https://react-docgen.dev/playground\nCode:\nexport { DsCard } from './ds-card';\nexport type {\n\tDsCardRootProps,\n\tDsCardHeaderProps,\n\tDsCardBodyProps,\n\tDsCardFooterProps,\n\tDsCardSize,\n} from './ds-card.types';\nexport { cardSizes } from './ds-card.types';\n\n\nFile: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-card/ds-card.tsx\nError:\nNo suitable component definition found.\nYou can debug your component file in this playground: https://react-docgen.dev/playground\nCode:\nimport classNames from 'classnames';\n\nimport styles from './ds-card.module.scss';\nimport type { DsCardRootProps, DsCardHeaderProps, DsCardBodyProps, DsCardFooterProps } from './ds-card.types';\n\n/**\n * Card root component - container with optional selectable behavior.\n * Use composition with DsCard.Header, DsCard.Body, DsCard.Footer for full flexibility.\n */\nconst Root = ({\n\tref,\n\tsize = 'medium',\n\tselectable = false,\n\tselected = false,\n\thighlightSelected = false,\n\tdisabled = false,\n\tclassName,\n\tstyle,\n\tchildren,\n\tonClick,\n\tonKeyDown,\n\t...rest\n}: DsCardRootProps) => {\n\tconst interactiveProps = selectable\n\t\t? {\n\t\t\t\trole: 'button' as const,\n\t\t\t\ttabIndex: disabled ? -1 : 0,\n\t\t\t\t'aria-pressed': selected,\n\t\t\t\t'aria-disabled': disabled || undefined,\n\t\t\t}\n\t\t: {};\n\n\treturn (\n\t\t<div\n\t\t\tref={ref}\n\t\t\t{...rest}\n\t\t\t{...interactiveProps}\n\t\t\tonClick={disabled ? undefined : onClick}\n\t\t\tonKeyDown={disabled ? undefined : onKeyDown}\n\t\t\tdata-size={size}\n\t\t\tdata-selectable={selectable || undefined}\n\t\t\tdata-selected={selected || undefined}\n\t\t\tdata-disabled={disabled || undefined}\n\t\t\tdata-highlight={(selected && highlightSelected) || undefined}\n\t\t\tclassName={classNames(styles.root, className)}\n\t\t\tstyle={style}\n\t\t>\n\t\t\t{children}\n\t\t</div>\n\t);\n};\n\n/**\n * Card header — title row and optional trailing content.\n * Provide custom children for full layout flexibility.\n */\nconst Header = ({ className, children, ref, ...rest }: DsCardHeaderProps) => (\n\t<div ref={ref} className={classNames(styles.header, className)} {...rest}>\n\t\t{children}\n\t</div>\n);\n\n/**\n * Card body - main content area.\n */\nconst Body = ({ className, children, ref, ...rest }: DsCardBodyProps) => (\n\t<div ref={ref} className={classNames(styles.body, className)} {...rest}>\n\t\t{children}\n\t</div>\n);\n\n/**\n * Card footer - bottom section for actions or additional info.\n */\nconst Footer = ({ className, children, ref, ...rest }: DsCardFooterProps) => (\n\t<div ref={ref} className={classNames(styles.footer, className)} {...rest}>\n\t\t{children}\n\t</div>\n);\n\nRoot.displayName = 'DsCard.Root';\nHeader.displayName = 'DsCard.Header';\nBody.displayName = 'DsCard.Body';\nFooter.displayName = 'DsCard.Footer';\n\nexport const DsCard = {\n\tRoot,\n\tHeader,\n\tBody,\n\tFooter,\n};\n\n\nFile: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-card/ds-card.types.ts\nError:\nNo suitable component definition found.\nYou can debug your component file in this playground: https://react-docgen.dev/playground\nCode:\nimport type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react';\n\nexport const cardSizes = ['small', 'medium', 'large'] as const;\nexport type DsCardSize = (typeof cardSizes)[number];\n\n/**\n * Props for the Card root component\n */\nexport interface DsCardRootProps extends HTMLAttributes<HTMLDivElement> {\n\t/**\n\t * Forwarded ref for the card element\n\t */\n\tref?: Ref<HTMLDivElement>;\n\n\t/**\n\t * Card size variant\n\t * @default 'medium'\n\t */\n\tsize?: DsCardSize;\n\n\t/**\n\t * Enable selectable/interactive mode. When false, the card is a static display container.\n\t * @default false\n\t */\n\tselectable?: boolean;\n\n\t/**\n\t * Selected state (controlled). Required when selectable is true.\n\t * @default false\n\t */\n\tselected?: boolean;\n\n\t/**\n\t * When true, shows a highlighted background when selected\n\t * @default false\n\t */\n\thighlightSelected?: boolean;\n\n\t/**\n\t * Whether the card is disabled. Prevents selection and click interactions and\n\t * visually dims the card.\n\t * @default false\n\t */\n\tdisabled?: boolean;\n}\n\n/**\n * Common props for card slot components\n */\nexport interface DsCardSlotProps extends HTMLAttributes<HTMLDivElement> {\n\t/**\n\t * Additional CSS class names\n\t */\n\tclassName?: string;\n\n\t/**\n\t * Additional styles to apply\n\t */\n\tstyle?: CSSProperties;\n\n\t/**\n\t * Slot content\n\t */\n\tchildren?: ReactNode;\n\n\t/**\n\t * Forwarded ref\n\t */\n\tref?: Ref<HTMLDivElement>;\n}\n\nexport type DsCardHeaderProps = DsCardSlotProps;\nexport type DsCardBodyProps = DsCardSlotProps;\nexport type DsCardFooterProps = DsCardSlotProps;\n\n\nFile: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-card/ds-card.types.ts\nError:\nNo suitable component definition found.\nYou can debug your component file in this playground: https://react-docgen.dev/playground\nCode:\nimport type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react';\n\nexport const cardSizes = ['small', 'medium', 'large'] as const;\nexport type DsCardSize = (typeof cardSizes)[number];\n\n/**\n * Props for the Card root component\n */\nexport interface DsCardRootProps extends HTMLAttributes<HTMLDivElement> {\n\t/**\n\t * Forwarded ref for the card element\n\t */\n\tref?: Ref<HTMLDivElement>;\n\n\t/**\n\t * Card size variant\n\t * @default 'medium'\n\t */\n\tsize?: DsCardSize;\n\n\t/**\n\t * Enable selectable/interactive mode. When false, the card is a static display container.\n\t * @default false\n\t */\n\tselectable?: boolean;\n\n\t/**\n\t * Selected state (controlled). Required when selectable is true.\n\t * @default false\n\t */\n\tselected?: boolean;\n\n\t/**\n\t * When true, shows a highlighted background when selected\n\t * @default false\n\t */\n\thighlightSelected?: boolean;\n\n\t/**\n\t * Whether the card is disabled. Prevents selection and click interactions and\n\t * visually dims the card.\n\t * @default false\n\t */\n\tdisabled?: boolean;\n}\n\n/**\n * Common props for card slot components\n */\nexport interface DsCardSlotProps extends HTMLAttributes<HTMLDivElement> {\n\t/**\n\t * Additional CSS class names\n\t */\n\tclassName?: string;\n\n\t/**\n\t * Additional styles to apply\n\t */\n\tstyle?: CSSProperties;\n\n\t/**\n\t * Slot content\n\t */\n\tchildren?: ReactNode;\n\n\t/**\n\t * Forwarded ref\n\t */\n\tref?: Ref<HTMLDivElement>;\n}\n\nexport type DsCardHeaderProps = DsCardSlotProps;\nexport type DsCardBodyProps = DsCardSlotProps;\nexport type DsCardFooterProps = DsCardSlotProps;\n"
+      "description": "Card root component - container with optional selectable behavior.\nUse composition with DsCard.Header, DsCard.Body, DsCard.Footer for full flexibility.",
+      "reactDocgen": {
+        "description": "Card root component - container with optional selectable behavior.\nUse composition with DsCard.Header, DsCard.Body, DsCard.Footer for full flexibility.",
+        "methods": [],
+        "displayName": "DsCard.Root",
+        "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-card/ds-card.tsx",
+        "actualName": "Root",
+        "exportName": "Root",
+        "props": {
+          "ref": {
+            "required": false,
+            "tsType": {
+              "name": "Ref",
+              "elements": [
+                {
+                  "name": "HTMLDivElement"
+                }
+              ],
+              "raw": "Ref<HTMLDivElement>"
+            },
+            "description": "Forwarded ref for the card element"
+          },
+          "size": {
+            "required": false,
+            "tsType": {
+              "name": "unknown[number]",
+              "raw": "(typeof cardSizes)[number]"
+            },
+            "description": "Card size variant\n@default 'medium'",
+            "defaultValue": {
+              "value": "'medium'",
+              "computed": false
+            }
+          },
+          "selectable": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Enable selectable/interactive mode. When false, the card is a static display container.\n@default false",
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            }
+          },
+          "selected": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Selected state (controlled). Required when selectable is true.\n@default false",
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            }
+          },
+          "highlightSelected": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "When true, shows a highlighted background when selected\n@default false",
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            }
+          },
+          "disabled": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether the card is disabled. Prevents selection and click interactions and\nvisually dims the card.\n@default false",
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            }
+          }
+        },
+        "composes": [
+          "HTMLAttributes"
+        ]
       },
       "stories": [
         {
@@ -12873,9 +12952,107 @@
       "name": "DsSegmentGroup.Root",
       "path": "./src/components/ds-segment-group/ds-segment-group.stories.tsx",
       "jsDocTags": {},
-      "error": {
-        "name": "No component definition found",
-        "message": "File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-segment-group/ds-segment-group.tsx\nError:\nNo suitable component definition found.\nYou can debug your component file in this playground: https://react-docgen.dev/playground\nCode:\nimport type React from 'react';\nimport { SegmentGroup } from '@ark-ui/react/segment-group';\nimport classNames from 'classnames';\nimport styles from './ds-segment-group.module.scss';\nimport { DsTypography } from '../ds-typography';\nimport {\n\ttype DsSegmentGroupItemProps,\n\ttype DsSegmentGroupItemTextProps,\n\ttype DsSegmentGroupRootProps,\n} from './ds-segment-group.types';\n\n/**\n * Root component - provides segment group context\n */\nconst Root: React.FC<DsSegmentGroupRootProps> = ({\n\tclassName,\n\tchildren,\n\tonValueChange,\n\tsize = 'default',\n\t...props\n}) => (\n\t<SegmentGroup.Root\n\t\tclassName={classNames(styles.segmentGroupRoot, size === 'small' && styles.small, className)}\n\t\tonValueChange={(details) => onValueChange?.(details.value)}\n\t\t{...props}\n\t>\n\t\t<SegmentGroup.Indicator className={styles.segmentIndicator} />\n\t\t{children}\n\t</SegmentGroup.Root>\n);\n\n/**\n * Item component - renders a single segment button\n */\nconst Item: React.FC<DsSegmentGroupItemProps> = ({\n\tvalue,\n\tlabel,\n\tclassName,\n\tstyle,\n\tchildren,\n\tsize = 'default',\n\t'aria-label': ariaLabel,\n\t'aria-describedby': ariaDescribedBy,\n\t...props\n}) => {\n\treturn (\n\t\t<SegmentGroup.Item\n\t\t\tvalue={value}\n\t\t\tclassName={classNames(styles.segmentItem, className)}\n\t\t\tstyle={style}\n\t\t\t{...props}\n\t\t>\n\t\t\t{label ? <ItemText size={size}>{label}</ItemText> : children}\n\t\t\t<SegmentGroup.ItemControl />\n\t\t\t{/* The radio is the focusable control, so it carries the item's name and description. */}\n\t\t\t<SegmentGroup.ItemHiddenInput aria-label={ariaLabel} aria-describedby={ariaDescribedBy} />\n\t\t</SegmentGroup.Item>\n\t);\n};\n\n/**\n * ItemText component - renders text content within an item\n */\nconst ItemText: React.FC<DsSegmentGroupItemTextProps> = ({\n\tclassName,\n\tchildren,\n\tsize = 'default',\n\t...props\n}) => (\n\t<SegmentGroup.ItemText className={classNames(styles.segmentItemText, className)} {...props} asChild>\n\t\t<DsTypography variant={size === 'small' ? 'body-xs-md' : 'body-sm-md'}>{children}</DsTypography>\n\t</SegmentGroup.ItemText>\n);\n\n/**\n * Design system SegmentGroup component\n *\n * @example\n * <DsSegmentGroup.Root value={value} onValueChange={setValue} size=\"default\">\n *   <DsSegmentGroup.Item value=\"option1\" label=\"Option 1\" />\n *   <DsSegmentGroup.Item value=\"option2\">\n *     <DsIcon icon=\"settings\" />\n *     <DsSegmentGroup.ItemText>Option 2</DsSegmentGroup.ItemText>\n *   </DsSegmentGroup.Item>\n * </DsSegmentGroup.Root>\n */\nexport const DsSegmentGroup = {\n\tRoot,\n\tItem,\n\tItemText,\n};\nDsSegmentGroup.Root.displayName = 'DsSegmentGroup.Root';\nDsSegmentGroup.Item.displayName = 'DsSegmentGroup.Item';\nDsSegmentGroup.ItemText.displayName = 'DsSegmentGroup.ItemText';\n"
+      "description": "Root component - provides segment group context",
+      "reactDocgen": {
+        "description": "Root component - provides segment group context",
+        "methods": [],
+        "displayName": "Root",
+        "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-segment-group/ds-segment-group.tsx",
+        "actualName": "Root",
+        "exportName": "Root",
+        "props": {
+          "value": {
+            "required": false,
+            "tsType": {
+              "name": "SegmentGroupRootProps['value']",
+              "raw": "SegmentGroupRootProps['value']"
+            },
+            "description": "Currently selected segment value (controlled). Pair with `onValueChange`."
+          },
+          "defaultValue": {
+            "required": false,
+            "tsType": {
+              "name": "SegmentGroupRootProps['defaultValue']",
+              "raw": "SegmentGroupRootProps['defaultValue']"
+            },
+            "description": "Initially selected segment value when uncontrolled."
+          },
+          "disabled": {
+            "required": false,
+            "tsType": {
+              "name": "SegmentGroupRootProps['disabled']",
+              "raw": "SegmentGroupRootProps['disabled']"
+            },
+            "description": "Whether the entire segment group is disabled.\n@default false"
+          },
+          "name": {
+            "required": false,
+            "tsType": {
+              "name": "SegmentGroupRootProps['name']",
+              "raw": "SegmentGroupRootProps['name']"
+            },
+            "description": "HTML name attribute used when the group participates in a form submission."
+          },
+          "size": {
+            "required": false,
+            "tsType": {
+              "name": "unknown[number]",
+              "raw": "(typeof segmentGroupSizes)[number]"
+            },
+            "description": "Size variant of the segment group\n@default 'default'",
+            "defaultValue": {
+              "value": "'default'",
+              "computed": false
+            }
+          },
+          "ref": {
+            "required": false,
+            "tsType": {
+              "name": "Ref",
+              "elements": [
+                {
+                  "name": "HTMLDivElement"
+                }
+              ],
+              "raw": "Ref<HTMLDivElement>"
+            },
+            "description": ""
+          },
+          "onValueChange": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(value: string | null) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "union",
+                      "raw": "string | null",
+                      "elements": [
+                        {
+                          "name": "string"
+                        },
+                        {
+                          "name": "null"
+                        }
+                      ]
+                    },
+                    "name": "value"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Event handler called when the selected value changes"
+          }
+        },
+        "composes": [
+          "Pick"
+        ]
       },
       "stories": [
         {
@@ -14054,9 +14231,105 @@
       "name": "DsStack",
       "path": "./src/components/ds-stack/ds-stack.stories.tsx",
       "jsDocTags": {},
-      "error": {
-        "name": "No component definition found",
-        "message": "File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-stack/index.ts\nError:\nCannot find module 'csstype'\nYou can debug your component file in this playground: https://react-docgen.dev/playground\nCode:\nimport type { ComponentProps } from 'react';\n\nimport { withResponsiveProps } from '../../utils/responsive';\nimport { DsStack as DsStackBase } from './ds-stack';\n\nexport const DsStack = withResponsiveProps(DsStackBase, [\n\t'direction',\n\t'gap',\n\t'alignItems',\n\t'justifyContent',\n\t'flex',\n\t'flexWrap',\n\t'width',\n]);\n\nDsStack.displayName = 'DsStack';\n\nexport type DsStackProps = ComponentProps<typeof DsStack>;\n"
+      "reactDocgen": {
+        "description": "",
+        "methods": [],
+        "displayName": "DsStack",
+        "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-stack/ds-stack.tsx",
+        "actualName": "DsStack",
+        "exportName": "DsStack",
+        "props": {
+          "direction": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties['flexDirection']",
+              "raw": "CSSProperties['flexDirection']"
+            },
+            "description": "Flex direction of the stack (maps to CSS `flex-direction`).\n@default row"
+          },
+          "gap": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties['gap']",
+              "raw": "CSSProperties['gap']"
+            },
+            "description": "Space between children (maps to CSS `gap`). Accepts any valid CSS gap value,\ne.g. `8`, `'1rem'`, `'var(--ds-space-2)'`."
+          },
+          "alignItems": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties['alignItems']",
+              "raw": "CSSProperties['alignItems']"
+            },
+            "description": "Cross-axis alignment of children (maps to CSS `align-items`)."
+          },
+          "justifyContent": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties['justifyContent']",
+              "raw": "CSSProperties['justifyContent']"
+            },
+            "description": "Main-axis alignment of children (maps to CSS `justify-content`)."
+          },
+          "flex": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties['flex']",
+              "raw": "CSSProperties['flex']"
+            },
+            "description": "Flex shorthand applied to the stack itself (maps to CSS `flex`)."
+          },
+          "flexWrap": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties['flexWrap']",
+              "raw": "CSSProperties['flexWrap']"
+            },
+            "description": "Whether and how children wrap onto multiple lines (maps to CSS `flex-wrap`)."
+          },
+          "width": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties['width']",
+              "raw": "CSSProperties['width']"
+            },
+            "description": "Width of the stack container (maps to CSS `width`)."
+          },
+          "children": {
+            "required": false,
+            "tsType": {
+              "name": "ReactNode"
+            },
+            "description": ""
+          },
+          "className": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "style": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties"
+            },
+            "description": ""
+          },
+          "ref": {
+            "required": false,
+            "tsType": {
+              "name": "Ref",
+              "elements": [
+                {
+                  "name": "HTMLDivElement"
+                }
+              ],
+              "raw": "Ref<HTMLDivElement>"
+            },
+            "description": ""
+          }
+        }
       },
       "stories": [
         {
@@ -33497,9 +33770,126 @@
       "name": "DsTabs.Root",
       "path": "./src/components/ds-tabs/ds-tabs.stories.tsx",
       "jsDocTags": {},
-      "error": {
-        "name": "No component definition found",
-        "message": "File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-tabs/ds-tabs.tsx\nError:\nNo suitable component definition found.\nYou can debug your component file in this playground: https://react-docgen.dev/playground\nCode:\nimport { Tabs } from '@ark-ui/react/tabs';\nimport classNames from 'classnames';\nimport { DsTabsList } from './components/ds-tabs-list';\nimport { DsTabsTab } from './components/ds-tabs-tab';\nimport { DsTabsContent } from './components/ds-tabs-content';\nimport type { DsTabsProps } from './ds-tabs.types';\nimport styles from './ds-tabs.module.scss';\n\nconst DsTabsRoot = ({\n\tvalue,\n\tdefaultValue,\n\tonValueChange,\n\torientation = 'horizontal',\n\tsize = 'medium',\n\tclassName,\n\tstyle,\n\tchildren,\n}: DsTabsProps) => {\n\tconst handleValueChange = (details: { value: string | null }) => {\n\t\tonValueChange?.(details.value);\n\t};\n\n\treturn (\n\t\t<Tabs.Root\n\t\t\torientation={orientation}\n\t\t\tvalue={value}\n\t\t\tdefaultValue={defaultValue}\n\t\t\tonValueChange={handleValueChange}\n\t\t\tactivationMode=\"manual\"\n\t\t\tlazyMount\n\t\t\tunmountOnExit\n\t\t\tclassName={classNames(styles.root, className)}\n\t\t\tstyle={style}\n\t\t\tdata-size={size}\n\t\t>\n\t\t\t{children}\n\t\t</Tabs.Root>\n\t);\n};\n\nDsTabsRoot.displayName = 'DsTabs.Root';\n\nexport const DsTabs = {\n\tRoot: DsTabsRoot,\n\tList: DsTabsList,\n\tTab: DsTabsTab,\n\tContent: DsTabsContent,\n};\n"
+      "description": "Compound tabs built on Ark UI. Compose `DsTabs.Root` with a `DsTabs.List` of\n`DsTabs.Tab`s and one `DsTabs.Content` panel per tab `value`. Selection is\ncontrolled by the `value` / `onValueChange` props on `DsTabs.Root`; tab\nappearance (icon, label, selected count, badge, pin, menu) is set on each `DsTabs.Tab`.",
+      "reactDocgen": {
+        "description": "",
+        "methods": [],
+        "displayName": "DsTabs.Root",
+        "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-tabs/ds-tabs.tsx",
+        "actualName": "DsTabsRoot",
+        "exportName": "DsTabsRoot",
+        "props": {
+          "value": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": "Current active tab value"
+          },
+          "defaultValue": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": "Default tab value for uncontrolled mode"
+          },
+          "onValueChange": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(value: string | null) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "union",
+                      "raw": "string | null",
+                      "elements": [
+                        {
+                          "name": "string"
+                        },
+                        {
+                          "name": "null"
+                        }
+                      ]
+                    },
+                    "name": "value"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Callback when tab changes"
+          },
+          "orientation": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "'horizontal' | 'vertical'",
+              "elements": [
+                {
+                  "name": "literal",
+                  "value": "'horizontal'"
+                },
+                {
+                  "name": "literal",
+                  "value": "'vertical'"
+                }
+              ]
+            },
+            "description": "Tab orientation",
+            "defaultValue": {
+              "value": "'horizontal'",
+              "computed": false
+            }
+          },
+          "size": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "'medium' | 'small'",
+              "elements": [
+                {
+                  "name": "literal",
+                  "value": "'medium'"
+                },
+                {
+                  "name": "literal",
+                  "value": "'small'"
+                }
+              ]
+            },
+            "description": "Tab size variant",
+            "defaultValue": {
+              "value": "'medium'",
+              "computed": false
+            }
+          },
+          "className": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": "Custom className"
+          },
+          "style": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties"
+            },
+            "description": "Custom styles"
+          },
+          "children": {
+            "required": true,
+            "tsType": {
+              "name": "ReactNode"
+            },
+            "description": "Children components"
+          }
+        }
       },
       "stories": [
         {
@@ -35979,9 +36369,273 @@
       "name": "DsTree.Root",
       "path": "./src/components/ds-tree/ds-tree.stories.tsx",
       "jsDocTags": {},
-      "error": {
-        "name": "No component definition found",
-        "message": "File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-tree/ds-tree.tsx\nError:\nNo suitable component definition found.\nYou can debug your component file in this playground: https://react-docgen.dev/playground\nCode:\nimport {\n\tcreateContext,\n\tuse,\n\tuseEffect,\n\tuseState,\n\ttype AriaAttributes,\n\ttype KeyboardEvent,\n\ttype MouseEvent,\n} from 'react';\nimport { TreeView, useTreeViewContext, useTreeViewNodeContext } from '@ark-ui/react/tree-view';\nimport classNames from 'classnames';\n\nimport { DsIcon } from '../ds-icon';\nimport styles from './ds-tree.module.scss';\nimport {\n\tDsTreeDragHandle,\n\tDsTreeSortable,\n\tDsTreeSortableBranchControl,\n\tDsTreeSortableItem,\n\tuseDsTreeSortableBranchAttributes,\n\tuseDsTreeSortableContext,\n} from './ds-tree-sortable';\nimport type {\n\tDsTreeBranchContentProps,\n\tDsTreeBranchControlProps,\n\tDsTreeBranchIndentGuideProps,\n\tDsTreeBranchIndicatorProps,\n\tDsTreeBranchProps,\n\tDsTreeBranchTextProps,\n\tDsTreeCheckedState,\n\tDsTreeItemActionProps,\n\tDsTreeItemIndicatorProps,\n\tDsTreeItemProps,\n\tDsTreeItemTextProps,\n\tDsTreeNode,\n\tDsTreeNodeCheckboxProps,\n\tDsTreeRootProps,\n\tDsTreeTreeProps,\n} from './ds-tree.types';\n\nconst ROW_SELECTOR = '[data-part=\"item\"], [data-part=\"branch-control\"]';\n\n// zag-js declares `typeahead` but never reads it, and its tree keydown handler skips prevented events\nconst preventTypeahead = (event: KeyboardEvent<HTMLDivElement>) => {\n\tconst target = event.target as HTMLElement;\n\tconst isTypeaheadKey =\n\t\tevent.key.length === 1 && event.key !== ' ' && event.key !== '*' && !event.ctrlKey && !event.metaKey;\n\n\tif (!isTypeaheadKey || target.isContentEditable || target.matches('input, textarea, select')) {\n\t\treturn;\n\t}\n\n\tif (target.closest(ROW_SELECTOR)) {\n\t\tevent.preventDefault();\n\t}\n};\n\nconst DsTreeRoot = <T extends DsTreeNode = DsTreeNode>({\n\tcollection,\n\tsize = 'medium',\n\tref,\n\tclassName,\n\tstyle,\n\tchildren,\n\tselectedValue,\n\tdefaultSelectedValue,\n\tonSelectionChange,\n\tselectionMode = 'single',\n\texpandedValue,\n\tdefaultExpandedValue,\n\tonExpandedChange,\n\texpandOnClick = true,\n\tcheckedValue,\n\tdefaultCheckedValue,\n\tonCheckedChange,\n\tfocusedValue,\n\tdefaultFocusedValue,\n\tonFocusChange,\n\ttypeahead = true,\n\tlazyMount = true,\n\tunmountOnExit,\n}: DsTreeRootProps<T>) => (\n\t<TreeView.Root\n\t\tref={ref}\n\t\tcollection={collection}\n\t\tselectedValue={selectedValue}\n\t\tdefaultSelectedValue={defaultSelectedValue}\n\t\tonSelectionChange={onSelectionChange}\n\t\tselectionMode={selectionMode}\n\t\texpandedValue={expandedValue}\n\t\tdefaultExpandedValue={defaultExpandedValue}\n\t\tonExpandedChange={onExpandedChange}\n\t\texpandOnClick={expandOnClick}\n\t\tcheckedValue={checkedValue}\n\t\tdefaultCheckedValue={defaultCheckedValue}\n\t\tonCheckedChange={onCheckedChange}\n\t\tfocusedValue={focusedValue}\n\t\tdefaultFocusedValue={defaultFocusedValue}\n\t\tonFocusChange={onFocusChange}\n\t\ttypeahead={typeahead}\n\t\tlazyMount={lazyMount}\n\t\tunmountOnExit={unmountOnExit}\n\t\tclassName={classNames(styles.root, className)}\n\t\tstyle={style}\n\t\tdata-size={size}\n\t\tonKeyDownCapture={typeahead ? undefined : preventTypeahead}\n\t>\n\t\t{children}\n\t</TreeView.Root>\n);\n\nconst DsTreeTree = ({ className, style, children }: DsTreeTreeProps) => (\n\t<TreeView.Tree className={classNames(styles.tree, className)} style={style}>\n\t\t{children}\n\t</TreeView.Tree>\n);\n\ninterface DsTreeRowCheckbox {\n\tchecked: DsTreeCheckedState | undefined;\n}\n\ntype RegisterRowCheckbox = (checkbox: DsTreeRowCheckbox | null) => void;\n\nconst DsTreeRowCheckboxContext = createContext<RegisterRowCheckbox | null>(null);\n\nconst toAriaChecked = (checked: DsTreeCheckedState): AriaAttributes['aria-checked'] =>\n\tchecked === 'indeterminate' ? 'mixed' : checked;\n\n// Screen readers announce the treeitem, not its inner checkbox: a leaf's focused row, or a group's\n// Branch around its focused BranchControl (a `button`, which can't be checked), where Ark puts `aria-expanded`\nconst useRowCheckbox = () => {\n\tconst { checked } = useTreeViewNodeContext();\n\tconst [checkbox, setCheckbox] = useState<DsTreeRowCheckbox | null>(null);\n\n\treturn {\n\t\tregister: setCheckbox,\n\t\tariaChecked: checkbox ? toAriaChecked(checkbox.checked ?? checked) : undefined,\n\t};\n};\n\nconst toDataState = (checked: DsTreeCheckedState): 'checked' | 'unchecked' | 'indeterminate' =>\n\tchecked === 'indeterminate' ? 'indeterminate' : checked ? 'checked' : 'unchecked';\n\nconst DsTreeBranch = ({ className, style, children, ...rest }: DsTreeBranchProps) => {\n\tconst sortableAttributes = useDsTreeSortableBranchAttributes();\n\tconst rowCheckbox = useRowCheckbox();\n\n\treturn (\n\t\t<DsTreeRowCheckboxContext value={rowCheckbox.register}>\n\t\t\t<TreeView.Branch\n\t\t\t\t{...rest}\n\t\t\t\t{...sortableAttributes}\n\t\t\t\taria-checked={rowCheckbox.ariaChecked}\n\t\t\t\tclassName={classNames(styles.branch, className)}\n\t\t\t\tstyle={style}\n\t\t\t>\n\t\t\t\t{children}\n\t\t\t</TreeView.Branch>\n\t\t</DsTreeRowCheckboxContext>\n\t);\n};\n\nconst DsTreeBranchControl = ({ className, style, children, ...rest }: DsTreeBranchControlProps) => {\n\tconst Control = useDsTreeSortableContext() ? DsTreeSortableBranchControl : TreeView.BranchControl;\n\n\treturn (\n\t\t<Control {...rest} className={classNames(styles.branchControl, className)} style={style}>\n\t\t\t{children}\n\t\t</Control>\n\t);\n};\n\nconst DsTreeBranchIndicator = ({ className, style, children }: DsTreeBranchIndicatorProps) => (\n\t<TreeView.BranchIndicator className={classNames(styles.branchIndicator, className)} style={style}>\n\t\t{children ?? <DsIcon icon=\"keyboard_arrow_right\" size=\"tiny\" />}\n\t</TreeView.BranchIndicator>\n);\n\nconst DsTreeBranchText = ({ className, style, children, ...rest }: DsTreeBranchTextProps) => (\n\t<TreeView.BranchText {...rest} className={classNames(styles.branchText, className)} style={style}>\n\t\t{children}\n\t</TreeView.BranchText>\n);\n\nconst DsTreeBranchContent = ({ className, style, children }: DsTreeBranchContentProps) => (\n\t<TreeView.BranchContent className={classNames(styles.branchContent, className)} style={style}>\n\t\t{children}\n\t</TreeView.BranchContent>\n);\n\nconst DsTreeBranchIndentGuide = ({ className, style }: DsTreeBranchIndentGuideProps) => (\n\t<TreeView.BranchIndentGuide className={classNames(styles.branchIndentGuide, className)} style={style} />\n);\n\nconst DsTreeItem = ({ className, style, children, onClick, ...rest }: DsTreeItemProps) => {\n\tconst Item = useDsTreeSortableContext() ? DsTreeSortableItem : TreeView.Item;\n\tconst rowCheckbox = useRowCheckbox();\n\n\treturn (\n\t\t<DsTreeRowCheckboxContext value={rowCheckbox.register}>\n\t\t\t<Item\n\t\t\t\t{...rest}\n\t\t\t\taria-checked={rowCheckbox.ariaChecked}\n\t\t\t\tclassName={classNames(styles.item, className)}\n\t\t\t\tstyle={style}\n\t\t\t\tonClick={onClick}\n\t\t\t>\n\t\t\t\t{children}\n\t\t\t</Item>\n\t\t</DsTreeRowCheckboxContext>\n\t);\n};\n\nconst DsTreeItemText = ({ className, style, children, ...rest }: DsTreeItemTextProps) => (\n\t<TreeView.ItemText {...rest} className={classNames(styles.itemText, className)} style={style}>\n\t\t{children}\n\t</TreeView.ItemText>\n);\n\nconst DsTreeItemIndicator = ({ className, style }: DsTreeItemIndicatorProps) => (\n\t<span className={classNames(styles.itemIndicator, className)} style={style} aria-hidden=\"true\">\n\t\t<span className={styles.itemDot} />\n\t</span>\n);\n\nconst checkIcon = <DsIcon icon=\"check_small\" size=\"tiny\" variant=\"outlined\" aria-hidden />;\nconst indeterminateIcon = (\n\t<DsIcon icon=\"check_indeterminate_small\" size=\"tiny\" variant=\"outlined\" aria-hidden />\n);\n\nconst DsTreeNodeCheckbox = ({ className, style, checked, disabled = false }: DsTreeNodeCheckboxProps) => {\n\tconst { collection } = useTreeViewContext();\n\tconst nodeState = useTreeViewNodeContext();\n\tconst registerRowCheckbox = use(DsTreeRowCheckboxContext);\n\tconst name = (collection.at(nodeState.indexPath) as DsTreeNode | undefined)?.name;\n\n\tuseEffect(() => {\n\t\tregisterRowCheckbox?.({ checked });\n\n\t\treturn () => registerRowCheckbox?.(null);\n\t}, [registerRowCheckbox, checked]);\n\n\tconst overrides = {\n\t\t...(checked !== undefined && {\n\t\t\t'data-state': toDataState(checked),\n\t\t\t'aria-checked': toAriaChecked(checked),\n\t\t}),\n\t\t...(disabled && {\n\t\t\t'data-disabled': '',\n\t\t\t'aria-disabled': true,\n\t\t\t// Ark can only disable a whole node, so the click is stopped before its handler, which skips prevented clicks\n\t\t\tonClickCapture: (event: MouseEvent<HTMLSpanElement>) => {\n\t\t\t\tevent.preventDefault();\n\t\t\t\tevent.stopPropagation();\n\t\t\t},\n\t\t}),\n\t};\n\n\treturn (\n\t\t// Ark names the checkbox from nothing, and the icons' ligature text would otherwise be read\n\t\t<TreeView.NodeCheckbox\n\t\t\tclassName={classNames(styles.nodeCheckbox, className)}\n\t\t\tstyle={style}\n\t\t\taria-label={name}\n\t\t\t{...overrides}\n\t\t>\n\t\t\t<div className={styles.nodeCheckboxBox}>\n\t\t\t\t{checked === undefined ? (\n\t\t\t\t\t<TreeView.NodeCheckboxIndicator\n\t\t\t\t\t\tclassName={styles.nodeCheckboxIndicator}\n\t\t\t\t\t\tindeterminate={indeterminateIcon}\n\t\t\t\t\t>\n\t\t\t\t\t\t{checkIcon}\n\t\t\t\t\t</TreeView.NodeCheckboxIndicator>\n\t\t\t\t) : (\n\t\t\t\t\t<span className={styles.nodeCheckboxIndicator}>\n\t\t\t\t\t\t{checked === 'indeterminate' ? indeterminateIcon : checked && checkIcon}\n\t\t\t\t\t</span>\n\t\t\t\t)}\n\t\t\t</div>\n\t\t</TreeView.NodeCheckbox>\n\t);\n};\n\nconst DsTreeItemAction = ({ className, style, children, onClick }: DsTreeItemActionProps) => (\n\t<button\n\t\tclassName={classNames(styles.itemAction, className)}\n\t\tstyle={style}\n\t\ttype=\"button\"\n\t\ttabIndex={-1}\n\t\tonClick={(e) => {\n\t\t\te.stopPropagation();\n\t\t\tonClick?.(e);\n\t\t}}\n\t>\n\t\t{children}\n\t</button>\n);\n\nDsTreeRoot.displayName = 'DsTree.Root';\nDsTreeTree.displayName = 'DsTree.Tree';\nObject.defineProperty(TreeView.NodeProvider, 'displayName', { value: 'DsTree.NodeProvider' });\nObject.defineProperty(TreeView.NodeContext, 'displayName', { value: 'DsTree.NodeContext' });\nDsTreeBranch.displayName = 'DsTree.Branch';\nDsTreeBranchControl.displayName = 'DsTree.BranchControl';\nDsTreeBranchIndicator.displayName = 'DsTree.BranchIndicator';\nDsTreeBranchText.displayName = 'DsTree.BranchText';\nDsTreeBranchContent.displayName = 'DsTree.BranchContent';\nDsTreeBranchIndentGuide.displayName = 'DsTree.BranchIndentGuide';\nDsTreeItem.displayName = 'DsTree.Item';\nDsTreeItemText.displayName = 'DsTree.ItemText';\nDsTreeItemIndicator.displayName = 'DsTree.ItemIndicator';\nDsTreeItemAction.displayName = 'DsTree.ItemAction';\nDsTreeNodeCheckbox.displayName = 'DsTree.NodeCheckbox';\n\nexport const DsTree = {\n\tRoot: DsTreeRoot,\n\tTree: DsTreeTree,\n\tNodeProvider: TreeView.NodeProvider,\n\tNodeContext: TreeView.NodeContext,\n\tBranch: DsTreeBranch,\n\tBranchControl: DsTreeBranchControl,\n\tBranchIndicator: DsTreeBranchIndicator,\n\tBranchText: DsTreeBranchText,\n\tBranchContent: DsTreeBranchContent,\n\tBranchIndentGuide: DsTreeBranchIndentGuide,\n\tItem: DsTreeItem,\n\tItemText: DsTreeItemText,\n\tItemIndicator: DsTreeItemIndicator,\n\tItemAction: DsTreeItemAction,\n\tNodeCheckbox: DsTreeNodeCheckbox,\n\tSortable: DsTreeSortable,\n\tDragHandle: DsTreeDragHandle,\n};\n"
+      "reactDocgen": {
+        "description": "",
+        "methods": [],
+        "displayName": "DsTree.Root",
+        "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-tree/ds-tree.tsx",
+        "actualName": "DsTreeRoot",
+        "exportName": "DsTreeRoot",
+        "props": {
+          "className": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "style": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties"
+            },
+            "description": "Set `--ds-tree-row-start` and `--ds-tree-indent-per-level` here to change the row indent."
+          },
+          "children": {
+            "required": false,
+            "tsType": {
+              "name": "ReactNode"
+            },
+            "description": ""
+          },
+          "collection": {
+            "required": true,
+            "tsType": {
+              "name": "ArkTreeView.RootProps['collection']",
+              "raw": "ArkTreeView.RootProps<T>['collection']"
+            },
+            "description": "Ark UI tree collection describing the node hierarchy. Build it with\n`createTreeCollection` and pass the resulting collection in."
+          },
+          "size": {
+            "required": false,
+            "tsType": {
+              "name": "unknown[number]",
+              "raw": "(typeof dsTreeSizes)[number]"
+            },
+            "description": "Controls visual density of tree rows.\n@default medium",
+            "defaultValue": {
+              "value": "'medium'",
+              "computed": false
+            }
+          },
+          "ref": {
+            "required": false,
+            "tsType": {
+              "name": "Ref",
+              "elements": [
+                {
+                  "name": "HTMLDivElement"
+                }
+              ],
+              "raw": "Ref<HTMLDivElement>"
+            },
+            "description": "Ref forwarded to the tree root element"
+          },
+          "selectedValue": {
+            "required": false,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "string"
+                }
+              ],
+              "raw": "string[]"
+            },
+            "description": "Ids of currently selected nodes (controlled). Use with `onSelectionChange`."
+          },
+          "defaultSelectedValue": {
+            "required": false,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "string"
+                }
+              ],
+              "raw": "string[]"
+            },
+            "description": "Ids of nodes selected initially when uncontrolled."
+          },
+          "onSelectionChange": {
+            "required": false,
+            "tsType": {
+              "name": "ArkTreeView.RootProps['onSelectionChange']",
+              "raw": "ArkTreeView.RootProps<T>['onSelectionChange']"
+            },
+            "description": "Called when node selection changes. Receives the Ark selection details\nincluding the new `selectedValue` array."
+          },
+          "selectionMode": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "'single' | 'multiple'",
+              "elements": [
+                {
+                  "name": "literal",
+                  "value": "'single'"
+                },
+                {
+                  "name": "literal",
+                  "value": "'multiple'"
+                }
+              ]
+            },
+            "description": "Whether only one node can be selected at a time (`single`) or multiple\nselections are allowed (`multiple`).\n@default single",
+            "defaultValue": {
+              "value": "'single'",
+              "computed": false
+            }
+          },
+          "expandedValue": {
+            "required": false,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "string"
+                }
+              ],
+              "raw": "string[]"
+            },
+            "description": "Ids of currently expanded branch nodes (controlled). Use with `onExpandedChange`."
+          },
+          "defaultExpandedValue": {
+            "required": false,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "string"
+                }
+              ],
+              "raw": "string[]"
+            },
+            "description": "Ids of branch nodes expanded initially when uncontrolled."
+          },
+          "onExpandedChange": {
+            "required": false,
+            "tsType": {
+              "name": "ArkTreeView.RootProps['onExpandedChange']",
+              "raw": "ArkTreeView.RootProps<T>['onExpandedChange']"
+            },
+            "description": "Called when the set of expanded nodes changes. Receives the Ark expansion\ndetails including the new `expandedValue` array."
+          },
+          "expandOnClick": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether clicking anywhere on a branch row toggles its expansion in addition\nto clicking the branch indicator.\n@default true",
+            "defaultValue": {
+              "value": "true",
+              "computed": false
+            }
+          },
+          "checkedValue": {
+            "required": false,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "string"
+                }
+              ],
+              "raw": "string[]"
+            },
+            "description": "Ids of nodes currently in the \"checked\" state (for checkbox trees). Use with\n`onCheckedChange`."
+          },
+          "defaultCheckedValue": {
+            "required": false,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "string"
+                }
+              ],
+              "raw": "string[]"
+            },
+            "description": "Ids of nodes initially checked when uncontrolled."
+          },
+          "onCheckedChange": {
+            "required": false,
+            "tsType": {
+              "name": "ArkTreeView.RootProps['onCheckedChange']",
+              "raw": "ArkTreeView.RootProps<T>['onCheckedChange']"
+            },
+            "description": "Called when the set of checked nodes changes. Receives the Ark checked-change\ndetails including the new `checkedValue` array."
+          },
+          "focusedValue": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "string | null",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "null"
+                }
+              ]
+            },
+            "description": "Id of the node with keyboard focus (controlled). Use with `onFocusChange`.\nWhen `null`, Ark treats the first node as focused for roving-tabindex purposes."
+          },
+          "defaultFocusedValue": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "string | null",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "null"
+                }
+              ]
+            },
+            "description": "Id of the node focused initially when uncontrolled. When `null` (the Ark\ndefault), the first node receives focus for roving-tabindex purposes."
+          },
+          "onFocusChange": {
+            "required": false,
+            "tsType": {
+              "name": "ArkTreeView.RootProps['onFocusChange']",
+              "raw": "ArkTreeView.RootProps<T>['onFocusChange']"
+            },
+            "description": "Called when the focused node changes. Receives the Ark focus-change details\nincluding the new `focusedValue` (or `null` when nothing is focused)."
+          },
+          "typeahead": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether to enable typeahead navigation — typing characters focuses matching nodes.",
+            "defaultValue": {
+              "value": "true",
+              "computed": false
+            }
+          },
+          "lazyMount": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether to defer mounting of branch content until a branch is first expanded.",
+            "defaultValue": {
+              "value": "true",
+              "computed": false
+            }
+          },
+          "unmountOnExit": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether to unmount branch content when the branch is collapsed (vs. hiding it).\nPair with `lazyMount` to control mounting strategy."
+          }
+        }
       },
       "stories": [
         {
@@ -36618,6 +37272,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 5098
+    "durationMs": 5961
   }
 }

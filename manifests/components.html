@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">5/109 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">64/109 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/109 without API description</a><span class="filter-pill ok" aria-disabled="true">692 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/692 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">109 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">61/109 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/109 without API description</a><span class="filter-pill ok" aria-disabled="true">692 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/692 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.1s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>6.0s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -3582,8 +3582,8 @@ type?: (typeof cableTypes)[number] = &#39;general&#39;</code></pre>
 <article
   id="components-card"
   class="card 
-  has-error
-  has-info
+  no-error
+  no-info
   no-story-error
   no-story-warning
   
@@ -3592,10 +3592,10 @@ type?: (typeof cableTypes)[number] = &#39;general&#39;</code></pre>
   aria-label="DsCard.Root">
   <div class="head">
     <div class="title">
-      <h2><span class="status-dot dot-err"></span> DsCard.Root</h2>
+      <h2><span class="status-dot dot-ok"></span> DsCard.Root</h2>
       <div class="badges">
-        <label for="c-12-components-card-err" class="badge err as-toggle">API error</label>
-        <label for="c-12-components-card-info" class="badge info as-toggle">1 info</label>
+        <label for="c-12-components-card-props" class="badge ok as-toggle">6 prop types</label>
+        
         <label for="c-12-components-card-stories" class="badge ok as-toggle">10 stories</label>
         
         
@@ -3603,310 +3603,68 @@ type?: (typeof cableTypes)[number] = &#39;general&#39;</code></pre>
     </div>
     <div class="meta" title="./src/components/ds-card/ds-card.stories.tsx">components-card · ./src/components/ds-card/ds-card.stories.tsx</div>
     
-    
+    <div class="hint">Card root component - container with optional selectable behavior.
+Use composition with DsCard.Header, DsCard.Body, DsCard.Footer for full flexibility.</div>
     
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-12-components-card-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-12-components-card-info" class="tg tg-info" type="checkbox" hidden />
+  
+  
   <input id="c-12-components-card-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  
+  <input id="c-12-components-card-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
-        <div class="panel panel-err">
-          
-    <div class="note err">
-      <div class="note-title">API error</div>
-      <div class="note-body"><pre><code>File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-card/index.ts
-Error:
-No suitable component definition found.
-You can debug your component file in this playground: https://react-docgen.dev/playground
-Code:
-export { DsCard } from &#39;./ds-card&#39;;
-export type {
-	DsCardRootProps,
-	DsCardHeaderProps,
-	DsCardBodyProps,
-	DsCardFooterProps,
-	DsCardSize,
-} from &#39;./ds-card.types&#39;;
-export { cardSizes } from &#39;./ds-card.types&#39;;
-
-
-File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-card/ds-card.tsx
-Error:
-No suitable component definition found.
-You can debug your component file in this playground: https://react-docgen.dev/playground
-Code:
-import classNames from &#39;classnames&#39;;
-
-import styles from &#39;./ds-card.module.scss&#39;;
-import type { DsCardRootProps, DsCardHeaderProps, DsCardBodyProps, DsCardFooterProps } from &#39;./ds-card.types&#39;;
-
-/**
- * Card root component - container with optional selectable behavior.
- * Use composition with DsCard.Header, DsCard.Body, DsCard.Footer for full flexibility.
- */
-const Root = ({
-	ref,
-	size = &#39;medium&#39;,
-	selectable = false,
-	selected = false,
-	highlightSelected = false,
-	disabled = false,
-	className,
-	style,
-	children,
-	onClick,
-	onKeyDown,
-	...rest
-}: DsCardRootProps) =&gt; {
-	const interactiveProps = selectable
-		? {
-				role: &#39;button&#39; as const,
-				tabIndex: disabled ? -1 : 0,
-				&#39;aria-pressed&#39;: selected,
-				&#39;aria-disabled&#39;: disabled || undefined,
-			}
-		: {};
-
-	return (
-		&lt;div
-			ref={ref}
-			{...rest}
-			{...interactiveProps}
-			onClick={disabled ? undefined : onClick}
-			onKeyDown={disabled ? undefined : onKeyDown}
-			data-size={size}
-			data-selectable={selectable || undefined}
-			data-selected={selected || undefined}
-			data-disabled={disabled || undefined}
-			data-highlight={(selected &amp;&amp; highlightSelected) || undefined}
-			className={classNames(styles.root, className)}
-			style={style}
-		&gt;
-			{children}
-		&lt;/div&gt;
-	);
-};
-
-/**
- * Card header — title row and optional trailing content.
- * Provide custom children for full layout flexibility.
- */
-const Header = ({ className, children, ref, ...rest }: DsCardHeaderProps) =&gt; (
-	&lt;div ref={ref} className={classNames(styles.header, className)} {...rest}&gt;
-		{children}
-	&lt;/div&gt;
-);
-
-/**
- * Card body - main content area.
- */
-const Body = ({ className, children, ref, ...rest }: DsCardBodyProps) =&gt; (
-	&lt;div ref={ref} className={classNames(styles.body, className)} {...rest}&gt;
-		{children}
-	&lt;/div&gt;
-);
-
-/**
- * Card footer - bottom section for actions or additional info.
- */
-const Footer = ({ className, children, ref, ...rest }: DsCardFooterProps) =&gt; (
-	&lt;div ref={ref} className={classNames(styles.footer, className)} {...rest}&gt;
-		{children}
-	&lt;/div&gt;
-);
-
-Root.displayName = &#39;DsCard.Root&#39;;
-Header.displayName = &#39;DsCard.Header&#39;;
-Body.displayName = &#39;DsCard.Body&#39;;
-Footer.displayName = &#39;DsCard.Footer&#39;;
-
-export const DsCard = {
-	Root,
-	Header,
-	Body,
-	Footer,
-};
-
-
-File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-card/ds-card.types.ts
-Error:
-No suitable component definition found.
-You can debug your component file in this playground: https://react-docgen.dev/playground
-Code:
-import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from &#39;react&#39;;
-
-export const cardSizes = [&#39;small&#39;, &#39;medium&#39;, &#39;large&#39;] as const;
-export type DsCardSize = (typeof cardSizes)[number];
-
-/**
- * Props for the Card root component
- */
-export interface DsCardRootProps extends HTMLAttributes&lt;HTMLDivElement&gt; {
-	/**
-	 * Forwarded ref for the card element
-	 */
-	ref?: Ref&lt;HTMLDivElement&gt;;
-
-	/**
-	 * Card size variant
-	 * @default &#39;medium&#39;
-	 */
-	size?: DsCardSize;
-
-	/**
-	 * Enable selectable/interactive mode. When false, the card is a static display container.
-	 * @default false
-	 */
-	selectable?: boolean;
-
-	/**
-	 * Selected state (controlled). Required when selectable is true.
-	 * @default false
-	 */
-	selected?: boolean;
-
-	/**
-	 * When true, shows a highlighted background when selected
-	 * @default false
-	 */
-	highlightSelected?: boolean;
-
-	/**
-	 * Whether the card is disabled. Prevents selection and click interactions and
-	 * visually dims the card.
-	 * @default false
-	 */
-	disabled?: boolean;
-}
-
-/**
- * Common props for card slot components
- */
-export interface DsCardSlotProps extends HTMLAttributes&lt;HTMLDivElement&gt; {
-	/**
-	 * Additional CSS class names
-	 */
-	className?: string;
-
-	/**
-	 * Additional styles to apply
-	 */
-	style?: CSSProperties;
-
-	/**
-	 * Slot content
-	 */
-	children?: ReactNode;
-
-	/**
-	 * Forwarded ref
-	 */
-	ref?: Ref&lt;HTMLDivElement&gt;;
-}
-
-export type DsCardHeaderProps = DsCardSlotProps;
-export type DsCardBodyProps = DsCardSlotProps;
-export type DsCardFooterProps = DsCardSlotProps;
-
-
-File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-card/ds-card.types.ts
-Error:
-No suitable component definition found.
-You can debug your component file in this playground: https://react-docgen.dev/playground
-Code:
-import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from &#39;react&#39;;
-
-export const cardSizes = [&#39;small&#39;, &#39;medium&#39;, &#39;large&#39;] as const;
-export type DsCardSize = (typeof cardSizes)[number];
-
-/**
- * Props for the Card root component
- */
-export interface DsCardRootProps extends HTMLAttributes&lt;HTMLDivElement&gt; {
-	/**
-	 * Forwarded ref for the card element
-	 */
-	ref?: Ref&lt;HTMLDivElement&gt;;
-
-	/**
-	 * Card size variant
-	 * @default &#39;medium&#39;
-	 */
-	size?: DsCardSize;
-
-	/**
-	 * Enable selectable/interactive mode. When false, the card is a static display container.
-	 * @default false
-	 */
-	selectable?: boolean;
-
-	/**
-	 * Selected state (controlled). Required when selectable is true.
-	 * @default false
-	 */
-	selected?: boolean;
-
-	/**
-	 * When true, shows a highlighted background when selected
-	 * @default false
-	 */
-	highlightSelected?: boolean;
-
-	/**
-	 * Whether the card is disabled. Prevents selection and click interactions and
-	 * visually dims the card.
-	 * @default false
-	 */
-	disabled?: boolean;
-}
-
-/**
- * Common props for card slot components
- */
-export interface DsCardSlotProps extends HTMLAttributes&lt;HTMLDivElement&gt; {
-	/**
-	 * Additional CSS class names
-	 */
-	className?: string;
-
-	/**
-	 * Additional styles to apply
-	 */
-	style?: CSSProperties;
-
-	/**
-	 * Slot content
-	 */
-	children?: ReactNode;
-
-	/**
-	 * Forwarded ref
-	 */
-	ref?: Ref&lt;HTMLDivElement&gt;;
-}
-
-export type DsCardHeaderProps = DsCardSlotProps;
-export type DsCardBodyProps = DsCardSlotProps;
-export type DsCardFooterProps = DsCardSlotProps;
-</code></pre></div>
-    </div>
-        </div>
     
-        <div class="panel panel-info">
-          
-    <div class="note info">
-      <div class="note-title">Info</div>
-      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
-    </div>
-        </div>
     
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">6 prop types</span>
+            </div>
+            <pre><code>Component: src/components/ds-card/ds-card.tsx::Root</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * Whether the card is disabled. Prevents selection and click interactions and
+ * visually dims the card.
+ * @default false
+ */
+disabled?: boolean = false
+
+/**
+ * When true, shows a highlighted background when selected
+ * @default false
+ */
+highlightSelected?: boolean = false
+
+/**
+ * Forwarded ref for the card element
+ */
+ref?: Ref&lt;HTMLDivElement&gt;
+
+/**
+ * Enable selectable/interactive mode. When false, the card is a static display container.
+ * @default false
+ */
+selectable?: boolean = false
+
+/**
+ * Selected state (controlled). Required when selectable is true.
+ * @default false
+ */
+selected?: boolean = false
+
+/**
+ * Card size variant
+ * @default &#39;medium&#39;
+ */
+size?: (typeof cardSizes)[number] = &#39;medium&#39;</code></pre>
+          </div>
+        </div>
     
         <div class="panel panel-stories">
           
@@ -18793,8 +18551,8 @@ Compose layout with `DsStack` and `DsTypography` for full control over each row.
 <article
   id="components-segmentgroup"
   class="card 
-  has-error
-  has-info
+  no-error
+  no-info
   no-story-error
   no-story-warning
   
@@ -18803,10 +18561,10 @@ Compose layout with `DsStack` and `DsTypography` for full control over each row.
   aria-label="DsSegmentGroup.Root">
   <div class="head">
     <div class="title">
-      <h2><span class="status-dot dot-err"></span> DsSegmentGroup.Root</h2>
+      <h2><span class="status-dot dot-ok"></span> DsSegmentGroup.Root</h2>
       <div class="badges">
-        <label for="c-64-components-segmentgroup-err" class="badge err as-toggle">API error</label>
-        <label for="c-64-components-segmentgroup-info" class="badge info as-toggle">1 info</label>
+        <label for="c-64-components-segmentgroup-props" class="badge ok as-toggle">7 prop types</label>
+        
         <label for="c-64-components-segmentgroup-stories" class="badge ok as-toggle">8 stories</label>
         
         
@@ -18814,135 +18572,65 @@ Compose layout with `DsStack` and `DsTypography` for full control over each row.
     </div>
     <div class="meta" title="./src/components/ds-segment-group/ds-segment-group.stories.tsx">components-segmentgroup · ./src/components/ds-segment-group/ds-segment-group.stories.tsx</div>
     
-    
+    <div class="hint">Root component - provides segment group context</div>
     
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-64-components-segmentgroup-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-64-components-segmentgroup-info" class="tg tg-info" type="checkbox" hidden />
+  
+  
   <input id="c-64-components-segmentgroup-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  
+  <input id="c-64-components-segmentgroup-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
-        <div class="panel panel-err">
-          
-    <div class="note err">
-      <div class="note-title">API error</div>
-      <div class="note-body"><pre><code>File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-segment-group/ds-segment-group.tsx
-Error:
-No suitable component definition found.
-You can debug your component file in this playground: https://react-docgen.dev/playground
-Code:
-import type React from &#39;react&#39;;
-import { SegmentGroup } from &#39;@ark-ui/react/segment-group&#39;;
-import classNames from &#39;classnames&#39;;
-import styles from &#39;./ds-segment-group.module.scss&#39;;
-import { DsTypography } from &#39;../ds-typography&#39;;
-import {
-	type DsSegmentGroupItemProps,
-	type DsSegmentGroupItemTextProps,
-	type DsSegmentGroupRootProps,
-} from &#39;./ds-segment-group.types&#39;;
-
-/**
- * Root component - provides segment group context
- */
-const Root: React.FC&lt;DsSegmentGroupRootProps&gt; = ({
-	className,
-	children,
-	onValueChange,
-	size = &#39;default&#39;,
-	...props
-}) =&gt; (
-	&lt;SegmentGroup.Root
-		className={classNames(styles.segmentGroupRoot, size === &#39;small&#39; &amp;&amp; styles.small, className)}
-		onValueChange={(details) =&gt; onValueChange?.(details.value)}
-		{...props}
-	&gt;
-		&lt;SegmentGroup.Indicator className={styles.segmentIndicator} /&gt;
-		{children}
-	&lt;/SegmentGroup.Root&gt;
-);
-
-/**
- * Item component - renders a single segment button
- */
-const Item: React.FC&lt;DsSegmentGroupItemProps&gt; = ({
-	value,
-	label,
-	className,
-	style,
-	children,
-	size = &#39;default&#39;,
-	&#39;aria-label&#39;: ariaLabel,
-	&#39;aria-describedby&#39;: ariaDescribedBy,
-	...props
-}) =&gt; {
-	return (
-		&lt;SegmentGroup.Item
-			value={value}
-			className={classNames(styles.segmentItem, className)}
-			style={style}
-			{...props}
-		&gt;
-			{label ? &lt;ItemText size={size}&gt;{label}&lt;/ItemText&gt; : children}
-			&lt;SegmentGroup.ItemControl /&gt;
-			{/* The radio is the focusable control, so it carries the item&#39;s name and description. */}
-			&lt;SegmentGroup.ItemHiddenInput aria-label={ariaLabel} aria-describedby={ariaDescribedBy} /&gt;
-		&lt;/SegmentGroup.Item&gt;
-	);
-};
-
-/**
- * ItemText component - renders text content within an item
- */
-const ItemText: React.FC&lt;DsSegmentGroupItemTextProps&gt; = ({
-	className,
-	children,
-	size = &#39;default&#39;,
-	...props
-}) =&gt; (
-	&lt;SegmentGroup.ItemText className={classNames(styles.segmentItemText, className)} {...props} asChild&gt;
-		&lt;DsTypography variant={size === &#39;small&#39; ? &#39;body-xs-md&#39; : &#39;body-sm-md&#39;}&gt;{children}&lt;/DsTypography&gt;
-	&lt;/SegmentGroup.ItemText&gt;
-);
-
-/**
- * Design system SegmentGroup component
- *
- * @example
- * &lt;DsSegmentGroup.Root value={value} onValueChange={setValue} size=&quot;default&quot;&gt;
- *   &lt;DsSegmentGroup.Item value=&quot;option1&quot; label=&quot;Option 1&quot; /&gt;
- *   &lt;DsSegmentGroup.Item value=&quot;option2&quot;&gt;
- *     &lt;DsIcon icon=&quot;settings&quot; /&gt;
- *     &lt;DsSegmentGroup.ItemText&gt;Option 2&lt;/DsSegmentGroup.ItemText&gt;
- *   &lt;/DsSegmentGroup.Item&gt;
- * &lt;/DsSegmentGroup.Root&gt;
- */
-export const DsSegmentGroup = {
-	Root,
-	Item,
-	ItemText,
-};
-DsSegmentGroup.Root.displayName = &#39;DsSegmentGroup.Root&#39;;
-DsSegmentGroup.Item.displayName = &#39;DsSegmentGroup.Item&#39;;
-DsSegmentGroup.ItemText.displayName = &#39;DsSegmentGroup.ItemText&#39;;
-</code></pre></div>
-    </div>
-        </div>
     
-        <div class="panel panel-info">
-          
-    <div class="note info">
-      <div class="note-title">Info</div>
-      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
-    </div>
-        </div>
     
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">7 prop types</span>
+            </div>
+            <pre><code>Component: src/components/ds-segment-group/ds-segment-group.tsx::Root</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * Initially selected segment value when uncontrolled.
+ */
+defaultValue?: SegmentGroupRootProps[&#39;defaultValue&#39;]
+
+/**
+ * Whether the entire segment group is disabled.
+ * @default false
+ */
+disabled?: SegmentGroupRootProps[&#39;disabled&#39;]
+
+/**
+ * HTML name attribute used when the group participates in a form submission.
+ */
+name?: SegmentGroupRootProps[&#39;name&#39;]
+
+/**
+ * Event handler called when the selected value changes
+ */
+onValueChange?: (value: string | null) =&gt; void
+
+ref?: Ref&lt;HTMLDivElement&gt;
+
+/**
+ * Size variant of the segment group
+ * @default &#39;default&#39;
+ */
+size?: (typeof segmentGroupSizes)[number] = &#39;default&#39;
+
+/**
+ * Currently selected segment value (controlled). Pair with `onValueChange`.
+ */
+value?: SegmentGroupRootProps[&#39;value&#39;]</code></pre>
+          </div>
+        </div>
     
         <div class="panel panel-stories">
           
@@ -20496,7 +20184,7 @@ action triggered by the button is in progress; the select stays interactive.</di
 <article
   id="components-stack"
   class="card 
-  has-error
+  no-error
   has-info
   no-story-error
   no-story-warning
@@ -20506,9 +20194,9 @@ action triggered by the button is in progress; the select stays interactive.</di
   aria-label="DsStack">
   <div class="head">
     <div class="title">
-      <h2><span class="status-dot dot-err"></span> DsStack</h2>
+      <h2><span class="status-dot dot-ok"></span> DsStack</h2>
       <div class="badges">
-        <label for="c-72-components-stack-err" class="badge err as-toggle">API error</label>
+        <label for="c-72-components-stack-props" class="badge ok as-toggle">11 prop types</label>
         <label for="c-72-components-stack-info" class="badge info as-toggle">1 info</label>
         <label for="c-72-components-stack-stories" class="badge ok as-toggle">6 stories</label>
         
@@ -20522,45 +20210,15 @@ action triggered by the button is in progress; the select stays interactive.</di
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-72-components-stack-err" class="tg tg-err" type="checkbox" hidden />
+  
   <input id="c-72-components-stack-info" class="tg tg-info" type="checkbox" hidden />
   <input id="c-72-components-stack-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  
+  <input id="c-72-components-stack-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
-        <div class="panel panel-err">
-          
-    <div class="note err">
-      <div class="note-title">API error</div>
-      <div class="note-body"><pre><code>File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-stack/index.ts
-Error:
-Cannot find module &#39;csstype&#39;
-You can debug your component file in this playground: https://react-docgen.dev/playground
-Code:
-import type { ComponentProps } from &#39;react&#39;;
-
-import { withResponsiveProps } from &#39;../../utils/responsive&#39;;
-import { DsStack as DsStackBase } from &#39;./ds-stack&#39;;
-
-export const DsStack = withResponsiveProps(DsStackBase, [
-	&#39;direction&#39;,
-	&#39;gap&#39;,
-	&#39;alignItems&#39;,
-	&#39;justifyContent&#39;,
-	&#39;flex&#39;,
-	&#39;flexWrap&#39;,
-	&#39;width&#39;,
-]);
-
-DsStack.displayName = &#39;DsStack&#39;;
-
-export type DsStackProps = ComponentProps&lt;typeof DsStack&gt;;
-</code></pre></div>
-    </div>
-        </div>
     
         <div class="panel panel-info">
           
@@ -20570,6 +20228,60 @@ export type DsStackProps = ComponentProps&lt;typeof DsStack&gt;;
     </div>
         </div>
     
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">11 prop types</span>
+            </div>
+            <pre><code>Component: src/components/ds-stack/ds-stack.tsx::DsStack</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * Cross-axis alignment of children (maps to CSS `align-items`).
+ */
+alignItems?: CSSProperties[&#39;alignItems&#39;]
+
+children?: ReactNode
+
+className?: string
+
+/**
+ * Flex direction of the stack (maps to CSS `flex-direction`).
+ * @default row
+ */
+direction?: CSSProperties[&#39;flexDirection&#39;]
+
+/**
+ * Flex shorthand applied to the stack itself (maps to CSS `flex`).
+ */
+flex?: CSSProperties[&#39;flex&#39;]
+
+/**
+ * Whether and how children wrap onto multiple lines (maps to CSS `flex-wrap`).
+ */
+flexWrap?: CSSProperties[&#39;flexWrap&#39;]
+
+/**
+ * Space between children (maps to CSS `gap`). Accepts any valid CSS gap value,
+ * e.g. `8`, `&#39;1rem&#39;`, `&#39;var(--ds-space-2)&#39;`.
+ */
+gap?: CSSProperties[&#39;gap&#39;]
+
+/**
+ * Main-axis alignment of children (maps to CSS `justify-content`).
+ */
+justifyContent?: CSSProperties[&#39;justifyContent&#39;]
+
+ref?: Ref&lt;HTMLDivElement&gt;
+
+style?: CSSProperties
+
+/**
+ * Width of the stack container (maps to CSS `width`).
+ */
+width?: CSSProperties[&#39;width&#39;]</code></pre>
+          </div>
+        </div>
     
         <div class="panel panel-stories">
           
@@ -32588,8 +32300,8 @@ so rows of different heights scroll without overlapping or leaving gaps.</div>
 <article
   id="components-tabs"
   class="card 
-  has-error
-  has-info
+  no-error
+  no-info
   no-story-error
   no-story-warning
   
@@ -32598,10 +32310,10 @@ so rows of different heights scroll without overlapping or leaving gaps.</div>
   aria-label="DsTabs.Root">
   <div class="head">
     <div class="title">
-      <h2><span class="status-dot dot-err"></span> DsTabs.Root</h2>
+      <h2><span class="status-dot dot-ok"></span> DsTabs.Root</h2>
       <div class="badges">
-        <label for="c-91-components-tabs-err" class="badge err as-toggle">API error</label>
-        <label for="c-91-components-tabs-info" class="badge info as-toggle">1 info</label>
+        <label for="c-91-components-tabs-props" class="badge ok as-toggle">8 prop types</label>
+        
         <label for="c-91-components-tabs-stories" class="badge ok as-toggle">10 stories</label>
         
         
@@ -32609,89 +32321,74 @@ so rows of different heights scroll without overlapping or leaving gaps.</div>
     </div>
     <div class="meta" title="./src/components/ds-tabs/ds-tabs.stories.tsx">components-tabs · ./src/components/ds-tabs/ds-tabs.stories.tsx</div>
     
-    
+    <div class="hint">Compound tabs built on Ark UI. Compose `DsTabs.Root` with a `DsTabs.List` of
+`DsTabs.Tab`s and one `DsTabs.Content` panel per tab `value`. Selection is
+controlled by the `value` / `onValueChange` props on `DsTabs.Root`; tab
+appearance (icon, label, selected count, badge, pin, menu) is set on each `DsTabs.Tab`.</div>
     
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-91-components-tabs-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-91-components-tabs-info" class="tg tg-info" type="checkbox" hidden />
+  
+  
   <input id="c-91-components-tabs-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  
+  <input id="c-91-components-tabs-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
-        <div class="panel panel-err">
-          
-    <div class="note err">
-      <div class="note-title">API error</div>
-      <div class="note-body"><pre><code>File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-tabs/ds-tabs.tsx
-Error:
-No suitable component definition found.
-You can debug your component file in this playground: https://react-docgen.dev/playground
-Code:
-import { Tabs } from &#39;@ark-ui/react/tabs&#39;;
-import classNames from &#39;classnames&#39;;
-import { DsTabsList } from &#39;./components/ds-tabs-list&#39;;
-import { DsTabsTab } from &#39;./components/ds-tabs-tab&#39;;
-import { DsTabsContent } from &#39;./components/ds-tabs-content&#39;;
-import type { DsTabsProps } from &#39;./ds-tabs.types&#39;;
-import styles from &#39;./ds-tabs.module.scss&#39;;
-
-const DsTabsRoot = ({
-	value,
-	defaultValue,
-	onValueChange,
-	orientation = &#39;horizontal&#39;,
-	size = &#39;medium&#39;,
-	className,
-	style,
-	children,
-}: DsTabsProps) =&gt; {
-	const handleValueChange = (details: { value: string | null }) =&gt; {
-		onValueChange?.(details.value);
-	};
-
-	return (
-		&lt;Tabs.Root
-			orientation={orientation}
-			value={value}
-			defaultValue={defaultValue}
-			onValueChange={handleValueChange}
-			activationMode=&quot;manual&quot;
-			lazyMount
-			unmountOnExit
-			className={classNames(styles.root, className)}
-			style={style}
-			data-size={size}
-		&gt;
-			{children}
-		&lt;/Tabs.Root&gt;
-	);
-};
-
-DsTabsRoot.displayName = &#39;DsTabs.Root&#39;;
-
-export const DsTabs = {
-	Root: DsTabsRoot,
-	List: DsTabsList,
-	Tab: DsTabsTab,
-	Content: DsTabsContent,
-};
-</code></pre></div>
-    </div>
-        </div>
     
-        <div class="panel panel-info">
-          
-    <div class="note info">
-      <div class="note-title">Info</div>
-      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
-    </div>
-        </div>
     
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">8 prop types</span>
+            </div>
+            <pre><code>Component: src/components/ds-tabs/ds-tabs.tsx::DsTabsRoot</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * Children components
+ */
+children: ReactNode
+
+/**
+ * Custom className
+ */
+className?: string
+
+/**
+ * Default tab value for uncontrolled mode
+ */
+defaultValue?: string
+
+/**
+ * Callback when tab changes
+ */
+onValueChange?: (value: string | null) =&gt; void
+
+/**
+ * Tab orientation
+ */
+orientation?: &#39;horizontal&#39; | &#39;vertical&#39; = &#39;horizontal&#39;
+
+/**
+ * Tab size variant
+ */
+size?: &#39;medium&#39; | &#39;small&#39; = &#39;medium&#39;
+
+/**
+ * Custom styles
+ */
+style?: CSSProperties
+
+/**
+ * Current active tab value
+ */
+value?: string</code></pre>
+          </div>
+        </div>
     
         <div class="panel panel-stories">
           
@@ -37048,7 +36745,7 @@ what each app does — the wide cards pair the branded SVG mark with a `descript
 <article
   id="components-tree"
   class="card 
-  has-error
+  no-error
   has-info
   no-story-error
   no-story-warning
@@ -37058,9 +36755,9 @@ what each app does — the wide cards pair the branded SVG mark with a `descript
   aria-label="DsTree.Root">
   <div class="head">
     <div class="title">
-      <h2><span class="status-dot dot-err"></span> DsTree.Root</h2>
+      <h2><span class="status-dot dot-ok"></span> DsTree.Root</h2>
       <div class="badges">
-        <label for="c-103-components-tree-err" class="badge err as-toggle">API error</label>
+        <label for="c-103-components-tree-props" class="badge ok as-toggle">23 prop types</label>
         <label for="c-103-components-tree-info" class="badge info as-toggle">1 info</label>
         <label for="c-103-components-tree-stories" class="badge ok as-toggle">7 stories</label>
         
@@ -37074,361 +36771,15 @@ what each app does — the wide cards pair the branded SVG mark with a `descript
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-103-components-tree-err" class="tg tg-err" type="checkbox" hidden />
+  
   <input id="c-103-components-tree-info" class="tg tg-info" type="checkbox" hidden />
   <input id="c-103-components-tree-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  
+  <input id="c-103-components-tree-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
-        <div class="panel panel-err">
-          
-    <div class="note err">
-      <div class="note-title">API error</div>
-      <div class="note-body"><pre><code>File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-tree/ds-tree.tsx
-Error:
-No suitable component definition found.
-You can debug your component file in this playground: https://react-docgen.dev/playground
-Code:
-import {
-	createContext,
-	use,
-	useEffect,
-	useState,
-	type AriaAttributes,
-	type KeyboardEvent,
-	type MouseEvent,
-} from &#39;react&#39;;
-import { TreeView, useTreeViewContext, useTreeViewNodeContext } from &#39;@ark-ui/react/tree-view&#39;;
-import classNames from &#39;classnames&#39;;
-
-import { DsIcon } from &#39;../ds-icon&#39;;
-import styles from &#39;./ds-tree.module.scss&#39;;
-import {
-	DsTreeDragHandle,
-	DsTreeSortable,
-	DsTreeSortableBranchControl,
-	DsTreeSortableItem,
-	useDsTreeSortableBranchAttributes,
-	useDsTreeSortableContext,
-} from &#39;./ds-tree-sortable&#39;;
-import type {
-	DsTreeBranchContentProps,
-	DsTreeBranchControlProps,
-	DsTreeBranchIndentGuideProps,
-	DsTreeBranchIndicatorProps,
-	DsTreeBranchProps,
-	DsTreeBranchTextProps,
-	DsTreeCheckedState,
-	DsTreeItemActionProps,
-	DsTreeItemIndicatorProps,
-	DsTreeItemProps,
-	DsTreeItemTextProps,
-	DsTreeNode,
-	DsTreeNodeCheckboxProps,
-	DsTreeRootProps,
-	DsTreeTreeProps,
-} from &#39;./ds-tree.types&#39;;
-
-const ROW_SELECTOR = &#39;[data-part=&quot;item&quot;], [data-part=&quot;branch-control&quot;]&#39;;
-
-// zag-js declares `typeahead` but never reads it, and its tree keydown handler skips prevented events
-const preventTypeahead = (event: KeyboardEvent&lt;HTMLDivElement&gt;) =&gt; {
-	const target = event.target as HTMLElement;
-	const isTypeaheadKey =
-		event.key.length === 1 &amp;&amp; event.key !== &#39; &#39; &amp;&amp; event.key !== &#39;*&#39; &amp;&amp; !event.ctrlKey &amp;&amp; !event.metaKey;
-
-	if (!isTypeaheadKey || target.isContentEditable || target.matches(&#39;input, textarea, select&#39;)) {
-		return;
-	}
-
-	if (target.closest(ROW_SELECTOR)) {
-		event.preventDefault();
-	}
-};
-
-const DsTreeRoot = &lt;T extends DsTreeNode = DsTreeNode&gt;({
-	collection,
-	size = &#39;medium&#39;,
-	ref,
-	className,
-	style,
-	children,
-	selectedValue,
-	defaultSelectedValue,
-	onSelectionChange,
-	selectionMode = &#39;single&#39;,
-	expandedValue,
-	defaultExpandedValue,
-	onExpandedChange,
-	expandOnClick = true,
-	checkedValue,
-	defaultCheckedValue,
-	onCheckedChange,
-	focusedValue,
-	defaultFocusedValue,
-	onFocusChange,
-	typeahead = true,
-	lazyMount = true,
-	unmountOnExit,
-}: DsTreeRootProps&lt;T&gt;) =&gt; (
-	&lt;TreeView.Root
-		ref={ref}
-		collection={collection}
-		selectedValue={selectedValue}
-		defaultSelectedValue={defaultSelectedValue}
-		onSelectionChange={onSelectionChange}
-		selectionMode={selectionMode}
-		expandedValue={expandedValue}
-		defaultExpandedValue={defaultExpandedValue}
-		onExpandedChange={onExpandedChange}
-		expandOnClick={expandOnClick}
-		checkedValue={checkedValue}
-		defaultCheckedValue={defaultCheckedValue}
-		onCheckedChange={onCheckedChange}
-		focusedValue={focusedValue}
-		defaultFocusedValue={defaultFocusedValue}
-		onFocusChange={onFocusChange}
-		typeahead={typeahead}
-		lazyMount={lazyMount}
-		unmountOnExit={unmountOnExit}
-		className={classNames(styles.root, className)}
-		style={style}
-		data-size={size}
-		onKeyDownCapture={typeahead ? undefined : preventTypeahead}
-	&gt;
-		{children}
-	&lt;/TreeView.Root&gt;
-);
-
-const DsTreeTree = ({ className, style, children }: DsTreeTreeProps) =&gt; (
-	&lt;TreeView.Tree className={classNames(styles.tree, className)} style={style}&gt;
-		{children}
-	&lt;/TreeView.Tree&gt;
-);
-
-interface DsTreeRowCheckbox {
-	checked: DsTreeCheckedState | undefined;
-}
-
-type RegisterRowCheckbox = (checkbox: DsTreeRowCheckbox | null) =&gt; void;
-
-const DsTreeRowCheckboxContext = createContext&lt;RegisterRowCheckbox | null&gt;(null);
-
-const toAriaChecked = (checked: DsTreeCheckedState): AriaAttributes[&#39;aria-checked&#39;] =&gt;
-	checked === &#39;indeterminate&#39; ? &#39;mixed&#39; : checked;
-
-// Screen readers announce the treeitem, not its inner checkbox: a leaf&#39;s focused row, or a group&#39;s
-// Branch around its focused BranchControl (a `button`, which can&#39;t be checked), where Ark puts `aria-expanded`
-const useRowCheckbox = () =&gt; {
-	const { checked } = useTreeViewNodeContext();
-	const [checkbox, setCheckbox] = useState&lt;DsTreeRowCheckbox | null&gt;(null);
-
-	return {
-		register: setCheckbox,
-		ariaChecked: checkbox ? toAriaChecked(checkbox.checked ?? checked) : undefined,
-	};
-};
-
-const toDataState = (checked: DsTreeCheckedState): &#39;checked&#39; | &#39;unchecked&#39; | &#39;indeterminate&#39; =&gt;
-	checked === &#39;indeterminate&#39; ? &#39;indeterminate&#39; : checked ? &#39;checked&#39; : &#39;unchecked&#39;;
-
-const DsTreeBranch = ({ className, style, children, ...rest }: DsTreeBranchProps) =&gt; {
-	const sortableAttributes = useDsTreeSortableBranchAttributes();
-	const rowCheckbox = useRowCheckbox();
-
-	return (
-		&lt;DsTreeRowCheckboxContext value={rowCheckbox.register}&gt;
-			&lt;TreeView.Branch
-				{...rest}
-				{...sortableAttributes}
-				aria-checked={rowCheckbox.ariaChecked}
-				className={classNames(styles.branch, className)}
-				style={style}
-			&gt;
-				{children}
-			&lt;/TreeView.Branch&gt;
-		&lt;/DsTreeRowCheckboxContext&gt;
-	);
-};
-
-const DsTreeBranchControl = ({ className, style, children, ...rest }: DsTreeBranchControlProps) =&gt; {
-	const Control = useDsTreeSortableContext() ? DsTreeSortableBranchControl : TreeView.BranchControl;
-
-	return (
-		&lt;Control {...rest} className={classNames(styles.branchControl, className)} style={style}&gt;
-			{children}
-		&lt;/Control&gt;
-	);
-};
-
-const DsTreeBranchIndicator = ({ className, style, children }: DsTreeBranchIndicatorProps) =&gt; (
-	&lt;TreeView.BranchIndicator className={classNames(styles.branchIndicator, className)} style={style}&gt;
-		{children ?? &lt;DsIcon icon=&quot;keyboard_arrow_right&quot; size=&quot;tiny&quot; /&gt;}
-	&lt;/TreeView.BranchIndicator&gt;
-);
-
-const DsTreeBranchText = ({ className, style, children, ...rest }: DsTreeBranchTextProps) =&gt; (
-	&lt;TreeView.BranchText {...rest} className={classNames(styles.branchText, className)} style={style}&gt;
-		{children}
-	&lt;/TreeView.BranchText&gt;
-);
-
-const DsTreeBranchContent = ({ className, style, children }: DsTreeBranchContentProps) =&gt; (
-	&lt;TreeView.BranchContent className={classNames(styles.branchContent, className)} style={style}&gt;
-		{children}
-	&lt;/TreeView.BranchContent&gt;
-);
-
-const DsTreeBranchIndentGuide = ({ className, style }: DsTreeBranchIndentGuideProps) =&gt; (
-	&lt;TreeView.BranchIndentGuide className={classNames(styles.branchIndentGuide, className)} style={style} /&gt;
-);
-
-const DsTreeItem = ({ className, style, children, onClick, ...rest }: DsTreeItemProps) =&gt; {
-	const Item = useDsTreeSortableContext() ? DsTreeSortableItem : TreeView.Item;
-	const rowCheckbox = useRowCheckbox();
-
-	return (
-		&lt;DsTreeRowCheckboxContext value={rowCheckbox.register}&gt;
-			&lt;Item
-				{...rest}
-				aria-checked={rowCheckbox.ariaChecked}
-				className={classNames(styles.item, className)}
-				style={style}
-				onClick={onClick}
-			&gt;
-				{children}
-			&lt;/Item&gt;
-		&lt;/DsTreeRowCheckboxContext&gt;
-	);
-};
-
-const DsTreeItemText = ({ className, style, children, ...rest }: DsTreeItemTextProps) =&gt; (
-	&lt;TreeView.ItemText {...rest} className={classNames(styles.itemText, className)} style={style}&gt;
-		{children}
-	&lt;/TreeView.ItemText&gt;
-);
-
-const DsTreeItemIndicator = ({ className, style }: DsTreeItemIndicatorProps) =&gt; (
-	&lt;span className={classNames(styles.itemIndicator, className)} style={style} aria-hidden=&quot;true&quot;&gt;
-		&lt;span className={styles.itemDot} /&gt;
-	&lt;/span&gt;
-);
-
-const checkIcon = &lt;DsIcon icon=&quot;check_small&quot; size=&quot;tiny&quot; variant=&quot;outlined&quot; aria-hidden /&gt;;
-const indeterminateIcon = (
-	&lt;DsIcon icon=&quot;check_indeterminate_small&quot; size=&quot;tiny&quot; variant=&quot;outlined&quot; aria-hidden /&gt;
-);
-
-const DsTreeNodeCheckbox = ({ className, style, checked, disabled = false }: DsTreeNodeCheckboxProps) =&gt; {
-	const { collection } = useTreeViewContext();
-	const nodeState = useTreeViewNodeContext();
-	const registerRowCheckbox = use(DsTreeRowCheckboxContext);
-	const name = (collection.at(nodeState.indexPath) as DsTreeNode | undefined)?.name;
-
-	useEffect(() =&gt; {
-		registerRowCheckbox?.({ checked });
-
-		return () =&gt; registerRowCheckbox?.(null);
-	}, [registerRowCheckbox, checked]);
-
-	const overrides = {
-		...(checked !== undefined &amp;&amp; {
-			&#39;data-state&#39;: toDataState(checked),
-			&#39;aria-checked&#39;: toAriaChecked(checked),
-		}),
-		...(disabled &amp;&amp; {
-			&#39;data-disabled&#39;: &#39;&#39;,
-			&#39;aria-disabled&#39;: true,
-			// Ark can only disable a whole node, so the click is stopped before its handler, which skips prevented clicks
-			onClickCapture: (event: MouseEvent&lt;HTMLSpanElement&gt;) =&gt; {
-				event.preventDefault();
-				event.stopPropagation();
-			},
-		}),
-	};
-
-	return (
-		// Ark names the checkbox from nothing, and the icons&#39; ligature text would otherwise be read
-		&lt;TreeView.NodeCheckbox
-			className={classNames(styles.nodeCheckbox, className)}
-			style={style}
-			aria-label={name}
-			{...overrides}
-		&gt;
-			&lt;div className={styles.nodeCheckboxBox}&gt;
-				{checked === undefined ? (
-					&lt;TreeView.NodeCheckboxIndicator
-						className={styles.nodeCheckboxIndicator}
-						indeterminate={indeterminateIcon}
-					&gt;
-						{checkIcon}
-					&lt;/TreeView.NodeCheckboxIndicator&gt;
-				) : (
-					&lt;span className={styles.nodeCheckboxIndicator}&gt;
-						{checked === &#39;indeterminate&#39; ? indeterminateIcon : checked &amp;&amp; checkIcon}
-					&lt;/span&gt;
-				)}
-			&lt;/div&gt;
-		&lt;/TreeView.NodeCheckbox&gt;
-	);
-};
-
-const DsTreeItemAction = ({ className, style, children, onClick }: DsTreeItemActionProps) =&gt; (
-	&lt;button
-		className={classNames(styles.itemAction, className)}
-		style={style}
-		type=&quot;button&quot;
-		tabIndex={-1}
-		onClick={(e) =&gt; {
-			e.stopPropagation();
-			onClick?.(e);
-		}}
-	&gt;
-		{children}
-	&lt;/button&gt;
-);
-
-DsTreeRoot.displayName = &#39;DsTree.Root&#39;;
-DsTreeTree.displayName = &#39;DsTree.Tree&#39;;
-Object.defineProperty(TreeView.NodeProvider, &#39;displayName&#39;, { value: &#39;DsTree.NodeProvider&#39; });
-Object.defineProperty(TreeView.NodeContext, &#39;displayName&#39;, { value: &#39;DsTree.NodeContext&#39; });
-DsTreeBranch.displayName = &#39;DsTree.Branch&#39;;
-DsTreeBranchControl.displayName = &#39;DsTree.BranchControl&#39;;
-DsTreeBranchIndicator.displayName = &#39;DsTree.BranchIndicator&#39;;
-DsTreeBranchText.displayName = &#39;DsTree.BranchText&#39;;
-DsTreeBranchContent.displayName = &#39;DsTree.BranchContent&#39;;
-DsTreeBranchIndentGuide.displayName = &#39;DsTree.BranchIndentGuide&#39;;
-DsTreeItem.displayName = &#39;DsTree.Item&#39;;
-DsTreeItemText.displayName = &#39;DsTree.ItemText&#39;;
-DsTreeItemIndicator.displayName = &#39;DsTree.ItemIndicator&#39;;
-DsTreeItemAction.displayName = &#39;DsTree.ItemAction&#39;;
-DsTreeNodeCheckbox.displayName = &#39;DsTree.NodeCheckbox&#39;;
-
-export const DsTree = {
-	Root: DsTreeRoot,
-	Tree: DsTreeTree,
-	NodeProvider: TreeView.NodeProvider,
-	NodeContext: TreeView.NodeContext,
-	Branch: DsTreeBranch,
-	BranchControl: DsTreeBranchControl,
-	BranchIndicator: DsTreeBranchIndicator,
-	BranchText: DsTreeBranchText,
-	BranchContent: DsTreeBranchContent,
-	BranchIndentGuide: DsTreeBranchIndentGuide,
-	Item: DsTreeItem,
-	ItemText: DsTreeItemText,
-	ItemIndicator: DsTreeItemIndicator,
-	ItemAction: DsTreeItemAction,
-	NodeCheckbox: DsTreeNodeCheckbox,
-	Sortable: DsTreeSortable,
-	DragHandle: DsTreeDragHandle,
-};
-</code></pre></div>
-    </div>
-        </div>
     
         <div class="panel panel-info">
           
@@ -37438,6 +36789,138 @@ export const DsTree = {
     </div>
         </div>
     
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">23 prop types</span>
+            </div>
+            <pre><code>Component: src/components/ds-tree/ds-tree.tsx::DsTreeRoot</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * Ids of nodes currently in the &quot;checked&quot; state (for checkbox trees). Use with
+ * `onCheckedChange`.
+ */
+checkedValue?: string[]
+
+children?: ReactNode
+
+className?: string
+
+/**
+ * Ark UI tree collection describing the node hierarchy. Build it with
+ * `createTreeCollection` and pass the resulting collection in.
+ */
+collection: ArkTreeView.RootProps&lt;T&gt;[&#39;collection&#39;]
+
+/**
+ * Ids of nodes initially checked when uncontrolled.
+ */
+defaultCheckedValue?: string[]
+
+/**
+ * Ids of branch nodes expanded initially when uncontrolled.
+ */
+defaultExpandedValue?: string[]
+
+/**
+ * Id of the node focused initially when uncontrolled. When `null` (the Ark
+ * default), the first node receives focus for roving-tabindex purposes.
+ */
+defaultFocusedValue?: string | null
+
+/**
+ * Ids of nodes selected initially when uncontrolled.
+ */
+defaultSelectedValue?: string[]
+
+/**
+ * Ids of currently expanded branch nodes (controlled). Use with `onExpandedChange`.
+ */
+expandedValue?: string[]
+
+/**
+ * Whether clicking anywhere on a branch row toggles its expansion in addition
+ * to clicking the branch indicator.
+ * @default true
+ */
+expandOnClick?: boolean = true
+
+/**
+ * Id of the node with keyboard focus (controlled). Use with `onFocusChange`.
+ * When `null`, Ark treats the first node as focused for roving-tabindex purposes.
+ */
+focusedValue?: string | null
+
+/**
+ * Whether to defer mounting of branch content until a branch is first expanded.
+ */
+lazyMount?: boolean = true
+
+/**
+ * Called when the set of checked nodes changes. Receives the Ark checked-change
+ * details including the new `checkedValue` array.
+ */
+onCheckedChange?: ArkTreeView.RootProps&lt;T&gt;[&#39;onCheckedChange&#39;]
+
+/**
+ * Called when the set of expanded nodes changes. Receives the Ark expansion
+ * details including the new `expandedValue` array.
+ */
+onExpandedChange?: ArkTreeView.RootProps&lt;T&gt;[&#39;onExpandedChange&#39;]
+
+/**
+ * Called when the focused node changes. Receives the Ark focus-change details
+ * including the new `focusedValue` (or `null` when nothing is focused).
+ */
+onFocusChange?: ArkTreeView.RootProps&lt;T&gt;[&#39;onFocusChange&#39;]
+
+/**
+ * Called when node selection changes. Receives the Ark selection details
+ * including the new `selectedValue` array.
+ */
+onSelectionChange?: ArkTreeView.RootProps&lt;T&gt;[&#39;onSelectionChange&#39;]
+
+/**
+ * Ref forwarded to the tree root element
+ */
+ref?: Ref&lt;HTMLDivElement&gt;
+
+/**
+ * Ids of currently selected nodes (controlled). Use with `onSelectionChange`.
+ */
+selectedValue?: string[]
+
+/**
+ * Whether only one node can be selected at a time (`single`) or multiple
+ * selections are allowed (`multiple`).
+ * @default single
+ */
+selectionMode?: &#39;single&#39; | &#39;multiple&#39; = &#39;single&#39;
+
+/**
+ * Controls visual density of tree rows.
+ * @default medium
+ */
+size?: (typeof dsTreeSizes)[number] = &#39;medium&#39;
+
+/**
+ * Set `--ds-tree-row-start` and `--ds-tree-indent-per-level` here to change the row indent.
+ */
+style?: CSSProperties
+
+/**
+ * Whether to enable typeahead navigation — typing characters focuses matching nodes.
+ */
+typeahead?: boolean = true
+
+/**
+ * Whether to unmount branch content when the branch is collapsed (vs. hiding it).
+ * Pair with `lazyMount` to control mounting strategy.
+ */
+unmountOnExit?: boolean</code></pre>
+          </div>
+        </div>
     
         <div class="panel panel-stories">
           
@@ -39977,3018 +39460,7 @@ fillParent?: boolean = false</code></pre>
   </div>
 </article>
     </div>
-    <div class="error-groups" role="region" aria-label="API error groups">
-        <section class="group">
-          <input id="no-component-definition-found-toggle" class="group-tg" type="checkbox" hidden />
-          <label for="no-component-definition-found-toggle" class="group-header">
-            <span class="caret">▸</span>
-            <span class="group-title">No component definition found</span>
-            <span class="group-count">5</span>
-          </label>
-          <div class="group-cards">
-<article
-  
-  class="card 
-  has-error
-  has-info
-  no-story-error
-  no-story-warning
-  
-  no-doc-error"
-  role="listitem"
-  aria-label="DsCard.Root">
-  <div class="head">
-    <div class="title">
-      <h2><span class="status-dot dot-err"></span> DsCard.Root</h2>
-      <div class="badges">
-        <label for="c-error-0-components-card-err" class="badge err as-toggle">API error</label>
-        <label for="c-error-0-components-card-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-0-components-card-stories" class="badge ok as-toggle">10 stories</label>
-        
-        
-      </div>
-    </div>
-    <div class="meta" title="./src/components/ds-card/ds-card.stories.tsx">components-card · ./src/components/ds-card/ds-card.stories.tsx</div>
     
-    
-    
-  </div>
-
-  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-0-components-card-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-0-components-card-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-0-components-card-stories" class="tg tg-stories" type="checkbox" hidden />
-  
-  
-  
-
-  <div class="panels">
-    
-        <div class="panel panel-err">
-          
-    <div class="note err">
-      <div class="note-title">API error</div>
-      <div class="note-body"><pre><code>File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-card/index.ts
-Error:
-No suitable component definition found.
-You can debug your component file in this playground: https://react-docgen.dev/playground
-Code:
-export { DsCard } from &#39;./ds-card&#39;;
-export type {
-	DsCardRootProps,
-	DsCardHeaderProps,
-	DsCardBodyProps,
-	DsCardFooterProps,
-	DsCardSize,
-} from &#39;./ds-card.types&#39;;
-export { cardSizes } from &#39;./ds-card.types&#39;;
-
-
-File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-card/ds-card.tsx
-Error:
-No suitable component definition found.
-You can debug your component file in this playground: https://react-docgen.dev/playground
-Code:
-import classNames from &#39;classnames&#39;;
-
-import styles from &#39;./ds-card.module.scss&#39;;
-import type { DsCardRootProps, DsCardHeaderProps, DsCardBodyProps, DsCardFooterProps } from &#39;./ds-card.types&#39;;
-
-/**
- * Card root component - container with optional selectable behavior.
- * Use composition with DsCard.Header, DsCard.Body, DsCard.Footer for full flexibility.
- */
-const Root = ({
-	ref,
-	size = &#39;medium&#39;,
-	selectable = false,
-	selected = false,
-	highlightSelected = false,
-	disabled = false,
-	className,
-	style,
-	children,
-	onClick,
-	onKeyDown,
-	...rest
-}: DsCardRootProps) =&gt; {
-	const interactiveProps = selectable
-		? {
-				role: &#39;button&#39; as const,
-				tabIndex: disabled ? -1 : 0,
-				&#39;aria-pressed&#39;: selected,
-				&#39;aria-disabled&#39;: disabled || undefined,
-			}
-		: {};
-
-	return (
-		&lt;div
-			ref={ref}
-			{...rest}
-			{...interactiveProps}
-			onClick={disabled ? undefined : onClick}
-			onKeyDown={disabled ? undefined : onKeyDown}
-			data-size={size}
-			data-selectable={selectable || undefined}
-			data-selected={selected || undefined}
-			data-disabled={disabled || undefined}
-			data-highlight={(selected &amp;&amp; highlightSelected) || undefined}
-			className={classNames(styles.root, className)}
-			style={style}
-		&gt;
-			{children}
-		&lt;/div&gt;
-	);
-};
-
-/**
- * Card header — title row and optional trailing content.
- * Provide custom children for full layout flexibility.
- */
-const Header = ({ className, children, ref, ...rest }: DsCardHeaderProps) =&gt; (
-	&lt;div ref={ref} className={classNames(styles.header, className)} {...rest}&gt;
-		{children}
-	&lt;/div&gt;
-);
-
-/**
- * Card body - main content area.
- */
-const Body = ({ className, children, ref, ...rest }: DsCardBodyProps) =&gt; (
-	&lt;div ref={ref} className={classNames(styles.body, className)} {...rest}&gt;
-		{children}
-	&lt;/div&gt;
-);
-
-/**
- * Card footer - bottom section for actions or additional info.
- */
-const Footer = ({ className, children, ref, ...rest }: DsCardFooterProps) =&gt; (
-	&lt;div ref={ref} className={classNames(styles.footer, className)} {...rest}&gt;
-		{children}
-	&lt;/div&gt;
-);
-
-Root.displayName = &#39;DsCard.Root&#39;;
-Header.displayName = &#39;DsCard.Header&#39;;
-Body.displayName = &#39;DsCard.Body&#39;;
-Footer.displayName = &#39;DsCard.Footer&#39;;
-
-export const DsCard = {
-	Root,
-	Header,
-	Body,
-	Footer,
-};
-
-
-File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-card/ds-card.types.ts
-Error:
-No suitable component definition found.
-You can debug your component file in this playground: https://react-docgen.dev/playground
-Code:
-import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from &#39;react&#39;;
-
-export const cardSizes = [&#39;small&#39;, &#39;medium&#39;, &#39;large&#39;] as const;
-export type DsCardSize = (typeof cardSizes)[number];
-
-/**
- * Props for the Card root component
- */
-export interface DsCardRootProps extends HTMLAttributes&lt;HTMLDivElement&gt; {
-	/**
-	 * Forwarded ref for the card element
-	 */
-	ref?: Ref&lt;HTMLDivElement&gt;;
-
-	/**
-	 * Card size variant
-	 * @default &#39;medium&#39;
-	 */
-	size?: DsCardSize;
-
-	/**
-	 * Enable selectable/interactive mode. When false, the card is a static display container.
-	 * @default false
-	 */
-	selectable?: boolean;
-
-	/**
-	 * Selected state (controlled). Required when selectable is true.
-	 * @default false
-	 */
-	selected?: boolean;
-
-	/**
-	 * When true, shows a highlighted background when selected
-	 * @default false
-	 */
-	highlightSelected?: boolean;
-
-	/**
-	 * Whether the card is disabled. Prevents selection and click interactions and
-	 * visually dims the card.
-	 * @default false
-	 */
-	disabled?: boolean;
-}
-
-/**
- * Common props for card slot components
- */
-export interface DsCardSlotProps extends HTMLAttributes&lt;HTMLDivElement&gt; {
-	/**
-	 * Additional CSS class names
-	 */
-	className?: string;
-
-	/**
-	 * Additional styles to apply
-	 */
-	style?: CSSProperties;
-
-	/**
-	 * Slot content
-	 */
-	children?: ReactNode;
-
-	/**
-	 * Forwarded ref
-	 */
-	ref?: Ref&lt;HTMLDivElement&gt;;
-}
-
-export type DsCardHeaderProps = DsCardSlotProps;
-export type DsCardBodyProps = DsCardSlotProps;
-export type DsCardFooterProps = DsCardSlotProps;
-
-
-File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-card/ds-card.types.ts
-Error:
-No suitable component definition found.
-You can debug your component file in this playground: https://react-docgen.dev/playground
-Code:
-import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from &#39;react&#39;;
-
-export const cardSizes = [&#39;small&#39;, &#39;medium&#39;, &#39;large&#39;] as const;
-export type DsCardSize = (typeof cardSizes)[number];
-
-/**
- * Props for the Card root component
- */
-export interface DsCardRootProps extends HTMLAttributes&lt;HTMLDivElement&gt; {
-	/**
-	 * Forwarded ref for the card element
-	 */
-	ref?: Ref&lt;HTMLDivElement&gt;;
-
-	/**
-	 * Card size variant
-	 * @default &#39;medium&#39;
-	 */
-	size?: DsCardSize;
-
-	/**
-	 * Enable selectable/interactive mode. When false, the card is a static display container.
-	 * @default false
-	 */
-	selectable?: boolean;
-
-	/**
-	 * Selected state (controlled). Required when selectable is true.
-	 * @default false
-	 */
-	selected?: boolean;
-
-	/**
-	 * When true, shows a highlighted background when selected
-	 * @default false
-	 */
-	highlightSelected?: boolean;
-
-	/**
-	 * Whether the card is disabled. Prevents selection and click interactions and
-	 * visually dims the card.
-	 * @default false
-	 */
-	disabled?: boolean;
-}
-
-/**
- * Common props for card slot components
- */
-export interface DsCardSlotProps extends HTMLAttributes&lt;HTMLDivElement&gt; {
-	/**
-	 * Additional CSS class names
-	 */
-	className?: string;
-
-	/**
-	 * Additional styles to apply
-	 */
-	style?: CSSProperties;
-
-	/**
-	 * Slot content
-	 */
-	children?: ReactNode;
-
-	/**
-	 * Forwarded ref
-	 */
-	ref?: Ref&lt;HTMLDivElement&gt;;
-}
-
-export type DsCardHeaderProps = DsCardSlotProps;
-export type DsCardBodyProps = DsCardSlotProps;
-export type DsCardFooterProps = DsCardSlotProps;
-</code></pre></div>
-    </div>
-        </div>
-    
-        <div class="panel panel-info">
-          
-    <div class="note info">
-      <div class="note-title">Info</div>
-      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
-    </div>
-        </div>
-    
-    
-        <div class="panel panel-stories">
-          
-          
-          
-          <div class="note ok">
-                <div class="row">
-                  <span class="ex-name">Imports</span>
-                </div>
-                <pre><code>import { DsCard, DsIcon, DsStack, DsStatusBadge, DsTypography } from '@drivenets/design-system';</code></pre>
-              </div>
-          
-          
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Default</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Default card is a static display container with no interactions.</div>
-              <pre><code>const Default = () =&gt; &lt;DsCard.Root size=&quot;medium&quot;&gt;
-    &lt;DsCard.Header&gt;Card Title&lt;/DsCard.Header&gt;
-    &lt;DsCard.Body&gt;Card content goes here&lt;/DsCard.Body&gt;
-&lt;/DsCard.Root&gt;;</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Small</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Small width (224px). Use for compact lists or side panels.</div>
-              <pre><code>const Small = () =&gt; &lt;DsCard.Root size=&quot;small&quot;&gt;
-    &lt;DsCard.Header&gt;Small Card&lt;/DsCard.Header&gt;
-    &lt;DsCard.Body&gt;Compact content area&lt;/DsCard.Body&gt;
-&lt;/DsCard.Root&gt;;</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Large</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Large width (368px). Use for detail panels and metric-heavy layouts.</div>
-              <pre><code>const Large = () =&gt; &lt;DsCard.Root size=&quot;large&quot;&gt;
-    &lt;DsCard.Header&gt;Large Card&lt;/DsCard.Header&gt;
-    &lt;DsCard.Body&gt;Room for richer content and multiple sections&lt;/DsCard.Body&gt;
-&lt;/DsCard.Root&gt;;</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">With Header And Footer</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Compose header, body, and footer slots for structured card layouts.
-`styles.*` classes are story-only layout helpers — not part of the DsCard API.</div>
-              <pre><code>const WithHeaderAndFooter = () =&gt; &lt;DsCard.Root size=&quot;large&quot;&gt;
-    &lt;DsCard.Header className={styles.headerRow}&gt;
-        &lt;DsTypography variant=&quot;heading3&quot;&gt;Card Title&lt;/DsTypography&gt;
-        &lt;DsStatusBadge icon=&quot;check_circle&quot; status=&quot;active&quot; ghost /&gt;
-    &lt;/DsCard.Header&gt;
-    &lt;DsCard.Body&gt;
-        &lt;DsStack direction=&quot;column&quot; gap=&quot;var(--3xs)&quot;&gt;
-            &lt;DsTypography variant=&quot;body-md-bold&quot;&gt;12 of 12 Devices&lt;/DsTypography&gt;
-            &lt;DsTypography variant=&quot;body-sm-reg&quot;&gt;Success 10 | Failed 1 | Skipped 1&lt;/DsTypography&gt;
-        &lt;/DsStack&gt;
-    &lt;/DsCard.Body&gt;
-    &lt;DsCard.Footer className={styles.footer}&gt;
-        &lt;DsTypography variant=&quot;body-sm-reg&quot;&gt;Last updated: 2 min ago&lt;/DsTypography&gt;
-    &lt;/DsCard.Footer&gt;
-&lt;/DsCard.Root&gt;;</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Step Card</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">A realistic step card showing deployment status with detailed metrics.
-`styles.*` classes are story-only layout helpers — not part of the DsCard API.</div>
-              <pre><code>const StepCard = () =&gt; &lt;DsCard.Root size=&quot;large&quot;&gt;
-    &lt;DsCard.Header className={styles.headerRow}&gt;
-        &lt;DsTypography variant=&quot;heading3&quot;&gt;Canary&lt;/DsTypography&gt;
-        &lt;DsStatusBadge icon=&quot;check_circle&quot; status=&quot;active&quot; label=&quot;Complete&quot; /&gt;
-    &lt;/DsCard.Header&gt;
-    &lt;DsCard.Body&gt;
-        &lt;DsStack direction=&quot;column&quot; gap=&quot;var(--3xs)&quot;&gt;
-            &lt;DsTypography variant=&quot;body-md-bold&quot;&gt;12 of 12 Devices&lt;/DsTypography&gt;
-            &lt;DsTypography variant=&quot;body-sm-reg&quot; color=&quot;secondary&quot;&gt;Success 10 | Failed 1 | Skipped 1
-                                    &lt;/DsTypography&gt;
-        &lt;/DsStack&gt;
-    &lt;/DsCard.Body&gt;
-    &lt;DsCard.Body className={styles.dataList}&gt;
-        &lt;DsTypography variant=&quot;body-sm-reg&quot;&gt;Config Push&lt;/DsTypography&gt;
-        &lt;DsTypography variant=&quot;body-sm-reg&quot; color=&quot;success&quot;&gt;Complete
-                            &lt;/DsTypography&gt;
-        &lt;DsTypography variant=&quot;body-sm-reg&quot;&gt;Dwell Time (60 min.)&lt;/DsTypography&gt;
-        &lt;DsTypography variant=&quot;body-sm-reg&quot; color=&quot;success&quot;&gt;Complete
-                            &lt;/DsTypography&gt;
-        &lt;DsTypography variant=&quot;body-sm-reg&quot;&gt;Failed&lt;/DsTypography&gt;
-        &lt;DsTypography variant=&quot;body-sm-reg&quot; color=&quot;secondary&quot;&gt;1 (8%)
-                            &lt;/DsTypography&gt;
-        &lt;DsTypography variant=&quot;body-sm-reg&quot;&gt;Failure threshold&lt;/DsTypography&gt;
-        &lt;DsTypography variant=&quot;body-sm-reg&quot; color=&quot;secondary&quot;&gt;5 or 10%
-                            &lt;/DsTypography&gt;
-        &lt;DsTypography variant=&quot;body-sm-reg&quot;&gt;Threshold state&lt;/DsTypography&gt;
-        &lt;DsTypography variant=&quot;body-sm-reg&quot; color=&quot;secondary&quot;&gt;Normal
-                            &lt;/DsTypography&gt;
-    &lt;/DsCard.Body&gt;
-&lt;/DsCard.Root&gt;;</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Selectable</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Selectable cards act as buttons. Pair `selectable` with a controlled `selected` prop
-and wire `onClick` to update selection — see Selectable Controlled.</div>
-              <pre><code>const Selectable = () =&gt; &lt;DsCard.Root selectable selected={false}&gt;
-    &lt;DsCard.Header&gt;Selectable Card&lt;/DsCard.Header&gt;
-    &lt;DsCard.Body&gt;Click to select this card&lt;/DsCard.Body&gt;
-&lt;/DsCard.Root&gt;;</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Highlight Selected</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">When `highlightSelected` is true, selected cards display a highlighted background color.</div>
-              <pre><code>const HighlightSelected = () =&gt; &lt;DsCard.Root selectable selected highlightSelected&gt;
-    &lt;DsCard.Header&gt;Highlighted Card&lt;/DsCard.Header&gt;
-    &lt;DsCard.Body&gt;This card has a highlighted background when selected&lt;/DsCard.Body&gt;
-&lt;/DsCard.Root&gt;;</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Selectable Controlled</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Wire `selected` and `onClick` to local state for a controlled selectable card.
-MCP snippet shows the evaluated render body — use that pattern in product code.</div>
-              <pre><code>const SelectableControlled = () =&gt; {
-    const [selected, setSelected] = useState(false);
-
-    return (
-        &lt;DsCard.Root selectable selected={selected} onClick={() =&gt; setSelected(!selected)}&gt;
-            &lt;DsCard.Header&gt;Controlled Card&lt;/DsCard.Header&gt;
-            &lt;DsCard.Body&gt;{selected ? &#39;Selected! Click to deselect.&#39; : &#39;Click to select.&#39;}&lt;/DsCard.Body&gt;
-        &lt;/DsCard.Root&gt;
-    );
-};</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Disabled</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Disabled cards cannot be interacted with and are visually dimmed.</div>
-              <pre><code>const Disabled = () =&gt; &lt;DsCard.Root selectable selected={false} disabled&gt;
-    &lt;DsCard.Header&gt;Unavailable step&lt;/DsCard.Header&gt;
-    &lt;DsCard.Body&gt;Cannot select this card.&lt;/DsCard.Body&gt;
-&lt;/DsCard.Root&gt;;</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Collapsible</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Collapsible card pattern using composition. Click the header to toggle body visibility.
-This is not built-in functionality — use local state to implement.
-`styles.*` classes are story-only layout helpers — not part of the DsCard API.</div>
-              <pre><code>const Collapsible = () =&gt; {
-    const [expanded, setExpanded] = useState(true);
-
-    return (
-        &lt;DsCard.Root size=&quot;large&quot; className={styles.collapseRoot}&gt;
-            &lt;DsCard.Header className={styles.collapseHeader}&gt;
-                &lt;button
-                    type=&quot;button&quot;
-                    className={styles.collapsibleButton}
-                    onClick={() =&gt; setExpanded(!expanded)}
-                    aria-expanded={expanded}&gt;
-                    &lt;DsIcon
-                        icon=&quot;expand_more&quot;
-                        className={styles.collapsibleIcon}
-                        data-expanded={expanded} /&gt;
-                &lt;/button&gt;
-                &lt;DsTypography variant=&quot;heading3&quot;&gt;Collapsible Card&lt;/DsTypography&gt;
-            &lt;/DsCard.Header&gt;
-            &lt;DsCard.Body className={styles.collapsibleContent} data-collapsed={!expanded}&gt;
-                &lt;div className={styles.collapsibleContentInner}&gt;
-                    &lt;DsTypography variant=&quot;body-md-reg&quot;&gt;This content can be collapsed by clicking the header. The height animates smoothly using CSS
-                                                    Grid.
-                                                &lt;/DsTypography&gt;
-                &lt;/div&gt;
-            &lt;/DsCard.Body&gt;
-        &lt;/DsCard.Root&gt;
-    );
-};</code></pre>
-              
-            </div>
-        </div>
-    
-    
-  </div>
-</article>
-<article
-  
-  class="card 
-  has-error
-  has-info
-  no-story-error
-  no-story-warning
-  
-  no-doc-error"
-  role="listitem"
-  aria-label="DsSegmentGroup.Root">
-  <div class="head">
-    <div class="title">
-      <h2><span class="status-dot dot-err"></span> DsSegmentGroup.Root</h2>
-      <div class="badges">
-        <label for="c-error-1-components-segmentgroup-err" class="badge err as-toggle">API error</label>
-        <label for="c-error-1-components-segmentgroup-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-1-components-segmentgroup-stories" class="badge ok as-toggle">8 stories</label>
-        
-        
-      </div>
-    </div>
-    <div class="meta" title="./src/components/ds-segment-group/ds-segment-group.stories.tsx">components-segmentgroup · ./src/components/ds-segment-group/ds-segment-group.stories.tsx</div>
-    
-    
-    
-  </div>
-
-  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-1-components-segmentgroup-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-1-components-segmentgroup-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-1-components-segmentgroup-stories" class="tg tg-stories" type="checkbox" hidden />
-  
-  
-  
-
-  <div class="panels">
-    
-        <div class="panel panel-err">
-          
-    <div class="note err">
-      <div class="note-title">API error</div>
-      <div class="note-body"><pre><code>File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-segment-group/ds-segment-group.tsx
-Error:
-No suitable component definition found.
-You can debug your component file in this playground: https://react-docgen.dev/playground
-Code:
-import type React from &#39;react&#39;;
-import { SegmentGroup } from &#39;@ark-ui/react/segment-group&#39;;
-import classNames from &#39;classnames&#39;;
-import styles from &#39;./ds-segment-group.module.scss&#39;;
-import { DsTypography } from &#39;../ds-typography&#39;;
-import {
-	type DsSegmentGroupItemProps,
-	type DsSegmentGroupItemTextProps,
-	type DsSegmentGroupRootProps,
-} from &#39;./ds-segment-group.types&#39;;
-
-/**
- * Root component - provides segment group context
- */
-const Root: React.FC&lt;DsSegmentGroupRootProps&gt; = ({
-	className,
-	children,
-	onValueChange,
-	size = &#39;default&#39;,
-	...props
-}) =&gt; (
-	&lt;SegmentGroup.Root
-		className={classNames(styles.segmentGroupRoot, size === &#39;small&#39; &amp;&amp; styles.small, className)}
-		onValueChange={(details) =&gt; onValueChange?.(details.value)}
-		{...props}
-	&gt;
-		&lt;SegmentGroup.Indicator className={styles.segmentIndicator} /&gt;
-		{children}
-	&lt;/SegmentGroup.Root&gt;
-);
-
-/**
- * Item component - renders a single segment button
- */
-const Item: React.FC&lt;DsSegmentGroupItemProps&gt; = ({
-	value,
-	label,
-	className,
-	style,
-	children,
-	size = &#39;default&#39;,
-	&#39;aria-label&#39;: ariaLabel,
-	&#39;aria-describedby&#39;: ariaDescribedBy,
-	...props
-}) =&gt; {
-	return (
-		&lt;SegmentGroup.Item
-			value={value}
-			className={classNames(styles.segmentItem, className)}
-			style={style}
-			{...props}
-		&gt;
-			{label ? &lt;ItemText size={size}&gt;{label}&lt;/ItemText&gt; : children}
-			&lt;SegmentGroup.ItemControl /&gt;
-			{/* The radio is the focusable control, so it carries the item&#39;s name and description. */}
-			&lt;SegmentGroup.ItemHiddenInput aria-label={ariaLabel} aria-describedby={ariaDescribedBy} /&gt;
-		&lt;/SegmentGroup.Item&gt;
-	);
-};
-
-/**
- * ItemText component - renders text content within an item
- */
-const ItemText: React.FC&lt;DsSegmentGroupItemTextProps&gt; = ({
-	className,
-	children,
-	size = &#39;default&#39;,
-	...props
-}) =&gt; (
-	&lt;SegmentGroup.ItemText className={classNames(styles.segmentItemText, className)} {...props} asChild&gt;
-		&lt;DsTypography variant={size === &#39;small&#39; ? &#39;body-xs-md&#39; : &#39;body-sm-md&#39;}&gt;{children}&lt;/DsTypography&gt;
-	&lt;/SegmentGroup.ItemText&gt;
-);
-
-/**
- * Design system SegmentGroup component
- *
- * @example
- * &lt;DsSegmentGroup.Root value={value} onValueChange={setValue} size=&quot;default&quot;&gt;
- *   &lt;DsSegmentGroup.Item value=&quot;option1&quot; label=&quot;Option 1&quot; /&gt;
- *   &lt;DsSegmentGroup.Item value=&quot;option2&quot;&gt;
- *     &lt;DsIcon icon=&quot;settings&quot; /&gt;
- *     &lt;DsSegmentGroup.ItemText&gt;Option 2&lt;/DsSegmentGroup.ItemText&gt;
- *   &lt;/DsSegmentGroup.Item&gt;
- * &lt;/DsSegmentGroup.Root&gt;
- */
-export const DsSegmentGroup = {
-	Root,
-	Item,
-	ItemText,
-};
-DsSegmentGroup.Root.displayName = &#39;DsSegmentGroup.Root&#39;;
-DsSegmentGroup.Item.displayName = &#39;DsSegmentGroup.Item&#39;;
-DsSegmentGroup.ItemText.displayName = &#39;DsSegmentGroup.ItemText&#39;;
-</code></pre></div>
-    </div>
-        </div>
-    
-        <div class="panel panel-info">
-          
-    <div class="note info">
-      <div class="note-title">Info</div>
-      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
-    </div>
-        </div>
-    
-    
-        <div class="panel panel-stories">
-          
-          
-          
-          <div class="note ok">
-                <div class="row">
-                  <span class="ex-name">Imports</span>
-                </div>
-                <pre><code>import { DsIcon, DsSegmentGroup, DsStack, DsTypography } from '@drivenets/design-system';</code></pre>
-              </div>
-          
-          
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Default</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">A basic segment group with text labels. Compose `Root` with `Item` children
-and seed the initial choice with `defaultValue` for uncontrolled usage.</div>
-              <pre><code>const Default = () =&gt; &lt;DsSegmentGroup.Root defaultValue=&quot;react&quot;&gt;
-    &lt;DsSegmentGroup.Item value=&quot;react&quot; label=&quot;React&quot; /&gt;
-    &lt;DsSegmentGroup.Item value=&quot;vue&quot; label=&quot;Vue&quot; /&gt;
-    &lt;DsSegmentGroup.Item value=&quot;angular&quot; label=&quot;Angular&quot; /&gt;
-    &lt;DsSegmentGroup.Item value=&quot;svelte&quot; label=&quot;Svelte&quot; /&gt;
-&lt;/DsSegmentGroup.Root&gt;;</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Small</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Compact size for toolbars and dense layouts where vertical space is limited.</div>
-              <pre><code>const Small = () =&gt; (
-    &lt;DsSegmentGroup.Root defaultValue=&quot;list&quot; size=&quot;small&quot;&gt;
-        &lt;DsSegmentGroup.Item value=&quot;list&quot; label=&quot;List&quot; size=&quot;small&quot; /&gt;
-        &lt;DsSegmentGroup.Item value=&quot;grid&quot; label=&quot;Grid&quot; size=&quot;small&quot; /&gt;
-        &lt;DsSegmentGroup.Item value=&quot;table&quot; label=&quot;Table&quot; size=&quot;small&quot; /&gt;
-    &lt;/DsSegmentGroup.Root&gt;
-);</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">With Icons</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Pair an icon with a label by composing `DsIcon` and `Item.ItemText` inside an
-`Item`. Use icons to reinforce the meaning of each option.</div>
-              <pre><code>const WithIcons = () =&gt; (
-    &lt;DsSegmentGroup.Root defaultValue=&quot;day&quot; size=&quot;small&quot;&gt;
-        &lt;DsSegmentGroup.Item value=&quot;day&quot;&gt;
-            &lt;DsIcon icon=&quot;wb_sunny&quot; size=&quot;tiny&quot; color=&quot;main&quot; /&gt;
-            &lt;DsSegmentGroup.ItemText size=&quot;small&quot;&gt;Day&lt;/DsSegmentGroup.ItemText&gt;
-        &lt;/DsSegmentGroup.Item&gt;
-        &lt;DsSegmentGroup.Item value=&quot;week&quot;&gt;
-            &lt;DsIcon icon=&quot;date_range&quot; size=&quot;tiny&quot; color=&quot;main&quot; /&gt;
-            &lt;DsSegmentGroup.ItemText size=&quot;small&quot;&gt;Week&lt;/DsSegmentGroup.ItemText&gt;
-        &lt;/DsSegmentGroup.Item&gt;
-        &lt;DsSegmentGroup.Item value=&quot;month&quot;&gt;
-            &lt;DsIcon icon=&quot;calendar_month&quot; size=&quot;tiny&quot; color=&quot;main&quot; /&gt;
-            &lt;DsSegmentGroup.ItemText size=&quot;small&quot;&gt;Month&lt;/DsSegmentGroup.ItemText&gt;
-        &lt;/DsSegmentGroup.Item&gt;
-    &lt;/DsSegmentGroup.Root&gt;
-);</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Icon Only</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Icon-only segments for a compact switcher where the glyphs are self-explanatory.</div>
-              <pre><code>const IconOnly = () =&gt; (
-    &lt;DsSegmentGroup.Root defaultValue=&quot;list&quot; size=&quot;small&quot;&gt;
-        &lt;DsSegmentGroup.Item value=&quot;list&quot; aria-label=&quot;List&quot;&gt;
-            &lt;DsIcon icon=&quot;view_list&quot; size=&quot;tiny&quot; color=&quot;main&quot; /&gt;
-        &lt;/DsSegmentGroup.Item&gt;
-        &lt;DsSegmentGroup.Item value=&quot;grid&quot; aria-label=&quot;Grid&quot;&gt;
-            &lt;DsIcon icon=&quot;grid_view&quot; size=&quot;tiny&quot; color=&quot;main&quot; /&gt;
-        &lt;/DsSegmentGroup.Item&gt;
-        &lt;DsSegmentGroup.Item value=&quot;kanban&quot; aria-label=&quot;Kanban&quot;&gt;
-            &lt;DsIcon icon=&quot;view_kanban&quot; size=&quot;tiny&quot; color=&quot;main&quot; /&gt;
-        &lt;/DsSegmentGroup.Item&gt;
-        &lt;DsSegmentGroup.Item value=&quot;timeline&quot; aria-label=&quot;Timeline&quot;&gt;
-            &lt;DsIcon icon=&quot;timeline&quot; size=&quot;tiny&quot; color=&quot;main&quot; /&gt;
-        &lt;/DsSegmentGroup.Item&gt;
-    &lt;/DsSegmentGroup.Root&gt;
-);</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Disabled</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Disable the entire group when no option can be changed.</div>
-              <pre><code>const Disabled = () =&gt; (
-    &lt;DsSegmentGroup.Root defaultValue=&quot;react&quot; disabled&gt;
-        &lt;DsSegmentGroup.Item value=&quot;react&quot; label=&quot;React&quot; /&gt;
-        &lt;DsSegmentGroup.Item value=&quot;vue&quot; label=&quot;Vue&quot; /&gt;
-        &lt;DsSegmentGroup.Item value=&quot;angular&quot; label=&quot;Angular&quot; /&gt;
-    &lt;/DsSegmentGroup.Root&gt;
-);</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">With Disabled Items</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Disable individual segments with the `disabled` prop on an `Item` to prevent
-selecting an unavailable option.</div>
-              <pre><code>const WithDisabledItems = () =&gt; (
-    &lt;DsSegmentGroup.Root defaultValue=&quot;option2&quot;&gt;
-        &lt;DsSegmentGroup.Item value=&quot;option1&quot; label=&quot;Disabled&quot; disabled /&gt;
-        &lt;DsSegmentGroup.Item value=&quot;option2&quot; label=&quot;Available&quot; /&gt;
-        &lt;DsSegmentGroup.Item value=&quot;option3&quot; label=&quot;Also Available&quot; /&gt;
-    &lt;/DsSegmentGroup.Root&gt;
-);</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Two Options</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">A two-option segment group works well for binary choices as a labelled
-alternative to a toggle.</div>
-              <pre><code>const TwoOptions = () =&gt; (
-    &lt;DsSegmentGroup.Root defaultValue=&quot;on&quot;&gt;
-        &lt;DsSegmentGroup.Item value=&quot;on&quot; label=&quot;On&quot; /&gt;
-        &lt;DsSegmentGroup.Item value=&quot;off&quot; label=&quot;Off&quot; /&gt;
-    &lt;/DsSegmentGroup.Root&gt;
-);</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Controlled</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Fully controlled segment group where the parent owns the value via
-`value`/`onValueChange`. Use when other UI must react to the selection.</div>
-              <pre><code>const Controlled = function Render() {
-    const [value, setValue] = useState&lt;string | null&gt;(&#39;option2&#39;);
-
-    return (
-        &lt;DsStack direction=&quot;column&quot; gap=&quot;var(--sm)&quot; alignItems=&quot;center&quot;&gt;
-            &lt;DsSegmentGroup.Root value={value} onValueChange={setValue}&gt;
-                &lt;DsSegmentGroup.Item value=&quot;option1&quot; label=&quot;Option 1&quot; /&gt;
-                &lt;DsSegmentGroup.Item value=&quot;option2&quot; label=&quot;Option 2&quot; /&gt;
-                &lt;DsSegmentGroup.Item value=&quot;option3&quot; label=&quot;Option 3&quot; /&gt;
-            &lt;/DsSegmentGroup.Root&gt;
-            &lt;DsTypography variant=&quot;body-sm-reg&quot; color=&quot;secondary&quot;&gt;
-                Selected: {value ?? &#39;None&#39;}
-            &lt;/DsTypography&gt;
-        &lt;/DsStack&gt;
-    );
-};</code></pre>
-              
-            </div>
-        </div>
-    
-    
-  </div>
-</article>
-<article
-  
-  class="card 
-  has-error
-  has-info
-  no-story-error
-  no-story-warning
-  
-  no-doc-error"
-  role="listitem"
-  aria-label="DsStack">
-  <div class="head">
-    <div class="title">
-      <h2><span class="status-dot dot-err"></span> DsStack</h2>
-      <div class="badges">
-        <label for="c-error-2-components-stack-err" class="badge err as-toggle">API error</label>
-        <label for="c-error-2-components-stack-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-2-components-stack-stories" class="badge ok as-toggle">6 stories</label>
-        
-        
-      </div>
-    </div>
-    <div class="meta" title="./src/components/ds-stack/ds-stack.stories.tsx">components-stack · ./src/components/ds-stack/ds-stack.stories.tsx</div>
-    
-    
-    
-  </div>
-
-  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-2-components-stack-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-2-components-stack-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-2-components-stack-stories" class="tg tg-stories" type="checkbox" hidden />
-  
-  
-  
-
-  <div class="panels">
-    
-        <div class="panel panel-err">
-          
-    <div class="note err">
-      <div class="note-title">API error</div>
-      <div class="note-body"><pre><code>File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-stack/index.ts
-Error:
-Cannot find module &#39;csstype&#39;
-You can debug your component file in this playground: https://react-docgen.dev/playground
-Code:
-import type { ComponentProps } from &#39;react&#39;;
-
-import { withResponsiveProps } from &#39;../../utils/responsive&#39;;
-import { DsStack as DsStackBase } from &#39;./ds-stack&#39;;
-
-export const DsStack = withResponsiveProps(DsStackBase, [
-	&#39;direction&#39;,
-	&#39;gap&#39;,
-	&#39;alignItems&#39;,
-	&#39;justifyContent&#39;,
-	&#39;flex&#39;,
-	&#39;flexWrap&#39;,
-	&#39;width&#39;,
-]);
-
-DsStack.displayName = &#39;DsStack&#39;;
-
-export type DsStackProps = ComponentProps&lt;typeof DsStack&gt;;
-</code></pre></div>
-    </div>
-        </div>
-    
-        <div class="panel panel-info">
-          
-    <div class="note info">
-      <div class="note-title">Info</div>
-      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
-    </div>
-        </div>
-    
-    
-        <div class="panel panel-stories">
-          
-          
-          
-          <div class="note ok">
-                <div class="row">
-                  <span class="ex-name">Imports</span>
-                </div>
-                <pre><code>import { DsStack } from '@drivenets/design-system';</code></pre>
-              </div>
-          
-          
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Default</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              
-              <pre><code>const Default = () =&gt; &lt;DsStack direction=&quot;column&quot; gap=&quot;var(--xs)&quot;&gt;
-    &lt;div className={styles.box}&gt;Item 1&lt;/div&gt;
-    &lt;div className={styles.box}&gt;Item 2&lt;/div&gt;
-    &lt;div className={styles.box}&gt;Item 3&lt;/div&gt;
-&lt;/DsStack&gt;;</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Row</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              
-              <pre><code>const Row = () =&gt; &lt;DsStack direction=&quot;row&quot; gap=&quot;var(--standard)&quot; alignItems=&quot;center&quot;&gt;
-    &lt;div className={styles.box}&gt;Item 1&lt;/div&gt;
-    &lt;div className={styles.box}&gt;Item 2&lt;/div&gt;
-    &lt;div className={styles.box}&gt;Item 3&lt;/div&gt;
-&lt;/DsStack&gt;;</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Responsive</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              
-              <pre><code>const Responsive = () =&gt; &lt;DsStack
-    direction={{ md: &#39;column&#39;, lg: &#39;row&#39; }}
-    gap={{ md: &#39;var(--xs)&#39;, lg: &#39;var(--lg)&#39; }}
-    alignItems=&quot;center&quot;
-    className={styles.container}&gt;
-    &lt;div className={styles.box}&gt;Item 1&lt;/div&gt;
-    &lt;div className={styles.box}&gt;Item 2&lt;/div&gt;
-    &lt;div className={styles.box}&gt;Item 3&lt;/div&gt;
-&lt;/DsStack&gt;;</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Space Between</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              
-              <pre><code>const SpaceBetween = () =&gt; &lt;DsStack
-    direction=&quot;row&quot;
-    justifyContent=&quot;space-between&quot;
-    alignItems=&quot;center&quot;
-    width=&quot;100%&quot;
-    className={styles.container}&gt;
-    &lt;div className={styles.box}&gt;Left&lt;/div&gt;
-    &lt;div className={styles.box}&gt;Right&lt;/div&gt;
-&lt;/DsStack&gt;;</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Wrapping</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              
-              <pre><code>const Wrapping = () =&gt; &lt;DsStack
-    direction=&quot;row&quot;
-    gap=&quot;var(--xs)&quot;
-    flexWrap=&quot;wrap&quot;
-    className={styles.container}&gt;
-    {Array.from({ length: 10 }, (_, i) =&gt; (
-        &lt;div className={styles.box} key={i}&gt;
-            Item {i + 1}
-        &lt;/div&gt;
-    ))}
-&lt;/DsStack&gt;;</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Nested</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              
-              <pre><code>const Nested = () =&gt; (
-    &lt;DsStack gap=&quot;var(--lg)&quot;&gt;
-        &lt;DsStack direction=&quot;row&quot; gap=&quot;var(--standard)&quot; alignItems=&quot;center&quot;&gt;
-            &lt;div className={styles.box}&gt;Row 1 - A&lt;/div&gt;
-            &lt;div className={styles.box}&gt;Row 1 - B&lt;/div&gt;
-            &lt;div className={styles.box}&gt;Row 1 - C&lt;/div&gt;
-        &lt;/DsStack&gt;
-
-        &lt;DsStack direction=&quot;row&quot; gap=&quot;var(--standard)&quot; alignItems=&quot;center&quot;&gt;
-            &lt;div className={styles.box}&gt;Row 2 - A&lt;/div&gt;
-            &lt;div className={styles.box}&gt;Row 2 - B&lt;/div&gt;
-        &lt;/DsStack&gt;
-    &lt;/DsStack&gt;
-);</code></pre>
-              
-            </div>
-        </div>
-    
-    
-  </div>
-</article>
-<article
-  
-  class="card 
-  has-error
-  has-info
-  no-story-error
-  no-story-warning
-  
-  no-doc-error"
-  role="listitem"
-  aria-label="DsTabs.Root">
-  <div class="head">
-    <div class="title">
-      <h2><span class="status-dot dot-err"></span> DsTabs.Root</h2>
-      <div class="badges">
-        <label for="c-error-3-components-tabs-err" class="badge err as-toggle">API error</label>
-        <label for="c-error-3-components-tabs-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-3-components-tabs-stories" class="badge ok as-toggle">10 stories</label>
-        
-        
-      </div>
-    </div>
-    <div class="meta" title="./src/components/ds-tabs/ds-tabs.stories.tsx">components-tabs · ./src/components/ds-tabs/ds-tabs.stories.tsx</div>
-    
-    
-    
-  </div>
-
-  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-3-components-tabs-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-3-components-tabs-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-3-components-tabs-stories" class="tg tg-stories" type="checkbox" hidden />
-  
-  
-  
-
-  <div class="panels">
-    
-        <div class="panel panel-err">
-          
-    <div class="note err">
-      <div class="note-title">API error</div>
-      <div class="note-body"><pre><code>File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-tabs/ds-tabs.tsx
-Error:
-No suitable component definition found.
-You can debug your component file in this playground: https://react-docgen.dev/playground
-Code:
-import { Tabs } from &#39;@ark-ui/react/tabs&#39;;
-import classNames from &#39;classnames&#39;;
-import { DsTabsList } from &#39;./components/ds-tabs-list&#39;;
-import { DsTabsTab } from &#39;./components/ds-tabs-tab&#39;;
-import { DsTabsContent } from &#39;./components/ds-tabs-content&#39;;
-import type { DsTabsProps } from &#39;./ds-tabs.types&#39;;
-import styles from &#39;./ds-tabs.module.scss&#39;;
-
-const DsTabsRoot = ({
-	value,
-	defaultValue,
-	onValueChange,
-	orientation = &#39;horizontal&#39;,
-	size = &#39;medium&#39;,
-	className,
-	style,
-	children,
-}: DsTabsProps) =&gt; {
-	const handleValueChange = (details: { value: string | null }) =&gt; {
-		onValueChange?.(details.value);
-	};
-
-	return (
-		&lt;Tabs.Root
-			orientation={orientation}
-			value={value}
-			defaultValue={defaultValue}
-			onValueChange={handleValueChange}
-			activationMode=&quot;manual&quot;
-			lazyMount
-			unmountOnExit
-			className={classNames(styles.root, className)}
-			style={style}
-			data-size={size}
-		&gt;
-			{children}
-		&lt;/Tabs.Root&gt;
-	);
-};
-
-DsTabsRoot.displayName = &#39;DsTabs.Root&#39;;
-
-export const DsTabs = {
-	Root: DsTabsRoot,
-	List: DsTabsList,
-	Tab: DsTabsTab,
-	Content: DsTabsContent,
-};
-</code></pre></div>
-    </div>
-        </div>
-    
-        <div class="panel panel-info">
-          
-    <div class="note info">
-      <div class="note-title">Info</div>
-      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
-    </div>
-        </div>
-    
-    
-        <div class="panel panel-stories">
-          
-          
-          
-          <div class="note ok">
-                <div class="row">
-                  <span class="ex-name">Imports</span>
-                </div>
-                <pre><code>import { DsTabs, DsTypography } from '@drivenets/design-system';</code></pre>
-              </div>
-          
-          
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Default</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Baseline horizontal tabs with icon + badge — the default layout for most pages.</div>
-              <pre><code>const Default = () =&gt; {
-    const [selected, setSelected] = useState(&#39;overview&#39;);
-
-    return (
-        &lt;div className={styles.container}&gt;
-            &lt;DsTabs.Root
-                orientation=&quot;horizontal&quot;
-                size=&quot;medium&quot;
-                value={selected}
-                onValueChange={(val: string | null) =&gt; setSelected(val ?? &#39;overview&#39;)}&gt;
-                &lt;DsTabs.List&gt;
-                    &lt;DsTabs.Tab value=&quot;overview&quot; label=&quot;Overview&quot; icon=&quot;dashboard&quot; /&gt;
-                    &lt;DsTabs.Tab value=&quot;analytics&quot; label=&quot;Analytics&quot; icon=&quot;analytics&quot; badge={12} /&gt;
-                    &lt;DsTabs.Tab value=&quot;reports&quot; label=&quot;Reports&quot; icon=&quot;description&quot; badge={5} /&gt;
-                    &lt;DsTabs.Tab value=&quot;settings&quot; label=&quot;Settings&quot; icon=&quot;settings&quot; /&gt;
-                &lt;/DsTabs.List&gt;
-
-                &lt;DsTabs.Content value=&quot;overview&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Overview&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;View your dashboard overview and key metrics.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;analytics&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Analytics&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Detailed analytics and performance data (12 new insights).
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;reports&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Reports&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Access and manage your reports (5 pending).
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;settings&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Settings&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Configure your application settings.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-            &lt;/DsTabs.Root&gt;
-        &lt;/div&gt;
-    );
-};</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Horizontal Small</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">`size=&quot;small&quot;` horizontal tabs for dense toolbars and compact headers.</div>
-              <pre><code>const HorizontalSmall = () =&gt; {
-    const [selected, setSelected] = useState(&#39;dashboard&#39;);
-
-    return (
-        &lt;div className={styles.container}&gt;
-            &lt;DsTabs.Root
-                size=&quot;small&quot;
-                orientation=&quot;horizontal&quot;
-                value={selected}
-                onValueChange={(val: string | null) =&gt; setSelected(val ?? &#39;dashboard&#39;)}&gt;
-                &lt;DsTabs.List&gt;
-                    &lt;DsTabs.Tab value=&quot;dashboard&quot; label=&quot;Dashboard&quot; icon=&quot;dashboard&quot; /&gt;
-                    &lt;DsTabs.Tab value=&quot;analytics&quot; label=&quot;Analytics&quot; icon=&quot;bar_chart&quot; badge={12} /&gt;
-                    &lt;DsTabs.Tab value=&quot;reports&quot; label=&quot;Reports&quot; icon=&quot;description&quot; badge={5} /&gt;
-                    &lt;DsTabs.Tab value=&quot;settings&quot; label=&quot;Settings&quot; icon=&quot;settings&quot; /&gt;
-                &lt;/DsTabs.List&gt;
-
-                &lt;DsTabs.Content value=&quot;dashboard&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Dashboard&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Welcome to your dashboard overview.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-                &lt;DsTabs.Content value=&quot;analytics&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Analytics&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;View analytics and performance data. 12 new insights available.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-                &lt;DsTabs.Content value=&quot;reports&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Reports&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;View and generate reports. 5 new reports available.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-                &lt;DsTabs.Content value=&quot;settings&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Settings&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Configure your application settings.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-            &lt;/DsTabs.Root&gt;
-        &lt;/div&gt;
-    );
-};</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">With Menu Actions</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Per-tab dropdown via `menuActionItems` + `onMenuActionSelect`. Use when a tab
-needs contextual actions (edit, duplicate, delete) without leaving the tab bar.</div>
-              <pre><code>const WithMenuActions = () =&gt; {
-    const [selected, setSelected] = useState(&#39;tab1&#39;);
-
-    const menuActions: DsTabsMenuActionItem[] = [
-        { value: &#39;edit&#39;, label: &#39;Edit&#39; },
-        { value: &#39;duplicate&#39;, label: &#39;Duplicate&#39; },
-        { value: &#39;share&#39;, label: &#39;Share&#39; },
-        { value: &#39;delete&#39;, label: &#39;Delete&#39; },
-    ];
-
-    return (
-        &lt;div className={styles.container}&gt;
-            &lt;DsTabs.Root
-                orientation=&quot;horizontal&quot;
-                size=&quot;medium&quot;
-                value={selected}
-                onValueChange={(val: string | null) =&gt; setSelected(val ?? &#39;tab1&#39;)}&gt;
-                &lt;DsTabs.List&gt;
-                    &lt;DsTabs.Tab
-                        value=&quot;tab1&quot;
-                        label=&quot;Projects&quot;
-                        icon=&quot;folder&quot;
-                        badge={5}
-                        menuActionItems={menuActions}
-                        onMenuActionSelect={() =&gt; {}} /&gt;
-                    &lt;DsTabs.Tab
-                        value=&quot;tab2&quot;
-                        label=&quot;Documents&quot;
-                        icon=&quot;description&quot;
-                        badge={12}
-                        menuActionItems={menuActions}
-                        onMenuActionSelect={() =&gt; {}} /&gt;
-                    &lt;DsTabs.Tab
-                        value=&quot;tab3&quot;
-                        label=&quot;Settings&quot;
-                        icon=&quot;settings&quot;
-                        menuActionItems={menuActions}
-                        onMenuActionSelect={() =&gt; {}} /&gt;
-                &lt;/DsTabs.List&gt;
-
-                &lt;DsTabs.Content value=&quot;tab1&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Projects&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Click the dropdown icon on tabs to see menu actions
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-                &lt;DsTabs.Content value=&quot;tab2&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Documents&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;12 documents available
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-                &lt;DsTabs.Content value=&quot;tab3&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Settings&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Configure your preferences
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-            &lt;/DsTabs.Root&gt;
-        &lt;/div&gt;
-    );
-};</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Vertical</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">`orientation=&quot;vertical&quot;` — side navigation for settings-style layouts.</div>
-              <pre><code>const Vertical = () =&gt; {
-    const [selected, setSelected] = useState(&#39;profile&#39;);
-
-    return (
-        &lt;div className={styles.verticalContainer}&gt;
-            &lt;DsTabs.Root
-                orientation=&quot;vertical&quot;
-                size=&quot;medium&quot;
-                value={selected}
-                onValueChange={(val: string | null) =&gt; setSelected(val ?? &#39;profile&#39;)}&gt;
-                &lt;DsTabs.List&gt;
-                    &lt;DsTabs.Tab value=&quot;profile&quot; label=&quot;Profile&quot; icon=&quot;person&quot; /&gt;
-                    &lt;DsTabs.Tab value=&quot;security&quot; label=&quot;Security&quot; icon=&quot;lock&quot; badge={3} /&gt;
-                    &lt;DsTabs.Tab
-                        value=&quot;notifications&quot;
-                        label=&quot;Notifications&quot;
-                        icon=&quot;notifications&quot;
-                        badge={15} /&gt;
-                    &lt;DsTabs.Tab value=&quot;billing&quot; label=&quot;Billing&quot; icon=&quot;credit_card&quot; /&gt;
-                    &lt;DsTabs.Tab value=&quot;team&quot; label=&quot;Team&quot; icon=&quot;group&quot; /&gt;
-                &lt;/DsTabs.List&gt;
-
-                &lt;DsTabs.Content value=&quot;profile&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Profile Settings&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Manage your profile information and preferences.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;security&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Security&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Configure security settings and two-factor authentication (3 recommendations).
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;notifications&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Notifications&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Manage notification preferences and channels (15 unread).
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;billing&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Billing&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;View invoices and manage payment methods.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;team&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Team Management&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Invite team members and manage permissions.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-            &lt;/DsTabs.Root&gt;
-        &lt;/div&gt;
-    );
-};</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Vertical Small</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Compact vertical tabs (`size=&quot;small&quot;`) for narrow side panels.</div>
-              <pre><code>const VerticalSmall = () =&gt; {
-    const [selected, setSelected] = useState(&#39;general&#39;);
-
-    return (
-        &lt;div className={styles.verticalContainer}&gt;
-            &lt;DsTabs.Root
-                orientation=&quot;vertical&quot;
-                size=&quot;small&quot;
-                value={selected}
-                onValueChange={(val: string | null) =&gt; setSelected(val ?? &#39;general&#39;)}&gt;
-                &lt;DsTabs.List&gt;
-                    &lt;DsTabs.Tab value=&quot;general&quot; label=&quot;General&quot; icon=&quot;settings&quot; /&gt;
-                    &lt;DsTabs.Tab value=&quot;account&quot; label=&quot;Account&quot; icon=&quot;person&quot; /&gt;
-                    &lt;DsTabs.Tab value=&quot;privacy&quot; label=&quot;Privacy&quot; icon=&quot;lock&quot; badge={2} /&gt;
-                    &lt;DsTabs.Tab value=&quot;appearance&quot; label=&quot;Appearance&quot; icon=&quot;palette&quot; /&gt;
-                    &lt;DsTabs.Tab value=&quot;advanced&quot; label=&quot;Advanced&quot; icon=&quot;tune&quot; /&gt;
-                &lt;/DsTabs.List&gt;
-
-                &lt;DsTabs.Content value=&quot;general&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;General Settings&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Configure general application settings and preferences.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;account&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Account&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Manage your account details and information.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;privacy&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Privacy&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Control your privacy settings and data sharing (2 recommendations).
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;appearance&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Appearance&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Customize the look and feel of the application.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;advanced&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Advanced&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Advanced configuration options for power users.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-            &lt;/DsTabs.Root&gt;
-        &lt;/div&gt;
-    );
-};</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Vertical With Counts</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Vertical content parts from `Structure_TabsVerticalContent`: leading icon,
-selected count, total badge, and pin. This is the `DsTabsVerticalV2` layout.</div>
-              <pre><code>const VerticalWithCounts = () =&gt; {
-    const [selected, setSelected] = useState(&#39;status&#39;);
-
-    return (
-        &lt;div className={styles.verticalContainer}&gt;
-            &lt;DsTabs.Root
-                orientation=&quot;vertical&quot;
-                size=&quot;medium&quot;
-                value={selected}
-                onValueChange={(val: string | null) =&gt; setSelected(val ?? &#39;status&#39;)}&gt;
-                &lt;DsTabs.List&gt;
-                    &lt;DsTabs.Tab
-                        value=&quot;status&quot;
-                        label=&quot;Status&quot;
-                        icon=&quot;check_circle&quot;
-                        selectedCount={3}
-                        badge={20}
-                        pinned /&gt;
-                    &lt;DsTabs.Tab value=&quot;running&quot; label=&quot;Running&quot; selectedCount={1} /&gt;
-                    &lt;DsTabs.Tab value=&quot;category&quot; label=&quot;Category&quot; badge={8} /&gt;
-                    &lt;DsTabs.Tab value=&quot;version&quot; label=&quot;Version&quot; disabled /&gt;
-                &lt;/DsTabs.List&gt;
-
-                &lt;DsTabs.Content value=&quot;status&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Status&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;3 selected of 20. The pin keeps this tab at the top.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-                &lt;DsTabs.Content value=&quot;running&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot;&gt;Running&lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-                &lt;DsTabs.Content value=&quot;category&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot;&gt;Category&lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-                &lt;DsTabs.Content value=&quot;version&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot;&gt;Version&lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-            &lt;/DsTabs.Root&gt;
-        &lt;/div&gt;
-    );
-};</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Vertical With Menu Actions</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Vertical tabs that also carry per-tab `menuActionItems` dropdowns.</div>
-              <pre><code>const VerticalWithMenuActions = () =&gt; {
-    const [selected, setSelected] = useState(&#39;profile&#39;);
-
-    const menuActions: DsTabsMenuActionItem[] = [
-        { value: &#39;edit&#39;, label: &#39;Edit&#39; },
-        { value: &#39;duplicate&#39;, label: &#39;Duplicate&#39; },
-        { value: &#39;archive&#39;, label: &#39;Archive&#39; },
-        { value: &#39;delete&#39;, label: &#39;Delete&#39; },
-    ];
-
-    return (
-        &lt;div className={styles.verticalContainer}&gt;
-            &lt;DsTabs.Root
-                orientation=&quot;vertical&quot;
-                size=&quot;medium&quot;
-                value={selected}
-                onValueChange={(val: string | null) =&gt; setSelected(val ?? &#39;profile&#39;)}&gt;
-                &lt;DsTabs.List&gt;
-                    &lt;DsTabs.Tab
-                        value=&quot;profile&quot;
-                        label=&quot;Profile&quot;
-                        icon=&quot;person&quot;
-                        menuActionItems={menuActions}
-                        onMenuActionSelect={() =&gt; {}} /&gt;
-                    &lt;DsTabs.Tab
-                        value=&quot;security&quot;
-                        label=&quot;Security&quot;
-                        icon=&quot;lock&quot;
-                        badge={3}
-                        menuActionItems={menuActions}
-                        onMenuActionSelect={() =&gt; {}} /&gt;
-                    &lt;DsTabs.Tab
-                        value=&quot;notifications&quot;
-                        label=&quot;Notifications&quot;
-                        icon=&quot;notifications&quot;
-                        badge={15}
-                        menuActionItems={menuActions}
-                        onMenuActionSelect={() =&gt; {}} /&gt;
-                    &lt;DsTabs.Tab
-                        value=&quot;billing&quot;
-                        label=&quot;Billing&quot;
-                        icon=&quot;credit_card&quot;
-                        menuActionItems={menuActions}
-                        onMenuActionSelect={() =&gt; {}} /&gt;
-                    &lt;DsTabs.Tab
-                        value=&quot;team&quot;
-                        label=&quot;Team&quot;
-                        icon=&quot;group&quot;
-                        menuActionItems={menuActions}
-                        onMenuActionSelect={() =&gt; {}} /&gt;
-                &lt;/DsTabs.List&gt;
-
-                &lt;DsTabs.Content value=&quot;profile&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Profile Settings&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Manage your profile information and preferences. Click the dropdown icon on tabs to see menu
-                                                            actions.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;security&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Security&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Configure security settings and two-factor authentication (3 recommendations).
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;notifications&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Notifications&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Manage notification preferences and channels (15 unread).
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;billing&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Billing&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;View invoices and manage payment methods.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;team&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Team Management&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Invite team members and manage permissions.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-            &lt;/DsTabs.Root&gt;
-        &lt;/div&gt;
-    );
-};</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">With Disabled</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Mixes enabled and `disabled` tabs — disabled tabs are not selectable.</div>
-              <pre><code>const WithDisabled = () =&gt; {
-    const [selected, setSelected] = useState(&#39;active1&#39;);
-
-    return (
-        &lt;div className={styles.container}&gt;
-            &lt;DsTabs.Root
-                value={selected}
-                onValueChange={(val: string | null) =&gt; setSelected(val ?? &#39;active1&#39;)}&gt;
-                &lt;DsTabs.List&gt;
-                    &lt;DsTabs.Tab value=&quot;active1&quot; label=&quot;Active&quot; icon=&quot;check_circle&quot; /&gt;
-                    &lt;DsTabs.Tab value=&quot;disabled1&quot; label=&quot;Disabled&quot; icon=&quot;block&quot; disabled /&gt;
-                    &lt;DsTabs.Tab value=&quot;active2&quot; label=&quot;Active&quot; icon=&quot;check_circle&quot; badge={5} /&gt;
-                    &lt;DsTabs.Tab value=&quot;disabled2&quot; label=&quot;Disabled&quot; icon=&quot;block&quot; disabled /&gt;
-                &lt;/DsTabs.List&gt;
-
-                &lt;DsTabs.Content value=&quot;active1&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot;&gt;Active tab 1 content&lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-                &lt;DsTabs.Content value=&quot;disabled1&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot;&gt;This content should not be accessible&lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-                &lt;DsTabs.Content value=&quot;active2&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot;&gt;Active tab 2 content&lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-                &lt;DsTabs.Content value=&quot;disabled2&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot;&gt;This content should not be accessible&lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-            &lt;/DsTabs.Root&gt;
-        &lt;/div&gt;
-    );
-};</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Text Only</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Labels only (no `icon`), optional `badge` — minimal text-driven tab bar.</div>
-              <pre><code>const TextOnly = () =&gt; {
-    const [selected, setSelected] = useState(&#39;home&#39;);
-
-    return (
-        &lt;div className={styles.container}&gt;
-            &lt;DsTabs.Root
-                value={selected}
-                onValueChange={(val: string | null) =&gt; setSelected(val ?? &#39;home&#39;)}&gt;
-                &lt;DsTabs.List&gt;
-                    &lt;DsTabs.Tab value=&quot;home&quot; label=&quot;Home&quot; /&gt;
-                    &lt;DsTabs.Tab value=&quot;products&quot; label=&quot;Products&quot; badge={23} /&gt;
-                    &lt;DsTabs.Tab value=&quot;services&quot; label=&quot;Services&quot; /&gt;
-                    &lt;DsTabs.Tab value=&quot;contact&quot; label=&quot;Contact&quot; /&gt;
-                &lt;/DsTabs.List&gt;
-
-                &lt;DsTabs.Content value=&quot;home&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Home&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Welcome to the home page.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;products&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Products&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Browse our product catalog (23 items).
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;services&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Services&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Learn about our services.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;contact&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Contact Us&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Get in touch with our team.
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-            &lt;/DsTabs.Root&gt;
-        &lt;/div&gt;
-    );
-};</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">With Tooltips</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Adds a `tooltip` per tab — use for icon-light tabs that need extra context on hover.</div>
-              <pre><code>const WithTooltips = () =&gt; {
-    const [selected, setSelected] = useState(&#39;dashboard&#39;);
-
-    return (
-        &lt;div className={styles.container}&gt;
-            &lt;DsTabs.Root
-                value={selected}
-                onValueChange={(val: string | null) =&gt; setSelected(val ?? &#39;dashboard&#39;)}&gt;
-                &lt;DsTabs.List&gt;
-                    &lt;DsTabs.Tab
-                        value=&quot;dashboard&quot;
-                        label=&quot;Dashboard&quot;
-                        icon=&quot;dashboard&quot;
-                        tooltip=&quot;View your dashboard overview&quot; /&gt;
-                    &lt;DsTabs.Tab
-                        value=&quot;analytics&quot;
-                        label=&quot;Analytics&quot;
-                        icon=&quot;analytics&quot;
-                        badge={12}
-                        tooltip=&quot;Analytics and insights&quot; /&gt;
-                    &lt;DsTabs.Tab
-                        value=&quot;reports&quot;
-                        label=&quot;Reports&quot;
-                        icon=&quot;description&quot;
-                        badge={5}
-                        tooltip=&quot;Generate and view reports&quot; /&gt;
-                    &lt;DsTabs.Tab
-                        value=&quot;settings&quot;
-                        label=&quot;Settings&quot;
-                        icon=&quot;settings&quot;
-                        tooltip=&quot;Configure application settings&quot; /&gt;
-                &lt;/DsTabs.List&gt;
-
-                &lt;DsTabs.Content value=&quot;dashboard&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Dashboard&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;View your dashboard overview (hover tabs to see tooltips)
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;analytics&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Analytics&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;12 new insights available
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;reports&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Reports&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;5 reports pending review
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-
-                &lt;DsTabs.Content value=&quot;settings&quot;&gt;
-                    &lt;div className={styles.content}&gt;
-                        &lt;DsTypography variant=&quot;heading3&quot;&gt;Settings&lt;/DsTypography&gt;
-                        &lt;DsTypography variant=&quot;body-md-reg&quot; color=&quot;secondary&quot;&gt;Configure your application
-                                                        &lt;/DsTypography&gt;
-                    &lt;/div&gt;
-                &lt;/DsTabs.Content&gt;
-            &lt;/DsTabs.Root&gt;
-        &lt;/div&gt;
-    );
-};</code></pre>
-              
-            </div>
-        </div>
-    
-    
-  </div>
-</article>
-<article
-  
-  class="card 
-  has-error
-  has-info
-  no-story-error
-  no-story-warning
-  
-  no-doc-error"
-  role="listitem"
-  aria-label="DsTree.Root">
-  <div class="head">
-    <div class="title">
-      <h2><span class="status-dot dot-err"></span> DsTree.Root</h2>
-      <div class="badges">
-        <label for="c-error-4-components-tree-err" class="badge err as-toggle">API error</label>
-        <label for="c-error-4-components-tree-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-4-components-tree-stories" class="badge ok as-toggle">7 stories</label>
-        
-        
-      </div>
-    </div>
-    <div class="meta" title="./src/components/ds-tree/ds-tree.stories.tsx">components-tree · ./src/components/ds-tree/ds-tree.stories.tsx</div>
-    
-    
-    
-  </div>
-
-  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-4-components-tree-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-4-components-tree-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-4-components-tree-stories" class="tg tg-stories" type="checkbox" hidden />
-  
-  
-  
-
-  <div class="panels">
-    
-        <div class="panel panel-err">
-          
-    <div class="note err">
-      <div class="note-title">API error</div>
-      <div class="note-body"><pre><code>File: /home/runner/work/design-system/design-system/packages/design-system/src/components/ds-tree/ds-tree.tsx
-Error:
-No suitable component definition found.
-You can debug your component file in this playground: https://react-docgen.dev/playground
-Code:
-import {
-	createContext,
-	use,
-	useEffect,
-	useState,
-	type AriaAttributes,
-	type KeyboardEvent,
-	type MouseEvent,
-} from &#39;react&#39;;
-import { TreeView, useTreeViewContext, useTreeViewNodeContext } from &#39;@ark-ui/react/tree-view&#39;;
-import classNames from &#39;classnames&#39;;
-
-import { DsIcon } from &#39;../ds-icon&#39;;
-import styles from &#39;./ds-tree.module.scss&#39;;
-import {
-	DsTreeDragHandle,
-	DsTreeSortable,
-	DsTreeSortableBranchControl,
-	DsTreeSortableItem,
-	useDsTreeSortableBranchAttributes,
-	useDsTreeSortableContext,
-} from &#39;./ds-tree-sortable&#39;;
-import type {
-	DsTreeBranchContentProps,
-	DsTreeBranchControlProps,
-	DsTreeBranchIndentGuideProps,
-	DsTreeBranchIndicatorProps,
-	DsTreeBranchProps,
-	DsTreeBranchTextProps,
-	DsTreeCheckedState,
-	DsTreeItemActionProps,
-	DsTreeItemIndicatorProps,
-	DsTreeItemProps,
-	DsTreeItemTextProps,
-	DsTreeNode,
-	DsTreeNodeCheckboxProps,
-	DsTreeRootProps,
-	DsTreeTreeProps,
-} from &#39;./ds-tree.types&#39;;
-
-const ROW_SELECTOR = &#39;[data-part=&quot;item&quot;], [data-part=&quot;branch-control&quot;]&#39;;
-
-// zag-js declares `typeahead` but never reads it, and its tree keydown handler skips prevented events
-const preventTypeahead = (event: KeyboardEvent&lt;HTMLDivElement&gt;) =&gt; {
-	const target = event.target as HTMLElement;
-	const isTypeaheadKey =
-		event.key.length === 1 &amp;&amp; event.key !== &#39; &#39; &amp;&amp; event.key !== &#39;*&#39; &amp;&amp; !event.ctrlKey &amp;&amp; !event.metaKey;
-
-	if (!isTypeaheadKey || target.isContentEditable || target.matches(&#39;input, textarea, select&#39;)) {
-		return;
-	}
-
-	if (target.closest(ROW_SELECTOR)) {
-		event.preventDefault();
-	}
-};
-
-const DsTreeRoot = &lt;T extends DsTreeNode = DsTreeNode&gt;({
-	collection,
-	size = &#39;medium&#39;,
-	ref,
-	className,
-	style,
-	children,
-	selectedValue,
-	defaultSelectedValue,
-	onSelectionChange,
-	selectionMode = &#39;single&#39;,
-	expandedValue,
-	defaultExpandedValue,
-	onExpandedChange,
-	expandOnClick = true,
-	checkedValue,
-	defaultCheckedValue,
-	onCheckedChange,
-	focusedValue,
-	defaultFocusedValue,
-	onFocusChange,
-	typeahead = true,
-	lazyMount = true,
-	unmountOnExit,
-}: DsTreeRootProps&lt;T&gt;) =&gt; (
-	&lt;TreeView.Root
-		ref={ref}
-		collection={collection}
-		selectedValue={selectedValue}
-		defaultSelectedValue={defaultSelectedValue}
-		onSelectionChange={onSelectionChange}
-		selectionMode={selectionMode}
-		expandedValue={expandedValue}
-		defaultExpandedValue={defaultExpandedValue}
-		onExpandedChange={onExpandedChange}
-		expandOnClick={expandOnClick}
-		checkedValue={checkedValue}
-		defaultCheckedValue={defaultCheckedValue}
-		onCheckedChange={onCheckedChange}
-		focusedValue={focusedValue}
-		defaultFocusedValue={defaultFocusedValue}
-		onFocusChange={onFocusChange}
-		typeahead={typeahead}
-		lazyMount={lazyMount}
-		unmountOnExit={unmountOnExit}
-		className={classNames(styles.root, className)}
-		style={style}
-		data-size={size}
-		onKeyDownCapture={typeahead ? undefined : preventTypeahead}
-	&gt;
-		{children}
-	&lt;/TreeView.Root&gt;
-);
-
-const DsTreeTree = ({ className, style, children }: DsTreeTreeProps) =&gt; (
-	&lt;TreeView.Tree className={classNames(styles.tree, className)} style={style}&gt;
-		{children}
-	&lt;/TreeView.Tree&gt;
-);
-
-interface DsTreeRowCheckbox {
-	checked: DsTreeCheckedState | undefined;
-}
-
-type RegisterRowCheckbox = (checkbox: DsTreeRowCheckbox | null) =&gt; void;
-
-const DsTreeRowCheckboxContext = createContext&lt;RegisterRowCheckbox | null&gt;(null);
-
-const toAriaChecked = (checked: DsTreeCheckedState): AriaAttributes[&#39;aria-checked&#39;] =&gt;
-	checked === &#39;indeterminate&#39; ? &#39;mixed&#39; : checked;
-
-// Screen readers announce the treeitem, not its inner checkbox: a leaf&#39;s focused row, or a group&#39;s
-// Branch around its focused BranchControl (a `button`, which can&#39;t be checked), where Ark puts `aria-expanded`
-const useRowCheckbox = () =&gt; {
-	const { checked } = useTreeViewNodeContext();
-	const [checkbox, setCheckbox] = useState&lt;DsTreeRowCheckbox | null&gt;(null);
-
-	return {
-		register: setCheckbox,
-		ariaChecked: checkbox ? toAriaChecked(checkbox.checked ?? checked) : undefined,
-	};
-};
-
-const toDataState = (checked: DsTreeCheckedState): &#39;checked&#39; | &#39;unchecked&#39; | &#39;indeterminate&#39; =&gt;
-	checked === &#39;indeterminate&#39; ? &#39;indeterminate&#39; : checked ? &#39;checked&#39; : &#39;unchecked&#39;;
-
-const DsTreeBranch = ({ className, style, children, ...rest }: DsTreeBranchProps) =&gt; {
-	const sortableAttributes = useDsTreeSortableBranchAttributes();
-	const rowCheckbox = useRowCheckbox();
-
-	return (
-		&lt;DsTreeRowCheckboxContext value={rowCheckbox.register}&gt;
-			&lt;TreeView.Branch
-				{...rest}
-				{...sortableAttributes}
-				aria-checked={rowCheckbox.ariaChecked}
-				className={classNames(styles.branch, className)}
-				style={style}
-			&gt;
-				{children}
-			&lt;/TreeView.Branch&gt;
-		&lt;/DsTreeRowCheckboxContext&gt;
-	);
-};
-
-const DsTreeBranchControl = ({ className, style, children, ...rest }: DsTreeBranchControlProps) =&gt; {
-	const Control = useDsTreeSortableContext() ? DsTreeSortableBranchControl : TreeView.BranchControl;
-
-	return (
-		&lt;Control {...rest} className={classNames(styles.branchControl, className)} style={style}&gt;
-			{children}
-		&lt;/Control&gt;
-	);
-};
-
-const DsTreeBranchIndicator = ({ className, style, children }: DsTreeBranchIndicatorProps) =&gt; (
-	&lt;TreeView.BranchIndicator className={classNames(styles.branchIndicator, className)} style={style}&gt;
-		{children ?? &lt;DsIcon icon=&quot;keyboard_arrow_right&quot; size=&quot;tiny&quot; /&gt;}
-	&lt;/TreeView.BranchIndicator&gt;
-);
-
-const DsTreeBranchText = ({ className, style, children, ...rest }: DsTreeBranchTextProps) =&gt; (
-	&lt;TreeView.BranchText {...rest} className={classNames(styles.branchText, className)} style={style}&gt;
-		{children}
-	&lt;/TreeView.BranchText&gt;
-);
-
-const DsTreeBranchContent = ({ className, style, children }: DsTreeBranchContentProps) =&gt; (
-	&lt;TreeView.BranchContent className={classNames(styles.branchContent, className)} style={style}&gt;
-		{children}
-	&lt;/TreeView.BranchContent&gt;
-);
-
-const DsTreeBranchIndentGuide = ({ className, style }: DsTreeBranchIndentGuideProps) =&gt; (
-	&lt;TreeView.BranchIndentGuide className={classNames(styles.branchIndentGuide, className)} style={style} /&gt;
-);
-
-const DsTreeItem = ({ className, style, children, onClick, ...rest }: DsTreeItemProps) =&gt; {
-	const Item = useDsTreeSortableContext() ? DsTreeSortableItem : TreeView.Item;
-	const rowCheckbox = useRowCheckbox();
-
-	return (
-		&lt;DsTreeRowCheckboxContext value={rowCheckbox.register}&gt;
-			&lt;Item
-				{...rest}
-				aria-checked={rowCheckbox.ariaChecked}
-				className={classNames(styles.item, className)}
-				style={style}
-				onClick={onClick}
-			&gt;
-				{children}
-			&lt;/Item&gt;
-		&lt;/DsTreeRowCheckboxContext&gt;
-	);
-};
-
-const DsTreeItemText = ({ className, style, children, ...rest }: DsTreeItemTextProps) =&gt; (
-	&lt;TreeView.ItemText {...rest} className={classNames(styles.itemText, className)} style={style}&gt;
-		{children}
-	&lt;/TreeView.ItemText&gt;
-);
-
-const DsTreeItemIndicator = ({ className, style }: DsTreeItemIndicatorProps) =&gt; (
-	&lt;span className={classNames(styles.itemIndicator, className)} style={style} aria-hidden=&quot;true&quot;&gt;
-		&lt;span className={styles.itemDot} /&gt;
-	&lt;/span&gt;
-);
-
-const checkIcon = &lt;DsIcon icon=&quot;check_small&quot; size=&quot;tiny&quot; variant=&quot;outlined&quot; aria-hidden /&gt;;
-const indeterminateIcon = (
-	&lt;DsIcon icon=&quot;check_indeterminate_small&quot; size=&quot;tiny&quot; variant=&quot;outlined&quot; aria-hidden /&gt;
-);
-
-const DsTreeNodeCheckbox = ({ className, style, checked, disabled = false }: DsTreeNodeCheckboxProps) =&gt; {
-	const { collection } = useTreeViewContext();
-	const nodeState = useTreeViewNodeContext();
-	const registerRowCheckbox = use(DsTreeRowCheckboxContext);
-	const name = (collection.at(nodeState.indexPath) as DsTreeNode | undefined)?.name;
-
-	useEffect(() =&gt; {
-		registerRowCheckbox?.({ checked });
-
-		return () =&gt; registerRowCheckbox?.(null);
-	}, [registerRowCheckbox, checked]);
-
-	const overrides = {
-		...(checked !== undefined &amp;&amp; {
-			&#39;data-state&#39;: toDataState(checked),
-			&#39;aria-checked&#39;: toAriaChecked(checked),
-		}),
-		...(disabled &amp;&amp; {
-			&#39;data-disabled&#39;: &#39;&#39;,
-			&#39;aria-disabled&#39;: true,
-			// Ark can only disable a whole node, so the click is stopped before its handler, which skips prevented clicks
-			onClickCapture: (event: MouseEvent&lt;HTMLSpanElement&gt;) =&gt; {
-				event.preventDefault();
-				event.stopPropagation();
-			},
-		}),
-	};
-
-	return (
-		// Ark names the checkbox from nothing, and the icons&#39; ligature text would otherwise be read
-		&lt;TreeView.NodeCheckbox
-			className={classNames(styles.nodeCheckbox, className)}
-			style={style}
-			aria-label={name}
-			{...overrides}
-		&gt;
-			&lt;div className={styles.nodeCheckboxBox}&gt;
-				{checked === undefined ? (
-					&lt;TreeView.NodeCheckboxIndicator
-						className={styles.nodeCheckboxIndicator}
-						indeterminate={indeterminateIcon}
-					&gt;
-						{checkIcon}
-					&lt;/TreeView.NodeCheckboxIndicator&gt;
-				) : (
-					&lt;span className={styles.nodeCheckboxIndicator}&gt;
-						{checked === &#39;indeterminate&#39; ? indeterminateIcon : checked &amp;&amp; checkIcon}
-					&lt;/span&gt;
-				)}
-			&lt;/div&gt;
-		&lt;/TreeView.NodeCheckbox&gt;
-	);
-};
-
-const DsTreeItemAction = ({ className, style, children, onClick }: DsTreeItemActionProps) =&gt; (
-	&lt;button
-		className={classNames(styles.itemAction, className)}
-		style={style}
-		type=&quot;button&quot;
-		tabIndex={-1}
-		onClick={(e) =&gt; {
-			e.stopPropagation();
-			onClick?.(e);
-		}}
-	&gt;
-		{children}
-	&lt;/button&gt;
-);
-
-DsTreeRoot.displayName = &#39;DsTree.Root&#39;;
-DsTreeTree.displayName = &#39;DsTree.Tree&#39;;
-Object.defineProperty(TreeView.NodeProvider, &#39;displayName&#39;, { value: &#39;DsTree.NodeProvider&#39; });
-Object.defineProperty(TreeView.NodeContext, &#39;displayName&#39;, { value: &#39;DsTree.NodeContext&#39; });
-DsTreeBranch.displayName = &#39;DsTree.Branch&#39;;
-DsTreeBranchControl.displayName = &#39;DsTree.BranchControl&#39;;
-DsTreeBranchIndicator.displayName = &#39;DsTree.BranchIndicator&#39;;
-DsTreeBranchText.displayName = &#39;DsTree.BranchText&#39;;
-DsTreeBranchContent.displayName = &#39;DsTree.BranchContent&#39;;
-DsTreeBranchIndentGuide.displayName = &#39;DsTree.BranchIndentGuide&#39;;
-DsTreeItem.displayName = &#39;DsTree.Item&#39;;
-DsTreeItemText.displayName = &#39;DsTree.ItemText&#39;;
-DsTreeItemIndicator.displayName = &#39;DsTree.ItemIndicator&#39;;
-DsTreeItemAction.displayName = &#39;DsTree.ItemAction&#39;;
-DsTreeNodeCheckbox.displayName = &#39;DsTree.NodeCheckbox&#39;;
-
-export const DsTree = {
-	Root: DsTreeRoot,
-	Tree: DsTreeTree,
-	NodeProvider: TreeView.NodeProvider,
-	NodeContext: TreeView.NodeContext,
-	Branch: DsTreeBranch,
-	BranchControl: DsTreeBranchControl,
-	BranchIndicator: DsTreeBranchIndicator,
-	BranchText: DsTreeBranchText,
-	BranchContent: DsTreeBranchContent,
-	BranchIndentGuide: DsTreeBranchIndentGuide,
-	Item: DsTreeItem,
-	ItemText: DsTreeItemText,
-	ItemIndicator: DsTreeItemIndicator,
-	ItemAction: DsTreeItemAction,
-	NodeCheckbox: DsTreeNodeCheckbox,
-	Sortable: DsTreeSortable,
-	DragHandle: DsTreeDragHandle,
-};
-</code></pre></div>
-    </div>
-        </div>
-    
-        <div class="panel panel-info">
-          
-    <div class="note info">
-      <div class="note-title">Info</div>
-      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
-    </div>
-        </div>
-    
-    
-        <div class="panel panel-stories">
-          
-          
-          
-          <div class="note ok">
-                <div class="row">
-                  <span class="ex-name">Imports</span>
-                </div>
-                <pre><code>import { DsFilterStatusIcon, DsIcon, DsStack, DsTree, DsTypography } from '@drivenets/design-system';
-import { fn } from 'storybook/test';</code></pre>
-              </div>
-          
-          
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Default</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              
-              <pre><code>const Default = () =&gt; {
-    const collection = createDsTreeCollection&lt;DsTreeNode&gt;([
-        {
-            id: &#39;network&#39;,
-            name: &#39;Network&#39;,
-            children: [
-                {
-                    id: &#39;routers&#39;,
-                    name: &#39;Routers&#39;,
-                    children: [
-                        { id: &#39;router-1&#39;, name: &#39;Router Alpha&#39; },
-                        { id: &#39;router-2&#39;, name: &#39;Router Beta&#39; },
-                        { id: &#39;router-3&#39;, name: &#39;Router Gamma&#39; },
-                    ],
-                },
-                {
-                    id: &#39;switches&#39;,
-                    name: &#39;Switches&#39;,
-                    children: [
-                        { id: &#39;switch-1&#39;, name: &#39;Switch A&#39; },
-                        { id: &#39;switch-2&#39;, name: &#39;Switch B&#39; },
-                    ],
-                },
-                { id: &#39;firewall-1&#39;, name: &#39;Firewall Primary&#39; },
-                { id: &#39;firewall-2&#39;, name: &#39;Firewall Secondary&#39; },
-            ],
-        },
-        {
-            id: &#39;monitoring&#39;,
-            name: &#39;Monitoring&#39;,
-            children: [
-                { id: &#39;alerts&#39;, name: &#39;Alerts&#39; },
-                { id: &#39;dashboards&#39;, name: &#39;Dashboards&#39; },
-                { id: &#39;logs&#39;, name: &#39;Logs&#39; },
-            ],
-        },
-        {
-            id: &#39;settings&#39;,
-            name: &#39;Settings&#39;,
-            children: [
-                { id: &#39;general&#39;, name: &#39;General&#39; },
-                { id: &#39;users&#39;, name: &#39;Users&#39; },
-            ],
-        },
-    ]);
-
-    const renderNode = (node: DsTreeNode, indexPath: number[]): ReactNode =&gt; (
-        &lt;DsTree.NodeProvider key={node.id} node={node} indexPath={indexPath}&gt;
-            {node.children ? (
-                &lt;DsTree.Branch&gt;
-                    &lt;DsTree.BranchControl&gt;
-                        &lt;DsTree.BranchIndicator /&gt;
-                        &lt;DsTree.BranchText&gt;{node.name}&lt;/DsTree.BranchText&gt;
-                    &lt;/DsTree.BranchControl&gt;
-
-                    &lt;DsTree.BranchContent&gt;
-                        &lt;DsTree.BranchIndentGuide /&gt;
-                        {node.children.map((child, index) =&gt; renderNode(child, [...indexPath, index]))}
-                    &lt;/DsTree.BranchContent&gt;
-                &lt;/DsTree.Branch&gt;
-            ) : (
-                &lt;DsTree.Item&gt;
-                    &lt;DsTree.ItemIndicator /&gt;
-                    &lt;DsTree.ItemText&gt;{node.name}&lt;/DsTree.ItemText&gt;
-                &lt;/DsTree.Item&gt;
-            )}
-        &lt;/DsTree.NodeProvider&gt;
-    );
-
-    return (
-        &lt;DsTree.Root
-            collection={collection}
-            defaultExpandedValue={[&#39;network&#39;]}
-            size=&quot;medium&quot;
-            onSelectionChange={fn()}
-            onExpandedChange={fn()}&gt;
-            &lt;DsTree.Tree&gt;
-                {collection.rootNode.children?.map((node, index) =&gt; renderNode(node, [index]))}
-            &lt;/DsTree.Tree&gt;
-        &lt;/DsTree.Root&gt;
-    );
-};</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Controlled</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              
-              <pre><code>const Controlled = () =&gt; {
-    const collection = createDsTreeCollection&lt;DsTreeNode&gt;([
-        {
-            id: &#39;network&#39;,
-            name: &#39;Network&#39;,
-            children: [
-                {
-                    id: &#39;routers&#39;,
-                    name: &#39;Routers&#39;,
-                    children: [
-                        { id: &#39;router-1&#39;, name: &#39;Router Alpha&#39; },
-                        { id: &#39;router-2&#39;, name: &#39;Router Beta&#39; },
-                        { id: &#39;router-3&#39;, name: &#39;Router Gamma&#39; },
-                    ],
-                },
-                {
-                    id: &#39;switches&#39;,
-                    name: &#39;Switches&#39;,
-                    children: [
-                        { id: &#39;switch-1&#39;, name: &#39;Switch A&#39; },
-                        { id: &#39;switch-2&#39;, name: &#39;Switch B&#39; },
-                    ],
-                },
-                { id: &#39;firewall-1&#39;, name: &#39;Firewall Primary&#39; },
-                { id: &#39;firewall-2&#39;, name: &#39;Firewall Secondary&#39; },
-            ],
-        },
-        {
-            id: &#39;monitoring&#39;,
-            name: &#39;Monitoring&#39;,
-            children: [
-                { id: &#39;alerts&#39;, name: &#39;Alerts&#39; },
-                { id: &#39;dashboards&#39;, name: &#39;Dashboards&#39; },
-                { id: &#39;logs&#39;, name: &#39;Logs&#39; },
-            ],
-        },
-        {
-            id: &#39;settings&#39;,
-            name: &#39;Settings&#39;,
-            children: [
-                { id: &#39;general&#39;, name: &#39;General&#39; },
-                { id: &#39;users&#39;, name: &#39;Users&#39; },
-            ],
-        },
-    ]);
-
-    const renderNode = (node: DsTreeNode, indexPath: number[]): ReactNode =&gt; (
-        &lt;DsTree.NodeProvider key={node.id} node={node} indexPath={indexPath}&gt;
-            {node.children ? (
-                &lt;DsTree.Branch&gt;
-                    &lt;DsTree.BranchControl&gt;
-                        &lt;DsTree.BranchIndicator /&gt;
-                        &lt;DsTree.BranchText&gt;{node.name}&lt;/DsTree.BranchText&gt;
-                    &lt;/DsTree.BranchControl&gt;
-
-                    &lt;DsTree.BranchContent&gt;
-                        &lt;DsTree.BranchIndentGuide /&gt;
-                        {node.children.map((child, index) =&gt; renderNode(child, [...indexPath, index]))}
-                    &lt;/DsTree.BranchContent&gt;
-                &lt;/DsTree.Branch&gt;
-            ) : (
-                &lt;DsTree.Item&gt;
-                    &lt;DsTree.ItemIndicator /&gt;
-                    &lt;DsTree.ItemText&gt;{node.name}&lt;/DsTree.ItemText&gt;
-                &lt;/DsTree.Item&gt;
-            )}
-        &lt;/DsTree.NodeProvider&gt;
-    );
-    const [selectedValue, setSelectedValue] = useState&lt;string[]&gt;([]);
-    const [expandedValue, setExpandedValue] = useState([&#39;network&#39;]);
-
-    return (
-        &lt;DsStack direction=&quot;column&quot; gap={12}&gt;
-            &lt;DsStack direction=&quot;column&quot; gap={4}&gt;
-                &lt;DsTypography variant=&quot;body-sm-md&quot;&gt;Selected: {selectedValue.length &gt; 0 ? selectedValue.join(&#39;, &#39;) : &#39;none&#39;}
-                &lt;/DsTypography&gt;
-
-                &lt;DsTypography variant=&quot;body-sm-md&quot;&gt;Expanded: {expandedValue.length &gt; 0 ? expandedValue.join(&#39;, &#39;) : &#39;none&#39;}
-                &lt;/DsTypography&gt;
-            &lt;/DsStack&gt;
-
-            &lt;DsTree.Root
-                size=&quot;medium&quot;
-                collection={collection}
-                selectedValue={selectedValue}
-                onSelectionChange={(details: { selectedValue: string[] }) =&gt;
-                    setSelectedValue(details.selectedValue)
-                }
-                expandedValue={expandedValue}
-                onExpandedChange={(details: { expandedValue: string[] }) =&gt; setExpandedValue(details.expandedValue)}&gt;
-                &lt;DsTree.Tree&gt;
-                    {collection.rootNode.children?.map((node, index) =&gt; renderNode(node, [index]))}
-                &lt;/DsTree.Tree&gt;
-            &lt;/DsTree.Root&gt;
-        &lt;/DsStack&gt;
-    );
-};</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Controlled Focus</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              
-              <pre><code>const ControlledFocus = () =&gt; {
-    const collection = createDsTreeCollection&lt;DsTreeNode&gt;([
-        {
-            id: &#39;network&#39;,
-            name: &#39;Network&#39;,
-            children: [
-                {
-                    id: &#39;routers&#39;,
-                    name: &#39;Routers&#39;,
-                    children: [
-                        { id: &#39;router-1&#39;, name: &#39;Router Alpha&#39; },
-                        { id: &#39;router-2&#39;, name: &#39;Router Beta&#39; },
-                        { id: &#39;router-3&#39;, name: &#39;Router Gamma&#39; },
-                    ],
-                },
-                {
-                    id: &#39;switches&#39;,
-                    name: &#39;Switches&#39;,
-                    children: [
-                        { id: &#39;switch-1&#39;, name: &#39;Switch A&#39; },
-                        { id: &#39;switch-2&#39;, name: &#39;Switch B&#39; },
-                    ],
-                },
-                { id: &#39;firewall-1&#39;, name: &#39;Firewall Primary&#39; },
-                { id: &#39;firewall-2&#39;, name: &#39;Firewall Secondary&#39; },
-            ],
-        },
-        {
-            id: &#39;monitoring&#39;,
-            name: &#39;Monitoring&#39;,
-            children: [
-                { id: &#39;alerts&#39;, name: &#39;Alerts&#39; },
-                { id: &#39;dashboards&#39;, name: &#39;Dashboards&#39; },
-                { id: &#39;logs&#39;, name: &#39;Logs&#39; },
-            ],
-        },
-        {
-            id: &#39;settings&#39;,
-            name: &#39;Settings&#39;,
-            children: [
-                { id: &#39;general&#39;, name: &#39;General&#39; },
-                { id: &#39;users&#39;, name: &#39;Users&#39; },
-            ],
-        },
-    ]);
-
-    const renderNode = (node: DsTreeNode, indexPath: number[]): ReactNode =&gt; (
-        &lt;DsTree.NodeProvider key={node.id} node={node} indexPath={indexPath}&gt;
-            {node.children ? (
-                &lt;DsTree.Branch&gt;
-                    &lt;DsTree.BranchControl&gt;
-                        &lt;DsTree.BranchIndicator /&gt;
-                        &lt;DsTree.BranchText&gt;{node.name}&lt;/DsTree.BranchText&gt;
-                    &lt;/DsTree.BranchControl&gt;
-
-                    &lt;DsTree.BranchContent&gt;
-                        &lt;DsTree.BranchIndentGuide /&gt;
-                        {node.children.map((child, index) =&gt; renderNode(child, [...indexPath, index]))}
-                    &lt;/DsTree.BranchContent&gt;
-                &lt;/DsTree.Branch&gt;
-            ) : (
-                &lt;DsTree.Item&gt;
-                    &lt;DsTree.ItemIndicator /&gt;
-                    &lt;DsTree.ItemText&gt;{node.name}&lt;/DsTree.ItemText&gt;
-                &lt;/DsTree.Item&gt;
-            )}
-        &lt;/DsTree.NodeProvider&gt;
-    );
-    const [focusedValue, setFocusedValue] = useState&lt;string | null&gt;(&#39;firewall-1&#39;);
-
-    return (
-        &lt;DsStack direction=&quot;column&quot; gap={12}&gt;
-            &lt;DsTypography variant=&quot;body-sm-md&quot;&gt;Focused: {focusedValue ?? &#39;none&#39;}&lt;/DsTypography&gt;
-
-            &lt;DsTree.Root
-                size=&quot;medium&quot;
-                collection={collection}
-                defaultExpandedValue={[&#39;network&#39;]}
-                focusedValue={focusedValue}
-                onFocusChange={(details: { focusedValue: string | null }) =&gt; setFocusedValue(details.focusedValue)}&gt;
-                &lt;DsTree.Tree&gt;
-                    {collection.rootNode.children?.map((node, index) =&gt; renderNode(node, [index]))}
-                &lt;/DsTree.Tree&gt;
-            &lt;/DsTree.Root&gt;
-        &lt;/DsStack&gt;
-    );
-};</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Checkbox With Icons</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              
-              <pre><code>const CheckboxWithIcons = () =&gt; {
-    const collection = createDsTreeCollection&lt;DsTreeNode&gt;([
-        {
-            id: &#39;facilities&#39;,
-            name: &#39;Facilities&#39;,
-            children: [
-                { id: &#39;facility-1&#39;, name: &#39;Data Center A&#39; },
-                { id: &#39;facility-2&#39;, name: &#39;Data Center B&#39; },
-                { id: &#39;facility-3&#39;, name: &#39;Data Center C&#39; },
-            ],
-        },
-        {
-            id: &#39;data-centers&#39;,
-            name: &#39;Data Centers&#39;,
-            children: [
-                { id: &#39;dc-east&#39;, name: &#39;East&#39; },
-                { id: &#39;dc-west&#39;, name: &#39;West&#39; },
-            ],
-        },
-        {
-            id: &#39;customer-premise&#39;,
-            name: &#39;Customer Premise&#39;,
-            children: [
-                { id: &#39;cp-1&#39;, name: &#39;Site Alpha&#39; },
-                { id: &#39;cp-2&#39;, name: &#39;Site Beta&#39; },
-            ],
-        },
-        {
-            id: &#39;devices&#39;,
-            name: &#39;Devices&#39;,
-            children: [
-                {
-                    id: &#39;optical&#39;,
-                    name: &#39;Optical&#39;,
-                    children: [
-                        { id: &#39;olt&#39;, name: &#39;OLT&#39;, icon: &#39;layers&#39; },
-                        { id: &#39;roadm&#39;, name: &#39;ROADM&#39;, icon: &#39;layers&#39; },
-                        { id: &#39;oms&#39;, name: &#39;OMS&#39;, icon: &#39;layers&#39; },
-                    ],
-                },
-                {
-                    id: &#39;copper&#39;,
-                    name: &#39;Copper&#39;,
-                    children: [
-                        { id: &#39;dslam&#39;, name: &#39;DSLAM&#39;, icon: &#39;layers&#39; },
-                        { id: &#39;msan&#39;, name: &#39;MSAN&#39;, icon: &#39;layers&#39; },
-                    ],
-                },
-            ],
-        },
-        {
-            id: &#39;routers&#39;,
-            name: &#39;Routers&#39;,
-            children: [
-                { id: &#39;router-core&#39;, name: &#39;Core Router&#39; },
-                { id: &#39;router-edge&#39;, name: &#39;Edge Router&#39; },
-            ],
-        },
-        {
-            id: &#39;tdm&#39;,
-            name: &#39;TDM&#39;,
-            children: [{ id: &#39;tdm-1&#39;, name: &#39;TDM Switch A&#39; }],
-        },
-        {
-            id: &#39;network-mgmt&#39;,
-            name: &#39;Network Management&#39;,
-            children: [
-                { id: &#39;nms&#39;, name: &#39;NMS&#39; },
-                { id: &#39;ems&#39;, name: &#39;EMS&#39; },
-            ],
-        },
-        {
-            id: &#39;link-type&#39;,
-            name: &#39;Link Type&#39;,
-            children: [
-                { id: &#39;fiber&#39;, name: &#39;Fiber&#39; },
-                { id: &#39;wireless&#39;, name: &#39;Wireless&#39; },
-            ],
-        },
-        {
-            id: &#39;link-speeds&#39;,
-            name: &#39;Link Speeds&#39;,
-            children: [
-                { id: &#39;speed-1g&#39;, name: &#39;1 Gbps&#39; },
-                { id: &#39;speed-10g&#39;, name: &#39;10 Gbps&#39; },
-            ],
-        },
-    ]);
-
-    const renderNode = (node: DsTreeNode, indexPath: number[]): ReactNode =&gt; (
-        &lt;DsTree.NodeProvider key={node.id} node={node} indexPath={indexPath}&gt;
-            {node.children ? (
-                &lt;DsTree.Branch&gt;
-                    &lt;DsTree.BranchControl&gt;
-                        &lt;DsTree.BranchIndicator /&gt;
-                        &lt;DsTree.NodeCheckbox /&gt;
-                        &lt;DsTree.BranchText&gt;{node.name}&lt;/DsTree.BranchText&gt;
-                    &lt;/DsTree.BranchControl&gt;
-
-                    &lt;DsTree.BranchContent&gt;
-                        &lt;DsTree.BranchIndentGuide /&gt;
-                        {node.children.map((child, index) =&gt; renderNode(child, [...indexPath, index]))}
-                    &lt;/DsTree.BranchContent&gt;
-                &lt;/DsTree.Branch&gt;
-            ) : (
-                &lt;DsTree.Item&gt;
-                    &lt;DsTree.ItemIndicator /&gt;
-                    &lt;DsTree.NodeCheckbox /&gt;
-                    &lt;DsTree.ItemText&gt;
-                        {node.icon &amp;&amp; &lt;DsIcon icon={node.icon} size=&quot;tiny&quot; /&gt;}
-                        {node.name}
-                    &lt;/DsTree.ItemText&gt;
-                &lt;/DsTree.Item&gt;
-            )}
-        &lt;/DsTree.NodeProvider&gt;
-    );
-
-    return (
-        &lt;DsTree.Root
-            size=&quot;medium&quot;
-            collection={collection}
-            defaultCheckedValue={[&#39;data-centers&#39;, &#39;dc-east&#39;, &#39;dc-west&#39;, &#39;oms&#39;]}
-            defaultExpandedValue={[&#39;devices&#39;, &#39;optical&#39;]}
-            onCheckedChange={fn()}
-            onExpandedChange={fn()}&gt;
-            &lt;DsTree.Tree&gt;
-                {collection.rootNode.children?.map((node, index) =&gt; renderNode(node, [index]))}
-            &lt;/DsTree.Tree&gt;
-        &lt;/DsTree.Root&gt;
-    );
-};</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">With Status Icons</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              
-              <pre><code>const WithStatusIcons = () =&gt; {
-    const collection = createDsTreeCollection&lt;DsTreeNode&gt;([
-        {
-            id: &#39;workflow-1234&#39;,
-            name: &#39;Workflow 1234&#39;,
-            icon: &#39;home&#39;,
-            children: [
-                {
-                    id: &#39;sw-running-02&#39;,
-                    name: &#39;SW running 02&#39;,
-                    icon: &#39;account_tree&#39;,
-                    children: [
-                        { id: &#39;task-1&#39;, name: &#39;Task Alpha&#39;, status: &#39;running&#39;, icon: &#39;dns&#39; },
-                        { id: &#39;task-2&#39;, name: &#39;Task Beta&#39;, status: &#39;running&#39;, icon: &#39;storage&#39; },
-                        { id: &#39;task-3&#39;, name: &#39;Task Gamma&#39;, status: &#39;failed&#39;, icon: &#39;memory&#39;, disabled: true },
-                    ],
-                },
-                {
-                    id: &#39;sw-running-06&#39;,
-                    name: &#39;SW running 06&#39;,
-                    icon: &#39;account_tree&#39;,
-                    disabled: true,
-                    children: [{ id: &#39;task-4&#39;, name: &#39;Task Delta&#39;, status: &#39;paused&#39;, icon: &#39;cloud&#39; }],
-                },
-                { id: &#39;error-task&#39;, name: &#39;Error task name&#39;, status: &#39;failed&#39;, icon: &#39;warning&#39; },
-                { id: &#39;running-task&#39;, name: &#39;Running task name&#39;, status: &#39;running&#39;, icon: &#39;dns&#39; },
-            ],
-        },
-    ]);
-    const onNavigate = (nodeId: string) =&gt; {
-        window.location.hash = nodeId;
-    };
-
-    const renderNode = (node: DsTreeNode, indexPath: number[]): ReactNode =&gt; (
-        &lt;DsTree.NodeProvider key={node.id} node={node} indexPath={indexPath}&gt;
-            {node.children ? (
-                &lt;DsTree.Branch&gt;
-                    &lt;DsTree.BranchControl&gt;
-                        &lt;DsTree.BranchIndicator /&gt;
-                        &lt;DsTree.BranchText&gt;
-                            {node.icon &amp;&amp; &lt;DsIcon icon={node.icon} size=&quot;tiny&quot; /&gt;}
-                            {node.name}
-                        &lt;/DsTree.BranchText&gt;
-                    &lt;/DsTree.BranchControl&gt;
-
-                    &lt;DsTree.BranchContent&gt;
-                        &lt;DsTree.BranchIndentGuide /&gt;
-                        {node.children.map((child, index) =&gt; renderNode(child, [...indexPath, index]))}
-                    &lt;/DsTree.BranchContent&gt;
-                &lt;/DsTree.Branch&gt;
-            ) : (
-                &lt;DsTree.Item&gt;
-                    &lt;DsTree.ItemIndicator /&gt;
-                    &lt;DsTree.ItemText&gt;
-                        {node.status &amp;&amp; &lt;DsFilterStatusIcon status={node.status} size=&quot;tiny&quot; /&gt;}
-                        {node.icon &amp;&amp; &lt;DsIcon icon={node.icon} size=&quot;tiny&quot; /&gt;}
-                        {node.name}
-                    &lt;/DsTree.ItemText&gt;
-
-                    &lt;DsTree.ItemAction onClick={() =&gt; onNavigate(node.id)}&gt;
-                        &lt;DsIcon icon=&quot;outbound&quot; size=&quot;tiny&quot; className={storyStyles.navigateIcon} /&gt;
-                    &lt;/DsTree.ItemAction&gt;
-                &lt;/DsTree.Item&gt;
-            )}
-        &lt;/DsTree.NodeProvider&gt;
-    );
-
-    return (
-        &lt;DsTree.Root
-            size=&quot;medium&quot;
-            collection={collection}
-            defaultExpandedValue={[&#39;workflow-1234&#39;, &#39;sw-running-02&#39;, &#39;sw-running-06&#39;]}
-            onSelectionChange={fn()}
-            onExpandedChange={fn()}&gt;
-            &lt;DsTree.Tree&gt;
-                {collection.rootNode.children?.map((node, index) =&gt; renderNode(node, [index]))}
-            &lt;/DsTree.Tree&gt;
-        &lt;/DsTree.Root&gt;
-    );
-};</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Sortable</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Wrap `DsTree.Tree` in `DsTree.Sortable` to let users reorder nodes at any depth by dragging
-the `DsTree.DragHandle`: before or after any row, into a group as its first child, or out to
-the root level. Drop below the last row to append to the root list. The tree stays controlled:
-store the collection passed to `onCollectionChange` and render from it. Disabled nodes can&#39;t be
-dragged, and the empty &quot;Archive&quot; group accepts drops. Next to the dragged row, where a drop would
-change nothing, the indicator shows the row&#39;s other edge instead.</div>
-              <pre><code>const Sortable = () =&gt; {
-    const [collection, setCollection] = useState(() =&gt;
-        createDsTreeCollection&lt;DsTreeNode&gt;([
-            {
-                id: &#39;network&#39;,
-                name: &#39;Network&#39;,
-                children: [
-                    {
-                        id: &#39;routers&#39;,
-                        name: &#39;Routers&#39;,
-                        children: [
-                            { id: &#39;router-1&#39;, name: &#39;Router Alpha&#39; },
-                            { id: &#39;router-2&#39;, name: &#39;Router Beta&#39; },
-                            { id: &#39;router-3&#39;, name: &#39;Router Gamma&#39;, disabled: true },
-                        ],
-                    },
-                    { id: &#39;firewall-1&#39;, name: &#39;Firewall Primary&#39; },
-                    { id: &#39;firewall-2&#39;, name: &#39;Firewall Secondary&#39; },
-                ],
-            },
-            { id: &#39;archive&#39;, name: &#39;Archive&#39;, children: [] },
-            {
-                id: &#39;monitoring&#39;,
-                name: &#39;Monitoring&#39;,
-                children: [
-                    { id: &#39;alerts&#39;, name: &#39;Alerts&#39; },
-                    { id: &#39;dashboards&#39;, name: &#39;Dashboards&#39; },
-                ],
-            },
-            { id: &#39;logs&#39;, name: &#39;Logs&#39; },
-        ]),
-    );
-
-    const renderNode = (node: DsTreeNode, indexPath: number[]): ReactNode =&gt; (
-        &lt;DsTree.NodeProvider key={node.id} node={node} indexPath={indexPath}&gt;
-            {node.children ? (
-                &lt;DsTree.Branch&gt;
-                    &lt;DsTree.BranchControl&gt;
-                        &lt;DsTree.BranchIndicator /&gt;
-                        &lt;DsTree.DragHandle /&gt;
-                        &lt;DsTree.NodeCheckbox /&gt;
-                        &lt;DsTree.BranchText&gt;{node.name}&lt;/DsTree.BranchText&gt;
-                    &lt;/DsTree.BranchControl&gt;
-
-                    &lt;DsTree.BranchContent&gt;
-                        &lt;DsTree.BranchIndentGuide /&gt;
-                        {node.children.map((child, index) =&gt; renderNode(child, [...indexPath, index]))}
-                    &lt;/DsTree.BranchContent&gt;
-                &lt;/DsTree.Branch&gt;
-            ) : (
-                &lt;DsTree.Item&gt;
-                    &lt;DsTree.ItemIndicator /&gt;
-                    &lt;DsTree.DragHandle /&gt;
-                    &lt;DsTree.NodeCheckbox /&gt;
-                    &lt;DsTree.ItemText&gt;{node.name}&lt;/DsTree.ItemText&gt;
-                &lt;/DsTree.Item&gt;
-            )}
-        &lt;/DsTree.NodeProvider&gt;
-    );
-
-    return (
-        &lt;DsTree.Root
-            size=&quot;medium&quot;
-            collection={collection}
-            defaultExpandedValue={[&#39;network&#39;, &#39;routers&#39;]}&gt;
-            &lt;DsTree.Sortable onCollectionChange={(next) =&gt; setCollection(next)}&gt;
-                &lt;DsTree.Tree&gt;
-                    {collection.rootNode.children?.map((node, index) =&gt; renderNode(node, [index]))}
-                &lt;/DsTree.Tree&gt;
-            &lt;/DsTree.Sortable&gt;
-        &lt;/DsTree.Root&gt;
-    );
-};</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Sortable same group only</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              <div class="hint">Use `canDrop` to restrict where nodes may land. Here, as in a column manager, columns reorder
-only within their own group and groups only among themselves. Over a row inside a sibling group,
-the dragged node lands before or after that group as a whole; anything else, such as nesting, is
-rejected with a not-allowed cursor and no drop indicator.</div>
-              <pre><code>const SortableSameGroupOnly = () =&gt; {
-    const [collection, setCollection] = useState(() =&gt;
-        createDsTreeCollection&lt;DsTreeNode&gt;([
-            {
-                id: &#39;general&#39;,
-                name: &#39;General&#39;,
-                children: [
-                    { id: &#39;name&#39;, name: &#39;Name&#39; },
-                    { id: &#39;status&#39;, name: &#39;Status&#39; },
-                    { id: &#39;created&#39;, name: &#39;Created&#39; },
-                ],
-            },
-            {
-                id: &#39;connectivity&#39;,
-                name: &#39;Connectivity&#39;,
-                children: [
-                    { id: &#39;ip-address&#39;, name: &#39;IP address&#39; },
-                    { id: &#39;mac-address&#39;, name: &#39;MAC address&#39; },
-                    { id: &#39;vlan&#39;, name: &#39;VLAN&#39; },
-                ],
-            },
-            {
-                id: &#39;location&#39;,
-                name: &#39;Location&#39;,
-                children: [
-                    { id: &#39;site&#39;, name: &#39;Site&#39; },
-                    { id: &#39;rack&#39;, name: &#39;Rack&#39; },
-                ],
-            },
-        ]),
-    );
-
-    const renderNode = (node: DsTreeNode, indexPath: number[]): ReactNode =&gt; (
-        &lt;DsTree.NodeProvider key={node.id} node={node} indexPath={indexPath}&gt;
-            {node.children ? (
-                &lt;DsTree.Branch&gt;
-                    &lt;DsTree.BranchControl&gt;
-                        &lt;DsTree.BranchIndicator /&gt;
-                        &lt;DsTree.DragHandle /&gt;
-                        &lt;DsTree.NodeCheckbox /&gt;
-                        &lt;DsTree.BranchText&gt;{node.name}&lt;/DsTree.BranchText&gt;
-                    &lt;/DsTree.BranchControl&gt;
-
-                    &lt;DsTree.BranchContent&gt;
-                        &lt;DsTree.BranchIndentGuide /&gt;
-                        {node.children.map((child, index) =&gt; renderNode(child, [...indexPath, index]))}
-                    &lt;/DsTree.BranchContent&gt;
-                &lt;/DsTree.Branch&gt;
-            ) : (
-                &lt;DsTree.Item&gt;
-                    &lt;DsTree.ItemIndicator /&gt;
-                    &lt;DsTree.DragHandle /&gt;
-                    &lt;DsTree.NodeCheckbox /&gt;
-                    &lt;DsTree.ItemText&gt;{node.name}&lt;/DsTree.ItemText&gt;
-                &lt;/DsTree.Item&gt;
-            )}
-        &lt;/DsTree.NodeProvider&gt;
-    );
-
-    return (
-        &lt;DsTree.Root
-            size=&quot;medium&quot;
-            collection={collection}
-            defaultExpandedValue={[&#39;general&#39;, &#39;connectivity&#39;, &#39;location&#39;]}
-            defaultCheckedValue={[&#39;name&#39;, &#39;status&#39;, &#39;ip-address&#39;, &#39;site&#39;]}&gt;
-            &lt;DsTree.Sortable
-                canDrop={({ position, fromParent, toParent }) =&gt;
-                    position !== &#39;inside&#39; &amp;&amp; fromParent?.id === toParent?.id
-                }
-                onCollectionChange={(next) =&gt; setCollection(next)}&gt;
-                &lt;DsTree.Tree&gt;
-                    {collection.rootNode.children?.map((node, index) =&gt; renderNode(node, [index]))}
-                &lt;/DsTree.Tree&gt;
-            &lt;/DsTree.Sortable&gt;
-        &lt;/DsTree.Root&gt;
-    );
-};</code></pre>
-              
-            </div>
-        </div>
-    
-    
-  </div>
-</article></div>
-        </section>
-      </div>
     <h2 class="section-title">Unattached Docs</h2>
     <div class="grid" role="list">
       
