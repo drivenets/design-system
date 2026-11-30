@@ -626,7 +626,7 @@
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>6.4s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.9s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -42774,7 +42774,7 @@ rejected with a not-allowed cursor and no drop indicator.</div>
       </div>
     </div>
     <div class="meta" title="./src/stories/overview.mdx">overview--docs · ./src/stories/overview.mdx</div>
-    <div>DriveNets Design System The official component library for building consistent, scalable U...</div>
+    <div>export const agentSetupPrompt = `Set up this repo&#39;s coding agents for the DriveNets Design...</div>
   </div>
 
   <!-- Hidden toggles must be siblings BEFORE .panels -->
@@ -42798,6 +42798,11 @@ import figmaIconUrl from &#39;./assets/figma.svg&#39;;
 import logoUrl from &#39;./assets/logo.svg&#39;;
 
 &lt;Meta title=&quot;Overview&quot; /&gt;
+
+export const agentSetupPrompt = `Set up this repo&#39;s coding agents for the DriveNets Design System.
+If @drivenets/design-system isn&#39;t a dependency yet, install it with the repo&#39;s package manager.
+Then read node_modules/@drivenets/design-system/skills/drivenets-design-system/setup.md and follow it.
+If that file doesn&#39;t exist, the installed version is too old: tell me, and don&#39;t upgrade without asking.`;
 
 &lt;div className={`${styles.root} sb-unstyled`}&gt;
 
@@ -42916,18 +42921,38 @@ export default [
 &lt;div&gt;
   &lt;div className={styles.sectionHeader}&gt;
     &lt;DsIcon icon=&quot;smart_toy&quot; size=&quot;medium&quot; /&gt;
-    &lt;DsTypography variant=&quot;heading2&quot;&gt;Design System MCP&lt;/DsTypography&gt;
+    &lt;DsTypography variant=&quot;heading2&quot;&gt;Set up your coding agent&lt;/DsTypography&gt;
   &lt;/div&gt;
 
 &lt;DsTypography variant=&quot;body-md-reg&quot; asChild className={styles.sectionDescription}&gt;
 	&lt;span&gt;
-		Give your AI assistant (Cursor, Claude Code, Codex, …) access to live component docs, props, and code
-		snippets straight from this Storybook. The command below adds the MCP server to every IDE on your machine.
+		Paste this prompt into your coding agent (Cursor, Claude Code, Codex, …) from your app&#39;s root. The agent
+		follows a setup guide that ships with the package: it connects the design system MCP server for the
+		project, turns on the ESLint plugin, and adds a short AGENTS.md block that points agents at the design
+		system skill.
 	&lt;/span&gt;
 &lt;/DsTypography&gt;
 
   &lt;div className={styles.steps}&gt;
     &lt;div className={styles.step}&gt;
+      &lt;Source dark code={agentSetupPrompt} language=&quot;text&quot; /&gt;
+      &lt;DsTypography variant=&quot;body-sm-reg&quot; asChild className={styles.docsLink}&gt;
+        &lt;a
+          href=&quot;https://github.com/drivenets/design-system/tree/main/packages/design-system#ai-coding-agents&quot;
+          target=&quot;_blank&quot;
+          rel=&quot;noopener noreferrer&quot;
+        &gt;
+          What the setup does →
+        &lt;/a&gt;
+      &lt;/DsTypography&gt;
+    &lt;/div&gt;
+
+    &lt;div className={styles.step}&gt;
+      &lt;DsTypography variant=&quot;heading4&quot;&gt;Only want the MCP server?&lt;/DsTypography&gt;
+      &lt;DsTypography variant=&quot;body-sm-reg&quot; className={styles.stepHint}&gt;
+        Give your agent live component docs, props and code snippets from this Storybook. This adds the MCP server to
+        every IDE on your machine:
+      &lt;/DsTypography&gt;
       &lt;Source dark code=&quot;npx add-mcp@latest -g @drivenets/design-system-mcp&quot; language=&quot;bash&quot; /&gt;
       &lt;DsTypography variant=&quot;body-sm-reg&quot; asChild className={styles.docsLink}&gt;
         &lt;a
@@ -42939,6 +42964,7 @@ export default [
         &lt;/a&gt;
       &lt;/DsTypography&gt;
     &lt;/div&gt;
+
   &lt;/div&gt;
 &lt;/div&gt;
 
