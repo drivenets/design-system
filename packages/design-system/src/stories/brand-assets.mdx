@@ -1,0 +1,50 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import darkBlueSvgUrl from '../assets/brand/dap-favicon-dark-blue.svg';
+import darkBlue16Url from '../assets/brand/dap-favicon-dark-blue-16.png';
+import darkBlue32Url from '../assets/brand/dap-favicon-dark-blue-32.png';
+import whiteSvgUrl from '../assets/brand/dap-favicon-white.svg';
+import white16Url from '../assets/brand/dap-favicon-white-16.png';
+import white32Url from '../assets/brand/dap-favicon-white-32.png';
+import styles from './brand-assets.module.scss';
+
+<Meta title="Guidelines/Brand assets" />
+
+# Brand assets
+
+The DAP favicon ships as static files, not as a React component. Import them from
+`@drivenets/design-system/assets/brand/` and let your bundler turn them into URLs.
+
+| File                           | Size  | Use on                      | Preview                                                                                      |
+| ------------------------------ | ----- | --------------------------- | -------------------------------------------------------------------------------------------- |
+| `dap-favicon-dark-blue.svg`    | any   | light surfaces              | <img src={darkBlueSvgUrl} width="32" height="32" alt="" />                                   |
+| `dap-favicon-dark-blue-32.png` | 32 px | light surfaces              | <img src={darkBlue32Url} width="32" height="32" alt="" />                                    |
+| `dap-favicon-dark-blue-16.png` | 16 px | light surfaces, browser tab | <img src={darkBlue16Url} width="16" height="16" alt="" />                                    |
+| `dap-favicon-white.svg`        | any   | dark or colored surfaces    | <span className={styles.dark}><img src={whiteSvgUrl} width="32" height="32" alt="" /></span> |
+| `dap-favicon-white-32.png`     | 32 px | dark or colored surfaces    | <span className={styles.dark}><img src={white32Url} width="32" height="32" alt="" /></span>  |
+| `dap-favicon-white-16.png`     | 16 px | dark or colored surfaces    | <span className={styles.dark}><img src={white16Url} width="16" height="16" alt="" /></span>  |
+
+Pick the color by the surface it sits on. Browser tabs are light in most themes, so use dark blue there.
+
+## Set the browser-tab favicon
+
+Import the files and add them to the document head:
+
+```tsx
+import faviconSvgUrl from '@drivenets/design-system/assets/brand/dap-favicon-dark-blue.svg';
+import favicon16Url from '@drivenets/design-system/assets/brand/dap-favicon-dark-blue-16.png';
+import favicon32Url from '@drivenets/design-system/assets/brand/dap-favicon-dark-blue-32.png';
+
+export const FaviconLinks = () => (
+	<>
+		<link rel="icon" type="image/svg+xml" href={faviconSvgUrl} />
+		<link rel="icon" type="image/png" sizes="32x32" href={favicon32Url} />
+		<link rel="icon" type="image/png" sizes="16x16" href={favicon16Url} />
+	</>
+);
+```
+
+React 19 hoists `<link>` elements into `<head>`, so `FaviconLinks` can render anywhere in the app. Browsers that
+support SVG favicons use the first link; the others fall back to the PNG of the matching size.
+
+If you render inside an app rather than in the browser tab, give the image an accessible name, such as
+`alt="DAP"`.

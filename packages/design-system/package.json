@@ -18,7 +18,8 @@
 			}
 		},
 		"./index.min.css": "./dist/index.min.css",
-		"./raw-styles/*": "./src/styles/*"
+		"./raw-styles/*": "./src/styles/*",
+		"./assets/*": "./src/assets/*"
 	},
 	"files": [
 		"README.md",
