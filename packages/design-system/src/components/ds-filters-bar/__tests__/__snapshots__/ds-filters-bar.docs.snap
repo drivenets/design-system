@@ -1672,9 +1672,7 @@ const TreeSideTree = function Render() {
     });
     return <DsStack direction="column" gap="var(--standard)">
                 <DsFiltersBar {...args} fields={[embeddedWorkflows]} value={value} defaultExpanded onValueChange={setValue} />
-                <DsTypography variant="body-sm-reg">
-                    Value: {JSON.stringify(workflowsOf(value))}
-                </DsTypography>
+                <DsTypography variant="body-sm-reg">Value: {JSON.stringify(workflowsOf(value))}</DsTypography>
             </DsStack>;
   }
 }
@@ -1688,7 +1686,12 @@ const EmbeddedWorkflows = () => {
                 id: 'workflows-1',
                 field: 'workflows',
                 operator: '=',
-                value: { depth: 'direct', relationship: 'children', category: ['security'], name: 'firewall-audit' },
+                value: {
+                    depth: 'direct',
+                    relationship: 'children',
+                    category: ['security'],
+                    name: 'firewall-audit',
+                },
                 options: [
                     { value: 'direct', label: 'Direct', part: 'depth' },
                     { value: 'children', label: 'Children', part: 'relationship' },
@@ -1706,8 +1709,7 @@ const EmbeddedWorkflows = () => {
                 value={value}
                 defaultExpanded
                 onValueChange={setValue} />
-            <DsTypography variant="body-sm-reg">Value: {JSON.stringify(workflowsOf(value))}
-            </DsTypography>
+            <DsTypography variant="body-sm-reg">Value: {JSON.stringify(workflowsOf(value))}</DsTypography>
         </DsStack>
     );
 };
