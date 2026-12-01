@@ -3,6 +3,7 @@ import {
 	defaultDsFiltersBarLocale,
 	enumFilterOperators,
 	textFilterOperators,
+	treeFilterOperators,
 	type DsFilterDatePresetValue,
 	type DsFilterField,
 	type DsFilterOperator,
@@ -50,6 +51,8 @@ const resolvePresets = (
 		typeof preset === 'string' ? { value: preset, label: labels[preset] } : preset,
 	);
 
+const NO_NODES: ReadonlyArray<never> = Object.freeze([]);
+
 /**
  * The field with every operator and preset spelled out. Idempotent: a resolved field resolves to
  * the same words, whatever `locale`.
@@ -64,6 +67,12 @@ export const resolveScalarField = (
 				...field,
 				options: field.options ?? [],
 				operators: resolveOperators(field.operators, enumFilterOperators, locale.operators.enum),
+			};
+		case 'tree':
+			return {
+				...field,
+				nodes: field.nodes ?? NO_NODES,
+				operators: resolveOperators(field.operators, treeFilterOperators, locale.operators.enum),
 			};
 		case 'text':
 			return {

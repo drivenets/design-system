@@ -19,6 +19,9 @@ export type DsFilterOperatorValue = (typeof filterOperatorValues)[number];
 export const enumFilterOperators = ['=', '!=', 'IN', 'NOT IN'] as const;
 export type DsFilterEnumOperator = (typeof enumFilterOperators)[number];
 
+export const treeFilterOperators = ['=', '!='] as const;
+export type DsFilterTreeOperator = (typeof treeFilterOperators)[number];
+
 export const textFilterOperators = ['=', '!=', '~', '!~'] as const;
 export type DsFilterTextOperator = (typeof textFilterOperators)[number];
 
@@ -74,6 +77,24 @@ export type DsFilterOptionsLoader = (
 	draft: DsFilterDocument,
 	signal: AbortSignal,
 ) => Promise<ReadonlyArray<DsFilterOption>>;
+
+/**
+ * A node of a tree field. A node with `children` is a branch. `value` must be unique across the
+ * whole tree; for a prefix-match API, a path such as `network/routing` works.
+ */
+export interface DsFilterTreeNode extends DsFilterOption {
+	children?: ReadonlyArray<DsFilterTreeNode>;
+}
+
+/**
+ * Loads the whole tree of a field from the server each time a list opens. `draft` is the document
+ * the open dialog would save now, without the conditions on this field. The bar aborts `signal`
+ * when the list closes. The search filters the loaded tree on the client.
+ */
+export type DsFilterTreeLoader = (
+	draft: DsFilterDocument,
+	signal: AbortSignal,
+) => Promise<ReadonlyArray<DsFilterTreeNode>>;
 
 export const dateFilterPresets = [
 	'today',
@@ -132,6 +153,38 @@ export interface DsFilterEnumField extends DsFilterFieldBase {
 	isOptionDisabled?: (option: DsFilterOption, draft: DsFilterDocument) => boolean;
 }
 
+/**
+ * Picked from a tree with checkboxes, several nodes at once. Checking a branch checks all its
+ * descendants. The value holds a fully checked branch with all its descendants, and only the
+ * checked nodes of a partly checked one; chips and the summary name the topmost fully checked
+ * nodes. A `value` you pass must follow the same rule: `normalizeFilterTreeValue` makes one.
+ */
+export interface DsFilterTreeField extends DsFilterFieldBase {
+	type: 'tree';
+	/**
+	 * Takes its words from `locale.operators.enum`
+	 * @default treeFilterOperators
+	 */
+	operators?: DsFilterOperators<DsFilterTreeOperator>;
+	/**
+	 * With `loadOptions`, these only name values in chips and the summary when a condition has no
+	 * snapshot of its nodes.
+	 * @default []
+	 */
+	nodes?: ReadonlyArray<DsFilterTreeNode>;
+	/**
+	 * Loads the tree from the server instead of `nodes`
+	 */
+	loadOptions?: DsFilterTreeLoader;
+	/**
+	 * Draws a node row in the filters dialog and the query builder. Chips, the summary and saved
+	 * filters still show `label`. The row keeps `label` as its accessible name and hides this
+	 * content from screen readers, so it must not be interactive.
+	 * @default the node's `label`
+	 */
+	renderOption?: (option: DsFilterOption) => ReactNode;
+}
+
 export interface DsFilterTextField extends DsFilterFieldBase {
 	type: 'text';
 	/**
@@ -176,6 +229,7 @@ export interface DsFilterCompoundField extends DsFilterFieldBase {
 
 export type DsFilterScalarField =
 	| DsFilterEnumField
+	| DsFilterTreeField
 	| DsFilterTextField
 	| DsFilterNumberField
 	| DsFilterDateField;
@@ -202,6 +256,9 @@ export type DsFilterResolvedScalarField =
 	| (Omit<Resolved<DsFilterEnumField, DsFilterEnumOperator>, 'options'> & {
 			options: ReadonlyArray<DsFilterOption>;
 	  })
+	| (Omit<Resolved<DsFilterTreeField, DsFilterTreeOperator>, 'nodes'> & {
+			nodes: ReadonlyArray<DsFilterTreeNode>;
+	  })
 	| Resolved<DsFilterTextField, DsFilterTextOperator>
 	| Resolved<DsFilterNumberField, DsFilterComparisonOperator>
 	| (Omit<Resolved<DsFilterDateField, DsFilterComparisonOperator>, 'presets'> & {
@@ -225,6 +282,7 @@ export interface DsFilterRange<T> {
 /**
  * The value shape depends on the field type:
  * - enum: option values, always an array, even for one
+ * - tree: node values, always an array, in tree order
  * - text: a string
  * - number: a number, or a range
  * - date: a preset value, an ISO 8601 date, or a range of ISO 8601 dates
@@ -252,6 +310,17 @@ export interface DsFilterSearchCondition {
 	scopes?: ReadonlyArray<string>;
 }
 
+/**
+ * An option saved on a condition. On a tree condition, `parent` lets chips name the topmost nodes
+ * without the tree.
+ */
+export interface DsFilterConditionOption extends DsFilterOption {
+	/**
+	 * Value of the parent node, on a tree condition only. Absent for a root node.
+	 */
+	parent?: string;
+}
+
 export interface DsFilterFieldCondition {
 	kind: 'field';
 	id: string;
@@ -269,12 +338,12 @@ export interface DsFilterFieldCondition {
 	operator: DsFilterOperatorValue;
 	value: DsFilterValue;
 	/**
-	 * The selected options of an enum value, with their labels and `data`, so chips and the host
-	 * need no option list. The filters dialog and the query builder fill it on every enum condition
-	 * they save, leaving out values whose option they never had. Chips take labels from it first only
-	 * on a field with `loadOptions`, and show any other value as it is.
+	 * The selected options of an enum or tree value, with their labels and `data`, so chips and the
+	 * host need no option list. The filters dialog and the query builder fill it on every enum and
+	 * tree condition they save, leaving out values whose option they never had. Chips take enum
+	 * labels from it first only on a field with `loadOptions`, and show any other value as it is.
 	 */
-	options?: ReadonlyArray<DsFilterOption>;
+	options?: ReadonlyArray<DsFilterConditionOption>;
 }
 
 /**
@@ -424,6 +493,9 @@ export interface DsFilterOperatorLocale {
  */
 export interface DsFiltersBarOperatorsLocale {
 	text?: Partial<Record<DsFilterTextOperator, DsFilterOperatorLocale>>;
+	/**
+	 * Also used by tree fields
+	 */
 	enum?: Partial<Record<DsFilterEnumOperator, DsFilterOperatorLocale>>;
 	number?: Partial<Record<DsFilterComparisonOperator, DsFilterOperatorLocale>>;
 	date?: Partial<Record<DsFilterComparisonOperator, DsFilterOperatorLocale>>;

@@ -22,7 +22,7 @@ export interface DsFiltersBarBuilderLocale {
 	searchOperator?: string;
 	selectOperator?: string;
 	/**
-	 * Placeholder while searching the options of an enum field
+	 * Placeholder while searching the options of an enum field or the nodes of a tree field
 	 */
 	searchValue?: string;
 	/**
@@ -39,6 +39,10 @@ export interface DsFiltersBarBuilderLocale {
 	 * Shown when a field's `loadOptions` finds no options
 	 */
 	noOptions?: string;
+	/**
+	 * Shown when the search of a tree field matches no node
+	 */
+	noMatches?: string;
 	/**
 	 * Shown when a field's `loadOptions` fails
 	 */
@@ -65,6 +69,7 @@ export const defaultDsFiltersBarBuilderLocale: Required<DsFiltersBarBuilderLocal
 	save: 'Save query',
 	loading: 'Loading…',
 	noOptions: 'No results',
+	noMatches: 'No matches',
 	loadError: 'Could not load the options',
 	retry: 'Try again',
 });

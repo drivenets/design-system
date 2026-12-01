@@ -2,6 +2,7 @@ import type {
 	DsFiltersBarFiltersDialogEnumEntry,
 	DsFiltersBarFiltersDialogEntry,
 	DsFiltersBarFiltersDialogTab,
+	DsFiltersBarFiltersDialogTreeEntry,
 	DsFiltersBarFiltersDialogValue,
 } from './components/ds-filters-bar-filters-dialog';
 import { serializeFilterQuery } from './query-language/serialize-query';
@@ -12,8 +13,10 @@ import {
 	enumFilterOperators,
 	filtersBarViews,
 	textFilterOperators,
+	treeFilterOperators,
 	type DsFilterComparisonOperator,
 	type DsFilterCondition,
+	type DsFilterConditionOption,
 	type DsFilterDocument,
 	type DsFilterDocumentInput,
 	type DsFilterEnumOperator,
@@ -32,9 +35,11 @@ import {
 	type DsFilterResolvedScalarField,
 	type DsFilterSearchCondition,
 	type DsFilterTextOperator,
+	type DsFilterTreeOperator,
 	type DsFilterValue,
 	type DsFiltersBarView,
 } from './ds-filters-bar.types';
+import { filterTreeNames, filterTreeSnapshot, normalizeFilterTreeValue } from './tree-field';
 
 const ID_RANDOM_WORDS = 2;
 const HEX_RADIX = 16;
@@ -158,6 +163,10 @@ export interface DsFilterConditionDescription {
 	 */
 	operatorSymbol?: string;
 	value: string;
+	/**
+	 * The names `value` joins, for a tree condition only: its topmost fully checked nodes
+	 */
+	valueNames?: ReadonlyArray<string>;
 }
 
 const RANGE_SEPARATOR = ' – ';
@@ -175,10 +184,12 @@ export const preferredOptions = (
 export const isRange = (value: DsFilterValue): value is DsFilterRange<number> | DsFilterRange<string> =>
 	typeof value === 'object' && 'from' in value;
 
+const VALUE_SEPARATOR = ', ';
+
 const formatValue = (
 	value: DsFilterValue,
 	field: DsFilterResolvedScalarField | undefined,
-	snapshot: ReadonlyArray<DsFilterOption> = [],
+	snapshot: ReadonlyArray<DsFilterConditionOption> = [],
 ): string => {
 	if (isRange(value)) {
 		return [value.from ?? '', value.to ?? ''].map(String).join(RANGE_SEPARATOR).trim();
@@ -187,7 +198,7 @@ const formatValue = (
 	if (typeof value === 'object') {
 		const options = field?.type === 'enum' ? preferredOptions(field, snapshot) : snapshot;
 
-		return value.map((item) => labelFor(options, item)).join(', ');
+		return value.map((item) => labelFor(options, item)).join(VALUE_SEPARATOR);
 	}
 
 	if (typeof value === 'string' && field?.type === 'date') {
@@ -221,12 +232,19 @@ export const describeCondition = (
 		fieldPath.push(subfield?.label ?? condition.subfield);
 	}
 
-	return {
+	const description = {
 		fieldPath,
 		operator: operator?.label ?? condition.operator,
 		operatorSymbol: operator?.symbol ?? condition.operator,
-		value: formatValue(condition.value, scalarField, condition.options),
 	};
+
+	if (scalarField?.type === 'tree' && Array.isArray(condition.value)) {
+		const valueNames = filterTreeNames(scalarField.nodes, condition.value, condition.options);
+
+		return { ...description, value: valueNames.join(VALUE_SEPARATOR), valueNames };
+	}
+
+	return { ...description, value: formatValue(condition.value, scalarField, condition.options) };
 };
 
 /**
@@ -357,6 +375,10 @@ const scalarTab = (
 		return null;
 	}
 
+	if (schema.type === 'tree' && !schema.nodes.length && !schema.loadOptions) {
+		return null;
+	}
+
 	if (!parent) {
 		return { id: schema.id, field: schema.id, label: schema.label, schema };
 	}
@@ -372,7 +394,8 @@ const scalarTab = (
 
 /**
  * One tab per top-level scalar field and per compound subfield, in `fields` order. Enum fields
- * with neither options nor `loadOptions` are skipped.
+ * with neither options nor `loadOptions`, and tree fields with neither nodes nor `loadOptions`,
+ * are skipped.
  */
 export const filtersDialogTabs = (
 	fields: ReadonlyArray<DsFilterResolvedField>,
@@ -433,6 +456,8 @@ const tabShows = (
 	switch (tab.schema.type) {
 		case 'enum':
 			return includesOperator(enumFilterOperators, condition.operator) && Array.isArray(condition.value);
+		case 'tree':
+			return includesOperator(treeFilterOperators, condition.operator) && Array.isArray(condition.value);
 		case 'text':
 			return includesOperator(textFilterOperators, condition.operator) && typeof condition.value === 'string';
 		case 'number':
@@ -472,6 +497,8 @@ export const emptyFiltersDialogEntry = (
 				selected: NO_VALUES,
 				pinned: NO_VALUES,
 			};
+		case 'tree':
+			return { ...key, type: 'tree', operator: schema.operators[0]?.value ?? '=', selected: NO_VALUES };
 		case 'text':
 			return { ...key, type: 'text', operator: schema.operators[0]?.value ?? '=', text: '' };
 		case 'number':
@@ -510,6 +537,12 @@ const rangeFromPair = (
 	return { from: lower.value as number | string, to: upper.value as number | string };
 };
 
+const treeNodesOf = (tab: DsFiltersBarFiltersDialogTab) => {
+	const schema = schemaOf(tab);
+
+	return schema.type === 'tree' ? schema.nodes : [];
+};
+
 const seedEntry = (
 	tab: DsFiltersBarFiltersDialogTab,
 	shown: ReadonlyArray<DsFilterFieldCondition>,
@@ -532,6 +565,15 @@ const seedEntry = (
 
 	if (!first) {
 		return empty;
+	}
+
+	if (empty.type === 'tree') {
+		return {
+			...empty,
+			operator: first.operator as DsFilterTreeOperator,
+			selected: normalizeFilterTreeValue(treeNodesOf(tab), first.value as ReadonlyArray<string>),
+			...(first.options && { selectedOptions: first.options }),
+		};
 	}
 
 	if (empty.type === 'text') {
@@ -597,6 +639,7 @@ const entryCondition = (
 ): Pick<DsFilterFieldCondition, 'operator' | 'value'> | null => {
 	switch (entry.type) {
 		case 'enum':
+		case 'tree':
 			return entry.selected.length ? { operator: entry.operator, value: entry.selected } : null;
 		case 'text':
 			return entry.text.trim() ? { operator: entry.operator, value: entry.text.trim() } : null;
@@ -655,6 +698,17 @@ const selectedOptionsOf = (
 	return entry.selected.flatMap((value) => known.find((option) => option.value === value) ?? []);
 };
 
+/**
+ * The checked nodes of a tree entry with their parents, from the field's nodes, else from the
+ * entry's snapshot
+ */
+const treeSnapshotOf = (
+	entry: DsFiltersBarFiltersDialogTreeEntry,
+	tab: DsFiltersBarFiltersDialogTab,
+): ReadonlyArray<DsFilterConditionOption> => {
+	return filterTreeSnapshot(treeNodesOf(tab), entry.selected, entry.selectedOptions);
+};
+
 const toCondition = (
 	tab: DsFiltersBarFiltersDialogTab,
 	entry: DsFiltersBarFiltersDialogEntry,
@@ -667,6 +721,7 @@ const toCondition = (
 	...(entry.subfield ? { subfield: entry.subfield } : {}),
 	...saved,
 	...(entry.type === 'enum' && { options: selectedOptionsOf(entry, tab) }),
+	...(entry.type === 'tree' && { options: treeSnapshotOf(entry, tab) }),
 });
 
 /**

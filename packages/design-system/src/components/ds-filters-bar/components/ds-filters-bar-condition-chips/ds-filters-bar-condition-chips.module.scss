@@ -1,8 +1,11 @@
+@use '../../../../styles/typography';
+
 $operator-border-width: 1px;
 $operator-radius: 4px;
 $operator-focus-width: 2px;
 $operator-focus-offset: 1px;
 $transition-duration: 0.2s;
+$tree-value-max-width: 240px;
 
 .conditions {
 	display: inline-flex;
@@ -38,4 +41,11 @@ $transition-duration: 0.2s;
 
 .operatorText {
 	color: var(--font-main);
+}
+
+.treeValue {
+	@include typography.ellipsis;
+	display: inline-block;
+	max-inline-size: $tree-value-max-width;
+	vertical-align: bottom;
 }

@@ -982,6 +982,127 @@ describe('fromFiltersDialogValue', () => {
 	});
 });
 
+describe('tree fields', () => {
+	const TREE_FIELDS = resolveFields([
+		{
+			type: 'tree',
+			id: 'category',
+			label: 'Category',
+			nodes: [
+				{
+					value: 'network',
+					label: 'Network infra',
+					children: [
+						{
+							value: 'routing',
+							label: 'Routing',
+							children: [
+								{ value: 'bgp', label: 'BGP' },
+								{ value: 'ospf', label: 'OSPF' },
+							],
+						},
+						{ value: 'switching', label: 'Switching' },
+					],
+				},
+				{ value: 'monitoring', label: 'Monitoring' },
+			],
+		},
+		{ type: 'tree', id: 'empty', label: 'Empty' },
+		{
+			type: 'tree',
+			id: 'loaded',
+			label: 'Loaded',
+			loadOptions: () => Promise.resolve([]),
+		},
+	]);
+
+	it('has a tab per tree field with nodes or loadOptions', () => {
+		expect(filtersDialogTabs(TREE_FIELDS).map((tab) => tab.id)).toEqual(['category', 'loaded']);
+	});
+
+	it('seeds an entry from the tree condition of a field, with its snapshot', () => {
+		const options = [{ value: 'monitoring', label: 'Monitoring' }];
+		const conditions: DsFilterCondition[] = [
+			{ kind: 'field', id: 'c1', field: 'category', operator: '!=', value: ['monitoring'], options },
+		];
+
+		expect(toFiltersDialogValue(TREE_FIELDS, conditions, [])).toEqual([
+			{
+				type: 'tree',
+				field: 'category',
+				operator: '!=',
+				selected: ['monitoring'],
+				selectedOptions: options,
+			},
+		]);
+	});
+
+	it('saves the checked nodes with a snapshot that names each parent', () => {
+		const { conditions } = fromFiltersDialogValue(
+			TREE_FIELDS,
+			[],
+			[],
+			[{ type: 'tree', field: 'category', operator: '=', selected: ['routing', 'bgp', 'ospf'] }],
+		);
+
+		expect(conditions).toHaveLength(1);
+		expect(conditions[0]).toMatchObject({
+			kind: 'field',
+			field: 'category',
+			operator: '=',
+			value: ['routing', 'bgp', 'ospf'],
+			options: [
+				{ value: 'routing', label: 'Routing', parent: 'network' },
+				{ value: 'bgp', label: 'BGP', parent: 'routing' },
+				{ value: 'ospf', label: 'OSPF', parent: 'routing' },
+			],
+		});
+	});
+
+	it('keeps snapshot options for loaded nodes the field does not list', () => {
+		const selectedOptions = [{ value: 'remote', label: 'Remote' }];
+		const { conditions } = fromFiltersDialogValue(
+			TREE_FIELDS,
+			[],
+			[],
+			[{ type: 'tree', field: 'loaded', operator: '=', selected: ['remote'], selectedOptions }],
+		);
+
+		expect(conditions[0]).toMatchObject({ value: ['remote'], options: selectedOptions });
+	});
+
+	it('names only the topmost fully checked nodes in chips and the summary', () => {
+		const condition: DsFilterFieldCondition = {
+			kind: 'field',
+			id: 'c1',
+			field: 'category',
+			operator: '=',
+			value: ['routing', 'bgp', 'ospf', 'monitoring'],
+		};
+
+		expect(describeCondition(condition, TREE_FIELDS).value).toBe('Routing, Monitoring');
+		expect(toSummaryItems({ conditions: [condition], fields: TREE_FIELDS })).toEqual([
+			{ kind: 'condition', id: 'c1', label: 'Category', value: 'Routing, Monitoring' },
+		]);
+	});
+
+	it('names a loaded condition from its snapshot', () => {
+		const condition: DsFilterFieldCondition = {
+			kind: 'field',
+			id: 'c1',
+			field: 'loaded',
+			operator: '!=',
+			value: ['east', 'east-1'],
+			options: [
+				{ value: 'east', label: 'East' },
+				{ value: 'east-1', label: 'East 1', parent: 'east' },
+			],
+		};
+
+		expect(describeCondition(condition, TREE_FIELDS)).toMatchObject({ operator: 'is not', value: 'East' });
+	});
+});
+
 describe('built-in date presets in the bar', () => {
 	const SEEN_FIELDS = resolveFields(
 		[{ type: 'date', id: 'seen', label: 'Seen', presets: ['today', 'last7Days'] }],

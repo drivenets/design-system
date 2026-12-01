@@ -12,6 +12,7 @@ import { filterRows, type DsFilterRowsOptions } from './index';
 interface Device {
 	name: string;
 	status: string;
+	category: string | string[];
 	tags: string[];
 	latency: number;
 	created: string;
@@ -58,6 +59,22 @@ const FIELDS: ReadonlyArray<DsFilterField> = [
 			{ value: 'core', label: 'Core' },
 			{ value: 'edge', label: 'Edge' },
 			{ value: 'lab', label: 'Lab' },
+		],
+	},
+	{
+		type: 'tree',
+		id: 'category',
+		label: 'Category',
+		nodes: [
+			{
+				value: 'routing',
+				label: 'Routing',
+				children: [
+					{ value: 'bgp', label: 'BGP' },
+					{ value: 'ospf', label: 'OSPF' },
+				],
+			},
+			{ value: 'security', label: 'Security' },
 		],
 	},
 	{
@@ -113,6 +130,7 @@ const ROWS: ReadonlyArray<Device> = [
 	{
 		name: 'Edge router',
 		status: 'active',
+		category: 'bgp',
 		tags: ['core', 'lab'],
 		latency: 10,
 		created: '2026-10-01T08:30:00Z',
@@ -121,6 +139,7 @@ const ROWS: ReadonlyArray<Device> = [
 	{
 		name: 'Core switch',
 		status: 'pending',
+		category: ['routing', 'ospf'],
 		tags: ['edge'],
 		latency: 50,
 		created: '2026-10-05',
@@ -129,6 +148,7 @@ const ROWS: ReadonlyArray<Device> = [
 	{
 		name: 'Lab firewall',
 		status: 'offline',
+		category: 'security',
 		tags: [],
 		latency: 120,
 		created: '2026-10-07T23:59:59Z',
@@ -219,6 +239,16 @@ describe('filterRows', () => {
 		it('matches a row holding several values when any of them is an option', () => {
 			expect(namesMatching([clause('tags', 'IN', ['lab', 'edge'])])).toEqual(['Edge router', 'Core switch']);
 			expect(namesMatching([clause('tags', 'NOT IN', ['lab'])])).toEqual(['Core switch', 'Lab firewall']);
+		});
+	});
+
+	describe('tree field', () => {
+		it.each([
+			['=', ['bgp'], ['Edge router']],
+			['=', ['routing', 'bgp', 'ospf'], ['Edge router', 'Core switch']],
+			['!=', ['routing', 'bgp', 'ospf'], ['Lab firewall']],
+		] as const)('compares %s %j by membership in the stored set', (operator, value, expected) => {
+			expect(namesMatching([clause('category', operator, value)])).toEqual(expected);
 		});
 	});
 

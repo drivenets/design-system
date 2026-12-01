@@ -2,15 +2,19 @@ import type { ReactNode } from 'react';
 import {
 	emptyFilterDocument,
 	type DsFilterCondition,
+	type DsFilterConditionOption,
 	type DsFilterDocument,
 	type DsFilterResolvedField,
 	type DsFilterFieldCondition,
 	type DsFilterOperatorValue,
 	type DsFilterOption,
 	type DsFilterResolvedScalarField,
+	type DsFilterTreeNode,
 	type DsFilterValue,
 } from '../../ds-filters-bar.types';
 import { isRange, preferredOptions } from '../../ds-filters-bar.utils';
+import { filterTreeNames, filterTreeSnapshot, normalizeFilterTreeValue } from '../../tree-field';
+import type { OptionLoaderFn } from '../../use-option-loader';
 import type { DsFiltersBarBuilderLocale } from './ds-filters-bar-builder.types';
 
 const COMPLETE_NUMBER = /^-?\d+(\.\d+)?$/;
@@ -33,7 +37,16 @@ export interface BuilderDraft {
 	 */
 	selectedOption: DsFilterOption | null;
 	/**
-	 * Text filtering the current list of choices. Unused while the input is the value itself.
+	 * Checked tree nodes, normalized. Empty for every other field type.
+	 */
+	treeValues: ReadonlyArray<string>;
+	/**
+	 * The checked tree nodes as they were listed, with their parents, kept for their labels and
+	 * `data` once the tree changes
+	 */
+	treeOptions: ReadonlyArray<DsFilterConditionOption>;
+	/**
+	 * Text filtering the current list of choices or tree. Unused while the input is the value itself.
 	 */
 	query: string;
 }
@@ -59,6 +72,10 @@ export type BuilderInputMode = 'search' | 'value';
 
 export interface BuilderStepView {
 	inputMode: BuilderInputMode;
+	/**
+	 * The value step of a tree field, which shows the tree instead of choices
+	 */
+	showsTree: boolean;
 	placeholder: string;
 	caption: string | null;
 	inputValue: string;
@@ -81,6 +98,8 @@ export const emptyBuilderDraft = (): BuilderDraft => ({
 	valueText: '',
 	optionValue: null,
 	selectedOption: null,
+	treeValues: [],
+	treeOptions: [],
 	query: '',
 });
 
@@ -129,20 +148,46 @@ export const builderScalar = (
 ): DsFilterResolvedScalarField | null => resolveField(fields, draft)?.scalar ?? null;
 
 /**
+ * What the value step loads. A tree loads whole and is searched on the client, so it ignores the
+ * search.
+ */
+export const builderOptionLoader = (
+	scalar: DsFilterResolvedScalarField | null,
+): OptionLoaderFn<DsFilterTreeNode> | undefined => {
+	switch (scalar?.type) {
+		case 'enum':
+			return scalar.loadOptions;
+		case 'tree': {
+			const { loadOptions } = scalar;
+
+			return loadOptions && ((_search, draft, signal) => loadOptions(draft, signal));
+		}
+		default:
+			return undefined;
+	}
+};
+
+/**
  * `fields` with the draft's enum field listing `loaded` instead of its own options, and the
- * selected option kept first when `loaded` leaves it out
+ * selected option kept first when `loaded` leaves it out; or the draft's tree field with `loaded`
+ * as its nodes
  */
 export const withLoadedOptions = (
 	fields: ReadonlyArray<DsFilterResolvedField>,
 	draft: BuilderDraft,
-	loaded: ReadonlyArray<DsFilterOption>,
+	loaded: ReadonlyArray<DsFilterTreeNode>,
 ): ReadonlyArray<DsFilterResolvedField> => {
 	const { selectedOption } = draft;
 	const kept =
 		selectedOption && !loaded.some((option) => option.value === selectedOption.value) ? [selectedOption] : [];
 	const options = [...kept, ...loaded];
-	const replace = (scalar: DsFilterResolvedScalarField): DsFilterResolvedScalarField =>
-		scalar.type === 'enum' && scalar.loadOptions ? { ...scalar, options } : scalar;
+	const replace = (scalar: DsFilterResolvedScalarField): DsFilterResolvedScalarField => {
+		if (scalar.type === 'enum' && scalar.loadOptions) {
+			return { ...scalar, options };
+		}
+
+		return scalar.type === 'tree' && scalar.loadOptions ? { ...scalar, nodes: loaded } : scalar;
+	};
 
 	return fields.map((field) => {
 		if (field.id !== draft.fieldId) {
@@ -200,10 +245,16 @@ const stepOf = (
 	return 'value';
 };
 
+/**
+ * Enum and tree fields search their values; the others type the value itself
+ */
+const searchesValues = (scalar: DsFilterResolvedScalarField | null | undefined): boolean =>
+	scalar?.type === 'enum' || scalar?.type === 'tree';
+
 const isValueInput = (fields: ReadonlyArray<DsFilterResolvedField>, draft: BuilderDraft): boolean => {
 	const resolved = resolveField(fields, draft);
 
-	return stepOf(resolved, draft) === 'value' && resolved?.scalar?.type !== 'enum';
+	return stepOf(resolved, draft) === 'value' && !searchesValues(resolved?.scalar);
 };
 
 const fieldChoices = (
@@ -292,6 +343,10 @@ const valueLabel = (scalar: DsFilterResolvedScalarField | null, draft: BuilderDr
 		return selectedOptionOf(scalar, draft)?.label ?? (scalar.loadOptions ? draft.optionValue : null);
 	}
 
+	if (scalar.type === 'tree') {
+		return filterTreeNames(scalar.nodes, draft.treeValues, draft.treeOptions).join(', ') || null;
+	}
+
 	const text = draft.valueText.trim();
 
 	if (!text) {
@@ -366,6 +421,7 @@ export const describeBuilderStep = (
 	if (step === 'field') {
 		return {
 			inputMode: 'search',
+			showsTree: false,
 			placeholder: locale.searchField,
 			caption: locale.selectField,
 			inputValue: draft.query,
@@ -378,6 +434,7 @@ export const describeBuilderStep = (
 	if (step === 'subfield' && resolved) {
 		return {
 			inputMode: 'search',
+			showsTree: false,
 			placeholder: locale.searchSubfield,
 			caption: locale.selectSubfield,
 			inputValue: draft.query,
@@ -390,6 +447,7 @@ export const describeBuilderStep = (
 	if (step === 'operator' && scalar) {
 		return {
 			inputMode: 'search',
+			showsTree: false,
 			placeholder: locale.searchOperator,
 			caption: locale.selectOperator,
 			inputValue: draft.query,
@@ -407,7 +465,8 @@ export const describeBuilderStep = (
 				draft.optionValue ? [...heldValues, draft.optionValue] : heldValues,
 			)
 		: [];
-	const searchingOptions = scalar?.type === 'enum';
+	const searchingOptions = searchesValues(scalar);
+	const showsTree = scalar?.type === 'tree';
 	const presetLabel =
 		scalar?.type === 'date'
 			? scalar.presets.find((preset) => preset.value === draft.valueText)?.label
@@ -415,8 +474,9 @@ export const describeBuilderStep = (
 
 	return {
 		inputMode: searchingOptions ? 'search' : 'value',
+		showsTree,
 		placeholder: searchingOptions ? locale.searchValue : locale.valuePlaceholder,
-		caption: choices.length > 0 || searchingOptions ? locale.selectValue : null,
+		caption: !showsTree && (choices.length > 0 || searchingOptions) ? locale.selectValue : null,
 		inputValue: searchingOptions ? draft.query : (presetLabel ?? draft.valueText),
 		choices,
 		selectedChoiceId: selectedChoiceId(scalar, draft),
@@ -428,6 +488,8 @@ const clearedValue = {
 	valueText: '',
 	optionValue: null,
 	selectedOption: null,
+	treeValues: [],
+	treeOptions: [],
 	query: '',
 } as const;
 
@@ -557,6 +619,18 @@ export const toFieldCondition = (
 		return scalar.loadOptions && draft.optionValue ? { ...base, value: [draft.optionValue] } : null;
 	}
 
+	if (scalar.type === 'tree') {
+		if (!draft.treeValues.length) {
+			return null;
+		}
+
+		return {
+			...base,
+			value: draft.treeValues,
+			options: filterTreeSnapshot(scalar.nodes, draft.treeValues, draft.treeOptions),
+		};
+	}
+
 	const text = draft.valueText.trim();
 
 	if (scalar.type === 'number') {
@@ -582,22 +656,35 @@ const sameValue = (a: DsFilterValue, b: DsFilterValue): boolean => {
 	return a === b;
 };
 
-const valueDraft = (
-	scalar: DsFilterResolvedScalarField,
-	condition: DsFilterFieldCondition,
-): Pick<BuilderDraft, 'valueText' | 'optionValue' | 'selectedOption'> => {
+type ValueDraft = Pick<
+	BuilderDraft,
+	'valueText' | 'optionValue' | 'selectedOption' | 'treeValues' | 'treeOptions'
+>;
+
+const valueDraft = (scalar: DsFilterResolvedScalarField, condition: DsFilterFieldCondition): ValueDraft => {
 	const { value } = condition;
+	const empty: ValueDraft = {
+		valueText: '',
+		optionValue: null,
+		selectedOption: null,
+		treeValues: [],
+		treeOptions: [],
+	};
 
 	if (typeof value === 'string' || typeof value === 'number') {
+		return { ...empty, valueText: searchesValues(scalar) ? '' : String(value) };
+	}
+
+	if (!isRange(value) && scalar.type === 'tree') {
 		return {
-			valueText: scalar.type === 'enum' ? '' : String(value),
-			optionValue: null,
-			selectedOption: null,
+			...empty,
+			treeValues: normalizeFilterTreeValue(scalar.nodes, value),
+			treeOptions: condition.options ?? [],
 		};
 	}
 
 	if (isRange(value) || scalar.type !== 'enum') {
-		return { valueText: '', optionValue: null, selectedOption: null };
+		return empty;
 	}
 
 	const [optionValue = null] = value;
@@ -605,7 +692,7 @@ const valueDraft = (
 		(option) => option.value === optionValue,
 	);
 
-	return { valueText: '', optionValue, selectedOption: listed ?? null };
+	return { ...empty, optionValue, selectedOption: listed ?? null };
 };
 
 /**
@@ -642,7 +729,9 @@ export const builderDraftFromCondition = (
 	const filled: BuilderDraft = { ...withOperator, ...valueDraft(scalar, condition) };
 	const rebuilt = toFieldCondition(fields, filled);
 
-	return rebuilt && sameValue(rebuilt.value, condition.value) ? filled : withOperator;
+	const expected = scalar.type === 'tree' ? filled.treeValues : condition.value;
+
+	return rebuilt && sameValue(rebuilt.value, expected) ? filled : withOperator;
 };
 
 /**
@@ -709,7 +798,7 @@ export const normalizeBuilderDraft = (
 	const changed = normalized.find((condition) => condition.id === built.id);
 
 	if (changed?.kind !== 'field') {
-		return { ...draft, valueText: '', optionValue: null, query: '' };
+		return { ...draft, valueText: '', optionValue: null, treeValues: [], treeOptions: [], query: '' };
 	}
 
 	if (

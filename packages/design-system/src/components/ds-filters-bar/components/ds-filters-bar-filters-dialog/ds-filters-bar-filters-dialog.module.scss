@@ -132,6 +132,10 @@ $transition-duration: 0.2s;
 	width: 100%;
 }
 
+.treeOptions {
+	flex: 1;
+}
+
 .loadState {
 	display: flex;
 	align-items: center;

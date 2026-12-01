@@ -48,6 +48,7 @@ networkidle
 noninteractive
 OKCAOKLU
 ondark
+ospf
 onwarn
 oxfmtrc
 ownedby

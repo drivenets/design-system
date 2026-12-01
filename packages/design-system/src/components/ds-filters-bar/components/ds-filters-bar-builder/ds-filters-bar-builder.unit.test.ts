@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { DsFilterCondition, DsFilterFieldCondition } from '../../ds-filters-bar.types';
-import { resolveFields } from '../../resolve-fields';
+import { resolveFields, resolveScalarField } from '../../resolve-fields';
 import { defaultDsFiltersBarBuilderLocale } from './ds-filters-bar-builder.types';
 import {
 	type BuilderDraft,
 	builderDraftConditions,
 	builderDraftFromCondition,
+	builderOptionLoader,
 	chooseBuilderOption,
 	describeBuilderStep,
 	emptyBuilderDraft,
@@ -312,5 +313,128 @@ describe('builder draft conditions', () => {
 			...draft,
 			optionValue: null,
 		});
+	});
+});
+
+describe('tree field in the query builder', () => {
+	const TREE_FIELDS = resolveFields([
+		{
+			type: 'tree',
+			id: 'category',
+			label: 'Category',
+			nodes: [
+				{
+					value: 'routing',
+					label: 'Routing',
+					children: [
+						{ value: 'bgp', label: 'BGP' },
+						{ value: 'ospf', label: 'OSPF' },
+					],
+				},
+				{ value: 'security', label: 'Security' },
+			],
+		},
+	]);
+	const treeView = (draft: BuilderDraft) =>
+		describeBuilderStep(TREE_FIELDS, draft, undefined, defaultDsFiltersBarBuilderLocale);
+	const chooseIn = (draft: BuilderDraft, id: string) => {
+		const choice = treeView(draft).choices.find((item) => item.id === id);
+
+		if (!choice) {
+			throw new Error(`No choice ${id}`);
+		}
+
+		return chooseBuilderOption(TREE_FIELDS, draft, choice);
+	};
+
+	it('goes from field to operator to a value step that shows the tree and searches it', () => {
+		const atOperator = chooseIn(emptyBuilderDraft(), 'category');
+
+		expect(treeView(atOperator).choices.map((choice) => choice.label)).toEqual(['is', 'is not']);
+
+		const atValue = setBuilderInput(TREE_FIELDS, chooseIn(atOperator, '='), 'bg');
+
+		expect(atValue.query).toBe('bg');
+		expect(treeView(atValue)).toMatchObject({
+			inputMode: 'search',
+			showsTree: true,
+			caption: null,
+			choices: [],
+			inputValue: 'bg',
+		});
+	});
+
+	it('builds nothing until a node is checked, then names the topmost nodes in the path', () => {
+		const atValue: BuilderDraft = { ...emptyBuilderDraft(), fieldId: 'category', operator: '=' };
+
+		expect(toFieldCondition(TREE_FIELDS, atValue)).toBeNull();
+
+		const checked: BuilderDraft = { ...atValue, treeValues: ['routing', 'bgp', 'ospf', 'security'] };
+
+		expect(toFieldCondition(TREE_FIELDS, checked)).toEqual({
+			kind: 'field',
+			field: 'category',
+			operator: '=',
+			value: ['routing', 'bgp', 'ospf', 'security'],
+			options: [
+				{ value: 'routing', label: 'Routing' },
+				{ value: 'bgp', label: 'BGP', parent: 'routing' },
+				{ value: 'ospf', label: 'OSPF', parent: 'routing' },
+				{ value: 'security', label: 'Security' },
+			],
+		});
+		expect(treeView(checked).path.at(-1)).toEqual({
+			key: 'value',
+			text: 'Routing, Security',
+			emphasized: true,
+		});
+	});
+
+	it('opens a tree condition at its value step with its nodes checked', () => {
+		const options = [{ value: 'gone', label: 'Gone' }];
+		const condition: DsFilterFieldCondition = {
+			kind: 'field',
+			id: 'c1',
+			field: 'category',
+			operator: '!=',
+			value: ['bgp', 'gone'],
+			options,
+		};
+
+		expect(builderDraftFromCondition(TREE_FIELDS, condition)).toMatchObject({
+			fieldId: 'category',
+			operator: '!=',
+			treeValues: ['bgp', 'gone'],
+			treeOptions: options,
+		});
+	});
+});
+
+describe('builderOptionLoader', () => {
+	it('passes the search to an enum loader', () => {
+		const loadOptions = vi.fn();
+
+		expect(
+			builderOptionLoader(resolveScalarField({ type: 'enum', id: 'status', label: 'Status', loadOptions })),
+		).toBe(loadOptions);
+	});
+
+	it('loads a whole tree, without the search', async () => {
+		const loadOptions = vi.fn().mockResolvedValue([]);
+		const signal = new AbortController().signal;
+		const draft = { conditions: [] };
+
+		await builderOptionLoader(
+			resolveScalarField({ type: 'tree', id: 'category', label: 'Category', loadOptions }),
+		)?.('rout', draft, signal);
+
+		expect(loadOptions).toHaveBeenCalledWith(draft, signal);
+	});
+
+	it('loads nothing for other fields or before a field is chosen', () => {
+		expect(
+			builderOptionLoader(resolveScalarField({ type: 'text', id: 'name', label: 'Name' })),
+		).toBeUndefined();
+		expect(builderOptionLoader(null)).toBeUndefined();
 	});
 });
