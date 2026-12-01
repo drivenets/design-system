@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">109 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">61/109 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/109 without API description</a><span class="filter-pill ok" aria-disabled="true">693 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/693 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">109 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">61/109 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/109 without API description</a><span class="filter-pill ok" aria-disabled="true">695 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/695 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.7s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>6.1s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -10240,7 +10240,7 @@ adapter.</div>
       <div class="badges">
         <label for="c-34-components-filtersbar-props" class="badge ok as-toggle">26 prop types</label>
         <label for="c-34-components-filtersbar-info" class="badge info as-toggle">1 info</label>
-        <label for="c-34-components-filtersbar-stories" class="badge ok as-toggle">13 stories</label>
+        <label for="c-34-components-filtersbar-stories" class="badge ok as-toggle">15 stories</label>
         
         
       </div>
@@ -10410,7 +10410,15 @@ views?: ReadonlyArray&lt;DsFiltersBarView&gt; = [&#39;filters&#39;, &#39;builder
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { DsButtonV3, DsFiltersBar, DsStack, DsStatusBadgeV2, DsTable, DsTypography } from '@drivenets/design-system';</code></pre>
+                <pre><code>import {
+  DsButtonV3,
+  DsFiltersBar,
+  DsStack,
+  DsStatusBadgeV2,
+  DsTable,
+  DsTree,
+  DsTypography,
+} from '@drivenets/design-system';</code></pre>
               </div>
           
           
@@ -11033,6 +11041,212 @@ shows names without a request, and the host reads each editor&#39;s instance ids
                 onValueChange={setValue}
             /&gt;
             &lt;DsTypography variant=&quot;body-sm-reg&quot;&gt;Instances: {instances.join(&#39;, &#39;) || &#39;none&#39;}&lt;/DsTypography&gt;
+        &lt;/DsStack&gt;
+    );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Tree Field</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">A `tree` field picks nodes from a checkbox tree, with a search that narrows it to the matching
+branches, in the filters dialog and in the query builder after `Category =`. Checking a parent
+checks all its descendants and stores the parent with them; checking some children stores only
+those children and leaves the parent indeterminate. The chip and the summary name only the
+topmost fully checked nodes: here Routing and Security.</div>
+              <pre><code>const TreeField = () =&gt; (
+    &lt;DsFiltersBar
+        defaultExpanded
+        fields={[
+            {
+                type: &#39;tree&#39;,
+                id: &#39;category&#39;,
+                label: &#39;Category&#39;,
+                nodes: [
+                    {
+                        value: &#39;network&#39;,
+                        label: &#39;Network infra&#39;,
+                        children: [
+                            {
+                                value: &#39;routing&#39;,
+                                label: &#39;Routing&#39;,
+                                children: [
+                                    { value: &#39;bgp&#39;, label: &#39;BGP&#39; },
+                                    { value: &#39;ospf&#39;, label: &#39;OSPF&#39; },
+                                ],
+                            },
+                            {
+                                value: &#39;switching&#39;,
+                                label: &#39;Switching&#39;,
+                                children: [
+                                    { value: &#39;vlan&#39;, label: &#39;VLAN&#39; },
+                                    { value: &#39;stp&#39;, label: &#39;STP&#39; },
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        value: &#39;security&#39;,
+                        label: &#39;Security&#39;,
+                        children: [
+                            { value: &#39;firewall&#39;, label: &#39;Firewall&#39; },
+                            { value: &#39;vpn&#39;, label: &#39;VPN&#39; },
+                        ],
+                    },
+                    {
+                        value: &#39;monitoring&#39;,
+                        label: &#39;Monitoring&#39;,
+                        children: [
+                            { value: &#39;alerts&#39;, label: &#39;Alerts&#39; },
+                            { value: &#39;metrics&#39;, label: &#39;Metrics&#39; },
+                        ],
+                    },
+                ],
+            },
+        ]}
+        defaultValue={{
+            conditions: [
+                {
+                    kind: &#39;field&#39;,
+                    field: &#39;category&#39;,
+                    operator: &#39;=&#39;,
+                    value: [&#39;routing&#39;, &#39;bgp&#39;, &#39;ospf&#39;, &#39;security&#39;, &#39;firewall&#39;, &#39;vpn&#39;],
+                },
+            ],
+        }}
+    /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Tree Side Tree</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">A host binds its own side tree to the same controlled document: the side tree shows the Category
+condition&#39;s value as its checked nodes, and writes back what `normalizeFilterTreeValue` makes of
+its checks, the value the bar stores. Checking in either place updates the other.</div>
+              <pre><code>const TreeSideTree = function Render() {
+    const nodes: ReadonlyArray&lt;DsFilterTreeNode&gt; = [
+        {
+            value: &#39;network&#39;,
+            label: &#39;Network infra&#39;,
+            children: [
+                {
+                    value: &#39;routing&#39;,
+                    label: &#39;Routing&#39;,
+                    children: [
+                        { value: &#39;bgp&#39;, label: &#39;BGP&#39; },
+                        { value: &#39;ospf&#39;, label: &#39;OSPF&#39; },
+                    ],
+                },
+                {
+                    value: &#39;switching&#39;,
+                    label: &#39;Switching&#39;,
+                    children: [
+                        { value: &#39;vlan&#39;, label: &#39;VLAN&#39; },
+                        { value: &#39;stp&#39;, label: &#39;STP&#39; },
+                    ],
+                },
+            ],
+        },
+        {
+            value: &#39;security&#39;,
+            label: &#39;Security&#39;,
+            children: [
+                { value: &#39;firewall&#39;, label: &#39;Firewall&#39; },
+                { value: &#39;vpn&#39;, label: &#39;VPN&#39; },
+            ],
+        },
+        {
+            value: &#39;monitoring&#39;,
+            label: &#39;Monitoring&#39;,
+            children: [
+                { value: &#39;alerts&#39;, label: &#39;Alerts&#39; },
+                { value: &#39;metrics&#39;, label: &#39;Metrics&#39; },
+            ],
+        },
+    ];
+    const [value, setValue] = useState&lt;DsFilterDocument&gt;({
+        conditions: [{ kind: &#39;field&#39;, id: &#39;category-1&#39;, field: &#39;category&#39;, operator: &#39;=&#39;, value: [&#39;vlan&#39;] }],
+    });
+    const isCategory = (condition: DsFilterCondition): condition is DsFilterFieldCondition =&gt;
+        condition.kind === &#39;field&#39; &amp;&amp; condition.field === &#39;category&#39;;
+    const category = value.conditions.find(isCategory);
+    const checked = (category?.value as ReadonlyArray&lt;string&gt; | undefined) ?? [];
+    const toTreeNodes = (items: ReadonlyArray&lt;DsFilterTreeNode&gt;): DsTreeNode[] =&gt;
+        items.map((item) =&gt; ({
+            id: item.value,
+            name: item.label,
+            ...(item.children &amp;&amp; { children: toTreeNodes(item.children) }),
+        }));
+    const collection = createDsTreeCollection(toTreeNodes(nodes));
+
+    const handleCheckedChange = (next: string[]) =&gt; {
+        const others = value.conditions.filter((condition) =&gt; !isCategory(condition));
+        const normalized = normalizeFilterTreeValue(nodes, next);
+
+        setValue({
+            conditions: normalized.length
+                ? [
+                        ...others,
+                        category
+                            ? { ...category, value: normalized }
+                            : { kind: &#39;field&#39;, id: &#39;category-1&#39;, field: &#39;category&#39;, operator: &#39;=&#39;, value: normalized },
+                    ]
+                : others,
+        });
+    };
+
+    const renderNode = (node: DsTreeNode, indexPath: number[]): ReactNode =&gt; (
+        &lt;DsTree.NodeProvider key={node.id} node={node} indexPath={indexPath}&gt;
+            {node.children ? (
+                &lt;DsTree.Branch&gt;
+                    &lt;DsTree.BranchControl&gt;
+                        &lt;DsTree.BranchIndicator /&gt;
+                        &lt;DsTree.NodeCheckbox /&gt;
+                        &lt;DsTree.BranchText&gt;{node.name}&lt;/DsTree.BranchText&gt;
+                    &lt;/DsTree.BranchControl&gt;
+                    &lt;DsTree.BranchContent&gt;
+                        {node.children.map((child, index) =&gt; renderNode(child, [...indexPath, index]))}
+                    &lt;/DsTree.BranchContent&gt;
+                &lt;/DsTree.Branch&gt;
+            ) : (
+                &lt;DsTree.Item&gt;
+                    &lt;DsTree.ItemIndicator /&gt;
+                    &lt;DsTree.NodeCheckbox /&gt;
+                    &lt;DsTree.ItemText&gt;{node.name}&lt;/DsTree.ItemText&gt;
+                &lt;/DsTree.Item&gt;
+            )}
+        &lt;/DsTree.NodeProvider&gt;
+    );
+
+    return (
+        &lt;DsStack direction=&quot;row&quot; gap=&quot;var(--lg)&quot; alignItems=&quot;flex-start&quot;&gt;
+            &lt;DsStack width=&quot;240px&quot; flex=&quot;none&quot;&gt;
+                &lt;DsTree.Root
+                    collection={collection}
+                    checkedValue={[...checked]}
+                    defaultExpandedValue={[&#39;network&#39;, &#39;switching&#39;]}
+                    onCheckedChange={(details) =&gt; handleCheckedChange(details.checkedValue)}
+                &gt;
+                    &lt;DsTree.Tree&gt;
+                        {collection.rootNode.children?.map((node, index) =&gt; renderNode(node, [index]))}
+                    &lt;/DsTree.Tree&gt;
+                &lt;/DsTree.Root&gt;
+            &lt;/DsStack&gt;
+            &lt;DsStack flex=&quot;1 1 0&quot;&gt;
+                &lt;DsFiltersBar
+                    defaultExpanded
+                    fields={[{ type: &#39;tree&#39;, id: &#39;category&#39;, label: &#39;Category&#39;, nodes }]}
+                    value={value}
+                    onValueChange={setValue}
+                /&gt;
+            &lt;/DsStack&gt;
         &lt;/DsStack&gt;
     );
 };</code></pre>
