@@ -1,7 +1,7 @@
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 import { unwrapExpression } from './unwrap-expression';
 
-type PropertyValue = TSESTree.Property['value'];
+type PropertyValue = TSESTree.ObjectExpressionProperty['value'];
 
 type Args<T extends PropertyValue> = {
 	obj: TSESTree.ObjectExpression;
@@ -10,7 +10,7 @@ type Args<T extends PropertyValue> = {
 };
 
 export type ObjectPropertyResult<T extends PropertyValue> = {
-	node: TSESTree.Property;
+	node: TSESTree.ObjectExpressionProperty;
 	value: T;
 };
 
@@ -24,7 +24,7 @@ export function getObjectProperty<T extends PropertyValue = PropertyValue>(
 ): ObjectPropertyResult<T> | null {
 	const { obj, name, predicate = () => true } = args;
 
-	const property = obj.properties.find((property): property is TSESTree.Property => {
+	const property = obj.properties.find((property): property is TSESTree.ObjectExpressionProperty => {
 		return (
 			property.type === AST_NODE_TYPES.Property &&
 			property.key.type === AST_NODE_TYPES.Identifier &&
