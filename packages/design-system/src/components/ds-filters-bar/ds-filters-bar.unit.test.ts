@@ -5,6 +5,7 @@ import {
 	type DsFilterDocument,
 	type DsFilterFieldCondition,
 	type DsFilterPin,
+	type DsFilterSearchCondition,
 } from './ds-filters-bar.types';
 import {
 	appendCondition,
@@ -15,6 +16,7 @@ import {
 	createConditionId,
 	createSearchCondition,
 	describeCondition,
+	documentKey,
 	emptyFiltersDialogEntry,
 	filtersDialogTabs,
 	isFiltersDialogEntrySet,
@@ -24,9 +26,11 @@ import {
 	removeConditionById,
 	replaceCondition,
 	resolveLocale,
+	scopesLabel,
 	toFiltersDialogValue,
 	toPinnedGroups,
 	toSummaryItems,
+	withSearchCondition,
 } from './ds-filters-bar.utils';
 import { resolveFields } from './resolve-fields';
 
@@ -86,6 +90,70 @@ describe('createSearchCondition', () => {
 
 	it('returns null for blank text', () => {
 		expect(createSearchCondition('   ')).toBeNull();
+	});
+
+	it('keeps the given id and scopes, and leaves out empty scopes', () => {
+		expect(createSearchCondition('AAA', ['basic'], 's1')).toEqual({
+			kind: 'search',
+			id: 's1',
+			text: 'AAA',
+			scopes: ['basic'],
+		});
+		expect(createSearchCondition('AAA', [], 's1')).toEqual({ kind: 'search', id: 's1', text: 'AAA' });
+	});
+});
+
+describe('withSearchCondition', () => {
+	const status: DsFilterCondition = { kind: 'field', id: 'f', field: 'status', operator: '=', value: 'a' };
+	const aaa: DsFilterCondition = { kind: 'search', id: 's1', text: 'AAA' };
+	const bbb: DsFilterCondition = { kind: 'search', id: 's2', text: 'BBB' };
+	const ccc: DsFilterSearchCondition = { kind: 'search', id: 's3', text: 'CCC' };
+
+	it('puts the search first when there is none', () => {
+		expect(withSearchCondition([status], ccc)).toEqual([ccc, status]);
+	});
+
+	it('replaces every search with one, where the first was', () => {
+		expect(withSearchCondition([status, aaa, bbb], ccc)).toEqual([status, ccc]);
+	});
+
+	it('removes every search for null', () => {
+		expect(withSearchCondition([aaa, status, bbb], null)).toEqual([status]);
+	});
+});
+
+describe('scopesLabel', () => {
+	const scopes = [
+		{ value: 'basic', label: 'Basic' },
+		{ value: 'inputs', label: 'Inputs' },
+	];
+
+	it('joins the labels in option order, with unknown values last as they are', () => {
+		expect(scopesLabel(scopes, ['gone', 'inputs', 'basic'])).toBe('Basic + Inputs + gone');
+	});
+});
+
+describe('documentKey', () => {
+	const search = (scopes: ReadonlyArray<string>): DsFilterCondition => ({
+		kind: 'search',
+		id: 's1',
+		text: 'AAA',
+		scopes,
+	});
+
+	it('tells documents apart by their search scopes, in any order', () => {
+		const key = documentKey({ conditions: [search(['basic', 'inputs'])] });
+
+		expect(documentKey({ conditions: [{ ...search(['inputs', 'basic']), id: 'other' }] })).toBe(key);
+		expect(documentKey({ conditions: [search(['basic'])] })).not.toBe(key);
+	});
+
+	it('ignores where the search sits among the conditions', () => {
+		const status: DsFilterCondition = { kind: 'field', id: 'f', field: 'status', operator: '=', value: 'a' };
+
+		expect(documentKey({ conditions: [status, search([])] })).toBe(
+			documentKey({ conditions: [search([]), status] }),
+		);
 	});
 });
 

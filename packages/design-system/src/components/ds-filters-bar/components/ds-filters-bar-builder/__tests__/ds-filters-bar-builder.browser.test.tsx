@@ -98,7 +98,7 @@ const Harness = (props: DsFiltersBarProps) => (
 );
 
 describe('DsFiltersBar builder view', () => {
-	it('shows the add button and the condition chips without opening the dialog when switched to', async () => {
+	it('shows the add button and the field chips without opening the dialog when switched to', async () => {
 		const onViewChange = vi.fn();
 
 		await page.render(
@@ -116,7 +116,8 @@ describe('DsFiltersBar builder view', () => {
 		await expect.element(dialog()).not.toBeInTheDocument();
 		await expect.element(addFilterButton()).toBeVisible();
 		await expect.element(chip('Input › Name').getByText('AAA', { exact: true })).toBeVisible();
-		await expect.element(removeButton('BBB')).toBeVisible();
+		await expect.element(removeButton('BBB')).not.toBeInTheDocument();
+		await expect.element(page.getByRole('textbox', { name: 'Search' })).toHaveValue('BBB');
 	});
 
 	it('removes a condition with its chip remove button', async () => {
@@ -141,16 +142,6 @@ describe('DsFiltersBar builder view', () => {
 		await page.getByRole('menuitem', { name: '= (equals)', exact: true }).click();
 
 		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(conditions({ ...STATUS_BOTH, operator: '=' }));
-		await expect.element(dialog()).not.toBeInTheDocument();
-	});
-
-	it('hands a search chip back to the search input instead of opening the dialog', async () => {
-		await page.render(<Harness defaultValue={conditions(SEARCH)} />);
-
-		await chip('BBB').click();
-
-		await expect.element(page.getByRole('textbox', { name: 'Search' })).toHaveValue('BBB');
-		await expect.element(removeButton('BBB')).not.toBeInTheDocument();
 		await expect.element(dialog()).not.toBeInTheDocument();
 	});
 });
@@ -310,7 +301,7 @@ describe('DsFiltersBar builder editing a condition', () => {
 		);
 		await expect.element(dialog()).not.toBeInTheDocument();
 		await expect.element(chip('Input › Name').getByText('CCC', { exact: true })).toBeVisible();
-		expect(page.getByRole('button', { name: /^Remove filter: / }).elements()).toHaveLength(2);
+		expect(page.getByRole('button', { name: /^Remove filter: / }).elements()).toHaveLength(1);
 	});
 
 	it('opens a chip with several enum values at the value step and replaces it on save', async () => {

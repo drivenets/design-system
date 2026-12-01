@@ -183,6 +183,12 @@ describe('filterRows', () => {
 		it('requires every condition to match', () => {
 			expect(namesMatching([search('lab'), search('firewall')])).toEqual(['Lab firewall']);
 		});
+
+		it('ignores the scopes', () => {
+			const scoped: DsFilterCondition = { kind: 'search', id: 'scoped', text: 'ROUTER', scopes: ['inputs'] };
+
+			expect(namesMatching([scoped])).toEqual(['Edge router']);
+		});
 	});
 
 	describe('text field', () => {

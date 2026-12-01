@@ -58,19 +58,19 @@
 │    │                                                                │
 │    │  McpServer (tmcp) + ValibotJsonSchemaAdapter                   │
 │    │  registers:                                                    │
-│    │    list-all-documentation                                      │
-│    │    get-documentation                                           │
-│    │    get-documentation-for-story                                 │
+│    │    docs-list                                                   │
+│    │    docs-show                                                   │
+│    │    docs-show-story                                             │
 │    │                                                                │
 │    ▼                                                                │
 │  StdioTransport(server).listen({ manifestProvider })                │
 │    │                                                                │
 │    │  per-request manifestProvider(request, path, source):          │
-│    │    cache hit (within TTL)? → return shared in-flight Promise   │
-│    │    miss:                                                       │
+│    │    cached? → return it; if past TTL, refresh in background     │
+│    │    miss (first load, concurrent loads share one Promise):      │
 │    │      - manifestsDir set?  → readFile(manifestsDir/<file>)      │
 │    │      - otherwise          → fetch(<baseUrl>/manifests/<file>)  │
-│    │      on rejection → evict so next call retries                 │
+│    │      failed refresh → keep serving the last good value         │
 │    │                                                                │
 │    ▼                                                                │
 │  process.stdin / process.stdout  (JSON-RPC line-delimited)          │
@@ -92,13 +92,13 @@
 
 ## File map
 
-| File                       | Responsibility                                                                                                                                  |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/cli.ts`               | Entrypoint. Parses flags, resolves the manifest source, calls `createServer().start()`.                                                         |
-| `src/server.ts`            | Reusable `createServer()`. Builds the `McpServer`, registers the three Storybook tools, wires `StdioTransport`.                                 |
-| `src/manifests-source.ts`  | Picks the manifest source at startup and writes the docs source note appended to the server instructions.                                       |
-| `src/manifest-provider.ts` | Fetch remote (default) or read local dir (`--manifests-dir`); in-memory cache with optional TTL; dedupes concurrent loads; evicts on rejection. |
-| `tsdown.config.ts`         | Builds ESM `dist/cli.js` + `dist/server.js` with type declarations.                                                                             |
+| File                       | Responsibility                                                                                                                               |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/cli.ts`               | Entrypoint. Parses flags, resolves the manifest source, calls `createServer().start()`.                                                      |
+| `src/server.ts`            | Reusable `createServer()`. Builds the `McpServer`, registers the three Storybook tools, wires `StdioTransport`.                              |
+| `src/manifests-source.ts`  | Picks the manifest source at startup and writes the docs source note appended to the server instructions.                                    |
+| `src/manifest-provider.ts` | Fetch remote (default) or read local dir (`--manifests-dir`); stale-while-revalidate in-memory cache (10 min TTL); dedupes concurrent loads. |
+| `tsdown.config.ts`         | Bundles `src/cli.ts` (with `server.ts`) into ESM `dist/cli.js` + `dist/cli.d.ts`.                                                            |
 
 This package ships no manifests. Each `@drivenets/design-system` release ships its own in `manifests/`, and the server prefers those, so agents get the docs for the version the project installed. GitHub Pages, rebuilt from `main` on every push, is the fallback.
 
@@ -184,7 +184,6 @@ If the source is GitHub Pages and it is unreachable, tool calls return an error.
 
 ```
 @storybook/addon-mcp    (addon — preset that enables manifests + dev /mcp route)
-  └─ @storybook/mcp     (protocol handler — exposes addList/addGet/addGetStoryDocumentationTool)
 
 packages/mcp
   ├─ @storybook/mcp       (registers three Storybook tools on a tmcp server)
@@ -197,7 +196,8 @@ Note: `@storybook/addon-mcp` is a dependency of the **Storybook project**
 (`packages/design-system`), not of this MCP server. This server only depends on
 `@storybook/mcp` and the `tmcp` stack.
 
-Tools are exposed to clients as `list-all-documentation`,
-`get-documentation`, and `get-documentation-for-story` (the `storybook_` group
-prefix used by `createStorybookMcpHandler` is intentionally not applied here —
-this server only exposes Storybook tools, so no namespacing is needed).
+Tools are exposed to clients as `docs-list`, `docs-show`, and `docs-show-story`
+(the names `@storybook/mcp` exports as `LIST_TOOL_NAME`, `GET_TOOL_NAME` and
+`GET_STORY_TOOL_NAME`). `src/__tests__/instructions.test.ts` fails if
+`src/instructions.md` names any other tool, so a rename upstream is caught on
+the dependency bump.
