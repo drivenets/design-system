@@ -14,6 +14,7 @@ import {
 } from '../../ds-filters-bar.types';
 import { isRange, preferredOptions } from '../../ds-filters-bar.utils';
 import { filterTreeNames, filterTreeSnapshot, normalizeFilterTreeValue } from '../../tree-field';
+import type { OptionLoaderFn } from '../../use-option-loader';
 import type { DsFiltersBarBuilderLocale } from './ds-filters-bar-builder.types';
 
 const COMPLETE_NUMBER = /^-?\d+(\.\d+)?$/;
@@ -145,6 +146,26 @@ export const builderScalar = (
 	fields: ReadonlyArray<DsFilterResolvedField>,
 	draft: BuilderDraft,
 ): DsFilterResolvedScalarField | null => resolveField(fields, draft)?.scalar ?? null;
+
+/**
+ * What the value step loads. A tree loads whole and is searched on the client, so it ignores the
+ * search.
+ */
+export const builderOptionLoader = (
+	scalar: DsFilterResolvedScalarField | null,
+): OptionLoaderFn<DsFilterTreeNode> | undefined => {
+	switch (scalar?.type) {
+		case 'enum':
+			return scalar.loadOptions;
+		case 'tree': {
+			const { loadOptions } = scalar;
+
+			return loadOptions && ((_search, draft, signal) => loadOptions(draft, signal));
+		}
+		default:
+			return undefined;
+	}
+};
 
 /**
  * `fields` with the draft's enum field listing `loaded` instead of its own options, and the

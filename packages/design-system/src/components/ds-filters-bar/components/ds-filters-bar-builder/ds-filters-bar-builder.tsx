@@ -8,7 +8,7 @@ import { DsTypography } from '../../../ds-typography';
 import { useDsFiltersBarContext } from '../../ds-filters-bar.context';
 import { conditionsNormalizer, createConditionId, draftWithoutField } from '../../ds-filters-bar.utils';
 import { filterTreeSnapshot } from '../../tree-field';
-import { type OptionLoaderFn, useOptionLoader } from '../../use-option-loader';
+import { useOptionLoader } from '../../use-option-loader';
 import { ConditionChips } from '../ds-filters-bar-condition-chips';
 import { TreeOptions } from '../ds-filters-bar-tree-options';
 import {
@@ -16,7 +16,6 @@ import {
 	type DsFilterDocument,
 	type DsFilterFieldCondition,
 	type DsFiltersBarBuilderSlotProps,
-	type DsFilterTreeNode,
 } from '../../ds-filters-bar.types';
 import {
 	type BuilderChoice,
@@ -24,6 +23,7 @@ import {
 	type BuilderPathSegment,
 	builderDraftConditions,
 	builderDraftFromCondition,
+	builderOptionLoader,
 	builderScalar,
 	chooseBuilderOption,
 	describeBuilderStep,
@@ -108,11 +108,7 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 	const [conditionId, setConditionId] = useState('');
 	const inputId = useId();
 	const scalar = open ? builderScalar(schemaFields, draft) : null;
-	const loadTree = scalar?.type === 'tree' ? scalar.loadOptions : undefined;
-	const loadOptions: OptionLoaderFn<DsFilterTreeNode> | undefined =
-		scalar?.type === 'enum'
-			? scalar.loadOptions
-			: loadTree && ((_search, current, signal) => loadTree(current, signal));
+	const loadOptions = builderOptionLoader(scalar);
 	const normalizeConditions = conditionsNormalizer(document, normalizeDraft);
 	const buildFrom = (from: typeof schemaFields, next: BuilderDraft, id: string) => {
 		const built = toFieldCondition(from, next);
@@ -127,8 +123,7 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 		draft.fieldId ? draftWithoutField(source, draft.fieldId, draft.subfieldId ?? undefined) : source;
 	const loader = useOptionLoader({
 		load: loadOptions,
-		// A tree loads whole and is searched on the client.
-		search: loadTree ? '' : draft.query,
+		search: scalar?.type === 'tree' ? '' : draft.query,
 		// Built from the schema options: the loaded ones depend on this draft.
 		draft: loadOptions
 			? withoutOwnField(documentWith(buildFrom(schemaFields, draft, conditionId)))
@@ -254,7 +249,7 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 							nodes={treeScalar.nodes}
 							value={draft.treeValues}
 							search={draft.query}
-							status={loadTree ? loader.status : undefined}
+							status={loadOptions ? loader.status : undefined}
 							locale={locale}
 							className={styles.tree}
 							renderOption={treeScalar.renderOption}

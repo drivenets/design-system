@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { DsFilterCondition, DsFilterFieldCondition } from '../../ds-filters-bar.types';
-import { resolveFields } from '../../resolve-fields';
+import { resolveFields, resolveScalarField } from '../../resolve-fields';
 import { defaultDsFiltersBarBuilderLocale } from './ds-filters-bar-builder.types';
 import {
 	type BuilderDraft,
 	builderDraftConditions,
 	builderDraftFromCondition,
+	builderOptionLoader,
 	chooseBuilderOption,
 	describeBuilderStep,
 	emptyBuilderDraft,
@@ -406,5 +407,34 @@ describe('tree field in the query builder', () => {
 			treeValues: ['bgp', 'gone'],
 			treeOptions: options,
 		});
+	});
+});
+
+describe('builderOptionLoader', () => {
+	it('passes the search to an enum loader', () => {
+		const loadOptions = vi.fn();
+
+		expect(
+			builderOptionLoader(resolveScalarField({ type: 'enum', id: 'status', label: 'Status', loadOptions })),
+		).toBe(loadOptions);
+	});
+
+	it('loads a whole tree, without the search', async () => {
+		const loadOptions = vi.fn().mockResolvedValue([]);
+		const signal = new AbortController().signal;
+		const draft = { conditions: [] };
+
+		await builderOptionLoader(
+			resolveScalarField({ type: 'tree', id: 'category', label: 'Category', loadOptions }),
+		)?.('rout', draft, signal);
+
+		expect(loadOptions).toHaveBeenCalledWith(draft, signal);
+	});
+
+	it('loads nothing for other fields or before a field is chosen', () => {
+		expect(
+			builderOptionLoader(resolveScalarField({ type: 'text', id: 'name', label: 'Name' })),
+		).toBeUndefined();
+		expect(builderOptionLoader(null)).toBeUndefined();
 	});
 });
