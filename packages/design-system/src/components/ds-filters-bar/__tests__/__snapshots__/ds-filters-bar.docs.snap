@@ -1627,6 +1627,91 @@ const TreeSideTree = function Render() {
     );
 };
 
+## Embedded Workflows
+
+### Show code
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  render: function Render(args) {
+    const [value, setValue] = useState<DsFilterDocument>({
+      conditions: [{
+        kind: 'field',
+        id: 'workflows-1',
+        field: 'workflows',
+        operator: '=',
+        value: {
+          depth: 'direct',
+          relationship: 'children',
+          category: ['security'],
+          name: 'firewall-audit'
+        },
+        options: [{
+          value: 'direct',
+          label: 'Direct',
+          part: 'depth'
+        }, {
+          value: 'children',
+          label: 'Children',
+          part: 'relationship'
+        }, {
+          value: 'security',
+          label: 'Security',
+          part: 'category'
+        }, {
+          value: 'firewall-audit',
+          label: 'Firewall audit',
+          part: 'name'
+        }]
+      }]
+    });
+    return <DsStack direction="column" gap="var(--standard)">
+                <DsFiltersBar {...args} fields={[embeddedWorkflows]} value={value} defaultExpanded onValueChange={setValue} />
+                <DsTypography variant="body-sm-reg">
+                    Value: {JSON.stringify(workflowsOf(value))}
+                </DsTypography>
+            </DsStack>;
+  }
+}
+
+### MCP manifest
+const EmbeddedWorkflows = () => {
+    const [value, setValue] = useState<DsFilterDocument>({
+        conditions: [
+            {
+                kind: 'field',
+                id: 'workflows-1',
+                field: 'workflows',
+                operator: '=',
+                value: { depth: 'direct', relationship: 'children', category: ['security'], name: 'firewall-audit' },
+                options: [
+                    { value: 'direct', label: 'Direct', part: 'depth' },
+                    { value: 'children', label: 'Children', part: 'relationship' },
+                    { value: 'security', label: 'Security', part: 'category' },
+                    { value: 'firewall-audit', label: 'Firewall audit', part: 'name' },
+                ],
+            },
+        ],
+    });
+
+    return (
+        <DsStack direction="column" gap="var(--standard)">
+            <DsFiltersBar
+                fields={[embeddedWorkflows]}
+                value={value}
+                defaultExpanded
+                onValueChange={setValue} />
+            <DsTypography variant="body-sm-reg">Value: {JSON.stringify(workflowsOf(value))}
+            </DsTypography>
+        </DsStack>
+    );
+};
+
 ## Saved Filters
 
 ### Show code

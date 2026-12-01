@@ -4,7 +4,9 @@ import { resolveLocale } from './ds-filters-bar.utils';
 import { resolveFields } from './resolve-fields';
 
 const operatorsOf = (fields: ReadonlyArray<DsFilterField>) =>
-	resolveFields(fields).flatMap((field) => (field.type === 'compound' ? [] : [field.operators]));
+	resolveFields(fields).flatMap((field) =>
+		field.type === 'compound' || field.type === 'group' ? [] : [field.operators],
+	);
 
 describe('resolveFields', () => {
 	it('gives a field without operators every operator of its type, with the default words', () => {

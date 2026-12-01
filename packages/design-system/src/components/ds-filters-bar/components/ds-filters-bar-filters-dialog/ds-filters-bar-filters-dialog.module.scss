@@ -136,10 +136,24 @@ $transition-duration: 0.2s;
 	flex: 1;
 }
 
-.loadState {
+.groupParts {
 	display: flex;
-	align-items: center;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--md);
+	min-height: 0;
+	padding: var(--standard);
+	overflow-y: auto;
+}
+
+.groupPart {
+	display: flex;
+	flex-direction: column;
+	flex-shrink: 0;
 	gap: var(--xs);
+}
+
+.optional {
 	color: var(--font-secondary);
 }
 

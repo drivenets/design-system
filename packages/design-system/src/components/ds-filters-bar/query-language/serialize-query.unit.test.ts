@@ -45,4 +45,19 @@ describe('serializeFilterQuery', () => {
 
 		expect(text).toBe('status IN () AND status NOT IN () AND latency = () AND status = "active"');
 	});
+
+	it('writes a group as one clause per filled part', () => {
+		const text = serializeFilterQuery([
+			{
+				kind: 'field',
+				id: '1',
+				field: 'workflows',
+				operator: '=',
+				value: { depth: 'direct', version: ['v1', 'v2'], uuid: '' },
+			},
+			{ kind: 'field', id: '2', field: 'empty', operator: '=', value: {} },
+		]);
+
+		expect(text).toBe('workflows.depth = "direct" AND workflows.version IN ("v1", "v2") AND empty = ()');
+	});
 });

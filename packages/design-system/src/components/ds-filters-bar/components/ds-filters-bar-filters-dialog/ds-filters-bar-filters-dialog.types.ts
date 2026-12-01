@@ -4,6 +4,8 @@ import type {
 	DsFilterConditionOption,
 	DsFilterDocument,
 	DsFilterEnumOperator,
+	DsFilterGroupField,
+	DsFilterGroupValue,
 	DsFilterOption,
 	DsFilterResolvedOperator,
 	DsFilterRange,
@@ -13,9 +15,9 @@ import type {
 } from '../../ds-filters-bar.types';
 
 /**
- * One tab of the dialog: a top-level field, or one subfield of a compound field
+ * One tab of the dialog: a top-level field, one subfield of a compound field, or a group field
  */
-export interface DsFiltersBarFiltersDialogTab {
+interface DsFiltersBarFiltersDialogTabBase {
 	/**
 	 * `field`, or `field.subfield` for a compound field's subfield, as in the query language
 	 */
@@ -32,8 +34,19 @@ export interface DsFiltersBarFiltersDialogTab {
 	 * Field label, or `Field › Subfield`
 	 */
 	label: string;
+}
+
+export interface DsFiltersBarFiltersDialogScalarTab extends DsFiltersBarFiltersDialogTabBase {
 	schema: DsFilterScalarField;
 }
+
+export interface DsFiltersBarFiltersDialogGroupTab extends DsFiltersBarFiltersDialogTabBase {
+	schema: DsFilterGroupField;
+}
+
+export type DsFiltersBarFiltersDialogTab =
+	| DsFiltersBarFiltersDialogScalarTab
+	| DsFiltersBarFiltersDialogGroupTab;
 
 /**
  * `between` is picked from the operator select of number and date tabs and never stored on a
@@ -84,6 +97,19 @@ export interface DsFiltersBarFiltersDialogTreeEntry extends DsFiltersBarFiltersD
 	selectedOptions?: ReadonlyArray<DsFilterConditionOption>;
 }
 
+export interface DsFiltersBarFiltersDialogGroupEntry extends DsFiltersBarFiltersDialogEntryBase {
+	type: 'group';
+	/**
+	 * One entry per filled part, by part id
+	 */
+	value: DsFilterGroupValue;
+	/**
+	 * Selected options of the parts as the dialog listed them, tagged with their part, so Save keeps
+	 * their labels and `data` when the parts' options do not have them
+	 */
+	selectedOptions?: ReadonlyArray<DsFilterConditionOption>;
+}
+
 export interface DsFiltersBarFiltersDialogTextEntry extends DsFiltersBarFiltersDialogEntryBase {
 	type: 'text';
 	operator: DsFilterTextOperator;
@@ -126,6 +152,7 @@ export interface DsFiltersBarFiltersDialogDateEntry extends DsFiltersBarFiltersD
 export type DsFiltersBarFiltersDialogEntry =
 	| DsFiltersBarFiltersDialogEnumEntry
 	| DsFiltersBarFiltersDialogTreeEntry
+	| DsFiltersBarFiltersDialogGroupEntry
 	| DsFiltersBarFiltersDialogTextEntry
 	| DsFiltersBarFiltersDialogNumberEntry
 	| DsFiltersBarFiltersDialogDateEntry;
@@ -198,6 +225,14 @@ export interface DsFiltersBarFiltersDialogLocale {
 	 * Button that runs a failed `loadOptions` again
 	 */
 	retry?: string;
+	/**
+	 * Shown after the label of a group's optional part
+	 */
+	optional?: string;
+	/**
+	 * Helper text of a group part whose parent part is empty. Receives the parent's label.
+	 */
+	selectParentFirst?: (parentLabel: string) => string;
 }
 
 export const defaultDsFiltersBarFiltersDialogLocale: Required<DsFiltersBarFiltersDialogLocale> =
@@ -222,6 +257,8 @@ export const defaultDsFiltersBarFiltersDialogLocale: Required<DsFiltersBarFilter
 		noMatches: 'No matches',
 		loadError: 'Could not load the options',
 		retry: 'Try again',
+		optional: '(optional)',
+		selectParentFirst: (parentLabel: string) => `Select ${parentLabel} first`,
 	});
 
 /**

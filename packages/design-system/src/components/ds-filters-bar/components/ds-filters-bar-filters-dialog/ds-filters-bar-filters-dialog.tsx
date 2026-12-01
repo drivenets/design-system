@@ -25,18 +25,32 @@ import {
 	canPinOptions,
 	draftWithoutField,
 	emptyFiltersDialogEntry,
+	groupOf,
+	isFiltersDialogEntryBlocked,
 	isFiltersDialogEntrySet,
+	isGroupTab,
 	preferredOptions,
 } from '../../ds-filters-bar.utils';
+import { groupSnapshot, setGroupPart } from '../../group-field';
 import { resolveScalarField } from '../../resolve-fields';
 import { filterTreeNames, filterTreeSnapshot } from '../../tree-field';
-import { type OptionLoader, useOptionLoader } from '../../use-option-loader';
+import {
+	type OptionLoader,
+	treeOptionsLoader,
+	useOptionLoader,
+	withHeldOptions,
+} from '../../use-option-loader';
+import { GroupPart, type GroupPartLocale } from '../ds-filters-bar-group-part';
+import { LoadState } from '../ds-filters-bar-load-state';
 import { TreeOptions } from '../ds-filters-bar-tree-options';
 import {
 	type DsFiltersBarFiltersDialogDateEntry,
 	type DsFiltersBarFiltersDialogEntry,
 	type DsFiltersBarFiltersDialogEnumEntry,
+	type DsFiltersBarFiltersDialogGroupEntry,
+	type DsFiltersBarFiltersDialogGroupTab,
 	type DsFiltersBarFiltersDialogNumberEntry,
+	type DsFiltersBarFiltersDialogScalarTab,
 	type DsFiltersBarFiltersDialogProps,
 	type DsFiltersBarFiltersDialogTab,
 	type DsFiltersBarFiltersDialogTextEntry,
@@ -90,11 +104,18 @@ const toNumberOrNull = (value: number): number | null => (Number.isNaN(value) ? 
 
 interface TabLabelProps {
 	tab: DsFiltersBarFiltersDialogTab;
-	entry: DsFiltersBarFiltersDialogEntry;
+	/**
+	 * Absent while the tab is untouched and has no condition
+	 */
+	entry?: DsFiltersBarFiltersDialogEntry;
 	locale: Locale;
 }
 
-const setCountOf = (tab: DsFiltersBarFiltersDialogTab, entry: DsFiltersBarFiltersDialogEntry) => {
+const setCountOf = (tab: DsFiltersBarFiltersDialogTab, entry: DsFiltersBarFiltersDialogEntry | undefined) => {
+	if (!entry) {
+		return 0;
+	}
+
 	switch (entry.type) {
 		case 'enum':
 			return entry.selected.length;
@@ -104,13 +125,13 @@ const setCountOf = (tab: DsFiltersBarFiltersDialogTab, entry: DsFiltersBarFilter
 			return filterTreeNames(nodes, entry.selected, entry.selectedOptions).length;
 		}
 		default:
-			return Number(isFiltersDialogEntrySet(entry));
+			return Number(isFiltersDialogEntrySet(tab, entry));
 	}
 };
 
 const TabLabel = ({ tab, entry, locale }: TabLabelProps) => {
 	const setCount = setCountOf(tab, entry);
-	const hasPins = entry.type === 'enum' && entry.pinned.length > 0;
+	const hasPins = entry?.type === 'enum' && entry.pinned.length > 0;
 
 	return (
 		<>
@@ -208,7 +229,9 @@ const OperatorSelect = <TOperator extends string>({
 /**
  * A tab whose field has its operators and presets spelled out
  */
-type ResolvedTab = Omit<DsFiltersBarFiltersDialogTab, 'schema'> & { schema: DsFilterResolvedScalarField };
+type ResolvedTab = Omit<DsFiltersBarFiltersDialogScalarTab, 'schema'> & {
+	schema: DsFilterResolvedScalarField;
+};
 
 interface PanelProps<TEntry extends DsFiltersBarFiltersDialogEntry> {
 	tab: ResolvedTab;
@@ -320,27 +343,11 @@ const LoadedOptionList = ({
 }: LoadedOptionListProps) => {
 	const { tab, entry } = listProps;
 	const known = tab.schema.type === 'enum' ? preferredOptions(tab.schema, entry.selectedOptions ?? []) : [];
-	const missing = entry.selected
-		.filter((value) => !items.some((item) => item.value === value))
-		.map((value) => known.find((option) => option.value === value) ?? { value, label: value });
-	const options = [...missing, ...items];
+	const options = withHeldOptions(entry.selected, items, known);
 
 	return (
 		<OptionList {...listProps} options={options} busy={status === 'loading'}>
-			<div className={styles.loadState} role="status">
-				{status === 'loading' && <DsTypography variant="body-sm-reg">{locale.loading}</DsTypography>}
-				{status === 'ready' && !options.length && (
-					<DsTypography variant="body-sm-reg">{locale.noOptions}</DsTypography>
-				)}
-			</div>
-			{status === 'error' && (
-				<div className={styles.loadState} role="alert">
-					<DsTypography variant="body-sm-reg">{locale.loadError}</DsTypography>
-					<DsButtonV3 variant="secondary" size="small" onClick={retry}>
-						{locale.retry}
-					</DsButtonV3>
-				</div>
-			)}
+			<LoadState status={status} isEmpty={!options.length} locale={locale} onRetry={retry} />
 		</OptionList>
 	);
 };
@@ -461,7 +468,7 @@ const TreePanel = ({
 	const loadOptions = tab.schema.type === 'tree' ? tab.schema.loadOptions : undefined;
 	const loader = useOptionLoader<DsFilterTreeNode>({
 		// The dialog stays mounted while closed, so it must not load then.
-		load: open && loadOptions ? (_search, current, signal) => loadOptions(current, signal) : undefined,
+		load: open ? treeOptionsLoader(loadOptions) : undefined,
 		search: '',
 		draft: draftWithoutField(draft, tab.field, tab.subfield),
 		scope: tab.id,
@@ -691,6 +698,67 @@ const DatePanel = ({ tab, entry, locale, onEntryChange }: PanelProps<DsFiltersBa
 	);
 };
 
+interface GroupPanelProps {
+	tab: DsFiltersBarFiltersDialogGroupTab;
+	entry: DsFiltersBarFiltersDialogGroupEntry;
+	open: boolean;
+	draft: DsFilterDocument;
+	locale: Locale;
+	onEntryChange: (entry: DsFiltersBarFiltersDialogEntry) => void;
+}
+
+/**
+ * Every part of a group, stacked in schema order. A change to a part clears the parts that depend
+ * on it.
+ */
+const GroupPanel = ({ tab, entry, open, draft, locale, onEntryChange }: GroupPanelProps) => {
+	const group = groupOf(tab);
+	const partLocale: GroupPartLocale = locale;
+	// The dialog edits a group's first condition, which the draft keeps in place.
+	const conditionId =
+		draft.conditions.find((condition) => condition.kind === 'field' && condition.field === group.id)?.id ??
+		group.id;
+
+	return (
+		<div className={styles.groupParts}>
+			{group.parts.map((part) => (
+				<div key={part.id} className={styles.groupPart}>
+					<DsTypography variant="body-sm-semi-bold">
+						{part.label}
+						{!part.required && (
+							<>
+								{' '}
+								<DsTypography asChild variant="body-sm-reg" className={styles.optional}>
+									<span>{locale.optional}</span>
+								</DsTypography>
+							</>
+						)}
+					</DsTypography>
+					<GroupPart
+						group={group}
+						part={part}
+						value={entry.value}
+						selectedOptions={entry.selectedOptions}
+						enabled={open}
+						draft={draft}
+						conditionId={conditionId}
+						locale={partLocale}
+						onValueChange={(partValue, loaded) => {
+							const value = setGroupPart(group, entry.value, part.id, partValue);
+
+							onEntryChange({
+								...entry,
+								value,
+								selectedOptions: groupSnapshot(group, value, entry.selectedOptions, { [part.id]: loaded }),
+							});
+						}}
+					/>
+				</div>
+			))}
+		</div>
+	);
+};
+
 interface TabPanelProps {
 	tab: DsFiltersBarFiltersDialogTab;
 	entry: DsFiltersBarFiltersDialogEntry;
@@ -713,6 +781,21 @@ const TabPanel = ({
 	onSearchChange,
 	...rest
 }: TabPanelProps) => {
+	if (isGroupTab(tab)) {
+		return (
+			entry.type === 'group' && (
+				<GroupPanel
+					tab={tab}
+					entry={entry}
+					open={open}
+					draft={draft}
+					locale={rest.locale}
+					onEntryChange={rest.onEntryChange}
+				/>
+			)
+		);
+	}
+
 	// The bar passes resolved fields; a tab built elsewhere gets the default operators and presets.
 	const props = { ...rest, tab: { ...tab, schema: resolveScalarField(tab.schema) } };
 
@@ -746,6 +829,8 @@ const TabPanel = ({
 			return <NumberPanel entry={entry} {...props} />;
 		case 'date':
 			return <DatePanel entry={entry} {...props} />;
+		default:
+			return null;
 	}
 };
 
@@ -798,7 +883,18 @@ export const FiltersDialog = ({
 		onChange(changed, replaceEntry(value, changed));
 	};
 
+	// Only entries the user touched or that hold a condition count: an untouched group shows its defaults.
+	const isBlocked = tabs.some((tab) => {
+		const entry = value.find((item) => isEntryOf(item, tab));
+
+		return !!entry && isFiltersDialogEntryBlocked(tab, entry);
+	});
+
 	const handleSave = () => {
+		if (isBlocked) {
+			return;
+		}
+
 		onSave(value);
 		onOpenChange(false);
 	};
@@ -828,7 +924,7 @@ export const FiltersDialog = ({
 					<DsVerticalTabs.List className={styles.tabList}>
 						{tabs.map((tab) => (
 							<DsVerticalTabs.Tab key={tab.id} value={tab.id} className={styles.tab}>
-								<TabLabel tab={tab} entry={getEntry(value, tab)} locale={locale} />
+								<TabLabel tab={tab} entry={value.find((entry) => isEntryOf(entry, tab))} locale={locale} />
 							</DsVerticalTabs.Tab>
 						))}
 					</DsVerticalTabs.List>
@@ -855,7 +951,7 @@ export const FiltersDialog = ({
 
 			<DsModal.Footer className={styles.footer}>
 				<DsModal.Actions>
-					<DsButtonV3 variant="primary" size="medium" onClick={handleSave}>
+					<DsButtonV3 variant="primary" size="medium" disabled={isBlocked} onClick={handleSave}>
 						{locale.save}
 					</DsButtonV3>
 				</DsModal.Actions>
