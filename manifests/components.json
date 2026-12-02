@@ -7827,6 +7827,12 @@
           "description": "`slotProps.search.scopes` names where the text is searched, for an API that searches in several\nplaces. Focus the empty field or click the scope label to check scopes; at least one stays\nchecked, and each change applies at once. The search condition keeps `{ text, scopes }`, the\ncollapsed summary reads `Basic + Inputs: router`, and Clear all checks `defaultScopes` again."
         },
         {
+          "id": "components-filtersbar--search-as-you-type",
+          "name": "Search As You Type",
+          "snippet": "const SearchAsYouType = () => {\n    const [value, setValue] = useState<DsFilterDocument>(emptyFilterDocument);\n    const search = value.conditions.find((condition) => condition.kind === 'search');\n\n    return (\n        <DsStack direction=\"column\" gap=\"var(--standard)\">\n            <DsFiltersBar\n                defaultExpanded\n                value={value}\n                slotProps={{ search: { applyMode: 'change' } }}\n                onValueChange={setValue} />\n            <DsTypography variant=\"body-sm-reg\">Applied search: {search?.text ?? 'none'}</DsTypography>\n        </DsStack>\n    );\n};",
+          "description": "`slotProps.search.applyMode: 'change'` applies the search once the user stops typing for\n`applyDelay` (300 ms by default), for data that filters fast. The field has no Apply button;\nEnter applies at once."
+        },
+        {
           "id": "components-filtersbar--views",
           "name": "Views",
           "snippet": "const Views = () => <DsFiltersBar\n    defaultExpanded\n    views={['builder']}\n    fields={[\n        {\n            type: 'enum',\n            id: 'status',\n            label: 'Status',\n            operators: ['='],\n            options: [\n                { value: 'active', label: 'Active' },\n                { value: 'pending', label: 'Pending' },\n            ],\n        },\n    ]}\n    defaultValue={{\n        conditions: [{ kind: 'field', field: 'status', operator: '=', value: ['active'] }],\n    }} />;",
@@ -37378,6 +37384,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 6645
+    "durationMs": 4765
   }
 }

@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">110 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">62/110 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/110 without API description</a><span class="filter-pill ok" aria-disabled="true">699 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/699 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">110 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">62/110 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/110 without API description</a><span class="filter-pill ok" aria-disabled="true">700 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/700 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>6.6s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.8s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -10362,7 +10362,7 @@ adapter.</div>
       <div class="badges">
         <label for="c-35-components-filtersbar-props" class="badge ok as-toggle">26 prop types</label>
         <label for="c-35-components-filtersbar-info" class="badge info as-toggle">1 info</label>
-        <label for="c-35-components-filtersbar-stories" class="badge ok as-toggle">16 stories</label>
+        <label for="c-35-components-filtersbar-stories" class="badge ok as-toggle">17 stories</label>
         
         
       </div>
@@ -10880,6 +10880,32 @@ collapsed summary reads `Basic + Inputs: router`, and Clear all checks `defaultS
             defaultScopes: [&#39;basic&#39;],
         },
     }} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Search As You Type</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">`slotProps.search.applyMode: &#39;change&#39;` applies the search once the user stops typing for
+`applyDelay` (300 ms by default), for data that filters fast. The field has no Apply button;
+Enter applies at once.</div>
+              <pre><code>const SearchAsYouType = () =&gt; {
+    const [value, setValue] = useState&lt;DsFilterDocument&gt;(emptyFilterDocument);
+    const search = value.conditions.find((condition) =&gt; condition.kind === &#39;search&#39;);
+
+    return (
+        &lt;DsStack direction=&quot;column&quot; gap=&quot;var(--standard)&quot;&gt;
+            &lt;DsFiltersBar
+                defaultExpanded
+                value={value}
+                slotProps={{ search: { applyMode: &#39;change&#39; } }}
+                onValueChange={setValue} /&gt;
+            &lt;DsTypography variant=&quot;body-sm-reg&quot;&gt;Applied search: {search?.text ?? &#39;none&#39;}&lt;/DsTypography&gt;
+        &lt;/DsStack&gt;
+    );
+};</code></pre>
               
             </div>
             <div class="note ok">
