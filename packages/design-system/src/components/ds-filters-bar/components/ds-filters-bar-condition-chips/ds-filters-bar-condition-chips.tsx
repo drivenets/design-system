@@ -40,7 +40,7 @@ const OperatorMenu = ({ value, symbol, operators, label, locale, onValueChange }
 	return (
 		<DsDropdownMenu.Root onSelect={handleSelect}>
 			<DsDropdownMenu.Trigger className={styles.operatorTrigger} aria-label={label}>
-				<DsTypography variant="body-sm-reg">{symbol}</DsTypography>
+				<DsTypography variant="body-xs-md">{symbol}</DsTypography>
 				<DsIcon icon="keyboard_arrow_down" size="tiny" aria-hidden />
 			</DsDropdownMenu.Trigger>
 			<DsDropdownMenu.Content>

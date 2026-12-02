@@ -720,6 +720,48 @@ const SearchScopes = () => <DsFiltersBar
         },
     }} />;
 
+## Search As You Type
+
+### Show code
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  render: function Render(args) {
+    const [value, setValue] = useState<DsFilterDocument>(emptyFilterDocument);
+    const search = value.conditions.find(condition => condition.kind === 'search');
+    return <DsStack direction="column" gap="var(--standard)">
+                <DsFiltersBar {...args} defaultExpanded value={value} slotProps={{
+        search: {
+          applyMode: 'change'
+        }
+      }} onValueChange={setValue} />
+                <DsTypography variant="body-sm-reg">Applied search: {search?.text ?? 'none'}</DsTypography>
+            </DsStack>;
+  }
+}
+
+### MCP manifest
+const SearchAsYouType = () => {
+    const [value, setValue] = useState<DsFilterDocument>(emptyFilterDocument);
+    const search = value.conditions.find((condition) => condition.kind === 'search');
+
+    return (
+        <DsStack direction="column" gap="var(--standard)">
+            <DsFiltersBar
+                defaultExpanded
+                value={value}
+                slotProps={{ search: { applyMode: 'change' } }}
+                onValueChange={setValue} />
+            <DsTypography variant="body-sm-reg">Applied search: {search?.text ?? 'none'}</DsTypography>
+        </DsStack>
+    );
+};
+
 ## Views
 
 ### Show code

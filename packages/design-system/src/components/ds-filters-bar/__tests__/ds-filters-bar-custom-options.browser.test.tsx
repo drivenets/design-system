@@ -243,7 +243,7 @@ describe('DsFiltersBar isOptionDisabled', () => {
 
 		await page.render(<BuilderBar defaultValue={conditions(SCHEDULED, both)} />);
 
-		await chip('Recurrence').click();
+		await chip('Recurrence').getByText('Recurrence', { exact: true }).click();
 
 		await expect.element(choice('Regular')).toBeEnabled();
 		await expect.element(choice('Moved')).toBeEnabled();

@@ -8,13 +8,15 @@ $trigger-transition-duration: 0.2s;
 
 // The bordered box of a chip's operator trigger and of a query-builder part
 @mixin trigger-box {
-	padding: 0 var(--3xs);
-	border: $trigger-border-width solid var(--border-secondary-hover);
+	border: $trigger-border-width solid var(--border);
 	border-radius: $trigger-radius;
-	transition: border-color $trigger-transition-duration;
+	background: var(--background);
+	transition:
+		background-color $trigger-transition-duration,
+		border-color $trigger-transition-duration;
 
 	&:hover {
-		border-color: var(--border-action-primary);
+		background: var(--background-action-hover-weak);
 	}
 }
 

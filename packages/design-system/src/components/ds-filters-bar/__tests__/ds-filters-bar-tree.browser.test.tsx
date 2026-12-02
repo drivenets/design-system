@@ -248,6 +248,53 @@ describe('DsFiltersBar tree field', () => {
 			]);
 		});
 
+		it('opens with the ancestors of the checked nodes expanded, and a fully checked branch closed', async () => {
+			await page.render(
+				<DsFiltersBar
+					defaultExpanded
+					fields={[categoryField()]}
+					defaultValue={conditions(categoryCondition(['bgp', 'switching', 'vlan', 'stp']))}
+				/>,
+			);
+
+			await chip('Category').getByText('Category', { exact: true }).click();
+
+			await expect.element(categoryTree()).toBeVisible();
+			await expect.element(node('BGP')).toBeVisible();
+			await expect.element(node('Switching')).toHaveAttribute('aria-checked', 'true');
+			await expect.element(node('VLAN')).not.toBeInTheDocument();
+			await expect.element(node('Firewall')).not.toBeInTheDocument();
+		});
+
+		it('expands to the checked nodes of the value it opens with, not of an earlier open', async () => {
+			const field = categoryField();
+			const onValueChange = vi.fn();
+			const { rerender } = await page.render(
+				<DsFiltersBar
+					defaultExpanded
+					fields={[field]}
+					value={emptyFilterDocument}
+					onValueChange={onValueChange}
+				/>,
+			);
+
+			await openFiltersDialog();
+			await filtersDialog().getByRole('button', { name: 'Close', exact: true }).click();
+			await expect.element(filtersDialog()).not.toBeInTheDocument();
+
+			await rerender(
+				<DsFiltersBar
+					defaultExpanded
+					fields={[field]}
+					value={conditions(categoryCondition(['bgp']))}
+					onValueChange={onValueChange}
+				/>,
+			);
+			await chip('Category').getByText('Category', { exact: true }).click();
+
+			await expect.element(node('BGP')).toHaveAttribute('aria-checked', 'true');
+		});
+
 		it('stores only the checked children of a partly checked parent', async () => {
 			const onValueChange = vi.fn();
 			await page.render(<ControlledBar fields={[categoryField()]} onValueChange={onValueChange} />);
@@ -548,6 +595,24 @@ describe('DsFiltersBar tree field', () => {
 				expect.objectContaining({ value: ['routing', 'bgp', 'ospf'], options: ROUTING_OPTIONS }),
 			]);
 			await expect.element(chip('Category').getByText('Routing', { exact: true })).toBeVisible();
+		});
+
+		it('expands the ancestors of the checked nodes once the tree loads', async () => {
+			const server = createServer();
+			await page.render(
+				<DsFiltersBar
+					defaultExpanded
+					fields={[categoryField({ nodes: undefined, loadOptions: server.loadOptions })]}
+					defaultValue={conditions({ ...categoryCondition(['bgp']), options: ROUTING_OPTIONS })}
+				/>,
+			);
+
+			await chip('Category').getByText('Category', { exact: true }).click();
+			await expect.element(filtersDialog()).toBeVisible();
+			(await server.request(0)).resolve(NODES);
+
+			await expect.element(node('BGP')).toHaveAttribute('aria-checked', 'true');
+			await expect.element(node('VLAN')).not.toBeInTheDocument();
 		});
 
 		it('shows the empty state when the tree has no nodes', async () => {

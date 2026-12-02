@@ -15,18 +15,21 @@ $group-value-max-width: 320px;
 	@include mixins.trigger-box;
 	display: inline-flex;
 	align-items: center;
-	gap: var(--4xs);
-	background: transparent;
-	color: var(--font-main);
+	gap: var(--3xs);
+	box-sizing: border-box;
+	height: var(--standard);
+	padding: 0 var(--2xs);
+	color: var(--font-action);
 	font: inherit;
 	cursor: pointer;
 
 	&[data-state='open'] {
-		border-color: var(--border-action-primary);
+		background: var(--background-tertiary-selected-weak);
 	}
 
 	&:focus-visible {
 		@include mixins.trigger-focus-ring;
+		background: var(--background-action-hover-weak);
 	}
 }
 

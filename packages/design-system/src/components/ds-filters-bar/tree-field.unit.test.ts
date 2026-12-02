@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { DsFilterTreeNode } from './ds-filters-bar.types';
 import {
 	filterFilterTree,
+	filterTreeCheckedAncestors,
 	filterTreeNames,
 	filterTreeSnapshot,
 	normalizeFilterTreeValue,
@@ -90,6 +91,16 @@ describe('topFilterTreeValues', () => {
 		expect(
 			topFilterTreeValues(['routing', 'bgp', 'ospf', 'vlan', 'monitoring'], (value) => PARENTS[value]),
 		).toEqual(['routing', 'vlan', 'monitoring']);
+	});
+});
+
+describe('filterTreeCheckedAncestors', () => {
+	it('returns the ancestors of each checked node, without a fully checked branch itself', () => {
+		expect(filterTreeCheckedAncestors(CATEGORIES, ['bgp', 'vlan', 'stp'])).toEqual(['routing', 'network']);
+	});
+
+	it('returns nothing for top-level and unknown values', () => {
+		expect(filterTreeCheckedAncestors(CATEGORIES, ['network', 'removed'])).toEqual([]);
 	});
 });
 

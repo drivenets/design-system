@@ -104,6 +104,7 @@ $tree-height: 320px;
 	align-items: center;
 	gap: var(--4xs);
 	@include filters-bar.trigger-box;
+	padding: 0 var(--3xs);
 	max-inline-size: 100%;
 
 	&.activePartBox {
