@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useRef, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { DsButtonV3 } from '../ds-button-v3';
 import { DsStack } from '../ds-stack';
 import { DsStatusBadgeV2 } from '../ds-status-badge-v2';
-import { DsTable } from '../ds-table';
+import { DsTable, type ColumnDef } from '../ds-table';
 import { DsTree, createDsTreeCollection, type DsTreeNode } from '../ds-tree';
 import { DsTypography } from '../ds-typography';
 import {
@@ -15,6 +15,7 @@ import {
 	type DsFilterCondition,
 	type DsFilterFieldCondition,
 	type DsFilterDocument,
+	type DsFilterField,
 	type DsFilterGroupField,
 	type DsFilterGroupValue,
 	type DsFilterOption,
@@ -22,13 +23,6 @@ import {
 	type DsFilterTreeNode,
 	type DsFiltersBarSavedFilter,
 } from './index';
-import {
-	deviceColumns,
-	deviceFields,
-	devices,
-	deviceSavedFilters,
-	STORY_NOW,
-} from './stories/common/story-data';
 
 const meta: Meta<typeof DsFiltersBar> = {
 	title: 'Components/FiltersBar',
@@ -168,7 +162,7 @@ export const Default: Story = {
  * each pin's count. Every edit — a chip, a builder condition, a search, a loaded **Saved
  * filter**, a pinned toggle, Clear all — changes the table.
  *
- * Keep the matcher's inputs stable: `fields` and `now` live at module scope, the document and
+ * Keep the matcher's inputs stable: `fields`, the rows and `now` are memoized, the document and
  * toggles in state. The matcher resolves the built-in `lastSeen` presets itself, counting from
  * `now`, which is fixed here so the rows never change; omit it to count from the current time.
  */
@@ -177,21 +171,185 @@ export const WithTable: Story = {
 		docs: { source: { type: 'code' } },
 	},
 	render: function Render() {
+		interface Device {
+			id: string;
+			name: string;
+			status: string;
+			role: string;
+			hardware: { vendor: string; model: string };
+			ports: number;
+			lastSeen: string;
+		}
+
+		const fields = useMemo<DsFilterField[]>(
+			() => [
+				{ type: 'text', id: 'name', label: 'Name' },
+				{
+					type: 'enum',
+					id: 'status',
+					label: 'Status',
+					options: [
+						{ value: 'active', label: 'Active' },
+						{ value: 'pending', label: 'Pending' },
+						{ value: 'inactive', label: 'Inactive' },
+						{ value: 'deprecated', label: 'Deprecated' },
+					],
+				},
+				{
+					type: 'enum',
+					id: 'role',
+					label: 'Role',
+					operators: ['IN', 'NOT IN'],
+					options: [
+						{ value: 'core', label: 'Core' },
+						{ value: 'edge', label: 'Edge' },
+						{ value: 'access', label: 'Access' },
+						{ value: 'aggregation', label: 'Aggregation' },
+					],
+				},
+				{
+					type: 'compound',
+					id: 'hardware',
+					label: 'Hardware',
+					subfields: [
+						{
+							type: 'enum',
+							id: 'vendor',
+							label: 'Vendor',
+							options: [
+								{ value: 'atlas', label: 'Atlas' },
+								{ value: 'orion', label: 'Orion' },
+								{ value: 'vertex', label: 'Vertex' },
+							],
+						},
+						{ type: 'text', id: 'model', label: 'Model', operators: ['~', '='] },
+					],
+				},
+				{ type: 'number', id: 'ports', label: 'Ports' },
+				{ type: 'date', id: 'lastSeen', label: 'Last seen', presets: ['today', 'last7Days', 'last30Days'] },
+			],
+			[],
+		);
+
+		const devices = useMemo(() => {
+			const tuples: Array<[string, string, string, string, string, number, string]> = [
+				['core-router-01', 'active', 'core', 'atlas', 'AT-9000', 64, '2026-05-20'],
+				['core-router-02', 'active', 'core', 'atlas', 'AT-9000', 64, '2026-05-19'],
+				['core-router-03', 'pending', 'core', 'orion', 'OR-7400', 48, '2026-05-17'],
+				['core-router-04', 'deprecated', 'core', 'vertex', 'VX-500', 32, '2026-04-05'],
+				['edge-router-01', 'active', 'edge', 'orion', 'OR-2200', 24, '2026-05-20'],
+				['edge-router-02', 'active', 'edge', 'orion', 'OR-2200', 24, '2026-05-18'],
+				['edge-router-03', 'inactive', 'edge', 'vertex', 'VX-320', 16, '2026-05-08'],
+				['edge-router-04', 'active', 'edge', 'atlas', 'AT-4100', 32, '2026-05-15'],
+				['edge-router-05', 'pending', 'edge', 'atlas', 'AT-4100', 32, '2026-05-20'],
+				['edge-router-06', 'deprecated', 'edge', 'vertex', 'VX-320', 16, '2026-02-19'],
+				['access-switch-01', 'active', 'access', 'vertex', 'VX-120', 48, '2026-05-20'],
+				['access-switch-02', 'active', 'access', 'vertex', 'VX-120', 48, '2026-05-19'],
+				['access-switch-03', 'active', 'access', 'orion', 'OR-1000', 24, '2026-05-14'],
+				['access-switch-04', 'inactive', 'access', 'orion', 'OR-1000', 24, '2026-04-30'],
+				['access-switch-05', 'pending', 'access', 'atlas', 'AT-1200', 12, '2026-05-16'],
+				['access-switch-06', 'active', 'access', 'atlas', 'AT-1200', 12, '2026-05-20'],
+				['access-switch-07', 'deprecated', 'access', 'vertex', 'VX-100', 8, '2026-01-20'],
+				['access-switch-08', 'active', 'access', 'orion', 'OR-1000', 24, '2026-05-11'],
+				['agg-switch-01', 'active', 'aggregation', 'atlas', 'AT-6000', 96, '2026-05-20'],
+				['agg-switch-02', 'active', 'aggregation', 'atlas', 'AT-6000', 96, '2026-05-18'],
+				['agg-switch-03', 'pending', 'aggregation', 'orion', 'OR-5200', 72, '2026-05-13'],
+				['agg-switch-04', 'inactive', 'aggregation', 'vertex', 'VX-700', 48, '2026-04-17'],
+				['agg-switch-05', 'active', 'aggregation', 'orion', 'OR-5200', 72, '2026-05-19'],
+				['lab-router-01', 'inactive', 'edge', 'atlas', 'AT-4100', 32, '2026-03-21'],
+				['lab-router-02', 'pending', 'core', 'vertex', 'VX-500', 32, '2026-05-06'],
+				['lab-switch-01', 'active', 'access', 'vertex', 'VX-120', 48, '2026-05-17'],
+				['lab-switch-02', 'deprecated', 'aggregation', 'orion', 'OR-5200', 72, '2025-11-01'],
+				['dc-gateway-01', 'active', 'edge', 'orion', 'OR-7400', 48, '2026-05-20'],
+				['dc-gateway-02', 'active', 'edge', 'orion', 'OR-7400', 48, '2026-05-19'],
+				['dc-gateway-03', 'pending', 'edge', 'atlas', 'AT-9000', 64, '2026-04-25'],
+			];
+
+			return tuples.map(([name, status, role, vendor, model, ports, lastSeen], index): Device => ({
+				id: `device-${String(index + 1)}`,
+				name,
+				status,
+				role,
+				hardware: { vendor, model },
+				ports,
+				lastSeen,
+			}));
+		}, []);
+
+		const columns = useMemo<Array<ColumnDef<Device>>>(() => {
+			const labels: Record<string, string> = {
+				active: 'Active',
+				pending: 'Pending',
+				inactive: 'Inactive',
+				deprecated: 'Deprecated',
+				core: 'Core',
+				edge: 'Edge',
+				access: 'Access',
+				aggregation: 'Aggregation',
+				atlas: 'Atlas',
+				orion: 'Orion',
+				vertex: 'Vertex',
+			};
+
+			return [
+				{ accessorKey: 'name', header: 'Name' },
+				{ accessorKey: 'status', header: 'Status', cell: (info) => labels[info.row.original.status] },
+				{ accessorKey: 'role', header: 'Role', cell: (info) => labels[info.row.original.role] },
+				{
+					id: 'vendor',
+					accessorFn: (row) => row.hardware.vendor,
+					header: 'Vendor',
+					cell: (info) => labels[info.row.original.hardware.vendor],
+				},
+				{ id: 'model', accessorFn: (row) => row.hardware.model, header: 'Model' },
+				{ accessorKey: 'ports', header: 'Ports' },
+				{ accessorKey: 'lastSeen', header: 'Last seen' },
+			];
+		}, []);
+
+		const now = useMemo(() => new Date('2026-05-20T12:00:00Z'), []);
+
 		const [value, setValue] = useState<DsFilterDocument>(emptyFilterDocument);
 		const [activeToggles, setActiveToggles] = useState<ReadonlyArray<DsFilterPin>>([]);
-		const [savedFilters, setSavedFilters] = useState(deviceSavedFilters);
+		const [savedFilters, setSavedFilters] = useState<ReadonlyArray<DsFiltersBarSavedFilter>>([
+			{
+				id: 'saved-core',
+				name: 'Active core',
+				document: {
+					conditions: [
+						{ kind: 'field', field: 'status', operator: '=', value: ['active'] },
+						{ kind: 'field', field: 'role', operator: 'IN', value: ['core'] },
+					],
+				},
+			},
+			{
+				id: 'saved-recent-edge',
+				name: 'Edge seen this week',
+				document: {
+					conditions: [
+						{ kind: 'field', field: 'role', operator: 'IN', value: ['edge'] },
+						{ kind: 'field', field: 'lastSeen', operator: '=', value: 'last7Days' },
+					],
+				},
+			},
+			{
+				id: 'saved-attention',
+				name: 'Needs attention',
+				document: {
+					conditions: [
+						{ kind: 'field', field: 'status', operator: 'IN', value: ['inactive', 'pending'] },
+						{ kind: 'field', field: 'ports', operator: '>', value: 40 },
+					],
+				},
+			},
+		]);
 
-		const { rows, getPinCount } = useFilteredRows(devices, {
-			fields: deviceFields,
-			value,
-			activeToggles,
-			now: STORY_NOW,
-		});
+		const { rows, getPinCount } = useFilteredRows(devices, { fields, value, activeToggles, now });
 
 		return (
 			<DsStack direction="column" gap="var(--standard)">
 				<DsFiltersBar
-					fields={deviceFields}
+					fields={fields}
 					value={value}
 					activeToggles={activeToggles}
 					defaultPins={[
@@ -224,7 +382,7 @@ export const WithTable: Story = {
 					onActiveTogglesChange={setActiveToggles}
 				/>
 
-				<DsTable columns={deviceColumns} data={rows} stickyHeader bordered fullWidth />
+				<DsTable columns={columns} data={rows} stickyHeader bordered fullWidth />
 			</DsStack>
 		);
 	},
