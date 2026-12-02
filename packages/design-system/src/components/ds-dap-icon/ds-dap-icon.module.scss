@@ -1,0 +1,12 @@
+.root {
+	display: block;
+	flex-shrink: 0;
+}
+
+.dark-blue {
+	color: var(--brand-500-default);
+}
+
+.white {
+	color: var(--icon-inverse);
+}

@@ -1,0 +1,36 @@
+# DsDapIcon docs snippets
+
+## Default
+
+### Show code
+<DsDapIcon
+  color="dark-blue"
+  size="medium"
+/>
+
+### MCP manifest
+const Default = () => <DsDapIcon size="medium" color="dark-blue" />;
+
+## Small
+
+### Show code
+<DsDapIcon size="small" />
+
+### MCP manifest
+const Small = () => <DsDapIcon size="small" />;
+
+## White
+
+### Show code
+<DsDapIcon color="white" />
+
+### MCP manifest
+const White = () => <DsDapIcon color="white" />;
+
+## Labelled
+
+### Show code
+<DsDapIcon aria-label="DAP" />
+
+### MCP manifest
+const Labelled = () => <DsDapIcon aria-label="DAP" />;
