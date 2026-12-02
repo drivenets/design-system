@@ -1909,6 +1909,29 @@ describe('DsTree.Sortable', () => {
 	});
 
 	describe('feedback', () => {
+		it('draws the drop line in the primary action border color', async () => {
+			await page.render(<SortableTree />);
+			const actionPrimary = getComputedStyle(document.documentElement)
+				.getPropertyValue('--border-action-primary')
+				.trim();
+			expect(actionPrimary).not.toBe('');
+			const probe = document.body.appendChild(document.createElement('div'));
+			probe.style.color = actionPrimary;
+			const expected = getComputedStyle(probe).color;
+			probe.remove();
+
+			await startDrag('router-1');
+			await moveOver('router-3', 0.2);
+			await expect.poll(dropIndicators).toEqual(['router-3:before']);
+
+			const line = getComputedStyle(document.querySelector('[data-drop]') as HTMLElement, '::before');
+			expect(line.borderTopStyle).toBe('dashed');
+			expect(line.borderTopColor).toBe(expected);
+
+			await pressEscape();
+			await release();
+		});
+
 		it('draws "after" one row and "before" the next on the same pixel row', async () => {
 			await page.render(<SortableTree />);
 
