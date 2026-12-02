@@ -467,16 +467,10 @@ describe('DsFiltersBar group field', () => {
 			await expect.element(workflowName()).toMatchTextContent('Firewall audit');
 			await expect.element(versionList().getByRole('checkbox', { name: '2.0' })).toBeChecked();
 
-			const clearButton = filtersDialog().getByRole('button', { name: 'Clear value', exact: true });
-			// The button shows only on hover, and the dialog can still move under the pointer after it opens.
-			await expect
-				.poll(async () => {
-					await workflowName().hover();
-
-					return getComputedStyle(clearButton.element()).visibility;
-				})
-				.toBe('visible');
-			await clearButton.click();
+			// The clear button shows on hover or while the list is open; hover depends on where the dialog lands.
+			await workflowName().click();
+			await expect.element(option('Firewall audit')).toBeVisible();
+			await filtersDialog().getByRole('button', { name: 'Clear value', exact: true }).click();
 
 			await expect.element(workflowName()).not.toMatchTextContent('Firewall audit');
 			await expect.element(workflowName()).toBeEnabled();
