@@ -286,6 +286,25 @@ describe('DsFiltersBar group field', () => {
 			await expect.element(workflowName()).toMatchTextContent('Firewall audit');
 		});
 
+		it('opens the tree part with the ancestors of its checked nodes expanded', async () => {
+			await page.render(
+				<DsFiltersBar
+					defaultExpanded
+					fields={[workflowsField()]}
+					defaultValue={conditions(
+						workflowsCondition({ ...SAVED_VALUE, category: ['routing'] }, [
+							...SAVED_OPTIONS,
+							{ value: 'routing', label: 'Routing', parent: 'network', part: 'category' },
+						]),
+					)}
+				/>,
+			);
+
+			await openFromChip();
+
+			await expect.element(categoryNode('Routing')).toBeChecked();
+		});
+
 		it('removes the whole group condition from the ×', async () => {
 			const onValueChange = vi.fn();
 			await page.render(

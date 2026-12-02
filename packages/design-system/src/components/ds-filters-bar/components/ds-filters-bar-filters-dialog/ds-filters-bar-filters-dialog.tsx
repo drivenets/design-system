@@ -505,6 +505,8 @@ const TreePanel = ({
 			</div>
 
 			<TreeOptions
+				// The dialog stays mounted while closed; each open shows the checked nodes of its draft.
+				key={String(open)}
 				label={tab.label}
 				nodes={nodes}
 				value={entry.selected}

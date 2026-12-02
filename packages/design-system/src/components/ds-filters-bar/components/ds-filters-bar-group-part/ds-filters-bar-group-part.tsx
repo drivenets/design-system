@@ -135,6 +135,8 @@ export const GroupPart = ({
 			return (
 				!blocked && (
 					<TreeOptions
+						// The filters dialog stays mounted while closed; each open shows the checked nodes of its draft.
+						key={String(enabled)}
 						label={part.label}
 						nodes={loadOptions ? loader.items : part.nodes}
 						value={values}
