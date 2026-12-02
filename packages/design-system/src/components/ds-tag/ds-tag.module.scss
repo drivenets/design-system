@@ -1,6 +1,7 @@
 @use '../../styles/typography';
 
 $warning-dot-size: 8px;
+$border-width: 1px;
 
 .tag {
 	--transition-duration: 200ms;
@@ -12,9 +13,9 @@ $warning-dot-size: 8px;
 	cursor: default;
 	overflow: hidden;
 	position: relative;
-	padding: var(--3xs) var(--xs);
+	padding: calc(var(--3xs) - #{$border-width}) var(--xs);
 	background: var(--background);
-	border: 1px solid var(--border-contrast);
+	border: $border-width solid var(--border-contrast);
 	transition-property:
 		background, border-color, width, max-width, color, fill, stroke, opacity, transform, outline-color,
 		opacity, visibility;
