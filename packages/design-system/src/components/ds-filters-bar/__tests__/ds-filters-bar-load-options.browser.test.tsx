@@ -314,7 +314,7 @@ describe('DsFiltersBar loadOptions', () => {
 
 			await expect.element(chip('Editors').getByText('Alice Moss, u-9')).toBeVisible();
 
-			await chip('Editors').click();
+			await chip('Editors').getByText('Editors', { exact: true }).click();
 			(await server.request(0)).resolve([BRUNO]);
 
 			await expect.element(optionCheckbox('Bruno Hale')).toBeVisible();
