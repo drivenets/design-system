@@ -1,5 +1,6 @@
 $transition-duration: 0.2s;
 $focus-border-width: 2px;
+$root-border-width: 1px;
 
 @mixin item-size($height, $inline-padding) {
 	height: $height;
@@ -19,10 +20,12 @@ $focus-border-width: 2px;
 	padding: var(--3xs);
 	gap: var(--2xs);
 	background: var(--background-secondary);
-	border: 1px solid var(--border-contrast);
+	border: $root-border-width solid var(--border-contrast);
 	border-radius: var(--3xs);
 
 	&.small {
+		padding: calc(var(--3xs) - $root-border-width);
+
 		.segmentItem {
 			@include item-size(var(--lg), var(--xs));
 		}
