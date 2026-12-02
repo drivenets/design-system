@@ -22,6 +22,11 @@ const FIELDS: ReadonlyArray<DsFilterField> = [
 	},
 ];
 
+const CHIP_FIELDS: ReadonlyArray<DsFilterField> = [
+	...FIELDS,
+	{ type: 'number', id: 'ports', label: 'Ports' },
+];
+
 const SAVED_FILTERS: DsFiltersBarSavedFiltersConfig = {
 	items: [{ id: 'night', name: 'Night shift', document: { conditions: [] } }],
 	onSaveAs: () => 'new',
@@ -41,6 +46,7 @@ const searchField = () => page.getByRole('textbox', { name: 'Search' });
 const viewSwitch = () => page.getByRole('radiogroup', { name: 'Filter view' });
 const addFilterButton = () => page.getByRole('button', { name: 'Add filter', exact: true });
 const summaryLabel = () => page.getByText(/^Search:?$/);
+const chip = (label: string) => page.getByRole('button', { name: label, exact: true });
 
 // The bar renders its parts as direct children, so the part holding a located element is its child of the region.
 const partOf = (locator: Locator): HTMLElement => {
@@ -108,5 +114,24 @@ describe('DsFiltersBar toolbar sizing', () => {
 
 		expect(rectOf(disclosure()).height).toBe(CONTROL_HEIGHT);
 		expectCenteredOn(partOf(summaryLabel()), centerOf(disclosure()));
+	});
+
+	it('renders a chip with an operator menu as high as a chip without one', async () => {
+		await page.render(
+			<ToolbarBar
+				fields={CHIP_FIELDS}
+				defaultExpanded
+				defaultValue={{
+					conditions: [
+						{ kind: 'field', field: 'status', operator: '=', value: ['active'] },
+						{ kind: 'field', field: 'ports', operator: '=', value: { from: 1, to: 5 } },
+					],
+				}}
+			/>,
+		);
+
+		await expect.element(page.getByRole('button', { name: 'Status operator' })).toBeVisible();
+
+		expect(rectOf(chip('Status')).height).toBe(rectOf(chip('Ports')).height);
 	});
 });
