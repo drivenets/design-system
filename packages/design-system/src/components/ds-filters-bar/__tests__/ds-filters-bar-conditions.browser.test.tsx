@@ -263,7 +263,7 @@ describe('DsFiltersBar filters view chip click', () => {
 	it('opens the filters dialog on the tab of an enum chip', async () => {
 		await page.render(<ConditionsBar defaultValue={conditions(TRIGGER)} />);
 
-		await chip('Trigger').click();
+		await chip('Trigger').getByText('Trigger', { exact: true }).click();
 
 		await expect.element(filtersDialog()).toBeVisible();
 		await expect.element(fieldTab('Trigger')).toHaveAttribute('aria-selected', 'true');
@@ -272,7 +272,7 @@ describe('DsFiltersBar filters view chip click', () => {
 	it('opens the dialog on the first tab from the add button after a chip opened it', async () => {
 		await page.render(<ConditionsBar defaultValue={conditions(TRIGGER)} />);
 
-		await chip('Trigger').click();
+		await chip('Trigger').getByText('Trigger', { exact: true }).click();
 		await page.getByRole('button', { name: 'Close' }).click();
 		await addFilterButton().click();
 
@@ -282,7 +282,7 @@ describe('DsFiltersBar filters view chip click', () => {
 	it('opens the dialog on the tab of a number, range or compound subfield chip', async () => {
 		await page.render(<ConditionsBar defaultValue={conditions(PARENTS_RANGE, INPUT_NAME)} />);
 
-		await chip('Parents').click();
+		await chip('Parents').getByText('Parents', { exact: true }).click();
 
 		await expect.element(fieldTab('Parents')).toHaveAttribute('aria-selected', 'true');
 		await expect.element(page.getByRole('spinbutton', { name: 'Parents from' })).toHaveValue('1');
@@ -302,7 +302,7 @@ describe('DsFiltersBar filters view chip click', () => {
 			<ConditionsBar defaultValue={conditions(STATUS, PARENTS_RANGE)} onValueChange={onValueChange} />,
 		);
 
-		await chip('Parents').click();
+		await chip('Parents').getByText('Parents', { exact: true }).click();
 		await page.getByRole('spinbutton', { name: 'Parents to' }).fill('9');
 		await page.getByRole('button', { name: 'Save filters' }).click();
 
@@ -317,7 +317,7 @@ describe('DsFiltersBar filters view chip click', () => {
 		await expect.element(chip('Trigger')).toHaveAttribute('aria-pressed', 'true');
 		await expect.element(chip('owner')).not.toHaveAttribute('aria-pressed');
 
-		await chip('owner').click();
+		await chip('owner').getByText('owner', { exact: true }).click();
 
 		await expect.element(filtersDialog()).not.toBeInTheDocument();
 	});

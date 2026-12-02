@@ -118,6 +118,27 @@ export const topFilterTreeValues = (
 	});
 };
 
+/**
+ * Values of the ancestors of the topmost fully checked nodes of `values`: what to expand so every
+ * checked node shows, while a fully checked branch stays closed
+ */
+export const filterTreeCheckedAncestors = (
+	nodes: ReadonlyArray<DsFilterTreeNode>,
+	values: ReadonlyArray<string>,
+): ReadonlyArray<string> => {
+	const index = indexFilterTree(nodes);
+	const parentOf = (value: string) => index.get(value)?.parent;
+	const ancestors = new Set<string>();
+
+	for (const value of topFilterTreeValues(normalizeFilterTreeValue(nodes, values), parentOf)) {
+		for (let parent = parentOf(value); parent !== undefined; parent = parentOf(parent)) {
+			ancestors.add(parent);
+		}
+	}
+
+	return [...ancestors];
+};
+
 export interface FilteredFilterTree {
 	nodes: ReadonlyArray<DsFilterTreeNode>;
 	/**

@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import type { DsFilterDocument } from './ds-filters-bar.types';
+import type {
+	DsFilterDocument,
+	DsFilterOption,
+	DsFilterTreeLoader,
+	DsFilterTreeNode,
+} from './ds-filters-bar.types';
 
 const OPTION_SEARCH_DELAY_MS = 300;
 
@@ -144,3 +149,27 @@ export const useOptionLoader = <TItem>({
 
 	return settled.failed ? { status: 'error', items: NO_ITEMS, retry } : { status: 'ready', items, retry };
 };
+
+/**
+ * A tree loader as an option loader: a tree loads whole and is searched on the client, so it
+ * ignores the search
+ */
+export const treeOptionsLoader = (
+	loadOptions: DsFilterTreeLoader | undefined,
+): OptionLoaderFn<DsFilterTreeNode> | undefined =>
+	loadOptions && ((_search, draft, signal) => loadOptions(draft, signal));
+
+/**
+ * `items` with the held values a result leaves out listed first, so they can still be unchecked.
+ * Each takes its option from `known`, else shows its value.
+ */
+export const withHeldOptions = (
+	values: ReadonlyArray<string>,
+	items: ReadonlyArray<DsFilterOption>,
+	known: ReadonlyArray<DsFilterOption>,
+): ReadonlyArray<DsFilterOption> => [
+	...values
+		.filter((value) => !items.some((item) => item.value === value))
+		.map((value) => known.find((option) => option.value === value) ?? { value, label: value }),
+	...items,
+];

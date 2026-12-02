@@ -15,6 +15,9 @@ import {
 	type DsFilterCondition,
 	type DsFilterFieldCondition,
 	type DsFilterDocument,
+	type DsFilterGroupField,
+	type DsFilterGroupValue,
+	type DsFilterOption,
 	type DsFilterPin,
 	type DsFilterTreeNode,
 	type DsFiltersBarSavedFilter,
@@ -396,6 +399,34 @@ export const SearchScopes: Story = {
 				defaultScopes: ['basic'],
 			},
 		},
+	},
+};
+
+/**
+ * `slotProps.search.applyMode: 'change'` applies the search once the user stops typing for
+ * `applyDelay` (300 ms by default), for data that filters fast. The field has no Apply button;
+ * Enter applies at once.
+ */
+export const SearchAsYouType: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const [value, setValue] = useState<DsFilterDocument>(emptyFilterDocument);
+		const search = value.conditions.find((condition) => condition.kind === 'search');
+
+		return (
+			<DsStack direction="column" gap="var(--standard)">
+				<DsFiltersBar
+					{...args}
+					defaultExpanded
+					value={value}
+					slotProps={{ search: { applyMode: 'change' } }}
+					onValueChange={setValue}
+				/>
+				<DsTypography variant="body-sm-reg">Applied search: {search?.text ?? 'none'}</DsTypography>
+			</DsStack>
+		);
 	},
 };
 
@@ -884,6 +915,170 @@ export const TreeSideTree: Story = {
 						onValueChange={setValue}
 					/>
 				</DsStack>
+			</DsStack>
+		);
+	},
+};
+
+const WORKFLOW_NAMES: Readonly<Record<string, ReadonlyArray<DsFilterOption>>> = {
+	routing: [
+		{ value: 'bgp-check', label: 'BGP session check' },
+		{ value: 'route-audit', label: 'Route audit' },
+	],
+	switching: [{ value: 'vlan-sync', label: 'VLAN sync' }],
+	security: [
+		{ value: 'firewall-audit', label: 'Firewall audit' },
+		{ value: 'vpn-rotation', label: 'VPN key rotation' },
+	],
+};
+
+const WORKFLOW_VERSIONS: Readonly<Record<string, ReadonlyArray<string>>> = {
+	'bgp-check': ['1.0', '1.1'],
+	'route-audit': ['2.0'],
+	'vlan-sync': ['1.0'],
+	'firewall-audit': ['1.0', '1.1', '2.0'],
+	'vpn-rotation': ['3.2'],
+};
+
+const workflowsOf = (draft: DsFilterDocument): DsFilterGroupValue => {
+	const condition = draft.conditions.find(
+		(item): item is DsFilterFieldCondition => item.kind === 'field' && item.field === 'workflows',
+	);
+
+	return (condition?.value ?? {}) as DsFilterGroupValue;
+};
+
+const afterDelay = <T,>(signal: AbortSignal, result: () => T) =>
+	new Promise<T>((resolve) => {
+		const timer = setTimeout(() => resolve(result()), 400);
+
+		signal.addEventListener('abort', () => clearTimeout(timer));
+	});
+
+const embeddedWorkflows: DsFilterGroupField = {
+	type: 'group',
+	id: 'workflows',
+	label: 'Embedded workflows',
+	parts: [
+		{
+			id: 'depth',
+			label: 'Depth',
+			type: 'single-select',
+			required: true,
+			defaultValue: 'direct',
+			options: [
+				{ value: 'direct', label: 'Direct' },
+				{ value: 'all', label: 'All levels' },
+			],
+		},
+		{
+			id: 'relationship',
+			label: 'Relationship',
+			type: 'single-select',
+			required: true,
+			options: [
+				{ value: 'children', label: 'Children' },
+				{ value: 'parents', label: 'Parents' },
+			],
+		},
+		{ id: 'uuid', label: 'UUID', type: 'text' },
+		{
+			id: 'category',
+			label: 'Category',
+			type: 'tree',
+			nodes: [
+				{
+					value: 'network',
+					label: 'Network infra',
+					children: [
+						{ value: 'routing', label: 'Routing' },
+						{ value: 'switching', label: 'Switching' },
+					],
+				},
+				{ value: 'security', label: 'Security' },
+			],
+		},
+		{
+			id: 'name',
+			label: 'Workflow name',
+			type: 'single-select',
+			dependsOn: 'category',
+			loadOptions: (search, draft, signal) =>
+				afterDelay(signal, () => {
+					const { category = [] } = workflowsOf(draft);
+					const categories = typeof category === 'string' ? [category] : category;
+
+					return categories
+						.flatMap((category) => WORKFLOW_NAMES[category] ?? [])
+						.filter((name) => name.label.toLowerCase().includes(search.toLowerCase()));
+				}),
+		},
+		{
+			id: 'version',
+			label: 'Version',
+			type: 'enum',
+			dependsOn: 'name',
+			loadOptions: (search, draft, signal) =>
+				afterDelay(signal, () => {
+					const { name } = workflowsOf(draft);
+					const versions = typeof name === 'string' ? (WORKFLOW_VERSIONS[name] ?? []) : [];
+
+					return versions
+						.filter((version) => version.includes(search))
+						.map((version) => ({ value: version, label: version }));
+				}),
+		},
+	],
+};
+
+/**
+ * A `group` field is one filter made of parts that always go together. Its condition holds
+ * `{ [partId]: value }` for the filled parts; they combine with AND, and an empty optional part
+ * means "any". It shows as one chip: hover it to see each part.
+ *
+ * Depth and Relationship are required. Workflow name loads its options for the checked
+ * categories, and Version for the chosen name, so changing Category clears both. In the filters
+ * dialog the parts stack in one panel; in the query builder each part is a box that can be
+ * edited, and the optional ones added (`+ Version`) or removed.
+ */
+export const EmbeddedWorkflows: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const [value, setValue] = useState<DsFilterDocument>({
+			conditions: [
+				{
+					kind: 'field',
+					id: 'workflows-1',
+					field: 'workflows',
+					operator: '=',
+					value: {
+						depth: 'direct',
+						relationship: 'children',
+						category: ['security'],
+						name: 'firewall-audit',
+					},
+					options: [
+						{ value: 'direct', label: 'Direct', part: 'depth' },
+						{ value: 'children', label: 'Children', part: 'relationship' },
+						{ value: 'security', label: 'Security', part: 'category' },
+						{ value: 'firewall-audit', label: 'Firewall audit', part: 'name' },
+					],
+				},
+			],
+		});
+
+		return (
+			<DsStack direction="column" gap="var(--standard)">
+				<DsFiltersBar
+					{...args}
+					fields={[embeddedWorkflows]}
+					value={value}
+					defaultExpanded
+					onValueChange={setValue}
+				/>
+				<DsTypography variant="body-sm-reg">Value: {JSON.stringify(workflowsOf(value))}</DsTypography>
 			</DsStack>
 		);
 	},

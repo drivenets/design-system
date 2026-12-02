@@ -1,16 +1,17 @@
 import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { TreeView } from '@ark-ui/react/tree-view';
 import classNames from 'classnames';
-import { DsButtonV3 } from '../../../ds-button-v3';
 import { DsTree, createDsTreeCollection, type DsTreeNode } from '../../../ds-tree';
 import { DsTypography } from '../../../ds-typography';
 import type { DsFilterOption, DsFilterTreeNode } from '../../ds-filters-bar.types';
 import {
 	filterFilterTree,
+	filterTreeCheckedAncestors,
 	filterTreeValues,
 	normalizeFilterTreeValue,
 	toggleFilterTreeNode,
 } from '../../tree-field';
+import { LoadState } from '../ds-filters-bar-load-state';
 import type { TreeOptionsProps } from './ds-filters-bar-tree-options.types';
 import styles from './ds-filters-bar-tree-options.module.scss';
 
@@ -80,8 +81,9 @@ const NodeLabel = ({ option, search, renderOption }: NodeLabelProps) => (
 const union = (a: ReadonlyArray<string>, b: ReadonlyArray<string>) => [...new Set([...a, ...b])];
 
 /**
- * A checkbox tree narrowed by `search`. A search expands the ancestors of its matches; what is
- * expanded stays expanded once the search is cleared.
+ * A checkbox tree narrowed by `search`. It opens with the ancestors of the checked nodes expanded,
+ * and a search expands the ancestors of its matches; what is expanded stays expanded once the
+ * search is cleared.
  */
 export const TreeOptions = ({
 	label,
@@ -96,13 +98,27 @@ export const TreeOptions = ({
 	onValueChange,
 }: TreeOptionsProps) => {
 	const filtered = filterFilterTree(nodes, search);
-	const [expanded, setExpanded] = useState<string[]>(() => [...filtered.expanded]);
+	const [expanded, setExpanded] = useState<string[]>(() =>
+		union(filtered.expanded, filterTreeCheckedAncestors(nodes, value)),
+	);
 	const searchKey = JSON.stringify([search.trim(), filtered.expanded]);
 	const [expandedFor, setExpandedFor] = useState(searchKey);
+	// A loaded tree arrives after the panel opens.
+	const [hasNodes, setHasNodes] = useState(nodes.length > 0);
+	let nextExpanded = expanded;
 
 	if (searchKey !== expandedFor) {
 		setExpandedFor(searchKey);
-		setExpanded(union(expanded, filtered.expanded));
+		nextExpanded = union(nextExpanded, filtered.expanded);
+	}
+
+	if (!hasNodes && nodes.length > 0) {
+		setHasNodes(true);
+		nextExpanded = union(nextExpanded, filterTreeCheckedAncestors(nodes, value));
+	}
+
+	if (nextExpanded !== expanded) {
+		setExpanded(nextExpanded);
 	}
 
 	const shown = new Set(filterTreeValues(filtered.nodes));
@@ -197,25 +213,13 @@ export const TreeOptions = ({
 					</DsTree.Tree>
 				</DsTree.Root>
 			)}
-			<div className={styles.loadState} role="status">
-				{status === 'loading' && <DsTypography variant="body-sm-reg">{locale.loading}</DsTypography>}
-				{status === 'ready' && !nodes.length && (
-					<DsTypography variant="body-sm-reg">{locale.noOptions}</DsTypography>
-				)}
+			<LoadState status={status} isEmpty={!nodes.length} locale={locale} onRetry={onRetry}>
 				{hasNoMatches && (
 					<DsTypography variant="body-sm-reg" className={styles.noMatches}>
 						{locale.noMatches}
 					</DsTypography>
 				)}
-			</div>
-			{status === 'error' && (
-				<div className={styles.loadState} role="alert">
-					<DsTypography variant="body-sm-reg">{locale.loadError}</DsTypography>
-					<DsButtonV3 variant="secondary" size="small" onClick={onRetry}>
-						{locale.retry}
-					</DsButtonV3>
-				</div>
-			)}
+			</LoadState>
 		</div>
 	);
 };

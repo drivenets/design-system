@@ -1,11 +1,7 @@
-@use '../../../../styles/typography';
+@use '../../styles/mixins';
 
-$operator-border-width: 1px;
-$operator-radius: 4px;
-$operator-focus-width: 2px;
-$operator-focus-offset: 1px;
-$transition-duration: 0.2s;
 $tree-value-max-width: 240px;
+$group-value-max-width: 320px;
 
 .conditions {
 	display: inline-flex;
@@ -16,26 +12,24 @@ $tree-value-max-width: 240px;
 }
 
 .operatorTrigger {
+	@include mixins.trigger-box;
 	display: inline-flex;
 	align-items: center;
-	gap: var(--4xs);
-	padding: 0 var(--3xs);
-	border: $operator-border-width solid var(--border-secondary-hover);
-	border-radius: $operator-radius;
-	background: transparent;
-	color: var(--font-main);
+	gap: var(--3xs);
+	box-sizing: border-box;
+	height: var(--standard);
+	padding: 0 var(--2xs);
+	color: var(--font-action);
 	font: inherit;
 	cursor: pointer;
-	transition: border-color $transition-duration;
 
-	&:hover,
 	&[data-state='open'] {
-		border-color: var(--border-action-primary);
+		background: var(--background-tertiary-selected-weak);
 	}
 
 	&:focus-visible {
-		outline: $operator-focus-width solid var(--border-action-primary);
-		outline-offset: $operator-focus-offset;
+		@include mixins.trigger-focus-ring;
+		background: var(--background-action-hover-weak);
 	}
 }
 
@@ -44,8 +38,13 @@ $tree-value-max-width: 240px;
 }
 
 .treeValue {
-	@include typography.ellipsis;
-	display: inline-block;
-	max-inline-size: $tree-value-max-width;
-	vertical-align: bottom;
+	@include mixins.ellipsis-value($tree-value-max-width);
+}
+
+.groupValue {
+	@include mixins.ellipsis-value($group-value-max-width);
+}
+
+.groupPart {
+	display: block;
 }

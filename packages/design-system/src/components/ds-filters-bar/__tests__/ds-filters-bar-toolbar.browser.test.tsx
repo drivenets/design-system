@@ -8,6 +8,7 @@ import type {
 } from '../ds-filters-bar.types';
 
 const CONTROL_HEIGHT = 28;
+const VIEW_SWITCH_HEIGHT = 32;
 const LAYOUT_TOLERANCE_PX = 1;
 
 const FIELDS: ReadonlyArray<DsFilterField> = [
@@ -20,6 +21,11 @@ const FIELDS: ReadonlyArray<DsFilterField> = [
 			{ value: 'failed', label: 'Failed' },
 		],
 	},
+];
+
+const CHIP_FIELDS: ReadonlyArray<DsFilterField> = [
+	...FIELDS,
+	{ type: 'number', id: 'ports', label: 'Ports' },
 ];
 
 const SAVED_FILTERS: DsFiltersBarSavedFiltersConfig = {
@@ -41,6 +47,7 @@ const searchField = () => page.getByRole('textbox', { name: 'Search' });
 const viewSwitch = () => page.getByRole('radiogroup', { name: 'Filter view' });
 const addFilterButton = () => page.getByRole('button', { name: 'Add filter', exact: true });
 const summaryLabel = () => page.getByText(/^Search:?$/);
+const chip = (label: string) => page.getByRole('button', { name: label, exact: true });
 
 // The bar renders its parts as direct children, so the part holding a located element is its child of the region.
 const partOf = (locator: Locator): HTMLElement => {
@@ -78,14 +85,23 @@ const expectCenteredOn = (target: Locator | HTMLElement, center: number) =>
 	expect(Math.abs(centerOf(target) - center)).toBeLessThanOrEqual(LAYOUT_TOLERANCE_PX);
 
 describe('DsFiltersBar toolbar sizing', () => {
-	it('renders search, the add button and the disclosure button 28 px high', async () => {
+	it('renders saved filters, search, the add button and the disclosure button 28 px high', async () => {
 		await page.render(<ToolbarBar defaultExpanded />);
 
 		await expect.element(searchField()).toBeVisible();
 
 		expect(rectOf(disclosure()).height).toBe(CONTROL_HEIGHT);
+		expect(rectOf(savedFiltersTrigger()).height).toBe(CONTROL_HEIGHT);
 		expect(rectOf(searchControl()).height).toBe(CONTROL_HEIGHT);
 		expect(rectOf(addFilterButton()).height).toBe(CONTROL_HEIGHT);
+	});
+
+	it('renders the view switch 32 px high', async () => {
+		await page.render(<ToolbarBar defaultExpanded style={{ width: 1200 }} />);
+
+		await expect.element(viewSwitch()).toBeVisible();
+
+		expect(rectOf(viewSwitch()).height).toBe(VIEW_SWITCH_HEIGHT);
 	});
 
 	it('centers every toolbar control on the disclosure button', async () => {
@@ -108,5 +124,24 @@ describe('DsFiltersBar toolbar sizing', () => {
 
 		expect(rectOf(disclosure()).height).toBe(CONTROL_HEIGHT);
 		expectCenteredOn(partOf(summaryLabel()), centerOf(disclosure()));
+	});
+
+	it('renders a chip with an operator menu as high as a chip without one', async () => {
+		await page.render(
+			<ToolbarBar
+				fields={CHIP_FIELDS}
+				defaultExpanded
+				defaultValue={{
+					conditions: [
+						{ kind: 'field', field: 'status', operator: '=', value: ['active'] },
+						{ kind: 'field', field: 'ports', operator: '=', value: { from: 1, to: 5 } },
+					],
+				}}
+			/>,
+		);
+
+		await expect.element(page.getByRole('button', { name: 'Status operator' })).toBeVisible();
+
+		expect(rectOf(chip('Status')).height).toBe(rectOf(chip('Ports')).height);
 	});
 });

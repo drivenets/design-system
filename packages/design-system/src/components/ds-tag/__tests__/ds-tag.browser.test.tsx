@@ -661,6 +661,23 @@ describe('DsTag cross-cutting props on every variant', () => {
 	 * assert the whole grid. One test walking the combinations, rather than twelve near-identical
 	 * cases.
 	 */
+	it.each([
+		{ size: 'medium', height: 28 },
+		{ size: 'small', height: 24 },
+	] as const)('renders every variant $height px high at $size size', async ({ size, height }) => {
+		const onClick = vi.fn();
+		const { rerender } = await page.render(tagOfVariant('default', { size, onClick }));
+
+		const heightOfRoot = () =>
+			page.getByRole('button', { name: 'Field' }).element().getBoundingClientRect().height;
+
+		for (const variant of tagVariants) {
+			await rerender(tagOfVariant(variant, { size, onClick, onExpandClick: vi.fn() }));
+
+			expect(heightOfRoot(), `${variant} at ${size}`).toBe(height);
+		}
+	});
+
 	it('applies the pill radius to every variant at both sizes', async () => {
 		const onClick = vi.fn();
 		const { rerender } = await page.render(<DsTag label="Field" onClick={onClick} shape="round" />);

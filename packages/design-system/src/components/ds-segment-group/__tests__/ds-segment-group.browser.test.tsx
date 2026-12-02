@@ -4,6 +4,8 @@ import { page } from 'vitest/browser';
 import { DsIcon } from '../../ds-icon';
 import { DsSegmentGroup } from '../ds-segment-group';
 
+const SMALL_HEIGHT = 32;
+
 // Ark renders the radio as a visually hidden input outside the viewport, so fire
 // a native click on the element directly instead of a Playwright pointer click.
 function clickRadio(locator: ReturnType<typeof page.getByRole>) {
@@ -71,6 +73,31 @@ describe('DsSegmentGroup', () => {
 			.element(page.getByRole('radio', { name: 'Grid' }))
 			.toHaveAccessibleDescription('Not available for this data');
 		await expect.element(page.getByRole('radio', { name: 'List' })).not.toHaveAccessibleDescription();
+	});
+
+	it('renders the small group 32 px high', async () => {
+		await page.render(
+			<div>
+				<DsSegmentGroup.Root size="small" defaultValue="list" aria-label="Text items">
+					<DsSegmentGroup.Item value="list" label="List" size="small" />
+					<DsSegmentGroup.Item value="grid" label="Grid" size="small" />
+				</DsSegmentGroup.Root>
+				<DsSegmentGroup.Root size="small" defaultValue="list" aria-label="Icon items">
+					<DsSegmentGroup.Item value="list" aria-label="List">
+						<DsIcon icon="view_list" size="tiny" aria-hidden />
+					</DsSegmentGroup.Item>
+					<DsSegmentGroup.Item value="grid" aria-label="Grid">
+						<DsIcon icon="grid_view" size="tiny" aria-hidden />
+					</DsSegmentGroup.Item>
+				</DsSegmentGroup.Root>
+			</div>,
+		);
+
+		for (const name of ['Text items', 'Icon items']) {
+			const group = page.getByRole('radiogroup', { name }).element();
+
+			expect(group.getBoundingClientRect().height).toBe(SMALL_HEIGHT);
+		}
 	});
 
 	it('forwards ref to the group', async () => {

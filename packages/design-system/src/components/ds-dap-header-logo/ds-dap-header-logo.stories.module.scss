@@ -1,0 +1,25 @@
+.surface {
+	display: flex;
+	align-items: center;
+	padding: var(--sm);
+	background: var(--blue-grad-workspace-header);
+}
+
+.topBarLogo {
+	display: flex;
+	gap: var(--sm);
+	align-items: center;
+	justify-content: center;
+	width: 174px;
+	height: 54px;
+	background: var(--blue-grad-workspace-header);
+}
+
+.homeLink {
+	display: flex;
+
+	&:focus-visible {
+		outline: 2px solid var(--border-inverse);
+		outline-offset: 2px;
+	}
+}
