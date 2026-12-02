@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { DsCheckbox } from '../../../ds-checkbox';
 import { DsCheckboxGroup } from '../../../ds-checkbox-group';
+import { DsStack } from '../../../ds-stack';
 import { DsTooltip } from '../../../ds-tooltip';
 import { DsTypography } from '../../../ds-typography';
 import styles from './ds-filters-bar-search.module.scss';
@@ -31,12 +32,14 @@ export const SearchScopes = ({ options, value, locale, onValueChange }: SearchSc
 			>
 				{options.map((option) => (
 					<DsTooltip key={option.value} content={locale.lastScopeHint} disabled={!isLast(option)}>
-						<div className={styles.scope}>
-							<DsCheckbox
-								value={option.value}
-								disabled={isLast(option)}
-								label={<DsTypography variant="body-sm-reg">{option.label}</DsTypography>}
-							/>
+						<div>
+							<DsStack direction="column">
+								<DsCheckbox
+									value={option.value}
+									disabled={isLast(option)}
+									label={<DsTypography variant="body-sm-reg">{option.label}</DsTypography>}
+								/>
+							</DsStack>
 						</div>
 					</DsTooltip>
 				))}
