@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{Y as t,q as n}from"./ds-tooltip-DzfVtD0R.js";function r(e,n){let{rootEl:r,...i}=n||{};e&&r&&t(r)&&e.scrollIntoView(i)}function i(){return(i=e((()=>{n()})))()}export{r as n,i as t};
