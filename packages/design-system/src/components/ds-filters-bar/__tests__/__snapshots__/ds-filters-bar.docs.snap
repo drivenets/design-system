@@ -1681,6 +1681,117 @@ const TreeSideTree = function Render() {
     }
   },
   render: function Render(args) {
+    const workflowNames: Record<string, DsFilterOption[]> = {
+      routing: [{
+        value: 'bgp-check',
+        label: 'BGP session check'
+      }, {
+        value: 'route-audit',
+        label: 'Route audit'
+      }],
+      switching: [{
+        value: 'vlan-sync',
+        label: 'VLAN sync'
+      }],
+      security: [{
+        value: 'firewall-audit',
+        label: 'Firewall audit'
+      }, {
+        value: 'vpn-rotation',
+        label: 'VPN key rotation'
+      }]
+    };
+    const workflowVersions: Record<string, string[]> = {
+      'bgp-check': ['1.0', '1.1'],
+      'route-audit': ['2.0'],
+      'vlan-sync': ['1.0'],
+      'firewall-audit': ['1.0', '1.1', '2.0'],
+      'vpn-rotation': ['3.2']
+    };
+    const partsOf = (draft: DsFilterDocument): DsFilterGroupValue => {
+      const condition = draft.conditions.find((item): item is DsFilterFieldCondition => item.kind === 'field' && item.field === 'workflows');
+      return (condition?.value ?? {}) as DsFilterGroupValue;
+    };
+    const workflows: DsFilterGroupField = {
+      type: 'group',
+      id: 'workflows',
+      label: 'Embedded workflows',
+      parts: [{
+        id: 'depth',
+        label: 'Depth',
+        type: 'single-select',
+        required: true,
+        defaultValue: 'direct',
+        options: [{
+          value: 'direct',
+          label: 'Direct'
+        }, {
+          value: 'all',
+          label: 'All levels'
+        }]
+      }, {
+        id: 'relationship',
+        label: 'Relationship',
+        type: 'single-select',
+        required: true,
+        options: [{
+          value: 'children',
+          label: 'Children'
+        }, {
+          value: 'parents',
+          label: 'Parents'
+        }]
+      }, {
+        id: 'uuid',
+        label: 'UUID',
+        type: 'text'
+      }, {
+        id: 'category',
+        label: 'Category',
+        type: 'tree',
+        nodes: [{
+          value: 'network',
+          label: 'Network infra',
+          children: [{
+            value: 'routing',
+            label: 'Routing'
+          }, {
+            value: 'switching',
+            label: 'Switching'
+          }]
+        }, {
+          value: 'security',
+          label: 'Security'
+        }]
+      }, {
+        id: 'name',
+        label: 'Workflow name',
+        type: 'single-select',
+        dependsOn: 'category',
+        loadOptions: (search, draft) => {
+          const {
+            category = []
+          } = partsOf(draft);
+          const categories = typeof category === 'string' ? [category] : category;
+          return Promise.resolve(categories.flatMap(item => workflowNames[item] ?? []).filter(name => name.label.toLowerCase().includes(search.toLowerCase())));
+        }
+      }, {
+        id: 'version',
+        label: 'Version',
+        type: 'enum',
+        dependsOn: 'name',
+        loadOptions: (search, draft) => {
+          const {
+            name
+          } = partsOf(draft);
+          const versions = typeof name === 'string' ? workflowVersions[name] ?? [] : [];
+          return Promise.resolve(versions.filter(version => version.includes(search)).map(version => ({
+            value: version,
+            label: version
+          })));
+        }
+      }]
+    };
     const [value, setValue] = useState<DsFilterDocument>({
       conditions: [{
         kind: 'field',
@@ -1713,14 +1824,119 @@ const TreeSideTree = function Render() {
       }]
     });
     return <DsStack direction="column" gap="var(--standard)">
-                <DsFiltersBar {...args} fields={[embeddedWorkflows]} value={value} defaultExpanded onValueChange={setValue} />
-                <DsTypography variant="body-sm-reg">Value: {JSON.stringify(workflowsOf(value))}</DsTypography>
+                <DsFiltersBar {...args} fields={[workflows]} value={value} defaultExpanded onValueChange={setValue} />
+                <DsTypography variant="body-sm-reg">Value: {JSON.stringify(partsOf(value))}</DsTypography>
             </DsStack>;
   }
 }
 
 ### MCP manifest
 const EmbeddedWorkflows = () => {
+    const workflowNames: Record<string, DsFilterOption[]> = {
+        routing: [
+            { value: 'bgp-check', label: 'BGP session check' },
+            { value: 'route-audit', label: 'Route audit' },
+        ],
+        switching: [{ value: 'vlan-sync', label: 'VLAN sync' }],
+        security: [
+            { value: 'firewall-audit', label: 'Firewall audit' },
+            { value: 'vpn-rotation', label: 'VPN key rotation' },
+        ],
+    };
+    const workflowVersions: Record<string, string[]> = {
+        'bgp-check': ['1.0', '1.1'],
+        'route-audit': ['2.0'],
+        'vlan-sync': ['1.0'],
+        'firewall-audit': ['1.0', '1.1', '2.0'],
+        'vpn-rotation': ['3.2'],
+    };
+
+    const partsOf = (draft: DsFilterDocument): DsFilterGroupValue => {
+        const condition = draft.conditions.find(
+            (item): item is DsFilterFieldCondition => item.kind === 'field' && item.field === 'workflows',
+        );
+
+        return (condition?.value ?? {}) as DsFilterGroupValue;
+    };
+
+    const workflows: DsFilterGroupField = {
+        type: 'group',
+        id: 'workflows',
+        label: 'Embedded workflows',
+        parts: [
+            {
+                id: 'depth',
+                label: 'Depth',
+                type: 'single-select',
+                required: true,
+                defaultValue: 'direct',
+                options: [
+                    { value: 'direct', label: 'Direct' },
+                    { value: 'all', label: 'All levels' },
+                ],
+            },
+            {
+                id: 'relationship',
+                label: 'Relationship',
+                type: 'single-select',
+                required: true,
+                options: [
+                    { value: 'children', label: 'Children' },
+                    { value: 'parents', label: 'Parents' },
+                ],
+            },
+            { id: 'uuid', label: 'UUID', type: 'text' },
+            {
+                id: 'category',
+                label: 'Category',
+                type: 'tree',
+                nodes: [
+                    {
+                        value: 'network',
+                        label: 'Network infra',
+                        children: [
+                            { value: 'routing', label: 'Routing' },
+                            { value: 'switching', label: 'Switching' },
+                        ],
+                    },
+                    { value: 'security', label: 'Security' },
+                ],
+            },
+            {
+                id: 'name',
+                label: 'Workflow name',
+                type: 'single-select',
+                dependsOn: 'category',
+                loadOptions: (search, draft) => {
+                    const { category = [] } = partsOf(draft);
+                    const categories = typeof category === 'string' ? [category] : category;
+
+                    return Promise.resolve(
+                        categories
+                            .flatMap((item) => workflowNames[item] ?? [])
+                            .filter((name) => name.label.toLowerCase().includes(search.toLowerCase())),
+                    );
+                },
+            },
+            {
+                id: 'version',
+                label: 'Version',
+                type: 'enum',
+                dependsOn: 'name',
+                loadOptions: (search, draft) => {
+                    const { name } = partsOf(draft);
+                    const versions = typeof name === 'string' ? (workflowVersions[name] ?? []) : [];
+
+                    return Promise.resolve(
+                        versions
+                            .filter((version) => version.includes(search))
+                            .map((version) => ({ value: version, label: version })),
+                    );
+                },
+            },
+        ],
+    };
+
     const [value, setValue] = useState<DsFilterDocument>({
         conditions: [
             {
@@ -1747,11 +1963,11 @@ const EmbeddedWorkflows = () => {
     return (
         <DsStack direction="column" gap="var(--standard)">
             <DsFiltersBar
-                fields={[embeddedWorkflows]}
+                fields={[workflows]}
                 value={value}
                 defaultExpanded
                 onValueChange={setValue} />
-            <DsTypography variant="body-sm-reg">Value: {JSON.stringify(workflowsOf(value))}</DsTypography>
+            <DsTypography variant="body-sm-reg">Value: {JSON.stringify(partsOf(value))}</DsTypography>
         </DsStack>
     );
 };
