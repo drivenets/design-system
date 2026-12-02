@@ -1,7 +1,6 @@
 import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { TreeView } from '@ark-ui/react/tree-view';
 import classNames from 'classnames';
-import { DsButtonV3 } from '../../../ds-button-v3';
 import { DsTree, createDsTreeCollection, type DsTreeNode } from '../../../ds-tree';
 import { DsTypography } from '../../../ds-typography';
 import type { DsFilterOption, DsFilterTreeNode } from '../../ds-filters-bar.types';
@@ -11,6 +10,7 @@ import {
 	normalizeFilterTreeValue,
 	toggleFilterTreeNode,
 } from '../../tree-field';
+import { LoadState } from '../ds-filters-bar-load-state';
 import type { TreeOptionsProps } from './ds-filters-bar-tree-options.types';
 import styles from './ds-filters-bar-tree-options.module.scss';
 
@@ -197,25 +197,13 @@ export const TreeOptions = ({
 					</DsTree.Tree>
 				</DsTree.Root>
 			)}
-			<div className={styles.loadState} role="status">
-				{status === 'loading' && <DsTypography variant="body-sm-reg">{locale.loading}</DsTypography>}
-				{status === 'ready' && !nodes.length && (
-					<DsTypography variant="body-sm-reg">{locale.noOptions}</DsTypography>
-				)}
+			<LoadState status={status} isEmpty={!nodes.length} locale={locale} onRetry={onRetry}>
 				{hasNoMatches && (
 					<DsTypography variant="body-sm-reg" className={styles.noMatches}>
 						{locale.noMatches}
 					</DsTypography>
 				)}
-			</div>
-			{status === 'error' && (
-				<div className={styles.loadState} role="alert">
-					<DsTypography variant="body-sm-reg">{locale.loadError}</DsTypography>
-					<DsButtonV3 variant="secondary" size="small" onClick={onRetry}>
-						{locale.retry}
-					</DsButtonV3>
-				</div>
-			)}
+			</LoadState>
 		</div>
 	);
 };

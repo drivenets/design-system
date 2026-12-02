@@ -1,14 +1,17 @@
 import type {
 	DsFilterCondition,
 	DsFilterFieldCondition,
+	DsFilterGroupValue,
 	DsFilterOperatorValue,
 	DsFilterPin,
 	DsFilterRange,
 	DsFilterResolvedField,
+	DsFilterResolvedGroupField,
 	DsFilterResolvedScalarField,
 	DsFilterValue,
 } from '../ds-filters-bar.types';
 import { toFilterDocument } from '../filter-document';
+import { isGroupPartFilled, isGroupValue } from '../group-field';
 import { resolveFields } from '../resolve-fields';
 import { builtInPresetDays, type DayInterval as Interval } from './date-presets';
 import type { DsFilterRowsOptions, DsFilterRowsResult } from './row-matcher.types';
@@ -89,6 +92,10 @@ const scalarOf = (
 	subfield?: string,
 ): DsFilterResolvedScalarField | undefined => {
 	const match = fields.find((item) => item.id === field);
+
+	if (match?.type === 'group') {
+		return undefined;
+	}
 
 	if (match?.type !== 'compound') {
 		return match;
@@ -203,7 +210,41 @@ const dateInterval = <TRow>(
 const matchesInterval = (actual: number, operator: DsFilterOperatorValue, interval: Interval | null) =>
 	interval !== null && compareToInterval(actual, operator, interval);
 
+/**
+ * AND of the filled parts. A single-select or enum part matches like an enum field, a tree part
+ * like a tree field, and a text part like a text field's `=`.
+ */
+const matchesGroup = <TRow extends object>(
+	row: TRow,
+	group: DsFilterResolvedGroupField,
+	value: DsFilterGroupValue,
+	context: MatchContext<TRow>,
+) =>
+	group.parts.every((part) => {
+		const expected = value[part.id];
+
+		if (!isGroupPartFilled(expected)) {
+			return true;
+		}
+
+		const actual = context.getValue(row, group.id, part.id);
+
+		if (typeof expected === 'string') {
+			return part.type === 'text'
+				? typeof actual === 'string' && matchesText(actual, '=', expected)
+				: matchesEnum(actual, '=', [expected]);
+		}
+
+		return matchesEnum(actual, 'IN', expected);
+	});
+
 const matchesClause = <TRow extends object>(row: TRow, clause: FieldClause, context: MatchContext<TRow>) => {
+	const group = context.fields.find((item) => item.id === clause.field);
+
+	if (group?.type === 'group') {
+		return isGroupValue(clause.value) && matchesGroup(row, group, clause.value, context);
+	}
+
 	const scalar = scalarOf(context.fields, clause.field, clause.subfield);
 
 	if (!scalar) {
