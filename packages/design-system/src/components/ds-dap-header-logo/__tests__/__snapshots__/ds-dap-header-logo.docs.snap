@@ -1,0 +1,39 @@
+# DsDapHeaderLogo docs snippets
+
+## Default
+
+### Show code
+<DsDapHeaderLogo />
+
+### MCP manifest
+const Default = () => <DsDapHeaderLogo />;
+
+## Labelled
+
+### Show code
+<DsDapHeaderLogo aria-label="DAP" />
+
+### MCP manifest
+const Labelled = () => <DsDapHeaderLogo aria-label="DAP" />;
+
+## In Top Bar
+
+### Show code
+{
+  render: () => <div className={styles.topBarLogo}>
+            <a href="/" aria-label="DAP home" className={styles.homeLink}>
+                <DsDapHeaderLogo />
+            </a>
+            <DsButtonV3 variant="tertiary" color="light" size="large" icon="apps" aria-label="Apps" />
+        </div>
+}
+
+### MCP manifest
+const InTopBar = () => (
+    <div className={styles.topBarLogo}>
+        <a href="/" aria-label="DAP home" className={styles.homeLink}>
+            <DsDapHeaderLogo />
+        </a>
+        <DsButtonV3 variant="tertiary" color="light" size="large" icon="apps" aria-label="Apps" />
+    </div>
+);
