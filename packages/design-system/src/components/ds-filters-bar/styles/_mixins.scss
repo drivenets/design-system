@@ -1,0 +1,32 @@
+@use '../../../styles/typography';
+
+$trigger-border-width: 1px;
+$trigger-radius: 4px;
+$trigger-focus-width: 2px;
+$trigger-focus-offset: 1px;
+$trigger-transition-duration: 0.2s;
+
+// The bordered box of a chip's operator trigger and of a query-builder part
+@mixin trigger-box {
+	padding: 0 var(--3xs);
+	border: $trigger-border-width solid var(--border-secondary-hover);
+	border-radius: $trigger-radius;
+	transition: border-color $trigger-transition-duration;
+
+	&:hover {
+		border-color: var(--border-action-primary);
+	}
+}
+
+@mixin trigger-focus-ring {
+	outline: $trigger-focus-width solid var(--border-action-primary);
+	outline-offset: $trigger-focus-offset;
+}
+
+// A chip value cut to one line
+@mixin ellipsis-value($max-width) {
+	@include typography.ellipsis;
+	display: inline-block;
+	max-inline-size: $max-width;
+	vertical-align: bottom;
+}

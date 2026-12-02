@@ -73,6 +73,32 @@ const FieldChip = ({ condition, locale, onEdit }: FieldChipProps) => {
 	const { fields, removeCondition, updateCondition } = useDsFiltersBarContext();
 
 	const description = describeCondition(condition, fields);
+	const { groupParts } = description;
+
+	if (groupParts) {
+		return (
+			<DsTag
+				selected
+				variant="key-value"
+				label={description.fieldPath.join(FIELD_PATH_SEPARATOR)}
+				value={
+					<DsTooltip
+						content={groupParts.map((part) => (
+							<span key={part.id} className={styles.groupPart}>
+								{part.label}: {part.value}
+							</span>
+						))}
+					>
+						<span className={styles.groupValue}>{description.value}</span>
+					</DsTooltip>
+				}
+				locale={{ deleteAriaLabel: locale.removeCondition(conditionText(description)) }}
+				onClick={onEdit}
+				onDelete={() => removeCondition(condition.id)}
+			/>
+		);
+	}
+
 	const operators = conditionOperators(condition, fields);
 	const symbol = description.operatorSymbol ?? condition.operator;
 

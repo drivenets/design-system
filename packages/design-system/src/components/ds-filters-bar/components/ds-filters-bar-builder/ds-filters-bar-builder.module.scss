@@ -1,4 +1,6 @@
 @use '../../../../styles/mixin' as mixins;
+@use '../../../../styles/typography';
+@use '../../styles/mixins' as filters-bar;
 
 $dialog-width: 400px;
 $dialog-max-width: 90vw;
@@ -89,11 +91,64 @@ $tree-height: 320px;
 	block-size: $tree-height;
 }
 
-.loadState {
+.partRow {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--xs);
+	padding: var(--standard) var(--standard) 0;
+}
+
+.partBox {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--4xs);
+	@include filters-bar.trigger-box;
+	max-inline-size: 100%;
+
+	&.activePartBox {
+		border-color: var(--border-action-primary);
+	}
+
+	&.missingPartBox {
+		border-color: var(--border-error);
+	}
+
+	&:has(.partBoxButton:focus-visible) {
+		@include filters-bar.trigger-focus-ring;
+	}
+}
+
+.partBoxButton {
+	display: inline-flex;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--font-main);
+	font: inherit;
+	cursor: pointer;
+
+	&:focus-visible {
+		outline: none;
+	}
+}
+
+.partBoxText {
+	@include typography.ellipsis;
+	display: block;
+}
+
+.partLabel {
 	color: var(--font-secondary);
+}
+
+.partValue {
+	color: var(--font-main);
+}
+
+.groupPart {
+	padding: var(--standard);
 }
 
 .visuallyHidden {

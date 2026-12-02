@@ -1,0 +1,497 @@
+import { useState } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { page } from 'vitest/browser';
+import { DsFiltersBar, emptyFilterDocument } from '../index';
+import type {
+	DsFilterConditionOption,
+	DsFilterDocument,
+	DsFilterField,
+	DsFilterFieldCondition,
+	DsFilterGroupField,
+	DsFilterGroupValue,
+	DsFilterOption,
+	DsFilterOptionsLoader,
+	DsFiltersBarProps,
+} from '../ds-filters-bar.types';
+
+const FIREWALL_AUDIT: DsFilterOption = { value: 'firewall-audit', label: 'Firewall audit' };
+const VPN_ROTATION: DsFilterOption = { value: 'vpn-rotation', label: 'VPN key rotation' };
+const ROUTE_AUDIT: DsFilterOption = { value: 'route-audit', label: 'Route audit' };
+
+const NAMES_BY_CATEGORY: Readonly<Record<string, ReadonlyArray<DsFilterOption>>> = {
+	routing: [ROUTE_AUDIT],
+	security: [FIREWALL_AUDIT, VPN_ROTATION],
+};
+
+const VERSIONS: ReadonlyArray<DsFilterOption> = [
+	{ value: '1.0', label: '1.0' },
+	{ value: '2.0', label: '2.0' },
+];
+
+const workflowsOf = (draft: DsFilterDocument): DsFilterGroupValue => {
+	const condition = draft.conditions.find(
+		(item): item is DsFilterFieldCondition => item.kind === 'field' && item.field === 'workflows',
+	);
+
+	return (condition?.value ?? {}) as DsFilterGroupValue;
+};
+
+const loadNames = vi.fn<DsFilterOptionsLoader>((_search, draft) => {
+	const { category = [] } = workflowsOf(draft);
+	const categories = typeof category === 'string' ? [category] : category;
+
+	return Promise.resolve(categories.flatMap((item) => NAMES_BY_CATEGORY[item] ?? []));
+});
+
+const loadVersions = vi.fn<DsFilterOptionsLoader>(() => Promise.resolve(VERSIONS));
+
+interface Loaders {
+	names?: DsFilterOptionsLoader;
+	versions?: DsFilterOptionsLoader;
+}
+
+const workflowsField = ({
+	names = loadNames,
+	versions = loadVersions,
+}: Loaders = {}): DsFilterGroupField => ({
+	type: 'group',
+	id: 'workflows',
+	label: 'Embedded workflows',
+	parts: [
+		{
+			id: 'depth',
+			label: 'Depth',
+			type: 'single-select',
+			required: true,
+			defaultValue: 'direct',
+			options: [
+				{ value: 'direct', label: 'Direct' },
+				{ value: 'all', label: 'All levels' },
+			],
+		},
+		{
+			id: 'relationship',
+			label: 'Relationship',
+			type: 'single-select',
+			required: true,
+			options: [
+				{ value: 'children', label: 'Children' },
+				{ value: 'parents', label: 'Parents' },
+			],
+		},
+		{ id: 'uuid', label: 'UUID', type: 'text' },
+		{
+			id: 'category',
+			label: 'Category',
+			type: 'tree',
+			nodes: [
+				{
+					value: 'network',
+					label: 'Network infra',
+					children: [
+						{ value: 'routing', label: 'Routing' },
+						{ value: 'switching', label: 'Switching' },
+					],
+				},
+				{ value: 'security', label: 'Security' },
+			],
+		},
+		{ id: 'name', label: 'Workflow name', type: 'single-select', dependsOn: 'category', loadOptions: names },
+		{ id: 'version', label: 'Version', type: 'enum', dependsOn: 'name', loadOptions: versions },
+	],
+});
+
+const TEAM_FIELD: DsFilterField = {
+	type: 'enum',
+	id: 'team',
+	label: 'Team',
+	options: [
+		{ value: 'core', label: 'Core' },
+		{ value: 'edge', label: 'Edge' },
+	],
+};
+
+const SAVED_VALUE: DsFilterGroupValue = {
+	depth: 'direct',
+	relationship: 'children',
+	category: ['security'],
+	name: 'firewall-audit',
+};
+
+const SAVED_OPTIONS: ReadonlyArray<DsFilterConditionOption> = [
+	{ value: 'direct', label: 'Direct', part: 'depth' },
+	{ value: 'children', label: 'Children', part: 'relationship' },
+	{ value: 'security', label: 'Security', part: 'category' },
+	{ ...FIREWALL_AUDIT, part: 'name' },
+];
+
+const workflowsCondition = (
+	value: DsFilterGroupValue = SAVED_VALUE,
+	options: ReadonlyArray<DsFilterConditionOption> = SAVED_OPTIONS,
+): DsFilterFieldCondition => ({
+	kind: 'field',
+	id: 'workflows-1',
+	field: 'workflows',
+	operator: '=',
+	value,
+	options,
+});
+
+const conditions = (...items: DsFilterFieldCondition[]): DsFilterDocument => ({ conditions: items });
+
+const lastDocument = (onValueChange: ReturnType<typeof vi.fn>) =>
+	onValueChange.mock.lastCall?.[0] as DsFilterDocument | undefined;
+
+interface ControlledBarProps extends Omit<DsFiltersBarProps, 'value' | 'onValueChange'> {
+	initialValue?: DsFilterDocument;
+	onValueChange: (value: DsFilterDocument) => void;
+}
+
+const ControlledBar = ({
+	initialValue = emptyFilterDocument,
+	onValueChange,
+	...props
+}: ControlledBarProps) => {
+	const [value, setValue] = useState(initialValue);
+
+	return (
+		<DsFiltersBar
+			defaultExpanded
+			value={value}
+			onValueChange={(next) => {
+				onValueChange(next);
+				setValue(next);
+			}}
+			{...props}
+		/>
+	);
+};
+
+interface PendingRequest {
+	draft: DsFilterDocument;
+	signal: AbortSignal;
+	resolve: (options: ReadonlyArray<DsFilterOption>) => void;
+}
+
+/**
+ * A server whose every request waits until the test settles it
+ */
+const createServer = () => {
+	const requests: PendingRequest[] = [];
+	const loadOptions = vi.fn<DsFilterOptionsLoader>(
+		(_search, draft, signal) =>
+			new Promise((resolve) => {
+				requests.push({ draft, signal, resolve });
+			}),
+	);
+
+	const request = async (index: number) => {
+		await expect.poll(() => requests.length).toBeGreaterThan(index);
+
+		return requests[index] as PendingRequest;
+	};
+
+	return { loadOptions, request };
+};
+
+const SAVED_CHIP_VALUE = 'Direct, Children, Security, Firewall audit';
+
+const button = (name: string) => page.getByRole('button', { name, exact: true });
+const chip = () => button('Embedded workflows');
+const filtersDialog = () => page.getByRole('dialog', { name: 'Filters' });
+const fieldTab = (label: string) => page.getByRole('tab', { name: new RegExp(`^${label}(\\s|$)`) });
+const radio = (name: string) => filtersDialog().getByRole('radio', { name, exact: true });
+const radioLabel = (name: string) => filtersDialog().getByText(name, { exact: true });
+// A required part's hidden control label repeats its text; the header comes first.
+const partHeader = (text: string) => filtersDialog().getByText(text, { exact: true }).first();
+const workflowName = () => filtersDialog().getByRole('combobox', { name: 'Workflow name', exact: true });
+const option = (name: string) => page.getByRole('option', { name, exact: true });
+const versionList = () => filtersDialog().getByRole('group', { name: 'Version' });
+const categoryNode = (name: string) =>
+	page.getByRole('tree', { name: 'Category' }).getByRole('checkbox', { name, exact: true });
+const saveButton = () => button('Save filters');
+
+const openFromChip = async () => {
+	await chip().getByText('Embedded workflows', { exact: true }).click();
+	await expect.element(filtersDialog()).toBeVisible();
+};
+
+describe('DsFiltersBar group field', () => {
+	describe('chip', () => {
+		it('joins the filled parts into one chip and lists each part in a tooltip', async () => {
+			const names = vi.fn<DsFilterOptionsLoader>();
+			const versions = vi.fn<DsFilterOptionsLoader>();
+			await page.render(
+				<DsFiltersBar
+					defaultExpanded
+					fields={[workflowsField({ names, versions })]}
+					defaultValue={conditions(workflowsCondition())}
+				/>,
+			);
+
+			const value = chip().getByText(SAVED_CHIP_VALUE, { exact: true });
+
+			await expect.element(value).toBeVisible();
+			await expect.element(chip()).not.toMatchTextContent('UUID');
+
+			await value.hover();
+
+			const tooltip = page.getByRole('tooltip');
+
+			await expect.element(tooltip.getByText('Depth: Direct', { exact: true })).toBeVisible();
+			await expect.element(tooltip.getByText('Relationship: Children', { exact: true })).toBeVisible();
+			await expect.element(tooltip.getByText('Category: Security', { exact: true })).toBeVisible();
+			await expect.element(tooltip.getByText('Workflow name: Firewall audit', { exact: true })).toBeVisible();
+			await expect.element(tooltip).not.toMatchTextContent(/UUID|Version/);
+			expect(names).not.toHaveBeenCalled();
+			expect(versions).not.toHaveBeenCalled();
+		});
+
+		it('opens the filters dialog on the group tab, with the parts stacked in schema order', async () => {
+			await page.render(
+				<DsFiltersBar
+					defaultExpanded
+					fields={[TEAM_FIELD, workflowsField()]}
+					defaultValue={conditions(workflowsCondition())}
+				/>,
+			);
+
+			await openFromChip();
+
+			await expect.element(fieldTab('Embedded workflows')).toHaveAttribute('aria-selected', 'true');
+			await expect.element(fieldTab('Team')).toHaveAttribute('aria-selected', 'false');
+
+			const headers = [
+				partHeader('Depth'),
+				partHeader('Relationship'),
+				partHeader('UUID (optional)'),
+				partHeader('Category (optional)'),
+				partHeader('Workflow name (optional)'),
+				partHeader('Version (optional)'),
+			];
+
+			for (const header of headers) {
+				await expect.element(header).toBeVisible();
+			}
+
+			const tops = headers.map((header) => header.element().getBoundingClientRect().top);
+
+			expect(tops).toEqual([...tops].sort((a, b) => a - b));
+			expect(new Set(tops).size).toBe(headers.length);
+			expect(filtersDialog().getByText('(optional)', { exact: true }).all()).toHaveLength(4);
+
+			await expect.element(radio('Direct')).toBeChecked();
+			await expect.element(radio('Children')).toBeChecked();
+			await expect.element(categoryNode('Security')).toBeChecked();
+			await expect.element(workflowName()).toMatchTextContent('Firewall audit');
+		});
+
+		it('removes the whole group condition from the ×', async () => {
+			const onValueChange = vi.fn();
+			await page.render(
+				<ControlledBar
+					fields={[workflowsField()]}
+					initialValue={conditions(workflowsCondition())}
+					onValueChange={onValueChange}
+				/>,
+			);
+
+			await button(`Remove filter: Embedded workflows ${SAVED_CHIP_VALUE}`).click();
+
+			expect(onValueChange).toHaveBeenCalledExactlyOnceWith(emptyFilterDocument);
+			await expect.element(chip()).not.toBeInTheDocument();
+		});
+	});
+
+	describe('in the filters dialog', () => {
+		it('starts from the defaults, blocks Save until every required part is set, and saves one condition', async () => {
+			const onValueChange = vi.fn();
+			await page.render(<ControlledBar fields={[workflowsField()]} onValueChange={onValueChange} />);
+
+			await button('Add filter').click();
+
+			await expect.element(radio('Direct')).toBeChecked();
+			await expect.element(radio('All levels')).not.toBeChecked();
+			await expect.element(radio('Children')).not.toBeChecked();
+
+			await page.getByRole('textbox', { name: 'UUID', exact: true }).fill('wf-0042');
+
+			await expect.element(saveButton()).toBeDisabled();
+
+			await radioLabel('Children').click();
+
+			await expect.element(saveButton()).toBeEnabled();
+
+			await saveButton().click();
+
+			expect(onValueChange).toHaveBeenCalledExactlyOnceWith(
+				conditions({
+					kind: 'field',
+					id: expect.any(String) as string,
+					field: 'workflows',
+					operator: '=',
+					value: { depth: 'direct', relationship: 'children', uuid: 'wf-0042' },
+					options: [
+						{ value: 'direct', label: 'Direct', part: 'depth' },
+						{ value: 'children', label: 'Children', part: 'relationship' },
+					],
+				}),
+			);
+			await expect.element(chip().getByText('Direct, Children, wf-0042', { exact: true })).toBeVisible();
+		});
+
+		it('names the empty required part next to the disabled Save, and enables Save again once the group is back to its defaults', async () => {
+			await page.render(<ControlledBar fields={[workflowsField()]} onValueChange={vi.fn()} />);
+
+			await button('Add filter').click();
+
+			const uuid = filtersDialog().getByRole('textbox', { name: 'UUID', exact: true });
+			await uuid.fill('w');
+
+			await expect.element(saveButton()).toBeDisabled();
+			await expect
+				.element(saveButton())
+				.toHaveAccessibleDescription('Fill in Relationship in Embedded workflows to save.');
+
+			await uuid.clear();
+
+			await expect.element(saveButton()).toBeEnabled();
+			await expect.element(filtersDialog().getByText(/^Fill in/)).not.toBeInTheDocument();
+		});
+
+		it('clears the parts that depend on a changed part and disables them until it is set again', async () => {
+			const onValueChange = vi.fn();
+			await page.render(
+				<ControlledBar
+					fields={[workflowsField()]}
+					initialValue={conditions(
+						workflowsCondition({ ...SAVED_VALUE, version: ['2.0'] }, [
+							...SAVED_OPTIONS,
+							{ value: '2.0', label: '2.0', part: 'version' },
+						]),
+					)}
+					onValueChange={onValueChange}
+				/>,
+			);
+
+			await openFromChip();
+
+			await expect.element(workflowName()).toMatchTextContent('Firewall audit');
+			await expect.element(versionList().getByRole('checkbox', { name: '2.0' })).toBeChecked();
+
+			await categoryNode('Security').click();
+
+			await expect.element(categoryNode('Security')).not.toBeChecked();
+			await expect.element(filtersDialog().getByText('Select Category first', { exact: true })).toBeVisible();
+			await expect
+				.element(filtersDialog().getByText('Select Workflow name first', { exact: true }))
+				.toBeVisible();
+			await expect.element(workflowName()).toBeDisabled();
+			await expect.element(workflowName()).not.toMatchTextContent('Firewall audit');
+			await expect.element(versionList()).not.toBeInTheDocument();
+
+			await saveButton().click();
+
+			expect(lastDocument(onValueChange)?.conditions).toEqual([
+				expect.objectContaining({ value: { depth: 'direct', relationship: 'children' } }),
+			]);
+			await expect.element(chip().getByText('Direct, Children', { exact: true })).toBeVisible();
+		});
+
+		it('passes a dependent part’s loader the draft without its own value, and loads again when its parent changes', async () => {
+			const server = createServer();
+			await page.render(
+				<DsFiltersBar
+					defaultExpanded
+					fields={[workflowsField({ names: server.loadOptions })]}
+					defaultValue={conditions(workflowsCondition())}
+				/>,
+			);
+
+			await openFromChip();
+
+			const first = await server.request(0);
+
+			expect(first.draft.conditions).toEqual([
+				expect.objectContaining({
+					id: 'workflows-1',
+					field: 'workflows',
+					operator: '=',
+					value: { depth: 'direct', relationship: 'children', category: ['security'] },
+				}),
+			]);
+
+			first.resolve([FIREWALL_AUDIT, VPN_ROTATION]);
+
+			await expect.element(workflowName()).toMatchTextContent('Firewall audit');
+
+			await categoryNode('Network infra').click();
+
+			const second = await server.request(1);
+			const reloaded = workflowsOf(second.draft);
+
+			expect(reloaded.category).toEqual(expect.arrayContaining(['network', 'security']));
+			expect(reloaded).not.toHaveProperty('name');
+
+			second.resolve([ROUTE_AUDIT, FIREWALL_AUDIT, VPN_ROTATION]);
+
+			await expect.element(workflowName()).not.toMatchTextContent('Firewall audit');
+
+			await workflowName().click();
+
+			await expect.element(option('Firewall audit')).toBeVisible();
+			await expect.element(option('VPN key rotation')).toBeVisible();
+
+			await option('Route audit').click();
+
+			await expect.element(workflowName()).toMatchTextContent('Route audit');
+		});
+
+		it('clears an optional single-select part from its clear button, with the parts that depend on it', async () => {
+			const onValueChange = vi.fn();
+			await page.render(
+				<ControlledBar
+					fields={[workflowsField()]}
+					initialValue={conditions(
+						workflowsCondition({ ...SAVED_VALUE, version: ['2.0'] }, [
+							...SAVED_OPTIONS,
+							{ value: '2.0', label: '2.0', part: 'version' },
+						]),
+					)}
+					onValueChange={onValueChange}
+				/>,
+			);
+
+			await openFromChip();
+
+			await expect.element(workflowName()).toMatchTextContent('Firewall audit');
+			await expect.element(versionList().getByRole('checkbox', { name: '2.0' })).toBeChecked();
+
+			// The clear button shows on hover or while the list is open; hover depends on where the dialog lands.
+			await workflowName().click();
+			await expect.element(option('Firewall audit')).toBeVisible();
+			await filtersDialog().getByRole('button', { name: 'Clear value', exact: true }).click();
+
+			await expect.element(workflowName()).not.toMatchTextContent('Firewall audit');
+			await expect.element(workflowName()).toBeEnabled();
+			await expect
+				.element(filtersDialog().getByText('Select Workflow name first', { exact: true }))
+				.toBeVisible();
+			await expect.element(versionList()).not.toBeInTheDocument();
+
+			await saveButton().click();
+
+			expect(lastDocument(onValueChange)?.conditions).toEqual([
+				expect.objectContaining({
+					value: { depth: 'direct', relationship: 'children', category: ['security'] },
+					options: [
+						{ value: 'direct', label: 'Direct', part: 'depth' },
+						{ value: 'children', label: 'Children', part: 'relationship' },
+						{ value: 'security', label: 'Security', part: 'category' },
+					],
+				}),
+			]);
+			await expect.element(chip().getByText('Direct, Children, Security', { exact: true })).toBeVisible();
+		});
+	});
+});
