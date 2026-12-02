@@ -237,8 +237,8 @@ export type DsFilterScalarField =
 
 interface DsFilterGroupPartBase {
 	/**
-	 * Unique within the group, and the key of this part in the condition's value. Do not give a
-	 * group exactly the parts `from` and `to`: its value would read as a range.
+	 * Unique within the group, and the key of this part in the condition's value. A group cannot
+	 * have both a `from` and a `to` part: its value would read as a range.
 	 */
 	id: string;
 	label: string;

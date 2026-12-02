@@ -17,6 +17,7 @@ import {
 	isGroupSet,
 	isGroupValue,
 	isSameGroupValue,
+	missingRequiredParts,
 } from './group-field';
 import { resolveGroupField, resolveScalarField } from './resolve-fields';
 import {
@@ -35,6 +36,7 @@ import {
 	type DsFiltersBarLocale,
 	type DsFiltersBarResolvedLocale,
 	type DsFilterResolvedField,
+	type DsFilterResolvedGroupPart,
 	type DsFilterFieldCondition,
 	type DsFilterOperatorLocale,
 	type DsFilterOperatorValue,
@@ -754,20 +756,25 @@ export const isFiltersDialogEntrySet = (
 ) => entryCondition(tab, entry) !== null;
 
 /**
- * Whether the entry keeps Save disabled: a group with something filled but a required part empty
+ * The empty required parts that keep Save disabled: none while the group is empty or holds only its
+ * defaults, as an untouched tab does
  */
-export const isFiltersDialogEntryBlocked = (
+export const filtersDialogEntryMissingParts = (
 	tab: DsFiltersBarFiltersDialogTab,
 	entry: DsFiltersBarFiltersDialogEntry,
-) => {
+): ReadonlyArray<DsFilterResolvedGroupPart> => {
 	if (entry.type !== 'group' || !isGroupTab(tab)) {
-		return false;
+		return [];
 	}
 
 	const group = groupOf(tab);
 	const value = cleanGroupValue(group, entry.value);
 
-	return !isGroupEmpty(group, value) && !isGroupSet(group, value);
+	if (isGroupEmpty(group, value) || isSameGroupValue(value, defaultGroupValue(group))) {
+		return [];
+	}
+
+	return missingRequiredParts(group, value);
 };
 
 type SavedCondition = Pick<DsFilterFieldCondition, 'operator' | 'value'>;

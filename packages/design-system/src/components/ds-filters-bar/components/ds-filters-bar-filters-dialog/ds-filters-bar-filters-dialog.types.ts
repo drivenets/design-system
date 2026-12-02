@@ -233,6 +233,11 @@ export interface DsFiltersBarFiltersDialogLocale {
 	 * Helper text of a group part whose parent part is empty. Receives the parent's label.
 	 */
 	selectParentFirst?: (parentLabel: string) => string;
+	/**
+	 * Shown next to the disabled Save while a group has an empty required part. Receives the tab's
+	 * label and the labels of its empty required parts.
+	 */
+	fillRequiredParts?: (tabLabel: string, partLabels: ReadonlyArray<string>) => string;
 }
 
 export const defaultDsFiltersBarFiltersDialogLocale: Required<DsFiltersBarFiltersDialogLocale> =
@@ -259,6 +264,8 @@ export const defaultDsFiltersBarFiltersDialogLocale: Required<DsFiltersBarFilter
 		retry: 'Try again',
 		optional: '(optional)',
 		selectParentFirst: (parentLabel: string) => `Select ${parentLabel} first`,
+		fillRequiredParts: (tabLabel: string, partLabels: ReadonlyArray<string>) =>
+			`Fill in ${partLabels.join(', ')} in ${tabLabel} to save.`,
 	});
 
 /**

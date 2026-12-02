@@ -340,6 +340,25 @@ describe('DsFiltersBar group field', () => {
 			await expect.element(chip().getByText('Direct, Children, wf-0042', { exact: true })).toBeVisible();
 		});
 
+		it('names the empty required part next to the disabled Save, and enables Save again once the group is back to its defaults', async () => {
+			await page.render(<ControlledBar fields={[workflowsField()]} onValueChange={vi.fn()} />);
+
+			await button('Add filter').click();
+
+			const uuid = filtersDialog().getByRole('textbox', { name: 'UUID', exact: true });
+			await uuid.fill('w');
+
+			await expect.element(saveButton()).toBeDisabled();
+			await expect
+				.element(saveButton())
+				.toHaveAccessibleDescription('Fill in Relationship in Embedded workflows to save.');
+
+			await uuid.clear();
+
+			await expect.element(saveButton()).toBeEnabled();
+			await expect.element(filtersDialog().getByText(/^Fill in/)).not.toBeInTheDocument();
+		});
+
 		it('clears the parts that depend on a changed part and disables them until it is set again', async () => {
 			const onValueChange = vi.fn();
 			await page.render(

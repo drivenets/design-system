@@ -22,6 +22,11 @@ $transition-duration: 0.2s;
 		padding: var(--sm) var(--lg);
 	}
 
+	.footer {
+		align-items: center;
+		gap: var(--md);
+	}
+
 	.body {
 		display: flex;
 		// DsModal's `flex: 1` would size the body to its content and ignore `block-size`.
@@ -170,4 +175,9 @@ $transition-duration: 0.2s;
 
 .visuallyHidden {
 	@include mixins.visually-hidden;
+}
+
+.blockedReason {
+	margin: 0;
+	color: var(--font-secondary);
 }

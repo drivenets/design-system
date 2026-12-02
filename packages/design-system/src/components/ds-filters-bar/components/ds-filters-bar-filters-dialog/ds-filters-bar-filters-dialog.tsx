@@ -26,7 +26,7 @@ import {
 	draftWithoutField,
 	emptyFiltersDialogEntry,
 	groupOf,
-	isFiltersDialogEntryBlocked,
+	filtersDialogEntryMissingParts,
 	isFiltersDialogEntrySet,
 	isGroupTab,
 	preferredOptions,
@@ -883,12 +883,14 @@ export const FiltersDialog = ({
 		onChange(changed, replaceEntry(value, changed));
 	};
 
-	// Only entries the user touched or that hold a condition count: an untouched group shows its defaults.
-	const isBlocked = tabs.some((tab) => {
+	const blocked = tabs.flatMap((tab) => {
 		const entry = value.find((item) => isEntryOf(item, tab));
+		const missing = entry ? filtersDialogEntryMissingParts(tab, entry) : [];
 
-		return !!entry && isFiltersDialogEntryBlocked(tab, entry);
+		return missing.length ? [{ tab, missing }] : [];
 	});
+	const isBlocked = blocked.length > 0;
+	const blockedReasonId = useId();
 
 	const handleSave = () => {
 		if (isBlocked) {
@@ -950,8 +952,28 @@ export const FiltersDialog = ({
 			</DsModal.Body>
 
 			<DsModal.Footer className={styles.footer}>
+				{isBlocked && (
+					<DsTypography variant="body-sm-reg" className={styles.blockedReason} asChild>
+						<p id={blockedReasonId}>
+							{blocked
+								.map(({ tab, missing }) =>
+									locale.fillRequiredParts(
+										tab.label,
+										missing.map((part) => part.label),
+									),
+								)
+								.join(' ')}
+						</p>
+					</DsTypography>
+				)}
 				<DsModal.Actions>
-					<DsButtonV3 variant="primary" size="medium" disabled={isBlocked} onClick={handleSave}>
+					<DsButtonV3
+						variant="primary"
+						size="medium"
+						disabled={isBlocked}
+						aria-describedby={isBlocked ? blockedReasonId : undefined}
+						onClick={handleSave}
+					>
 						{locale.save}
 					</DsButtonV3>
 				</DsModal.Actions>

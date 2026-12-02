@@ -95,23 +95,36 @@ export const resolveScalarField = (
 	}
 };
 
+const RANGE_KEYS = ['from', 'to'];
+
 /**
- * The group with every part's options or nodes filled in
+ * The group with every part's options or nodes filled in. Throws for a group with both a `from` and
+ * a `to` part, whose value would read as a range.
  */
-export const resolveGroupField = (field: DsFilterGroupField): DsFilterResolvedGroupField => ({
-	...field,
-	parts: field.parts.map((part) => {
-		switch (part.type) {
-			case 'single-select':
-			case 'enum':
-				return { ...part, options: part.options ?? [] };
-			case 'tree':
-				return { ...part, nodes: part.nodes ?? NO_NODES };
-			case 'text':
-				return part;
-		}
-	}),
-});
+export const resolveGroupField = (field: DsFilterGroupField): DsFilterResolvedGroupField => {
+	const ids = new Set(field.parts.map((part) => part.id));
+
+	if (RANGE_KEYS.every((key) => ids.has(key))) {
+		throw new Error(
+			`DsFiltersBar: group "${field.id}" cannot have both a "from" and a "to" part; rename one of them`,
+		);
+	}
+
+	return {
+		...field,
+		parts: field.parts.map((part) => {
+			switch (part.type) {
+				case 'single-select':
+				case 'enum':
+					return { ...part, options: part.options ?? [] };
+				case 'tree':
+					return { ...part, nodes: part.nodes ?? NO_NODES };
+				case 'text':
+					return part;
+			}
+		}),
+	};
+};
 
 /**
  * The **Field schema** as every part reads it: built-in operators and presets filled in, with their
