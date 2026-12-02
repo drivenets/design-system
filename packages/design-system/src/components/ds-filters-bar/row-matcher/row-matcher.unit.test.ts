@@ -640,3 +640,66 @@ describe('filterRows', () => {
 		});
 	});
 });
+
+describe('filterRows on a group field', () => {
+	interface Workflow {
+		name: string;
+		embedded: { depth: string; category: string; version: string; uuid: string };
+	}
+
+	const WORKFLOW_FIELDS: ReadonlyArray<DsFilterField> = [
+		{
+			type: 'group',
+			id: 'embedded',
+			label: 'Embedded workflows',
+			parts: [
+				{ id: 'depth', label: 'Depth', type: 'single-select', required: true },
+				{
+					id: 'category',
+					label: 'Category',
+					type: 'tree',
+					nodes: [{ value: 'network', label: 'Network', children: [{ value: 'routing', label: 'Routing' }] }],
+				},
+				{ id: 'version', label: 'Version', type: 'enum' },
+				{ id: 'uuid', label: 'UUID', type: 'text' },
+			],
+		},
+	];
+
+	const WORKFLOWS: ReadonlyArray<Workflow> = [
+		{ name: 'Backup', embedded: { depth: 'direct', category: 'routing', version: 'v1', uuid: 'AB-1' } },
+		{ name: 'Restore', embedded: { depth: 'direct', category: 'routing', version: 'v2', uuid: 'ab-2' } },
+		{ name: 'Audit', embedded: { depth: 'all', category: 'security', version: 'v1', uuid: 'ab-3' } },
+	];
+
+	const namesFor = (value: DsFilterValue) =>
+		filterRows(WORKFLOWS, {
+			fields: WORKFLOW_FIELDS,
+			value: { conditions: [{ kind: 'field', field: 'embedded', operator: '=', value }] },
+		}).rows.map((row) => row.name);
+
+	it('matches the AND of the filled parts', () => {
+		expect(namesFor({ depth: 'direct' })).toEqual(['Backup', 'Restore']);
+		expect(namesFor({ depth: 'direct', version: ['v2', 'v3'] })).toEqual(['Restore']);
+		expect(namesFor({ category: ['network', 'routing'], uuid: 'ab-1' })).toEqual(['Backup']);
+	});
+
+	it('treats an empty part as any', () => {
+		expect(namesFor({ depth: 'direct', version: [], uuid: '' })).toEqual(['Backup', 'Restore']);
+		expect(namesFor({})).toEqual(['Backup', 'Restore', 'Audit']);
+	});
+
+	it('reads each part through getValue, with the part as the subfield', () => {
+		const getValue = vi.fn((row: Workflow, _field: string, part?: string) =>
+			part === 'depth' ? row.embedded.depth : undefined,
+		);
+
+		filterRows(WORKFLOWS, {
+			fields: WORKFLOW_FIELDS,
+			value: { conditions: [{ kind: 'field', field: 'embedded', operator: '=', value: { depth: 'all' } }] },
+			getValue,
+		});
+
+		expect(getValue).toHaveBeenCalledWith(WORKFLOWS[0], 'embedded', 'depth');
+	});
+});

@@ -1,0 +1,40 @@
+@use '../../../../styles/mixin' as mixins;
+
+$list-max-height: 200px;
+$tree-max-height: 240px;
+
+.root {
+	display: flex;
+	flex-direction: column;
+	gap: var(--xs);
+	min-width: 0;
+}
+
+.control {
+	width: 100%;
+}
+
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--xs);
+	max-block-size: $list-max-height;
+	overflow-y: auto;
+}
+
+.option {
+	width: 100%;
+}
+
+.tree {
+	max-block-size: $tree-max-height;
+	padding: 0;
+}
+
+.helper {
+	color: var(--font-secondary);
+}
+
+.visuallyHidden {
+	@include mixins.visually-hidden;
+}

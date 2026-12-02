@@ -1,5 +1,7 @@
 import { type KeyboardEvent, useId, useState } from 'react';
+import classNames from 'classnames';
 import { DsButtonV3 } from '../../../ds-button-v3';
+import { DsDropdownMenu } from '../../../ds-dropdown-menu';
 import { DsIcon } from '../../../ds-icon';
 import { DsModal } from '../../../ds-modal';
 import { DsTag } from '../../../ds-tag';
@@ -10,6 +12,8 @@ import { conditionsNormalizer, createConditionId, draftWithoutField } from '../.
 import { filterTreeSnapshot } from '../../tree-field';
 import { useOptionLoader } from '../../use-option-loader';
 import { ConditionChips } from '../ds-filters-bar-condition-chips';
+import { GroupPart, type GroupPartLocale } from '../ds-filters-bar-group-part';
+import { LoadState } from '../ds-filters-bar-load-state';
 import { TreeOptions } from '../ds-filters-bar-tree-options';
 import {
 	emptyFilterDocument,
@@ -17,19 +21,28 @@ import {
 	type DsFilterFieldCondition,
 	type DsFiltersBarBuilderSlotProps,
 } from '../../ds-filters-bar.types';
+import type { DsFiltersBarBuilderLocale } from './ds-filters-bar-builder.types';
 import {
+	type BuilderAddablePart,
 	type BuilderChoice,
 	type BuilderDraft,
+	type BuilderPartBox,
 	type BuilderPathSegment,
+	activateBuilderGroupPart,
+	addBuilderGroupPart,
 	builderDraftConditions,
 	builderDraftFromCondition,
+	builderGroup,
 	builderOptionLoader,
 	builderScalar,
 	chooseBuilderOption,
+	describeBuilderGroup,
 	describeBuilderStep,
 	emptyBuilderDraft,
 	heldOptionValues,
 	normalizeBuilderDraft,
+	removeBuilderGroupPart,
+	setBuilderGroupPart,
 	setBuilderInput,
 	toFieldCondition,
 	withLoadedOptions,
@@ -78,12 +91,90 @@ const SelectionPath = ({ segments, clearLabel, onClear }: SelectionPathProps) =>
 	);
 };
 
+const MAX_ADD_TAGS = 2;
+
+type Locale = Required<DsFiltersBarBuilderLocale>;
+
+interface PartBoxProps {
+	box: BuilderPartBox;
+	active: boolean;
+	locale: Locale;
+	onActivate: () => void;
+	onRemove: () => void;
+}
+
+const PartBox = ({ box: { part, names, missing }, active, locale, onActivate, onRemove }: PartBoxProps) => (
+	<div
+		className={classNames(styles.partBox, {
+			[styles.activePartBox]: active,
+			[styles.missingPartBox]: missing,
+		})}
+	>
+		<button type="button" className={styles.partBoxButton} aria-pressed={active} onClick={onActivate}>
+			<DsTypography asChild variant="body-sm-reg">
+				<span className={styles.partBoxText}>
+					<span className={styles.partLabel}>{`${part.label}: `}</span>
+					<span className={styles.partValue}>{names.length ? names.join(', ') : locale.emptyPart}</span>
+				</span>
+			</DsTypography>
+		</button>
+		{!part.required && (
+			<DsButtonV3
+				variant="tertiary"
+				size="tiny"
+				icon="close"
+				aria-label={locale.removePart(part.label)}
+				onClick={onRemove}
+			/>
+		)}
+	</div>
+);
+
+interface AddPartsProps {
+	parts: ReadonlyArray<BuilderAddablePart>;
+	locale: Locale;
+	onAdd: (partId: string) => void;
+}
+
+const AddParts = ({ parts, locale, onAdd }: AddPartsProps) => {
+	if (parts.length > MAX_ADD_TAGS) {
+		return (
+			<DsDropdownMenu.Root onSelect={onAdd}>
+				<DsDropdownMenu.Trigger asChild>
+					<DsButtonV3 variant="tertiary" size="small" icon="add">
+						{locale.addPart}
+					</DsButtonV3>
+				</DsDropdownMenu.Trigger>
+				<DsDropdownMenu.Content>
+					{parts.map(({ part, disabled }) => (
+						<DsDropdownMenu.Item key={part.id} value={part.id} disabled={disabled}>
+							{part.label}
+						</DsDropdownMenu.Item>
+					))}
+				</DsDropdownMenu.Content>
+			</DsDropdownMenu.Root>
+		);
+	}
+
+	return parts.map(({ part, disabled }) => (
+		<DsTag
+			key={part.id}
+			label={part.label}
+			aria-label={locale.addNamedPart(part.label)}
+			disabled={disabled}
+			slots={{ icon: <DsIcon icon="add" size="tiny" aria-hidden /> }}
+			onClick={() => onAdd(part.id)}
+		/>
+	));
+};
+
 /**
  * Builder view: the add button and the same condition chips as the filters view. The add button
  * opens the query builder dialog empty to add a condition; a field chip opens it filled from that
  * condition, and Save replaces it. The dialog builds one condition step by step — the field's type
  * decides the steps: compound: subfield, then operator and value; text, number, date and tree:
- * operator, then value; enum: value. Date presets and enum options are offered on the value step,
+ * operator, then value; enum: value; group: one box per part, with the active part's control
+ * below and Confirm in place of Save. Date presets and enum options are offered on the value step,
  * a tree field shows its tree there. A condition the dialog cannot hold, such as several enum
  * values or a range, opens at its value step with the value empty. Save and close keep the builder
  * view.
@@ -133,9 +224,18 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 	const fields = loadOptions ? withLoadedOptions(schemaFields, draft, loader.items) : schemaFields;
 
 	const treeScalar = open ? builderScalar(fields, draft) : null;
+	const group = open ? builderGroup(fields, draft) : null;
+	const groupView = group && describeBuilderGroup(group, draft);
+	const activePart = groupView?.active ?? null;
 	const builtOf = (next: BuilderDraft, id: string) => buildFrom(fields, next, id);
 	const condition = builtOf(draft, conditionId);
 	const optionsDraft = withoutOwnField(documentWith(condition));
+	const partLocale: GroupPartLocale = {
+		...locale,
+		search: () => locale.searchValue,
+		searchPlaceholder: () => locale.searchValue,
+	};
+	const showsSearch = !group || (!!activePart && activePart.type !== 'text');
 	const view = describeBuilderStep(
 		fields,
 		draft,
@@ -184,7 +284,7 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 
 		event.preventDefault();
 
-		if (view.inputMode === 'value' || view.showsTree) {
+		if (view.inputMode === 'value' || view.showsTree || view.showsGroup) {
 			save();
 
 			return;
@@ -228,20 +328,61 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 						onClear={() => update(emptyBuilderDraft())}
 					/>
 
-					<div className={styles.search}>
-						<label htmlFor={inputId} className={styles.visuallyHidden}>
-							{view.placeholder}
-						</label>
-						<DsTextInput
-							id={inputId}
-							className={styles.input}
-							value={view.inputValue}
-							placeholder={view.placeholder}
-							slots={{ startAdornment: <DsIcon icon="search" size="tiny" aria-hidden /> }}
-							onValueChange={(value) => update(setBuilderInput(fields, draft, value))}
-							onKeyDown={handleInputKeyDown}
+					{group && groupView && (
+						<div className={styles.partRow}>
+							{groupView.boxes.map((box) => (
+								<PartBox
+									key={box.part.id}
+									box={box}
+									active={box.part.id === activePart?.id}
+									locale={locale}
+									onActivate={() => update(activateBuilderGroupPart(draft, box.part.id))}
+									onRemove={() => update(removeBuilderGroupPart(group, draft, box.part.id))}
+								/>
+							))}
+							<AddParts
+								parts={groupView.addable}
+								locale={locale}
+								onAdd={(partId) => update(addBuilderGroupPart(draft, partId))}
+							/>
+						</div>
+					)}
+
+					{showsSearch && (
+						<div className={styles.search}>
+							<label htmlFor={inputId} className={styles.visuallyHidden}>
+								{view.placeholder}
+							</label>
+							<DsTextInput
+								id={inputId}
+								className={styles.input}
+								value={view.inputValue}
+								placeholder={view.placeholder}
+								slots={{ startAdornment: <DsIcon icon="search" size="tiny" aria-hidden /> }}
+								onValueChange={(value) => update(setBuilderInput(fields, draft, value))}
+								onKeyDown={handleInputKeyDown}
+							/>
+						</div>
+					)}
+
+					{group && activePart && (
+						<GroupPart
+							key={activePart.id}
+							group={group}
+							part={activePart}
+							value={draft.groupValue}
+							selectedOptions={draft.groupOptions}
+							enabled={open}
+							draft={documentWith(condition)}
+							conditionId={conditionId}
+							search={activePart.type === 'text' ? undefined : draft.query}
+							locale={partLocale}
+							className={styles.groupPart}
+							onValueChange={(partValue, loaded) =>
+								update(setBuilderGroupPart(group, draft, activePart.id, partValue, loaded))
+							}
 						/>
-					</div>
+					)}
 
 					{view.showsTree && treeScalar?.type === 'tree' && (
 						<TreeOptions
@@ -295,24 +436,12 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 								))}
 							</div>
 							{loadOptions && (
-								<>
-									<div className={styles.loadState} role="status">
-										{loader.status === 'loading' && (
-											<DsTypography variant="body-sm-reg">{locale.loading}</DsTypography>
-										)}
-										{loader.status === 'ready' && !view.choices.length && (
-											<DsTypography variant="body-sm-reg">{locale.noOptions}</DsTypography>
-										)}
-									</div>
-									{loader.status === 'error' && (
-										<div className={styles.loadState} role="alert">
-											<DsTypography variant="body-sm-reg">{locale.loadError}</DsTypography>
-											<DsButtonV3 variant="secondary" size="small" onClick={loader.retry}>
-												{locale.retry}
-											</DsButtonV3>
-										</div>
-									)}
-								</>
+								<LoadState
+									status={loader.status}
+									isEmpty={!view.choices.length}
+									locale={locale}
+									onRetry={loader.retry}
+								/>
 							)}
 						</div>
 					)}
@@ -321,7 +450,7 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 				<DsModal.Footer className={styles.footer}>
 					<DsModal.Actions>
 						<DsButtonV3 variant="primary" size="medium" disabled={!condition} onClick={save}>
-							{locale.save}
+							{group ? locale.confirm : locale.save}
 						</DsButtonV3>
 					</DsModal.Actions>
 				</DsModal.Footer>

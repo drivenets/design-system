@@ -4,13 +4,21 @@ import { resolveFields, resolveScalarField } from '../../resolve-fields';
 import { defaultDsFiltersBarBuilderLocale } from './ds-filters-bar-builder.types';
 import {
 	type BuilderDraft,
+	activateBuilderGroupPart,
+	addBuilderGroupPart,
 	builderDraftConditions,
 	builderDraftFromCondition,
+	builderGroup,
 	builderOptionLoader,
+	builderScalar,
 	chooseBuilderOption,
+	describeBuilderGroup,
 	describeBuilderStep,
 	emptyBuilderDraft,
+	heldOptionValues,
 	normalizeBuilderDraft,
+	removeBuilderGroupPart,
+	setBuilderGroupPart,
 	setBuilderInput,
 	toFieldCondition,
 } from './ds-filters-bar-builder.utils';
@@ -312,6 +320,7 @@ describe('builder draft conditions', () => {
 		expect(normalizeBuilderDraft(FIELDS, draft, STATUS, [OUTPUT])).toEqual({
 			...draft,
 			optionValue: null,
+			selectedOption: null,
 		});
 	});
 });
@@ -436,5 +445,240 @@ describe('builderOptionLoader', () => {
 			builderOptionLoader(resolveScalarField({ type: 'text', id: 'name', label: 'Name' })),
 		).toBeUndefined();
 		expect(builderOptionLoader(null)).toBeUndefined();
+	});
+});
+
+describe('group field in the query builder', () => {
+	const GROUP_FIELDS = resolveFields([
+		{
+			type: 'group',
+			id: 'workflows',
+			label: 'Embedded workflows',
+			parts: [
+				{
+					id: 'depth',
+					label: 'Depth',
+					type: 'single-select',
+					required: true,
+					defaultValue: 'direct',
+					options: [
+						{ value: 'direct', label: 'Direct' },
+						{ value: 'all', label: 'All levels' },
+					],
+				},
+				{
+					id: 'relationship',
+					label: 'Relationship',
+					type: 'single-select',
+					required: true,
+					options: [
+						{ value: 'children', label: 'Children' },
+						{ value: 'parents', label: 'Parents' },
+					],
+				},
+				{ id: 'uuid', label: 'UUID', type: 'text' },
+				{
+					id: 'category',
+					label: 'Category',
+					type: 'single-select',
+					options: [
+						{ value: 'network', label: 'Network' },
+						{ value: 'security', label: 'Security' },
+					],
+				},
+				{ id: 'name', label: 'Workflow name', type: 'single-select', dependsOn: 'category' },
+				{
+					id: 'version',
+					label: 'Version',
+					type: 'enum',
+					dependsOn: 'name',
+					options: [
+						{ value: 'v1', label: '1.0' },
+						{ value: 'v2', label: '2.0' },
+					],
+				},
+			],
+		},
+	]);
+	const [GROUP] = GROUP_FIELDS;
+
+	if (GROUP?.type !== 'group') {
+		throw new Error('No group field');
+	}
+
+	const LOADED_NAMES = [
+		{ value: 'backup', label: 'Backup' },
+		{ value: 'restore', label: 'Restore' },
+	];
+	const FILLED_VALUE = { depth: 'all', relationship: 'children', category: 'network', name: 'backup' };
+	const FILLED: DsFilterFieldCondition = {
+		kind: 'field',
+		id: 'c1',
+		field: 'workflows',
+		operator: '=',
+		value: FILLED_VALUE,
+		options: [
+			{ value: 'all', label: 'All levels', part: 'depth' },
+			{ value: 'children', label: 'Children', part: 'relationship' },
+			{ value: 'network', label: 'Network', part: 'category' },
+			{ value: 'backup', label: 'Backup', part: 'name' },
+		],
+	};
+
+	const chosen = () =>
+		chooseBuilderOption(GROUP_FIELDS, emptyBuilderDraft(), {
+			kind: 'field',
+			id: 'workflows',
+			label: 'Embedded workflows',
+		});
+
+	const boxesOf = (draft: BuilderDraft) =>
+		describeBuilderGroup(GROUP, draft).boxes.map(({ part, names, missing }) => ({
+			id: part.id,
+			names,
+			missing,
+		}));
+
+	it('opens the group step with the defaults and the first required part active', () => {
+		const draft = chosen();
+		const view = describeBuilderStep(GROUP_FIELDS, draft, undefined, defaultDsFiltersBarBuilderLocale);
+
+		expect(draft).toMatchObject({
+			fieldId: 'workflows',
+			operator: '=',
+			groupValue: { depth: 'direct' },
+			groupOptions: [{ value: 'direct', label: 'Direct', part: 'depth' }],
+			shownParts: [],
+			activePart: 'depth',
+		});
+		expect(view).toMatchObject({ showsGroup: true, choices: [], caption: null });
+		expect(view.path).toEqual([{ key: 'field', text: 'Embedded workflows', emphasized: false }]);
+		expect(builderGroup(GROUP_FIELDS, draft)).toBe(GROUP);
+		expect(builderScalar(GROUP_FIELDS, draft)).toBeNull();
+		expect(boxesOf(draft)).toEqual([
+			{ id: 'depth', names: ['Direct'], missing: false },
+			{ id: 'relationship', names: [], missing: true },
+		]);
+		expect(
+			describeBuilderGroup(GROUP, draft).addable.map(({ part, disabled }) => [part.id, disabled]),
+		).toEqual([
+			['uuid', false],
+			['category', false],
+			['name', true],
+			['version', true],
+		]);
+	});
+
+	it('builds the condition only once every required part is filled', () => {
+		const draft = chosen();
+
+		expect(toFieldCondition(GROUP_FIELDS, draft)).toBeNull();
+
+		const complete = setBuilderGroupPart(GROUP, draft, 'relationship', 'children');
+
+		expect(toFieldCondition(GROUP_FIELDS, complete)).toEqual({
+			kind: 'field',
+			field: 'workflows',
+			operator: '=',
+			value: { depth: 'direct', relationship: 'children' },
+			options: [
+				{ value: 'direct', label: 'Direct', part: 'depth' },
+				{ value: 'children', label: 'Children', part: 'relationship' },
+			],
+		});
+		expect(
+			toFieldCondition(GROUP_FIELDS, setBuilderGroupPart(GROUP, complete, 'uuid', '  42  '))?.value,
+		).toEqual({ depth: 'direct', relationship: 'children', uuid: '42' });
+	});
+
+	it('opens a group condition with its parts, its filled optional parts shown and the first required part active', () => {
+		const draft = builderDraftFromCondition(GROUP_FIELDS, FILLED);
+
+		expect(draft).toMatchObject({
+			fieldId: 'workflows',
+			operator: '=',
+			groupValue: FILLED.value,
+			groupOptions: FILLED.options,
+			shownParts: ['category', 'name'],
+			activePart: 'depth',
+		});
+		expect(boxesOf(draft)).toEqual([
+			{ id: 'depth', names: ['All levels'], missing: false },
+			{ id: 'relationship', names: ['Children'], missing: false },
+			{ id: 'category', names: ['Network'], missing: false },
+			{ id: 'name', names: ['Backup'], missing: false },
+		]);
+		expect(toFieldCondition(GROUP_FIELDS, draft)).toEqual({ ...FILLED, id: undefined });
+	});
+
+	it('clears the dependent parts of a changed part and drops their boxes', () => {
+		const opened = builderDraftFromCondition(GROUP_FIELDS, FILLED);
+		const withVersion = setBuilderGroupPart(GROUP, addBuilderGroupPart(opened, 'version'), 'version', ['v1']);
+
+		expect(withVersion.shownParts).toEqual(['category', 'name', 'version']);
+
+		const changed = setBuilderGroupPart(GROUP, withVersion, 'category', 'security');
+
+		expect(changed.groupValue).toEqual({ depth: 'all', relationship: 'children', category: 'security' });
+		expect(changed.shownParts).toEqual(['category']);
+		expect(changed.groupOptions.map(({ value }) => value)).toEqual(['all', 'children', 'security']);
+	});
+
+	it('keeps a cleared required part as an empty, missing box', () => {
+		const opened = builderDraftFromCondition(GROUP_FIELDS, FILLED);
+		const cleared = setBuilderGroupPart(GROUP, opened, 'relationship', undefined);
+
+		expect(boxesOf(cleared)).toContainEqual({ id: 'relationship', names: [], missing: true });
+		expect(toFieldCondition(GROUP_FIELDS, cleared)).toBeNull();
+	});
+
+	it('names a loaded option from the options the part loaded', () => {
+		const opened = builderDraftFromCondition(GROUP_FIELDS, FILLED);
+		const renamed = setBuilderGroupPart(GROUP, opened, 'name', 'restore', LOADED_NAMES);
+
+		expect(boxesOf(renamed).at(-1)).toEqual({ id: 'name', names: ['Restore'], missing: false });
+	});
+
+	it('keeps an optional part the user added while it is empty', () => {
+		const added = addBuilderGroupPart(chosen(), 'uuid');
+
+		expect(added).toMatchObject({ shownParts: ['uuid'], activePart: 'uuid' });
+		expect(describeBuilderGroup(GROUP, added).active?.id).toBe('uuid');
+		expect(boxesOf(added).map(({ id }) => id)).toEqual(['depth', 'relationship', 'uuid']);
+		expect(boxesOf(setBuilderGroupPart(GROUP, added, 'uuid', '')).map(({ id }) => id)).toContain('uuid');
+	});
+
+	it('removes an optional part with its dependents and activates the first required part', () => {
+		const opened = activateBuilderGroupPart(builderDraftFromCondition(GROUP_FIELDS, FILLED), 'category');
+		const removed = removeBuilderGroupPart(GROUP, { ...opened, query: 'net' }, 'category');
+
+		expect(removed).toMatchObject({
+			groupValue: { depth: 'all', relationship: 'children' },
+			shownParts: [],
+			activePart: 'depth',
+			query: '',
+		});
+		expect(removed.groupOptions.map(({ part }) => part)).toEqual(['depth', 'relationship']);
+	});
+
+	it('holds no enum values for a group condition', () => {
+		expect(heldOptionValues([FILLED], 'c1', builderDraftFromCondition(GROUP_FIELDS, FILLED))).toEqual([]);
+	});
+
+	it('follows a group condition as normalizeDraft changed it', () => {
+		const draft = builderDraftFromCondition(GROUP_FIELDS, FILLED);
+		const built = { ...FILLED, value: { ...FILLED_VALUE } };
+		const changed = { ...FILLED, value: { depth: 'direct', relationship: 'parents' } };
+
+		expect(normalizeBuilderDraft(GROUP_FIELDS, draft, built, [built])).toBe(draft);
+		expect(normalizeBuilderDraft(GROUP_FIELDS, draft, built, [changed])).toEqual(
+			builderDraftFromCondition(GROUP_FIELDS, changed),
+		);
+		expect(normalizeBuilderDraft(GROUP_FIELDS, draft, built, [])).toMatchObject({
+			fieldId: 'workflows',
+			groupValue: {},
+			groupOptions: [],
+			shownParts: [],
+		});
 	});
 });

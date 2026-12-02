@@ -69,8 +69,8 @@ export interface DsFilterOption {
 /**
  * Loads the options of a field from the server while the user types. `draft` is the document the
  * open dialog would save now, without the conditions on this field, so a field can depend on
- * another. The bar debounces `search` and aborts `signal` when a newer request starts or the list
- * closes.
+ * another; for a group part, see the part's `loadOptions`. The bar debounces `search` and aborts
+ * `signal` when a newer request starts or the list closes.
  */
 export type DsFilterOptionsLoader = (
 	search: string,
@@ -88,8 +88,9 @@ export interface DsFilterTreeNode extends DsFilterOption {
 
 /**
  * Loads the whole tree of a field from the server each time a list opens. `draft` is the document
- * the open dialog would save now, without the conditions on this field. The bar aborts `signal`
- * when the list closes. The search filters the loaded tree on the client.
+ * the open dialog would save now, without the conditions on this field; for a group part, see the
+ * part's `loadOptions`. The bar aborts `signal` when the list closes. The search filters the
+ * loaded tree on the client.
  */
 export type DsFilterTreeLoader = (
 	draft: DsFilterDocument,
@@ -233,7 +234,127 @@ export type DsFilterScalarField =
 	| DsFilterTextField
 	| DsFilterNumberField
 	| DsFilterDateField;
-export type DsFilterField = DsFilterScalarField | DsFilterCompoundField;
+
+interface DsFilterGroupPartBase {
+	/**
+	 * Unique within the group, and the key of this part in the condition's value. A group cannot
+	 * have both a `from` and a `to` part: its value would read as a range.
+	 */
+	id: string;
+	label: string;
+	/**
+	 * A required part always holds a value: the group cannot be saved while it is empty, and the
+	 * query builder offers no way to remove it.
+	 * @default false
+	 */
+	required?: boolean;
+	/**
+	 * Id of an earlier part this one depends on. A change to that part clears this one, and this
+	 * part stays disabled while that part is empty.
+	 */
+	dependsOn?: string;
+}
+
+/**
+ * One option out of a list: radios for a required part with up to 4 `options`, else a select that
+ * an optional part can clear
+ */
+export interface DsFilterGroupSingleSelectPart extends DsFilterGroupPartBase {
+	type: 'single-select';
+	/**
+	 * With `loadOptions`, these only name values in chips and the summary when a condition has no
+	 * snapshot of its options.
+	 * @default []
+	 */
+	options?: ReadonlyArray<DsFilterOption>;
+	/**
+	 * Lists the options from the server instead of `options`. `draft` holds this group's condition
+	 * without this part and the parts that depend on it. The list loads again when a part on its
+	 * `dependsOn` chain changes, not when another part does. In the filters dialog, `search` is
+	 * always empty.
+	 */
+	loadOptions?: DsFilterOptionsLoader;
+	/**
+	 * Option value the part holds when the group is added
+	 */
+	defaultValue?: string;
+}
+
+/**
+ * Several options out of a list
+ */
+export interface DsFilterGroupEnumPart extends DsFilterGroupPartBase {
+	type: 'enum';
+	/**
+	 * With `loadOptions`, these only name values in chips and the summary when a condition has no
+	 * snapshot of its options.
+	 * @default []
+	 */
+	options?: ReadonlyArray<DsFilterOption>;
+	/**
+	 * Lists the options from the server instead of `options`. `draft` holds this group's condition
+	 * without this part and the parts that depend on it. The list loads again when a part on its
+	 * `dependsOn` chain changes, not when another part does.
+	 */
+	loadOptions?: DsFilterOptionsLoader;
+	/**
+	 * Option values the part holds when the group is added
+	 */
+	defaultValue?: ReadonlyArray<string>;
+}
+
+/**
+ * Free text, matched as `=`
+ */
+export interface DsFilterGroupTextPart extends DsFilterGroupPartBase {
+	type: 'text';
+	defaultValue?: string;
+}
+
+/**
+ * Nodes of a tree, stored as a tree field stores them
+ */
+export interface DsFilterGroupTreePart extends DsFilterGroupPartBase {
+	type: 'tree';
+	/**
+	 * With `loadOptions`, these only name values in chips and the summary when a condition has no
+	 * snapshot of its nodes.
+	 * @default []
+	 */
+	nodes?: ReadonlyArray<DsFilterTreeNode>;
+	/**
+	 * Loads the tree from the server instead of `nodes`. `draft` holds this group's condition
+	 * without this part and the parts that depend on it. The tree loads again when a part on its
+	 * `dependsOn` chain changes, not when another part does.
+	 */
+	loadOptions?: DsFilterTreeLoader;
+	/**
+	 * Node values the part holds when the group is added, normalized as `normalizeFilterTreeValue`
+	 * does
+	 */
+	defaultValue?: ReadonlyArray<string>;
+}
+
+export type DsFilterGroupPart =
+	| DsFilterGroupSingleSelectPart
+	| DsFilterGroupEnumPart
+	| DsFilterGroupTextPart
+	| DsFilterGroupTreePart;
+
+/**
+ * One filter made of parts that always go together, for example Depth, Relationship and Version
+ * of an embedded workflow. A condition on it holds every filled part; the parts combine with AND,
+ * and an empty optional part means "any".
+ */
+export interface DsFilterGroupField extends DsFilterFieldBase {
+	type: 'group';
+	/**
+	 * In display order. A part may only depend on a part listed before it.
+	 */
+	parts: ReadonlyArray<DsFilterGroupPart>;
+}
+
+export type DsFilterField = DsFilterScalarField | DsFilterCompoundField | DsFilterGroupField;
 
 /**
  * An operator with its words filled in, from the field, `locale.operators` or the defaults
@@ -269,7 +390,23 @@ export type DsFilterResolvedCompoundField = Omit<DsFilterCompoundField, 'subfiel
 	subfields: ReadonlyArray<DsFilterResolvedScalarField>;
 };
 
-export type DsFilterResolvedField = DsFilterResolvedScalarField | DsFilterResolvedCompoundField;
+/**
+ * Internal: a group part with its options or nodes filled in
+ */
+export type DsFilterResolvedGroupPart =
+	| (Omit<DsFilterGroupSingleSelectPart, 'options'> & { options: ReadonlyArray<DsFilterOption> })
+	| (Omit<DsFilterGroupEnumPart, 'options'> & { options: ReadonlyArray<DsFilterOption> })
+	| DsFilterGroupTextPart
+	| (Omit<DsFilterGroupTreePart, 'nodes'> & { nodes: ReadonlyArray<DsFilterTreeNode> });
+
+export type DsFilterResolvedGroupField = Omit<DsFilterGroupField, 'parts'> & {
+	parts: ReadonlyArray<DsFilterResolvedGroupPart>;
+};
+
+export type DsFilterResolvedField =
+	| DsFilterResolvedScalarField
+	| DsFilterResolvedCompoundField
+	| DsFilterResolvedGroupField;
 
 /**
  * Inclusive range. `null` leaves that side open.
@@ -280,21 +417,35 @@ export interface DsFilterRange<T> {
 }
 
 /**
+ * A group part's value: a string for single-select and text parts, an array for enum and tree parts
+ */
+export type DsFilterGroupPartValue = string | ReadonlyArray<string>;
+
+/**
+ * The value of a group condition: one entry per filled part, by part id. An empty optional part
+ * has no entry.
+ */
+export type DsFilterGroupValue = Readonly<Partial<Record<string, DsFilterGroupPartValue>>>;
+
+/**
  * The value shape depends on the field type:
  * - enum: option values, always an array, even for one
  * - tree: node values, always an array, in tree order
  * - text: a string
  * - number: a number, or a range
  * - date: a preset value, an ISO 8601 date, or a range of ISO 8601 dates
+ * - group: an object with one entry per filled part
  *
- * A range only goes with the `=` operator, meaning "within", both ends included.
+ * A range only goes with the `=` operator, meaning "within", both ends included. A group always
+ * goes with `=`.
  */
 export type DsFilterValue =
 	| ReadonlyArray<string>
 	| string
 	| number
 	| DsFilterRange<number>
-	| DsFilterRange<string>;
+	| DsFilterRange<string>
+	| DsFilterGroupValue;
 
 /**
  * The free-text search. A document holds at most one.
@@ -319,6 +470,10 @@ export interface DsFilterConditionOption extends DsFilterOption {
 	 * Value of the parent node, on a tree condition only. Absent for a root node.
 	 */
 	parent?: string;
+	/**
+	 * Id of the part the option belongs to, on a group condition only
+	 */
+	part?: string;
 }
 
 export interface DsFilterFieldCondition {
@@ -338,10 +493,11 @@ export interface DsFilterFieldCondition {
 	operator: DsFilterOperatorValue;
 	value: DsFilterValue;
 	/**
-	 * The selected options of an enum or tree value, with their labels and `data`, so chips and the
-	 * host need no option list. The filters dialog and the query builder fill it on every enum and
-	 * tree condition they save, leaving out values whose option they never had. Chips take enum
-	 * labels from it first only on a field with `loadOptions`, and show any other value as it is.
+	 * The selected options of an enum or tree value, or of a group's single-select, enum and tree
+	 * parts, with their labels and `data`, so chips and the host need no option list. The filters
+	 * dialog and the query builder fill it on every enum, tree and group condition they save,
+	 * leaving out values whose option they never had. Chips take enum labels from it first only on
+	 * a field or part with `loadOptions`, and show any other value as it is.
 	 */
 	options?: ReadonlyArray<DsFilterConditionOption>;
 }
