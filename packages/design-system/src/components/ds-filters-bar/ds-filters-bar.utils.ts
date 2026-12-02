@@ -1,12 +1,25 @@
 import type {
 	DsFiltersBarFiltersDialogEnumEntry,
 	DsFiltersBarFiltersDialogEntry,
+	DsFiltersBarFiltersDialogGroupTab,
+	DsFiltersBarFiltersDialogScalarTab,
 	DsFiltersBarFiltersDialogTab,
 	DsFiltersBarFiltersDialogTreeEntry,
 	DsFiltersBarFiltersDialogValue,
 } from './components/ds-filters-bar-filters-dialog';
 import { serializeFilterQuery } from './query-language/serialize-query';
-import { resolveScalarField } from './resolve-fields';
+import {
+	cleanGroupValue,
+	defaultGroupValue,
+	describeGroupParts,
+	groupSnapshot,
+	isGroupEmpty,
+	isGroupSet,
+	isGroupValue,
+	isSameGroupValue,
+	missingRequiredParts,
+} from './group-field';
+import { resolveGroupField, resolveScalarField } from './resolve-fields';
 import {
 	comparisonFilterOperators,
 	defaultDsFiltersBarLocale,
@@ -23,6 +36,7 @@ import {
 	type DsFiltersBarLocale,
 	type DsFiltersBarResolvedLocale,
 	type DsFilterResolvedField,
+	type DsFilterResolvedGroupPart,
 	type DsFilterFieldCondition,
 	type DsFilterOperatorLocale,
 	type DsFilterOperatorValue,
@@ -167,6 +181,10 @@ export interface DsFilterConditionDescription {
 	 * The names `value` joins, for a tree condition only: its topmost fully checked nodes
 	 */
 	valueNames?: ReadonlyArray<string>;
+	/**
+	 * Every filled part in schema order, for a group condition only
+	 */
+	groupParts?: ReadonlyArray<{ id: string; label: string; value: string }>;
 }
 
 const RANGE_SEPARATOR = ' – ';
@@ -195,6 +213,10 @@ const formatValue = (
 		return [value.from ?? '', value.to ?? ''].map(String).join(RANGE_SEPARATOR).trim();
 	}
 
+	if (isGroupValue(value)) {
+		return '';
+	}
+
 	if (typeof value === 'object') {
 		const options = field?.type === 'enum' ? preferredOptions(field, snapshot) : snapshot;
 
@@ -221,6 +243,22 @@ export const describeCondition = (
 	}
 
 	const field = fields.find((item) => item.id === condition.field);
+
+	if (field?.type === 'group') {
+		const groupValue = isGroupValue(condition.value) ? condition.value : {};
+		const groupParts = describeGroupParts(field, groupValue, condition.options).map(({ part, names }) => ({
+			id: part.id,
+			label: part.label,
+			value: names.join(VALUE_SEPARATOR),
+		}));
+
+		return {
+			fieldPath: [field.label],
+			value: groupParts.map((part) => part.value).join(VALUE_SEPARATOR),
+			groupParts,
+		};
+	}
+
 	const subfield =
 		field?.type === 'compound' ? field.subfields.find((item) => item.id === condition.subfield) : undefined;
 	const scalarField = field?.type === 'compound' ? subfield : field;
@@ -354,6 +392,11 @@ export const conditionOperators = (
 	}
 
 	const field = fields.find((item) => item.id === condition.field);
+
+	if (field?.type === 'group') {
+		return null;
+	}
+
 	const scalarField =
 		field?.type === 'compound' ? field.subfields.find((item) => item.id === condition.subfield) : field;
 
@@ -393,14 +436,18 @@ const scalarTab = (
 };
 
 /**
- * One tab per top-level scalar field and per compound subfield, in `fields` order. Enum fields
- * with neither options nor `loadOptions`, and tree fields with neither nodes nor `loadOptions`,
- * are skipped.
+ * One tab per top-level scalar field, per compound subfield and per group field, in `fields`
+ * order. Enum fields with neither options nor `loadOptions`, and tree fields with neither nodes
+ * nor `loadOptions`, are skipped.
  */
 export const filtersDialogTabs = (
 	fields: ReadonlyArray<DsFilterResolvedField>,
 ): ReadonlyArray<DsFiltersBarFiltersDialogTab> =>
 	fields.flatMap((field) => {
+		if (field.type === 'group') {
+			return [{ id: field.id, field: field.id, label: field.label, schema: field }];
+		}
+
 		const tabs =
 			field.type === 'compound' ? field.subfields.map((sub) => scalarTab(sub, field)) : [scalarTab(field)];
 
@@ -428,13 +475,23 @@ const isScalarOrRange = (condition: DsFilterFieldCondition, scalar: 'number' | '
 	return typeof value === scalar && includesOperator(comparisonFilterOperators, operator);
 };
 
+type GroupTab = DsFiltersBarFiltersDialogGroupTab;
+type ScalarTab = DsFiltersBarFiltersDialogScalarTab;
+
+export const isGroupTab = (tab: DsFiltersBarFiltersDialogTab): tab is GroupTab => tab.schema.type === 'group';
+
 /**
  * The tab's field with its operators and presets spelled out. The bar builds tabs from resolved
  * fields, so this only fills in defaults for a tab built elsewhere.
  */
-const schemaOf = (tab: DsFiltersBarFiltersDialogTab) => resolveScalarField(tab.schema);
+const schemaOf = (tab: ScalarTab) => resolveScalarField(tab.schema);
 
-const fieldHasOperator = (tab: DsFiltersBarFiltersDialogTab, operator: string) =>
+/**
+ * The tab's group with every part's options or nodes filled in
+ */
+export const groupOf = (tab: GroupTab) => resolveGroupField(tab.schema);
+
+const fieldHasOperator = (tab: ScalarTab, operator: string) =>
 	schemaOf(tab).operators.some((item) => item.value === operator);
 
 /**
@@ -447,6 +504,10 @@ const tabShows = (
 ): condition is DsFilterFieldCondition => {
 	if (condition.kind !== 'field' || condition.field !== tab.field || condition.subfield !== tab.subfield) {
 		return false;
+	}
+
+	if (isGroupTab(tab)) {
+		return isGroupValue(condition.value);
 	}
 
 	if (!fieldHasOperator(tab, condition.operator)) {
@@ -486,6 +547,11 @@ export const emptyFiltersDialogEntry = (
 	tab: DsFiltersBarFiltersDialogTab,
 ): DsFiltersBarFiltersDialogEntry => {
 	const key = tab.subfield ? { field: tab.field, subfield: tab.subfield } : { field: tab.field };
+
+	if (isGroupTab(tab)) {
+		return { ...key, type: 'group', value: defaultGroupValue(groupOf(tab)) };
+	}
+
 	const schema = schemaOf(tab);
 
 	switch (schema.type) {
@@ -537,7 +603,7 @@ const rangeFromPair = (
 	return { from: lower.value as number | string, to: upper.value as number | string };
 };
 
-const treeNodesOf = (tab: DsFiltersBarFiltersDialogTab) => {
+const treeNodesOf = (tab: ScalarTab) => {
 	const schema = schemaOf(tab);
 
 	return schema.type === 'tree' ? schema.nodes : [];
@@ -565,6 +631,15 @@ const seedEntry = (
 
 	if (!first) {
 		return empty;
+	}
+
+	if (isGroupTab(tab) || empty.type === 'group') {
+		return {
+			type: 'group',
+			field: tab.field,
+			value: isGroupValue(first.value) ? first.value : {},
+			...(first.options && { selectedOptions: first.options }),
+		};
 	}
 
 	if (empty.type === 'tree') {
@@ -635,9 +710,20 @@ const hasRangeEnd = (range: DsFilterRange<number | string>) => range.from !== nu
  * The condition value an entry saves, or `null` when nothing is set
  */
 const entryCondition = (
+	tab: DsFiltersBarFiltersDialogTab,
 	entry: DsFiltersBarFiltersDialogEntry,
 ): Pick<DsFilterFieldCondition, 'operator' | 'value'> | null => {
 	switch (entry.type) {
+		case 'group': {
+			if (!isGroupTab(tab)) {
+				return null;
+			}
+
+			const group = groupOf(tab);
+			const value = cleanGroupValue(group, entry.value);
+
+			return isGroupSet(group, value) ? { operator: '=', value } : null;
+		}
 		case 'enum':
 		case 'tree':
 			return entry.selected.length ? { operator: entry.operator, value: entry.selected } : null;
@@ -664,14 +750,42 @@ const entryCondition = (
 /**
  * Whether Save turns the entry into a condition
  */
-export const isFiltersDialogEntrySet = (entry: DsFiltersBarFiltersDialogEntry) =>
-	entryCondition(entry) !== null;
+export const isFiltersDialogEntrySet = (
+	tab: DsFiltersBarFiltersDialogTab,
+	entry: DsFiltersBarFiltersDialogEntry,
+) => entryCondition(tab, entry) !== null;
+
+/**
+ * The empty required parts that keep Save disabled: none while the group is empty or holds only its
+ * defaults, as an untouched tab does
+ */
+export const filtersDialogEntryMissingParts = (
+	tab: DsFiltersBarFiltersDialogTab,
+	entry: DsFiltersBarFiltersDialogEntry,
+): ReadonlyArray<DsFilterResolvedGroupPart> => {
+	if (entry.type !== 'group' || !isGroupTab(tab)) {
+		return [];
+	}
+
+	const group = groupOf(tab);
+	const value = cleanGroupValue(group, entry.value);
+
+	if (isGroupEmpty(group, value) || isSameGroupValue(value, defaultGroupValue(group))) {
+		return [];
+	}
+
+	return missingRequiredParts(group, value);
+};
 
 type SavedCondition = Pick<DsFilterFieldCondition, 'operator' | 'value'>;
 
 const isSameValue = (a: DsFilterValue, b: DsFilterValue): boolean => {
 	if (Array.isArray(a) && Array.isArray(b)) {
 		return a.length === b.length && a.every((item, index) => item === b[index]);
+	}
+
+	if (isGroupValue(a) && isGroupValue(b)) {
+		return isSameGroupValue(a, b);
 	}
 
 	if (isRange(a) && isRange(b)) {
@@ -690,7 +804,7 @@ const isSameSaved = (a: SavedCondition | null, b: SavedCondition | null) =>
  */
 const selectedOptionsOf = (
 	entry: DsFiltersBarFiltersDialogEnumEntry,
-	tab: DsFiltersBarFiltersDialogTab,
+	tab: ScalarTab,
 ): ReadonlyArray<DsFilterOption> => {
 	const schema = schemaOf(tab);
 	const known = schema.type === 'enum' ? preferredOptions(schema, entry.selectedOptions ?? []) : [];
@@ -704,9 +818,30 @@ const selectedOptionsOf = (
  */
 const treeSnapshotOf = (
 	entry: DsFiltersBarFiltersDialogTreeEntry,
-	tab: DsFiltersBarFiltersDialogTab,
+	tab: ScalarTab,
 ): ReadonlyArray<DsFilterConditionOption> => {
 	return filterTreeSnapshot(treeNodesOf(tab), entry.selected, entry.selectedOptions);
+};
+
+const optionsOf = (
+	tab: DsFiltersBarFiltersDialogTab,
+	entry: DsFiltersBarFiltersDialogEntry,
+	saved: Pick<DsFilterFieldCondition, 'value'>,
+): ReadonlyArray<DsFilterConditionOption> | undefined => {
+	if (isGroupTab(tab)) {
+		return entry.type === 'group' && isGroupValue(saved.value)
+			? groupSnapshot(groupOf(tab), saved.value, entry.selectedOptions)
+			: undefined;
+	}
+
+	switch (entry.type) {
+		case 'enum':
+			return selectedOptionsOf(entry, tab);
+		case 'tree':
+			return treeSnapshotOf(entry, tab);
+		default:
+			return undefined;
+	}
 };
 
 const toCondition = (
@@ -714,15 +849,18 @@ const toCondition = (
 	entry: DsFiltersBarFiltersDialogEntry,
 	saved: Pick<DsFilterFieldCondition, 'operator' | 'value'>,
 	id: string,
-): DsFilterFieldCondition => ({
-	kind: 'field',
-	id,
-	field: entry.field,
-	...(entry.subfield ? { subfield: entry.subfield } : {}),
-	...saved,
-	...(entry.type === 'enum' && { options: selectedOptionsOf(entry, tab) }),
-	...(entry.type === 'tree' && { options: treeSnapshotOf(entry, tab) }),
-});
+): DsFilterFieldCondition => {
+	const options = optionsOf(tab, entry, saved);
+
+	return {
+		kind: 'field',
+		id,
+		field: entry.field,
+		...(entry.subfield ? { subfield: entry.subfield } : {}),
+		...saved,
+		...(options && { options }),
+	};
+};
 
 /**
  * Save replaces every condition of a tab whose value changed: the new one keeps the id and position
@@ -742,7 +880,7 @@ export const fromFiltersDialogValue = (
 	const savedOf = (from: DsFiltersBarFiltersDialogValue, tab: DsFiltersBarFiltersDialogTab) => {
 		const entry = from.find((item) => isEntryOf(item, tab));
 
-		return entry ? entryCondition(entry) : null;
+		return entry ? entryCondition(tab, entry) : null;
 	};
 	const changedTabs = new Set(
 		tabs.filter((tab) => !isSameSaved(savedOf(seeded, tab), savedOf(entries, tab))).map((tab) => tab.id),
@@ -750,7 +888,7 @@ export const fromFiltersDialogValue = (
 	const committed = new Map(
 		tabs.flatMap((tab) => {
 			const entry = entries.find((item) => isEntryOf(item, tab));
-			const saved = entry && entryCondition(entry);
+			const saved = entry && entryCondition(tab, entry);
 
 			return entry && saved ? [[tab.id, { tab, entry, saved }] as const] : [];
 		}),
@@ -857,7 +995,8 @@ export const normalizeFiltersDialogValue = (
 	return filtersDialogTabs(fields).flatMap((tab): DsFiltersBarFiltersDialogEntry[] => {
 		const current = value.find((entry) => isEntryOf(entry, tab));
 		const next = reseeded.find((entry) => isEntryOf(entry, tab));
-		const savedOf = (entry: DsFiltersBarFiltersDialogEntry | undefined) => entry && entryCondition(entry);
+		const savedOf = (entry: DsFiltersBarFiltersDialogEntry | undefined) =>
+			entry && entryCondition(tab, entry);
 
 		if (isSameSaved(savedOf(current) ?? null, savedOf(next) ?? null)) {
 			return current ? [current] : [];

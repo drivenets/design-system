@@ -1,4 +1,10 @@
-import type { DsFilterCondition, DsFilterFieldCondition, DsFilterRange } from '../ds-filters-bar.types';
+import type {
+	DsFilterCondition,
+	DsFilterFieldCondition,
+	DsFilterGroupValue,
+	DsFilterRange,
+} from '../ds-filters-bar.types';
+import { isGroupPartFilled, isGroupValue } from '../group-field';
 
 const AND = ' AND ';
 
@@ -10,9 +16,49 @@ const isRange = (
 	value: DsFilterFieldCondition['value'],
 ): value is DsFilterRange<number> | DsFilterRange<string> => typeof value === 'object' && 'from' in value;
 
+const serializeList = (path: string, operator: string, value: ReadonlyArray<string>): string => {
+	const [only, ...others] = value;
+	const negated = operator === '!=' || operator === 'NOT IN';
+
+	if (!value.length) {
+		return `${path} ${negated ? 'NOT IN' : 'IN'} ()`;
+	}
+
+	if (only !== undefined && !others.length && (operator === '=' || operator === '!=')) {
+		return `${path} ${operator} ${formatAtom(only)}`;
+	}
+
+	return `${path} ${negated ? 'NOT IN' : 'IN'} (${value.map(formatAtom).join(', ')})`;
+};
+
+/**
+ * One clause per filled part, as if each part were a subfield
+ */
+const serializeGroup = (field: string, value: DsFilterGroupValue): string => {
+	const clauses = Object.entries(value).flatMap(([part, partValue]) => {
+		if (!isGroupPartFilled(partValue)) {
+			return [];
+		}
+
+		const path = `${field}.${part}`;
+
+		return [
+			typeof partValue === 'string'
+				? `${path} = ${formatAtom(partValue)}`
+				: serializeList(path, '=', partValue),
+		];
+	});
+
+	return clauses.length ? clauses.join(AND) : `${field} = ()`;
+};
+
 const serializeFieldCondition = (condition: DsFilterFieldCondition): string => {
 	const { value, operator } = condition;
 	const path = condition.subfield ? `${condition.field}.${condition.subfield}` : condition.field;
+
+	if (isGroupValue(value)) {
+		return serializeGroup(condition.field, value);
+	}
 
 	if (isRange(value)) {
 		if (value.from === null && value.to === null) {
@@ -31,18 +77,7 @@ const serializeFieldCondition = (condition: DsFilterFieldCondition): string => {
 		return `${path} ${operator} ${formatAtom(value)}`;
 	}
 
-	const [only, ...others] = value;
-	const negated = operator === '!=' || operator === 'NOT IN';
-
-	if (!value.length) {
-		return `${path} ${negated ? 'NOT IN' : 'IN'} ()`;
-	}
-
-	if (only !== undefined && !others.length && (operator === '=' || operator === '!=')) {
-		return `${path} ${operator} ${formatAtom(only)}`;
-	}
-
-	return `${path} ${negated ? 'NOT IN' : 'IN'} (${value.map(formatAtom).join(', ')})`;
+	return serializeList(path, operator, value);
 };
 
 /**
