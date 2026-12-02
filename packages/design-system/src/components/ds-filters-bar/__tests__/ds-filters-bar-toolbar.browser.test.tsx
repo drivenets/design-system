@@ -84,12 +84,13 @@ const expectCenteredOn = (target: Locator | HTMLElement, center: number) =>
 	expect(Math.abs(centerOf(target) - center)).toBeLessThanOrEqual(LAYOUT_TOLERANCE_PX);
 
 describe('DsFiltersBar toolbar sizing', () => {
-	it('renders search, the add button and the disclosure button 28 px high', async () => {
+	it('renders saved filters, search, the add button and the disclosure button 28 px high', async () => {
 		await page.render(<ToolbarBar defaultExpanded />);
 
 		await expect.element(searchField()).toBeVisible();
 
 		expect(rectOf(disclosure()).height).toBe(CONTROL_HEIGHT);
+		expect(rectOf(savedFiltersTrigger()).height).toBe(CONTROL_HEIGHT);
 		expect(rectOf(searchControl()).height).toBe(CONTROL_HEIGHT);
 		expect(rectOf(addFilterButton()).height).toBe(CONTROL_HEIGHT);
 	});
