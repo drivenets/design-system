@@ -8,6 +8,7 @@ import type {
 } from '../ds-filters-bar.types';
 
 const CONTROL_HEIGHT = 28;
+const VIEW_SWITCH_HEIGHT = 32;
 const LAYOUT_TOLERANCE_PX = 1;
 
 const FIELDS: ReadonlyArray<DsFilterField> = [
@@ -93,6 +94,14 @@ describe('DsFiltersBar toolbar sizing', () => {
 		expect(rectOf(savedFiltersTrigger()).height).toBe(CONTROL_HEIGHT);
 		expect(rectOf(searchControl()).height).toBe(CONTROL_HEIGHT);
 		expect(rectOf(addFilterButton()).height).toBe(CONTROL_HEIGHT);
+	});
+
+	it('renders the view switch 32 px high', async () => {
+		await page.render(<ToolbarBar defaultExpanded style={{ width: 1200 }} />);
+
+		await expect.element(viewSwitch()).toBeVisible();
+
+		expect(rectOf(viewSwitch()).height).toBe(VIEW_SWITCH_HEIGHT);
 	});
 
 	it('centers every toolbar control on the disclosure button', async () => {
