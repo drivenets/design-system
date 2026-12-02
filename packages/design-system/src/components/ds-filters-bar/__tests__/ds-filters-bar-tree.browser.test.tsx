@@ -266,6 +266,35 @@ describe('DsFiltersBar tree field', () => {
 			await expect.element(node('Firewall')).not.toBeInTheDocument();
 		});
 
+		it('expands to the checked nodes of the value it opens with, not of an earlier open', async () => {
+			const field = categoryField();
+			const onValueChange = vi.fn();
+			const { rerender } = await page.render(
+				<DsFiltersBar
+					defaultExpanded
+					fields={[field]}
+					value={emptyFilterDocument}
+					onValueChange={onValueChange}
+				/>,
+			);
+
+			await openFiltersDialog();
+			await filtersDialog().getByRole('button', { name: 'Close', exact: true }).click();
+			await expect.element(filtersDialog()).not.toBeInTheDocument();
+
+			await rerender(
+				<DsFiltersBar
+					defaultExpanded
+					fields={[field]}
+					value={conditions(categoryCondition(['bgp']))}
+					onValueChange={onValueChange}
+				/>,
+			);
+			await chip('Category').getByText('Category', { exact: true }).click();
+
+			await expect.element(node('BGP')).toHaveAttribute('aria-checked', 'true');
+		});
+
 		it('stores only the checked children of a partly checked parent', async () => {
 			const onValueChange = vi.fn();
 			await page.render(<ControlledBar fields={[categoryField()]} onValueChange={onValueChange} />);

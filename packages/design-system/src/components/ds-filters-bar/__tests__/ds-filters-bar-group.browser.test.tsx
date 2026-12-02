@@ -286,20 +286,35 @@ describe('DsFiltersBar group field', () => {
 			await expect.element(workflowName()).toMatchTextContent('Firewall audit');
 		});
 
-		it('opens the tree part with the ancestors of its checked nodes expanded', async () => {
-			await page.render(
+		it('opens the tree part with the ancestors of its checked nodes expanded, also after an earlier open', async () => {
+			const field = workflowsField();
+			const onValueChange = vi.fn();
+			const { rerender } = await page.render(
 				<DsFiltersBar
 					defaultExpanded
-					fields={[workflowsField()]}
-					defaultValue={conditions(
+					fields={[field]}
+					value={conditions(workflowsCondition())}
+					onValueChange={onValueChange}
+				/>,
+			);
+
+			await openFromChip();
+			await filtersDialog().getByRole('button', { name: 'Close', exact: true }).click();
+			await expect.element(filtersDialog()).not.toBeInTheDocument();
+
+			await rerender(
+				<DsFiltersBar
+					defaultExpanded
+					fields={[field]}
+					value={conditions(
 						workflowsCondition({ ...SAVED_VALUE, category: ['routing'] }, [
 							...SAVED_OPTIONS,
 							{ value: 'routing', label: 'Routing', parent: 'network', part: 'category' },
 						]),
 					)}
+					onValueChange={onValueChange}
 				/>,
 			);
-
 			await openFromChip();
 
 			await expect.element(categoryNode('Routing')).toBeChecked();
