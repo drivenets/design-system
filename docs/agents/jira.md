@@ -1,0 +1,23 @@
+<!-- cspell:ignore customfield -->
+
+# Jira tickets
+
+How the Design System team fills sprint and estimate fields on `AR` tickets. Follow it whenever you create or plan a ticket.
+
+## Sprint and estimate by issue type
+
+| Issue type | Sprint fields           | Estimate field  |
+| ---------- | ----------------------- | --------------- |
+| Epic       | Planned Sprints, Sprint | Dev Initial SPs |
+| Story, Bug | Sprint only             | Story Points    |
+
+## Field reference
+
+| Field               | ID                  | Value                                                                                                                                                                                 |
+| ------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sprint              | `customfield_10008` | A sprint on the `DAP Core` board (ID 1928) named `DAP <year> S<number>`, e.g. `DAP 2027 S18`. Ignore `DAP WF …` sprints. Set it with `createJiraIssue`'s `assignToSprint` (sprint ID) |
+| Planned Sprints     | `customfield_18695` | Multi-select option `Sprint <number>`, the same number as the Sprint, e.g. `Sprint 18`                                                                                                |
+| Dev Initial SPs     | `customfield_12170` | Number                                                                                                                                                                                |
+| Story Points        | `customfield_10023` | Number                                                                                                                                                                                |
+| Team                | `customfield_10200` | `DAP-Design-System` (`"0955dbd7-52ad-4809-a697-3bddddbeb1a3"`)                                                                                                                        |
+| Prod_Target_Version | `customfield_11797` | Required on Epics, e.g. `["v26.3"]`                                                                                                                                                   |
