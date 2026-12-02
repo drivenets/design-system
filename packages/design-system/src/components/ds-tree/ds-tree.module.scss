@@ -76,7 +76,7 @@ $level-indent: var(--ds-tree-indent-per-level, calc(#{$indent-per-level} + #{$ha
 		position: absolute;
 		z-index: 3;
 		inset-inline: var(--ds-tree-offset, #{$row-start}) var(--3xs);
-		border-top: $drop-line-width dashed var(--border);
+		border-top: $drop-line-width dashed var(--border-action-primary);
 		pointer-events: none;
 	}
 }
