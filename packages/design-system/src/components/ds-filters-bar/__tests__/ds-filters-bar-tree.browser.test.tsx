@@ -382,7 +382,7 @@ describe('DsFiltersBar tree field', () => {
 			]);
 		});
 
-		it('narrows the tree to the matching branches, expanded, with the match in semi-bold', async () => {
+		it('narrows the tree to the matching branches, expanded, with the match marked in warning color', async () => {
 			await page.render(<ControlledBar fields={[categoryField()]} onValueChange={vi.fn()} />);
 
 			await openFiltersDialog();
@@ -397,8 +397,18 @@ describe('DsFiltersBar tree field', () => {
 
 			const match = categoryTree().getByText('VLA', { exact: true });
 
+			const warning = document.createElement('div');
+			warning.style.background = 'var(--background-warning)';
+			document.body.append(warning);
+			const warningColor = getComputedStyle(warning).backgroundColor;
+			warning.remove();
+
 			await expect.element(match).toBeVisible();
-			expect(getComputedStyle(match.element()).fontWeight).toBe('600');
+			expect(match.element().tagName).toBe('MARK');
+			expect(getComputedStyle(match.element())).toMatchObject({
+				fontWeight: '400',
+				backgroundColor: warningColor,
+			});
 		});
 
 		it('shows "No matches" when the search matches no node', async () => {

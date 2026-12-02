@@ -31,7 +31,7 @@ export const SearchScopes = ({ options, value, locale, onValueChange }: SearchSc
 			>
 				{options.map((option) => (
 					<DsTooltip key={option.value} content={locale.lastScopeHint} disabled={!isLast(option)}>
-						<div>
+						<div className={styles.scope}>
 							<DsCheckbox
 								value={option.value}
 								disabled={isLast(option)}

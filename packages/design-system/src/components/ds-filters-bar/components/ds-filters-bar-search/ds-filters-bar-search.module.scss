@@ -48,3 +48,8 @@ $scope-label-max-width: 112px;
 	gap: var(--3xs);
 	padding: var(--xs);
 }
+
+.scope {
+	display: flex;
+	flex-direction: column;
+}
