@@ -4849,6 +4849,82 @@
       ],
       "import": "import { DsButton, DsConfirmation } from '@drivenets/design-system';"
     },
+    "components-dapheaderlogo": {
+      "id": "components-dapheaderlogo",
+      "name": "DsDapHeaderLogo",
+      "path": "./src/components/ds-dap-header-logo/ds-dap-header-logo.stories.tsx",
+      "jsDocTags": {
+        "summary": [
+          "The DAP mark and wordmark lockup for the top bar. White, for dark or colored surfaces."
+        ]
+      },
+      "description": "",
+      "summary": "The DAP mark and wordmark lockup for the top bar. White, for dark or colored surfaces.",
+      "reactDocgen": {
+        "description": "@summary The DAP mark and wordmark lockup for the top bar. White, for dark or colored surfaces.",
+        "methods": [],
+        "displayName": "DsDapHeaderLogo",
+        "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-dap-header-logo/ds-dap-header-logo.tsx",
+        "actualName": "DsDapHeaderLogo",
+        "exportName": "default",
+        "props": {
+          "className": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "style": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties"
+            },
+            "description": ""
+          },
+          "ref": {
+            "required": false,
+            "tsType": {
+              "name": "Ref",
+              "elements": [
+                {
+                  "name": "SVGSVGElement"
+                }
+              ],
+              "raw": "Ref<SVGSVGElement>"
+            },
+            "description": ""
+          },
+          "aria-label": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": "Accessible name. Leave it out when a wrapping link already names the logo, e.g. \"DAP home\"."
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "components-dapheaderlogo--default",
+          "name": "Default",
+          "snippet": "const Default = () => <DsDapHeaderLogo />;"
+        },
+        {
+          "id": "components-dapheaderlogo--labelled",
+          "name": "Labelled",
+          "snippet": "const Labelled = () => <DsDapHeaderLogo aria-label=\"DAP\" />;",
+          "description": "Pass `aria-label` when the logo stands alone and carries meaning."
+        },
+        {
+          "id": "components-dapheaderlogo--in-top-bar",
+          "name": "In Top Bar",
+          "snippet": "const InTopBar = () => (\n    <div className={styles.topBarLogo}>\n        <a href=\"/\" aria-label=\"DAP home\" className={styles.homeLink}>\n            <DsDapHeaderLogo />\n        </a>\n        <DsButtonV3 variant=\"tertiary\" color=\"light\" size=\"large\" icon=\"apps\" aria-label=\"Apps\" />\n    </div>\n);",
+          "description": "The top bar's leftmost slot: the logo links home, and the apps button opens the app switcher."
+        }
+      ],
+      "import": "import { DsButtonV3, DsDapHeaderLogo } from '@drivenets/design-system';"
+    },
     "components-dateinput-deprecated": {
       "id": "components-dateinput-deprecated",
       "name": "DsDateInput",
@@ -37302,6 +37378,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 6649
+    "durationMs": 5037
   }
 }
