@@ -13,6 +13,7 @@ import { scopesLabel, searchConditionOf } from '../../ds-filters-bar.utils';
 import { SearchScopes } from './ds-filters-bar-search-scopes';
 
 const FOCUS_KEY = '/';
+const DEFAULT_APPLY_DELAY_MS = 300;
 const EDITABLE_SELECTOR = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 const POPOVER_GUTTER = 4;
 
@@ -27,8 +28,9 @@ const contains = (element: HTMLElement | null, target: EventTarget | null) =>
 
 /**
  * Free-text input that holds the applied search. Enter or the Apply button writes the trimmed text
- * to the document's one search condition, the Clear button removes it; `/` focuses the input from
- * anywhere outside an editable element or dialog.
+ * to the document's one search condition, or a pause in typing does with `applyMode: 'change'`;
+ * the Clear button removes it; `/` focuses the input from anywhere outside an editable element or
+ * dialog.
  *
  * With scopes, a trigger in the field shows the checked ones and opens a popover to change them,
  * as does focusing the empty input. Focus stays in the input.
@@ -36,6 +38,8 @@ const contains = (element: HTMLElement | null, target: EventTarget | null) =>
 export const Search = ({
 	value: valueProp,
 	disabled = false,
+	applyMode = 'submit',
+	applyDelay = DEFAULT_APPLY_DELAY_MS,
 	ref,
 	className,
 	style,
@@ -64,6 +68,8 @@ export const Search = ({
 	const value = isControlled ? valueProp : searchText;
 	const hasScopes = searchScopeOptions.length > 0;
 	const isApplied = value.trim() === appliedText;
+	const appliesOnChange = applyMode === 'change';
+	const applySearchRef = useRef(applySearch);
 
 	const setValue = (text: string) => {
 		setSearchText(text);
@@ -101,6 +107,20 @@ export const Search = ({
 
 		return () => document.removeEventListener('keydown', handleKeyDown);
 	}, [disabled]);
+
+	useEffect(() => {
+		applySearchRef.current = applySearch;
+	});
+
+	useEffect(() => {
+		if (!appliesOnChange || disabled || isApplied) {
+			return;
+		}
+
+		const timer = setTimeout(() => applySearchRef.current(value), applyDelay);
+
+		return () => clearTimeout(timer);
+	}, [appliesOnChange, disabled, isApplied, value, applyDelay]);
 
 	const apply = (text: string) => {
 		applySearch(text);
@@ -172,8 +192,9 @@ export const Search = ({
 		<DsIcon icon="search" size="tiny" aria-hidden />
 	);
 
+	const showsApply = !isApplied && !appliesOnChange;
 	const endAdornment =
-		!disabled && (value || !isApplied) ? (
+		!disabled && (value || showsApply) ? (
 			<span className={styles.actions}>
 				{value && (
 					<DsButtonV3
@@ -185,7 +206,7 @@ export const Search = ({
 						onClick={handleClear}
 					/>
 				)}
-				{!isApplied && (
+				{showsApply && (
 					<DsButtonV3
 						variant="tertiary"
 						color="default"

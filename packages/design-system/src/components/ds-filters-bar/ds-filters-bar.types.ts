@@ -881,12 +881,15 @@ export interface DsFiltersBarSaveFilterSlotProps extends DsFiltersBarPartSlotPro
 	disabled?: boolean;
 }
 
+export const filtersBarSearchApplyModes = ['submit', 'change'] as const;
+export type DsFiltersBarSearchApplyMode = (typeof filtersBarSearchApplyModes)[number];
+
 /**
  * `ref` reaches the input; `className` and `style` its field wrapper.
  */
 export interface DsFiltersBarSearchSlotProps extends DsFiltersBarPartSlotProps<HTMLInputElement> {
 	/**
-	 * Typed text. Enter or the Apply button writes it to the document's search condition. Pair with
+	 * Typed text. It is written to the document's search condition as `applyMode` says. Pair with
 	 * `onValueChange`, which also reports the applied text after Clear all or a loaded saved filter.
 	 * While uncontrolled, the field shows the applied text again whenever the search condition
 	 * changes.
@@ -900,6 +903,17 @@ export interface DsFiltersBarSearchSlotProps extends DsFiltersBarPartSlotProps<H
 	 * @default false
 	 */
 	disabled?: boolean;
+	/**
+	 * When the typed text applies: `submit` on Enter or the Apply button; `change` once the user
+	 * stops typing for `applyDelay`, with no Apply button. Enter applies at once in both modes.
+	 * @default 'submit'
+	 */
+	applyMode?: DsFiltersBarSearchApplyMode;
+	/**
+	 * Milliseconds without typing before the text applies, with `applyMode: 'change'`
+	 * @default 300
+	 */
+	applyDelay?: number;
 	/**
 	 * Where the text can be searched, in display order. With scopes the field shows the checked ones
 	 * and a popover to change them; at least one stays checked. Omit for a plain search.

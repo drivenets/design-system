@@ -197,6 +197,8 @@ export const DsFiltersBar = ({
 		// The field keeps showing the scopes the removed search had.
 		setCheckedScopes(searchScopes);
 		setConditions(withSearchCondition(conditions, next));
+		// Applied while typing, the field keeps the untrimmed text the user is still editing.
+		setSearchDraft({ base: next?.text ?? '', text });
 	};
 
 	const setSearchScopes = (scopes: ReadonlyArray<string>) => {

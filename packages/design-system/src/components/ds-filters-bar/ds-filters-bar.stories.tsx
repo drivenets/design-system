@@ -403,6 +403,34 @@ export const SearchScopes: Story = {
 };
 
 /**
+ * `slotProps.search.applyMode: 'change'` applies the search once the user stops typing for
+ * `applyDelay` (300 ms by default), for data that filters fast. The field has no Apply button;
+ * Enter applies at once.
+ */
+export const SearchAsYouType: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const [value, setValue] = useState<DsFilterDocument>(emptyFilterDocument);
+		const search = value.conditions.find((condition) => condition.kind === 'search');
+
+		return (
+			<DsStack direction="column" gap="var(--standard)">
+				<DsFiltersBar
+					{...args}
+					defaultExpanded
+					value={value}
+					slotProps={{ search: { applyMode: 'change' } }}
+					onValueChange={setValue}
+				/>
+				<DsTypography variant="body-sm-reg">Applied search: {search?.text ?? 'none'}</DsTypography>
+			</DsStack>
+		);
+	},
+};
+
+/**
  * `views` limits the view switch to the listed views. With one view, as here, the switch is hidden.
  */
 export const Views: Story = {

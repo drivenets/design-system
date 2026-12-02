@@ -378,6 +378,88 @@ describe('DsFiltersBar search typed text', () => {
 	});
 });
 
+describe('DsFiltersBar search with applyMode change', () => {
+	const SHORT_DELAY = 50;
+	const LONG_DELAY = 60_000;
+
+	it('applies the trimmed text once the user stops typing, with no Apply button', async () => {
+		const onValueChange = vi.fn<(value: DsFilterDocument) => void>();
+
+		await page.render(
+			<SearchBar
+				slotProps={{ search: { applyMode: 'change', applyDelay: SHORT_DELAY } }}
+				onValueChange={onValueChange}
+			/>,
+		);
+
+		await searchInput().fill(' AAA');
+
+		await expect.element(applyButton()).not.toBeInTheDocument();
+		await expect
+			.poll(() => onValueChange.mock.lastCall?.[0])
+			.toEqual({ conditions: [expect.objectContaining({ kind: 'search', text: 'AAA' })] });
+		expect(onValueChange).toHaveBeenCalledOnce();
+	});
+
+	it('applies only the last text while the user keeps typing', async () => {
+		const onValueChange = vi.fn<(value: DsFilterDocument) => void>();
+
+		await page.render(
+			<SearchBar
+				slotProps={{ search: { applyMode: 'change', applyDelay: SHORT_DELAY * 4 } }}
+				onValueChange={onValueChange}
+			/>,
+		);
+
+		await searchInput().click();
+		await userEvent.keyboard('A');
+		await userEvent.keyboard('B');
+		await userEvent.keyboard('C');
+
+		await expect.poll(() => onValueChange.mock.calls.length).toBe(1);
+		expect(onValueChange).toHaveBeenCalledWith({
+			conditions: [expect.objectContaining({ kind: 'search', text: 'ABC' })],
+		});
+	});
+
+	it('keeps a typed space when the text applies during a pause', async () => {
+		const onValueChange = vi.fn<(value: DsFilterDocument) => void>();
+
+		await page.render(
+			<SearchBar
+				slotProps={{ search: { applyMode: 'change', applyDelay: SHORT_DELAY } }}
+				onValueChange={onValueChange}
+			/>,
+		);
+
+		await searchInput().fill('foo ');
+		await expect.poll(() => onValueChange.mock.calls.length).toBe(1);
+		await userEvent.keyboard('bar');
+
+		await expect.element(searchInput()).toHaveValue('foo bar');
+		await expect
+			.poll(() => onValueChange.mock.lastCall?.[0])
+			.toEqual({ conditions: [expect.objectContaining({ kind: 'search', text: 'foo bar' })] });
+	});
+
+	it('applies at once on Enter, without waiting for the delay', async () => {
+		const onValueChange = vi.fn<(value: DsFilterDocument) => void>();
+
+		await page.render(
+			<SearchBar
+				slotProps={{ search: { applyMode: 'change', applyDelay: LONG_DELAY } }}
+				onValueChange={onValueChange}
+			/>,
+		);
+
+		await submit('AAA');
+
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith({
+			conditions: [expect.objectContaining({ kind: 'search', text: 'AAA' })],
+		});
+	});
+});
+
 describe('DsFiltersBar search locale', () => {
 	it('takes its strings from locale.search', async () => {
 		await page.render(
