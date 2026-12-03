@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{o as t,t as n}from"./ds-popover.types-CF49AEqU.js";function r(){return(r=e((()=>{t(),n()})))()}export{r as t};

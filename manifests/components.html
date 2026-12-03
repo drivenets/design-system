@@ -626,7 +626,7 @@
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.9s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.0s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -10647,25 +10647,189 @@ active toggles, and `useFilteredRows` turns them into the table&#39;s rows, the 
 each pin&#39;s count. Every edit — a chip, a builder condition, a search, a loaded **Saved
 filter**, a pinned toggle, Clear all — changes the table.
 
-Keep the matcher&#39;s inputs stable: `fields` and `now` live at module scope, the document and
+Keep the matcher&#39;s inputs stable: `fields`, the rows and `now` are memoized, the document and
 toggles in state. The matcher resolves the built-in `lastSeen` presets itself, counting from
 `now`, which is fixed here so the rows never change; omit it to count from the current time.</div>
               <pre><code>const WithTable = function Render() {
+    interface Device {
+        id: string;
+        name: string;
+        status: string;
+        role: string;
+        hardware: { vendor: string; model: string };
+        ports: number;
+        lastSeen: string;
+    }
+
+    const fields = useMemo&lt;DsFilterField[]&gt;(
+        () =&gt; [
+            { type: &#39;text&#39;, id: &#39;name&#39;, label: &#39;Name&#39; },
+            {
+                type: &#39;enum&#39;,
+                id: &#39;status&#39;,
+                label: &#39;Status&#39;,
+                options: [
+                    { value: &#39;active&#39;, label: &#39;Active&#39; },
+                    { value: &#39;pending&#39;, label: &#39;Pending&#39; },
+                    { value: &#39;inactive&#39;, label: &#39;Inactive&#39; },
+                    { value: &#39;deprecated&#39;, label: &#39;Deprecated&#39; },
+                ],
+            },
+            {
+                type: &#39;enum&#39;,
+                id: &#39;role&#39;,
+                label: &#39;Role&#39;,
+                operators: [&#39;IN&#39;, &#39;NOT IN&#39;],
+                options: [
+                    { value: &#39;core&#39;, label: &#39;Core&#39; },
+                    { value: &#39;edge&#39;, label: &#39;Edge&#39; },
+                    { value: &#39;access&#39;, label: &#39;Access&#39; },
+                    { value: &#39;aggregation&#39;, label: &#39;Aggregation&#39; },
+                ],
+            },
+            {
+                type: &#39;compound&#39;,
+                id: &#39;hardware&#39;,
+                label: &#39;Hardware&#39;,
+                subfields: [
+                    {
+                        type: &#39;enum&#39;,
+                        id: &#39;vendor&#39;,
+                        label: &#39;Vendor&#39;,
+                        options: [
+                            { value: &#39;atlas&#39;, label: &#39;Atlas&#39; },
+                            { value: &#39;orion&#39;, label: &#39;Orion&#39; },
+                            { value: &#39;vertex&#39;, label: &#39;Vertex&#39; },
+                        ],
+                    },
+                    { type: &#39;text&#39;, id: &#39;model&#39;, label: &#39;Model&#39;, operators: [&#39;~&#39;, &#39;=&#39;] },
+                ],
+            },
+            { type: &#39;number&#39;, id: &#39;ports&#39;, label: &#39;Ports&#39; },
+            { type: &#39;date&#39;, id: &#39;lastSeen&#39;, label: &#39;Last seen&#39;, presets: [&#39;today&#39;, &#39;last7Days&#39;, &#39;last30Days&#39;] },
+        ],
+        [],
+    );
+
+    const devices = useMemo(() =&gt; {
+        const tuples: Array&lt;[string, string, string, string, string, number, string]&gt; = [
+            [&#39;core-router-01&#39;, &#39;active&#39;, &#39;core&#39;, &#39;atlas&#39;, &#39;AT-9000&#39;, 64, &#39;2026-05-20&#39;],
+            [&#39;core-router-02&#39;, &#39;active&#39;, &#39;core&#39;, &#39;atlas&#39;, &#39;AT-9000&#39;, 64, &#39;2026-05-19&#39;],
+            [&#39;core-router-03&#39;, &#39;pending&#39;, &#39;core&#39;, &#39;orion&#39;, &#39;OR-7400&#39;, 48, &#39;2026-05-17&#39;],
+            [&#39;core-router-04&#39;, &#39;deprecated&#39;, &#39;core&#39;, &#39;vertex&#39;, &#39;VX-500&#39;, 32, &#39;2026-04-05&#39;],
+            [&#39;edge-router-01&#39;, &#39;active&#39;, &#39;edge&#39;, &#39;orion&#39;, &#39;OR-2200&#39;, 24, &#39;2026-05-20&#39;],
+            [&#39;edge-router-02&#39;, &#39;active&#39;, &#39;edge&#39;, &#39;orion&#39;, &#39;OR-2200&#39;, 24, &#39;2026-05-18&#39;],
+            [&#39;edge-router-03&#39;, &#39;inactive&#39;, &#39;edge&#39;, &#39;vertex&#39;, &#39;VX-320&#39;, 16, &#39;2026-05-08&#39;],
+            [&#39;edge-router-04&#39;, &#39;active&#39;, &#39;edge&#39;, &#39;atlas&#39;, &#39;AT-4100&#39;, 32, &#39;2026-05-15&#39;],
+            [&#39;edge-router-05&#39;, &#39;pending&#39;, &#39;edge&#39;, &#39;atlas&#39;, &#39;AT-4100&#39;, 32, &#39;2026-05-20&#39;],
+            [&#39;edge-router-06&#39;, &#39;deprecated&#39;, &#39;edge&#39;, &#39;vertex&#39;, &#39;VX-320&#39;, 16, &#39;2026-02-19&#39;],
+            [&#39;access-switch-01&#39;, &#39;active&#39;, &#39;access&#39;, &#39;vertex&#39;, &#39;VX-120&#39;, 48, &#39;2026-05-20&#39;],
+            [&#39;access-switch-02&#39;, &#39;active&#39;, &#39;access&#39;, &#39;vertex&#39;, &#39;VX-120&#39;, 48, &#39;2026-05-19&#39;],
+            [&#39;access-switch-03&#39;, &#39;active&#39;, &#39;access&#39;, &#39;orion&#39;, &#39;OR-1000&#39;, 24, &#39;2026-05-14&#39;],
+            [&#39;access-switch-04&#39;, &#39;inactive&#39;, &#39;access&#39;, &#39;orion&#39;, &#39;OR-1000&#39;, 24, &#39;2026-04-30&#39;],
+            [&#39;access-switch-05&#39;, &#39;pending&#39;, &#39;access&#39;, &#39;atlas&#39;, &#39;AT-1200&#39;, 12, &#39;2026-05-16&#39;],
+            [&#39;access-switch-06&#39;, &#39;active&#39;, &#39;access&#39;, &#39;atlas&#39;, &#39;AT-1200&#39;, 12, &#39;2026-05-20&#39;],
+            [&#39;access-switch-07&#39;, &#39;deprecated&#39;, &#39;access&#39;, &#39;vertex&#39;, &#39;VX-100&#39;, 8, &#39;2026-01-20&#39;],
+            [&#39;access-switch-08&#39;, &#39;active&#39;, &#39;access&#39;, &#39;orion&#39;, &#39;OR-1000&#39;, 24, &#39;2026-05-11&#39;],
+            [&#39;agg-switch-01&#39;, &#39;active&#39;, &#39;aggregation&#39;, &#39;atlas&#39;, &#39;AT-6000&#39;, 96, &#39;2026-05-20&#39;],
+            [&#39;agg-switch-02&#39;, &#39;active&#39;, &#39;aggregation&#39;, &#39;atlas&#39;, &#39;AT-6000&#39;, 96, &#39;2026-05-18&#39;],
+            [&#39;agg-switch-03&#39;, &#39;pending&#39;, &#39;aggregation&#39;, &#39;orion&#39;, &#39;OR-5200&#39;, 72, &#39;2026-05-13&#39;],
+            [&#39;agg-switch-04&#39;, &#39;inactive&#39;, &#39;aggregation&#39;, &#39;vertex&#39;, &#39;VX-700&#39;, 48, &#39;2026-04-17&#39;],
+            [&#39;agg-switch-05&#39;, &#39;active&#39;, &#39;aggregation&#39;, &#39;orion&#39;, &#39;OR-5200&#39;, 72, &#39;2026-05-19&#39;],
+            [&#39;lab-router-01&#39;, &#39;inactive&#39;, &#39;edge&#39;, &#39;atlas&#39;, &#39;AT-4100&#39;, 32, &#39;2026-03-21&#39;],
+            [&#39;lab-router-02&#39;, &#39;pending&#39;, &#39;core&#39;, &#39;vertex&#39;, &#39;VX-500&#39;, 32, &#39;2026-05-06&#39;],
+            [&#39;lab-switch-01&#39;, &#39;active&#39;, &#39;access&#39;, &#39;vertex&#39;, &#39;VX-120&#39;, 48, &#39;2026-05-17&#39;],
+            [&#39;lab-switch-02&#39;, &#39;deprecated&#39;, &#39;aggregation&#39;, &#39;orion&#39;, &#39;OR-5200&#39;, 72, &#39;2025-11-01&#39;],
+            [&#39;dc-gateway-01&#39;, &#39;active&#39;, &#39;edge&#39;, &#39;orion&#39;, &#39;OR-7400&#39;, 48, &#39;2026-05-20&#39;],
+            [&#39;dc-gateway-02&#39;, &#39;active&#39;, &#39;edge&#39;, &#39;orion&#39;, &#39;OR-7400&#39;, 48, &#39;2026-05-19&#39;],
+            [&#39;dc-gateway-03&#39;, &#39;pending&#39;, &#39;edge&#39;, &#39;atlas&#39;, &#39;AT-9000&#39;, 64, &#39;2026-04-25&#39;],
+        ];
+
+        return tuples.map(([name, status, role, vendor, model, ports, lastSeen], index): Device =&gt; ({
+            id: `device-${String(index + 1)}`,
+            name,
+            status,
+            role,
+            hardware: { vendor, model },
+            ports,
+            lastSeen,
+        }));
+    }, []);
+
+    const columns = useMemo&lt;Array&lt;ColumnDef&lt;Device&gt;&gt;&gt;(() =&gt; {
+        const labels: Record&lt;string, string&gt; = {
+            active: &#39;Active&#39;,
+            pending: &#39;Pending&#39;,
+            inactive: &#39;Inactive&#39;,
+            deprecated: &#39;Deprecated&#39;,
+            core: &#39;Core&#39;,
+            edge: &#39;Edge&#39;,
+            access: &#39;Access&#39;,
+            aggregation: &#39;Aggregation&#39;,
+            atlas: &#39;Atlas&#39;,
+            orion: &#39;Orion&#39;,
+            vertex: &#39;Vertex&#39;,
+        };
+
+        return [
+            { accessorKey: &#39;name&#39;, header: &#39;Name&#39; },
+            { accessorKey: &#39;status&#39;, header: &#39;Status&#39;, cell: (info) =&gt; labels[info.row.original.status] },
+            { accessorKey: &#39;role&#39;, header: &#39;Role&#39;, cell: (info) =&gt; labels[info.row.original.role] },
+            {
+                id: &#39;vendor&#39;,
+                accessorFn: (row) =&gt; row.hardware.vendor,
+                header: &#39;Vendor&#39;,
+                cell: (info) =&gt; labels[info.row.original.hardware.vendor],
+            },
+            { id: &#39;model&#39;, accessorFn: (row) =&gt; row.hardware.model, header: &#39;Model&#39; },
+            { accessorKey: &#39;ports&#39;, header: &#39;Ports&#39; },
+            { accessorKey: &#39;lastSeen&#39;, header: &#39;Last seen&#39; },
+        ];
+    }, []);
+
+    const now = useMemo(() =&gt; new Date(&#39;2026-05-20T12:00:00Z&#39;), []);
+
     const [value, setValue] = useState&lt;DsFilterDocument&gt;(emptyFilterDocument);
     const [activeToggles, setActiveToggles] = useState&lt;ReadonlyArray&lt;DsFilterPin&gt;&gt;([]);
-    const [savedFilters, setSavedFilters] = useState(deviceSavedFilters);
+    const [savedFilters, setSavedFilters] = useState&lt;ReadonlyArray&lt;DsFiltersBarSavedFilter&gt;&gt;([
+        {
+            id: &#39;saved-core&#39;,
+            name: &#39;Active core&#39;,
+            document: {
+                conditions: [
+                    { kind: &#39;field&#39;, field: &#39;status&#39;, operator: &#39;=&#39;, value: [&#39;active&#39;] },
+                    { kind: &#39;field&#39;, field: &#39;role&#39;, operator: &#39;IN&#39;, value: [&#39;core&#39;] },
+                ],
+            },
+        },
+        {
+            id: &#39;saved-recent-edge&#39;,
+            name: &#39;Edge seen this week&#39;,
+            document: {
+                conditions: [
+                    { kind: &#39;field&#39;, field: &#39;role&#39;, operator: &#39;IN&#39;, value: [&#39;edge&#39;] },
+                    { kind: &#39;field&#39;, field: &#39;lastSeen&#39;, operator: &#39;=&#39;, value: &#39;last7Days&#39; },
+                ],
+            },
+        },
+        {
+            id: &#39;saved-attention&#39;,
+            name: &#39;Needs attention&#39;,
+            document: {
+                conditions: [
+                    { kind: &#39;field&#39;, field: &#39;status&#39;, operator: &#39;IN&#39;, value: [&#39;inactive&#39;, &#39;pending&#39;] },
+                    { kind: &#39;field&#39;, field: &#39;ports&#39;, operator: &#39;&gt;&#39;, value: 40 },
+                ],
+            },
+        },
+    ]);
 
-    const { rows, getPinCount } = useFilteredRows(devices, {
-        fields: deviceFields,
-        value,
-        activeToggles,
-        now: STORY_NOW,
-    });
+    const { rows, getPinCount } = useFilteredRows(devices, { fields, value, activeToggles, now });
 
     return (
         &lt;DsStack direction=&quot;column&quot; gap=&quot;var(--standard)&quot;&gt;
             &lt;DsFiltersBar
-                fields={deviceFields}
+                fields={fields}
                 value={value}
                 activeToggles={activeToggles}
                 defaultPins={[
@@ -10698,7 +10862,7 @@ toggles in state. The matcher resolves the built-in `lastSeen` presets itself, c
                 onActiveTogglesChange={setActiveToggles}
             /&gt;
 
-            &lt;DsTable columns={deviceColumns} data={rows} stickyHeader bordered fullWidth /&gt;
+            &lt;DsTable columns={columns} data={rows} stickyHeader bordered fullWidth /&gt;
         &lt;/DsStack&gt;
     );
 };</code></pre>
@@ -11415,6 +11579,111 @@ categories, and Version for the chosen name, so changing Category clears both. I
 dialog the parts stack in one panel; in the query builder each part is a box that can be
 edited, and the optional ones added (`+ Version`) or removed.</div>
               <pre><code>const EmbeddedWorkflows = () =&gt; {
+    const workflowNames: Record&lt;string, DsFilterOption[]&gt; = {
+        routing: [
+            { value: &#39;bgp-check&#39;, label: &#39;BGP session check&#39; },
+            { value: &#39;route-audit&#39;, label: &#39;Route audit&#39; },
+        ],
+        switching: [{ value: &#39;vlan-sync&#39;, label: &#39;VLAN sync&#39; }],
+        security: [
+            { value: &#39;firewall-audit&#39;, label: &#39;Firewall audit&#39; },
+            { value: &#39;vpn-rotation&#39;, label: &#39;VPN key rotation&#39; },
+        ],
+    };
+    const workflowVersions: Record&lt;string, string[]&gt; = {
+        &#39;bgp-check&#39;: [&#39;1.0&#39;, &#39;1.1&#39;],
+        &#39;route-audit&#39;: [&#39;2.0&#39;],
+        &#39;vlan-sync&#39;: [&#39;1.0&#39;],
+        &#39;firewall-audit&#39;: [&#39;1.0&#39;, &#39;1.1&#39;, &#39;2.0&#39;],
+        &#39;vpn-rotation&#39;: [&#39;3.2&#39;],
+    };
+
+    const partsOf = (draft: DsFilterDocument): DsFilterGroupValue =&gt; {
+        const condition = draft.conditions.find(
+            (item): item is DsFilterFieldCondition =&gt; item.kind === &#39;field&#39; &amp;&amp; item.field === &#39;workflows&#39;,
+        );
+
+        return (condition?.value ?? {}) as DsFilterGroupValue;
+    };
+
+    const workflows: DsFilterGroupField = {
+        type: &#39;group&#39;,
+        id: &#39;workflows&#39;,
+        label: &#39;Embedded workflows&#39;,
+        parts: [
+            {
+                id: &#39;depth&#39;,
+                label: &#39;Depth&#39;,
+                type: &#39;single-select&#39;,
+                required: true,
+                defaultValue: &#39;direct&#39;,
+                options: [
+                    { value: &#39;direct&#39;, label: &#39;Direct&#39; },
+                    { value: &#39;all&#39;, label: &#39;All levels&#39; },
+                ],
+            },
+            {
+                id: &#39;relationship&#39;,
+                label: &#39;Relationship&#39;,
+                type: &#39;single-select&#39;,
+                required: true,
+                options: [
+                    { value: &#39;children&#39;, label: &#39;Children&#39; },
+                    { value: &#39;parents&#39;, label: &#39;Parents&#39; },
+                ],
+            },
+            { id: &#39;uuid&#39;, label: &#39;UUID&#39;, type: &#39;text&#39; },
+            {
+                id: &#39;category&#39;,
+                label: &#39;Category&#39;,
+                type: &#39;tree&#39;,
+                nodes: [
+                    {
+                        value: &#39;network&#39;,
+                        label: &#39;Network infra&#39;,
+                        children: [
+                            { value: &#39;routing&#39;, label: &#39;Routing&#39; },
+                            { value: &#39;switching&#39;, label: &#39;Switching&#39; },
+                        ],
+                    },
+                    { value: &#39;security&#39;, label: &#39;Security&#39; },
+                ],
+            },
+            {
+                id: &#39;name&#39;,
+                label: &#39;Workflow name&#39;,
+                type: &#39;single-select&#39;,
+                dependsOn: &#39;category&#39;,
+                loadOptions: (search, draft) =&gt; {
+                    const { category = [] } = partsOf(draft);
+                    const categories = typeof category === &#39;string&#39; ? [category] : category;
+
+                    return Promise.resolve(
+                        categories
+                            .flatMap((item) =&gt; workflowNames[item] ?? [])
+                            .filter((name) =&gt; name.label.toLowerCase().includes(search.toLowerCase())),
+                    );
+                },
+            },
+            {
+                id: &#39;version&#39;,
+                label: &#39;Version&#39;,
+                type: &#39;enum&#39;,
+                dependsOn: &#39;name&#39;,
+                loadOptions: (search, draft) =&gt; {
+                    const { name } = partsOf(draft);
+                    const versions = typeof name === &#39;string&#39; ? (workflowVersions[name] ?? []) : [];
+
+                    return Promise.resolve(
+                        versions
+                            .filter((version) =&gt; version.includes(search))
+                            .map((version) =&gt; ({ value: version, label: version })),
+                    );
+                },
+            },
+        ],
+    };
+
     const [value, setValue] = useState&lt;DsFilterDocument&gt;({
         conditions: [
             {
@@ -11441,11 +11710,11 @@ edited, and the optional ones added (`+ Version`) or removed.</div>
     return (
         &lt;DsStack direction=&quot;column&quot; gap=&quot;var(--standard)&quot;&gt;
             &lt;DsFiltersBar
-                fields={[embeddedWorkflows]}
+                fields={[workflows]}
                 value={value}
                 defaultExpanded
                 onValueChange={setValue} /&gt;
-            &lt;DsTypography variant=&quot;body-sm-reg&quot;&gt;Value: {JSON.stringify(workflowsOf(value))}&lt;/DsTypography&gt;
+            &lt;DsTypography variant=&quot;body-sm-reg&quot;&gt;Value: {JSON.stringify(partsOf(value))}&lt;/DsTypography&gt;
         &lt;/DsStack&gt;
     );
 };</code></pre>
