@@ -219,20 +219,211 @@ const Default = function Render() {
     }
   },
   render: function Render() {
+    interface Device {
+      id: string;
+      name: string;
+      status: string;
+      role: string;
+      hardware: {
+        vendor: string;
+        model: string;
+      };
+      ports: number;
+      lastSeen: string;
+    }
+    const fields = useMemo<DsFilterField[]>(() => [{
+      type: 'text',
+      id: 'name',
+      label: 'Name'
+    }, {
+      type: 'enum',
+      id: 'status',
+      label: 'Status',
+      options: [{
+        value: 'active',
+        label: 'Active'
+      }, {
+        value: 'pending',
+        label: 'Pending'
+      }, {
+        value: 'inactive',
+        label: 'Inactive'
+      }, {
+        value: 'deprecated',
+        label: 'Deprecated'
+      }]
+    }, {
+      type: 'enum',
+      id: 'role',
+      label: 'Role',
+      operators: ['IN', 'NOT IN'],
+      options: [{
+        value: 'core',
+        label: 'Core'
+      }, {
+        value: 'edge',
+        label: 'Edge'
+      }, {
+        value: 'access',
+        label: 'Access'
+      }, {
+        value: 'aggregation',
+        label: 'Aggregation'
+      }]
+    }, {
+      type: 'compound',
+      id: 'hardware',
+      label: 'Hardware',
+      subfields: [{
+        type: 'enum',
+        id: 'vendor',
+        label: 'Vendor',
+        options: [{
+          value: 'atlas',
+          label: 'Atlas'
+        }, {
+          value: 'orion',
+          label: 'Orion'
+        }, {
+          value: 'vertex',
+          label: 'Vertex'
+        }]
+      }, {
+        type: 'text',
+        id: 'model',
+        label: 'Model',
+        operators: ['~', '=']
+      }]
+    }, {
+      type: 'number',
+      id: 'ports',
+      label: 'Ports'
+    }, {
+      type: 'date',
+      id: 'lastSeen',
+      label: 'Last seen',
+      presets: ['today', 'last7Days', 'last30Days']
+    }], []);
+    const devices = useMemo(() => {
+      const tuples: Array<[string, string, string, string, string, number, string]> = [['core-router-01', 'active', 'core', 'atlas', 'AT-9000', 64, '2026-05-20'], ['core-router-02', 'active', 'core', 'atlas', 'AT-9000', 64, '2026-05-19'], ['core-router-03', 'pending', 'core', 'orion', 'OR-7400', 48, '2026-05-17'], ['core-router-04', 'deprecated', 'core', 'vertex', 'VX-500', 32, '2026-04-05'], ['edge-router-01', 'active', 'edge', 'orion', 'OR-2200', 24, '2026-05-20'], ['edge-router-02', 'active', 'edge', 'orion', 'OR-2200', 24, '2026-05-18'], ['edge-router-03', 'inactive', 'edge', 'vertex', 'VX-320', 16, '2026-05-08'], ['edge-router-04', 'active', 'edge', 'atlas', 'AT-4100', 32, '2026-05-15'], ['edge-router-05', 'pending', 'edge', 'atlas', 'AT-4100', 32, '2026-05-20'], ['edge-router-06', 'deprecated', 'edge', 'vertex', 'VX-320', 16, '2026-02-19'], ['access-switch-01', 'active', 'access', 'vertex', 'VX-120', 48, '2026-05-20'], ['access-switch-02', 'active', 'access', 'vertex', 'VX-120', 48, '2026-05-19'], ['access-switch-03', 'active', 'access', 'orion', 'OR-1000', 24, '2026-05-14'], ['access-switch-04', 'inactive', 'access', 'orion', 'OR-1000', 24, '2026-04-30'], ['access-switch-05', 'pending', 'access', 'atlas', 'AT-1200', 12, '2026-05-16'], ['access-switch-06', 'active', 'access', 'atlas', 'AT-1200', 12, '2026-05-20'], ['access-switch-07', 'deprecated', 'access', 'vertex', 'VX-100', 8, '2026-01-20'], ['access-switch-08', 'active', 'access', 'orion', 'OR-1000', 24, '2026-05-11'], ['agg-switch-01', 'active', 'aggregation', 'atlas', 'AT-6000', 96, '2026-05-20'], ['agg-switch-02', 'active', 'aggregation', 'atlas', 'AT-6000', 96, '2026-05-18'], ['agg-switch-03', 'pending', 'aggregation', 'orion', 'OR-5200', 72, '2026-05-13'], ['agg-switch-04', 'inactive', 'aggregation', 'vertex', 'VX-700', 48, '2026-04-17'], ['agg-switch-05', 'active', 'aggregation', 'orion', 'OR-5200', 72, '2026-05-19'], ['lab-router-01', 'inactive', 'edge', 'atlas', 'AT-4100', 32, '2026-03-21'], ['lab-router-02', 'pending', 'core', 'vertex', 'VX-500', 32, '2026-05-06'], ['lab-switch-01', 'active', 'access', 'vertex', 'VX-120', 48, '2026-05-17'], ['lab-switch-02', 'deprecated', 'aggregation', 'orion', 'OR-5200', 72, '2025-11-01'], ['dc-gateway-01', 'active', 'edge', 'orion', 'OR-7400', 48, '2026-05-20'], ['dc-gateway-02', 'active', 'edge', 'orion', 'OR-7400', 48, '2026-05-19'], ['dc-gateway-03', 'pending', 'edge', 'atlas', 'AT-9000', 64, '2026-04-25']];
+      return tuples.map(([name, status, role, vendor, model, ports, lastSeen], index): Device => ({
+        id: `device-${String(index + 1)}`,
+        name,
+        status,
+        role,
+        hardware: {
+          vendor,
+          model
+        },
+        ports,
+        lastSeen
+      }));
+    }, []);
+    const columns = useMemo<Array<ColumnDef<Device>>>(() => {
+      const labels: Record<string, string> = {
+        active: 'Active',
+        pending: 'Pending',
+        inactive: 'Inactive',
+        deprecated: 'Deprecated',
+        core: 'Core',
+        edge: 'Edge',
+        access: 'Access',
+        aggregation: 'Aggregation',
+        atlas: 'Atlas',
+        orion: 'Orion',
+        vertex: 'Vertex'
+      };
+      return [{
+        accessorKey: 'name',
+        header: 'Name'
+      }, {
+        accessorKey: 'status',
+        header: 'Status',
+        cell: info => labels[info.row.original.status]
+      }, {
+        accessorKey: 'role',
+        header: 'Role',
+        cell: info => labels[info.row.original.role]
+      }, {
+        id: 'vendor',
+        accessorFn: row => row.hardware.vendor,
+        header: 'Vendor',
+        cell: info => labels[info.row.original.hardware.vendor]
+      }, {
+        id: 'model',
+        accessorFn: row => row.hardware.model,
+        header: 'Model'
+      }, {
+        accessorKey: 'ports',
+        header: 'Ports'
+      }, {
+        accessorKey: 'lastSeen',
+        header: 'Last seen'
+      }];
+    }, []);
+    const now = useMemo(() => new Date('2026-05-20T12:00:00Z'), []);
     const [value, setValue] = useState<DsFilterDocument>(emptyFilterDocument);
     const [activeToggles, setActiveToggles] = useState<ReadonlyArray<DsFilterPin>>([]);
-    const [savedFilters, setSavedFilters] = useState(deviceSavedFilters);
+    const [savedFilters, setSavedFilters] = useState<ReadonlyArray<DsFiltersBarSavedFilter>>([{
+      id: 'saved-core',
+      name: 'Active core',
+      document: {
+        conditions: [{
+          kind: 'field',
+          field: 'status',
+          operator: '=',
+          value: ['active']
+        }, {
+          kind: 'field',
+          field: 'role',
+          operator: 'IN',
+          value: ['core']
+        }]
+      }
+    }, {
+      id: 'saved-recent-edge',
+      name: 'Edge seen this week',
+      document: {
+        conditions: [{
+          kind: 'field',
+          field: 'role',
+          operator: 'IN',
+          value: ['edge']
+        }, {
+          kind: 'field',
+          field: 'lastSeen',
+          operator: '=',
+          value: 'last7Days'
+        }]
+      }
+    }, {
+      id: 'saved-attention',
+      name: 'Needs attention',
+      document: {
+        conditions: [{
+          kind: 'field',
+          field: 'status',
+          operator: 'IN',
+          value: ['inactive', 'pending']
+        }, {
+          kind: 'field',
+          field: 'ports',
+          operator: '>',
+          value: 40
+        }]
+      }
+    }]);
     const {
       rows,
       getPinCount
     } = useFilteredRows(devices, {
-      fields: deviceFields,
+      fields,
       value,
       activeToggles,
-      now: STORY_NOW
+      now
     });
     return <DsStack direction="column" gap="var(--standard)">
-                <DsFiltersBar fields={deviceFields} value={value} activeToggles={activeToggles} defaultPins={[{
+                <DsFiltersBar fields={fields} value={value} activeToggles={activeToggles} defaultPins={[{
         field: 'status',
         value: 'active'
       }, {
@@ -266,28 +457,192 @@ const Default = function Render() {
         onDelete: id => setSavedFilters(items => items.filter(item => item.id !== id))
       }} onValueChange={setValue} onActiveTogglesChange={setActiveToggles} />
 
-                <DsTable columns={deviceColumns} data={rows} stickyHeader bordered fullWidth />
+                <DsTable columns={columns} data={rows} stickyHeader bordered fullWidth />
             </DsStack>;
   }
 }
 
 ### MCP manifest
 const WithTable = function Render() {
+    interface Device {
+        id: string;
+        name: string;
+        status: string;
+        role: string;
+        hardware: { vendor: string; model: string };
+        ports: number;
+        lastSeen: string;
+    }
+
+    const fields = useMemo<DsFilterField[]>(
+        () => [
+            { type: 'text', id: 'name', label: 'Name' },
+            {
+                type: 'enum',
+                id: 'status',
+                label: 'Status',
+                options: [
+                    { value: 'active', label: 'Active' },
+                    { value: 'pending', label: 'Pending' },
+                    { value: 'inactive', label: 'Inactive' },
+                    { value: 'deprecated', label: 'Deprecated' },
+                ],
+            },
+            {
+                type: 'enum',
+                id: 'role',
+                label: 'Role',
+                operators: ['IN', 'NOT IN'],
+                options: [
+                    { value: 'core', label: 'Core' },
+                    { value: 'edge', label: 'Edge' },
+                    { value: 'access', label: 'Access' },
+                    { value: 'aggregation', label: 'Aggregation' },
+                ],
+            },
+            {
+                type: 'compound',
+                id: 'hardware',
+                label: 'Hardware',
+                subfields: [
+                    {
+                        type: 'enum',
+                        id: 'vendor',
+                        label: 'Vendor',
+                        options: [
+                            { value: 'atlas', label: 'Atlas' },
+                            { value: 'orion', label: 'Orion' },
+                            { value: 'vertex', label: 'Vertex' },
+                        ],
+                    },
+                    { type: 'text', id: 'model', label: 'Model', operators: ['~', '='] },
+                ],
+            },
+            { type: 'number', id: 'ports', label: 'Ports' },
+            { type: 'date', id: 'lastSeen', label: 'Last seen', presets: ['today', 'last7Days', 'last30Days'] },
+        ],
+        [],
+    );
+
+    const devices = useMemo(() => {
+        const tuples: Array<[string, string, string, string, string, number, string]> = [
+            ['core-router-01', 'active', 'core', 'atlas', 'AT-9000', 64, '2026-05-20'],
+            ['core-router-02', 'active', 'core', 'atlas', 'AT-9000', 64, '2026-05-19'],
+            ['core-router-03', 'pending', 'core', 'orion', 'OR-7400', 48, '2026-05-17'],
+            ['core-router-04', 'deprecated', 'core', 'vertex', 'VX-500', 32, '2026-04-05'],
+            ['edge-router-01', 'active', 'edge', 'orion', 'OR-2200', 24, '2026-05-20'],
+            ['edge-router-02', 'active', 'edge', 'orion', 'OR-2200', 24, '2026-05-18'],
+            ['edge-router-03', 'inactive', 'edge', 'vertex', 'VX-320', 16, '2026-05-08'],
+            ['edge-router-04', 'active', 'edge', 'atlas', 'AT-4100', 32, '2026-05-15'],
+            ['edge-router-05', 'pending', 'edge', 'atlas', 'AT-4100', 32, '2026-05-20'],
+            ['edge-router-06', 'deprecated', 'edge', 'vertex', 'VX-320', 16, '2026-02-19'],
+            ['access-switch-01', 'active', 'access', 'vertex', 'VX-120', 48, '2026-05-20'],
+            ['access-switch-02', 'active', 'access', 'vertex', 'VX-120', 48, '2026-05-19'],
+            ['access-switch-03', 'active', 'access', 'orion', 'OR-1000', 24, '2026-05-14'],
+            ['access-switch-04', 'inactive', 'access', 'orion', 'OR-1000', 24, '2026-04-30'],
+            ['access-switch-05', 'pending', 'access', 'atlas', 'AT-1200', 12, '2026-05-16'],
+            ['access-switch-06', 'active', 'access', 'atlas', 'AT-1200', 12, '2026-05-20'],
+            ['access-switch-07', 'deprecated', 'access', 'vertex', 'VX-100', 8, '2026-01-20'],
+            ['access-switch-08', 'active', 'access', 'orion', 'OR-1000', 24, '2026-05-11'],
+            ['agg-switch-01', 'active', 'aggregation', 'atlas', 'AT-6000', 96, '2026-05-20'],
+            ['agg-switch-02', 'active', 'aggregation', 'atlas', 'AT-6000', 96, '2026-05-18'],
+            ['agg-switch-03', 'pending', 'aggregation', 'orion', 'OR-5200', 72, '2026-05-13'],
+            ['agg-switch-04', 'inactive', 'aggregation', 'vertex', 'VX-700', 48, '2026-04-17'],
+            ['agg-switch-05', 'active', 'aggregation', 'orion', 'OR-5200', 72, '2026-05-19'],
+            ['lab-router-01', 'inactive', 'edge', 'atlas', 'AT-4100', 32, '2026-03-21'],
+            ['lab-router-02', 'pending', 'core', 'vertex', 'VX-500', 32, '2026-05-06'],
+            ['lab-switch-01', 'active', 'access', 'vertex', 'VX-120', 48, '2026-05-17'],
+            ['lab-switch-02', 'deprecated', 'aggregation', 'orion', 'OR-5200', 72, '2025-11-01'],
+            ['dc-gateway-01', 'active', 'edge', 'orion', 'OR-7400', 48, '2026-05-20'],
+            ['dc-gateway-02', 'active', 'edge', 'orion', 'OR-7400', 48, '2026-05-19'],
+            ['dc-gateway-03', 'pending', 'edge', 'atlas', 'AT-9000', 64, '2026-04-25'],
+        ];
+
+        return tuples.map(([name, status, role, vendor, model, ports, lastSeen], index): Device => ({
+            id: `device-${String(index + 1)}`,
+            name,
+            status,
+            role,
+            hardware: { vendor, model },
+            ports,
+            lastSeen,
+        }));
+    }, []);
+
+    const columns = useMemo<Array<ColumnDef<Device>>>(() => {
+        const labels: Record<string, string> = {
+            active: 'Active',
+            pending: 'Pending',
+            inactive: 'Inactive',
+            deprecated: 'Deprecated',
+            core: 'Core',
+            edge: 'Edge',
+            access: 'Access',
+            aggregation: 'Aggregation',
+            atlas: 'Atlas',
+            orion: 'Orion',
+            vertex: 'Vertex',
+        };
+
+        return [
+            { accessorKey: 'name', header: 'Name' },
+            { accessorKey: 'status', header: 'Status', cell: (info) => labels[info.row.original.status] },
+            { accessorKey: 'role', header: 'Role', cell: (info) => labels[info.row.original.role] },
+            {
+                id: 'vendor',
+                accessorFn: (row) => row.hardware.vendor,
+                header: 'Vendor',
+                cell: (info) => labels[info.row.original.hardware.vendor],
+            },
+            { id: 'model', accessorFn: (row) => row.hardware.model, header: 'Model' },
+            { accessorKey: 'ports', header: 'Ports' },
+            { accessorKey: 'lastSeen', header: 'Last seen' },
+        ];
+    }, []);
+
+    const now = useMemo(() => new Date('2026-05-20T12:00:00Z'), []);
+
     const [value, setValue] = useState<DsFilterDocument>(emptyFilterDocument);
     const [activeToggles, setActiveToggles] = useState<ReadonlyArray<DsFilterPin>>([]);
-    const [savedFilters, setSavedFilters] = useState(deviceSavedFilters);
+    const [savedFilters, setSavedFilters] = useState<ReadonlyArray<DsFiltersBarSavedFilter>>([
+        {
+            id: 'saved-core',
+            name: 'Active core',
+            document: {
+                conditions: [
+                    { kind: 'field', field: 'status', operator: '=', value: ['active'] },
+                    { kind: 'field', field: 'role', operator: 'IN', value: ['core'] },
+                ],
+            },
+        },
+        {
+            id: 'saved-recent-edge',
+            name: 'Edge seen this week',
+            document: {
+                conditions: [
+                    { kind: 'field', field: 'role', operator: 'IN', value: ['edge'] },
+                    { kind: 'field', field: 'lastSeen', operator: '=', value: 'last7Days' },
+                ],
+            },
+        },
+        {
+            id: 'saved-attention',
+            name: 'Needs attention',
+            document: {
+                conditions: [
+                    { kind: 'field', field: 'status', operator: 'IN', value: ['inactive', 'pending'] },
+                    { kind: 'field', field: 'ports', operator: '>', value: 40 },
+                ],
+            },
+        },
+    ]);
 
-    const { rows, getPinCount } = useFilteredRows(devices, {
-        fields: deviceFields,
-        value,
-        activeToggles,
-        now: STORY_NOW,
-    });
+    const { rows, getPinCount } = useFilteredRows(devices, { fields, value, activeToggles, now });
 
     return (
         <DsStack direction="column" gap="var(--standard)">
             <DsFiltersBar
-                fields={deviceFields}
+                fields={fields}
                 value={value}
                 activeToggles={activeToggles}
                 defaultPins={[
@@ -320,7 +675,7 @@ const WithTable = function Render() {
                 onActiveTogglesChange={setActiveToggles}
             />
 
-            <DsTable columns={deviceColumns} data={rows} stickyHeader bordered fullWidth />
+            <DsTable columns={columns} data={rows} stickyHeader bordered fullWidth />
         </DsStack>
     );
 };
@@ -1681,6 +2036,117 @@ const TreeSideTree = function Render() {
     }
   },
   render: function Render(args) {
+    const workflowNames: Record<string, DsFilterOption[]> = {
+      routing: [{
+        value: 'bgp-check',
+        label: 'BGP session check'
+      }, {
+        value: 'route-audit',
+        label: 'Route audit'
+      }],
+      switching: [{
+        value: 'vlan-sync',
+        label: 'VLAN sync'
+      }],
+      security: [{
+        value: 'firewall-audit',
+        label: 'Firewall audit'
+      }, {
+        value: 'vpn-rotation',
+        label: 'VPN key rotation'
+      }]
+    };
+    const workflowVersions: Record<string, string[]> = {
+      'bgp-check': ['1.0', '1.1'],
+      'route-audit': ['2.0'],
+      'vlan-sync': ['1.0'],
+      'firewall-audit': ['1.0', '1.1', '2.0'],
+      'vpn-rotation': ['3.2']
+    };
+    const partsOf = (draft: DsFilterDocument): DsFilterGroupValue => {
+      const condition = draft.conditions.find((item): item is DsFilterFieldCondition => item.kind === 'field' && item.field === 'workflows');
+      return (condition?.value ?? {}) as DsFilterGroupValue;
+    };
+    const workflows: DsFilterGroupField = {
+      type: 'group',
+      id: 'workflows',
+      label: 'Embedded workflows',
+      parts: [{
+        id: 'depth',
+        label: 'Depth',
+        type: 'single-select',
+        required: true,
+        defaultValue: 'direct',
+        options: [{
+          value: 'direct',
+          label: 'Direct'
+        }, {
+          value: 'all',
+          label: 'All levels'
+        }]
+      }, {
+        id: 'relationship',
+        label: 'Relationship',
+        type: 'single-select',
+        required: true,
+        options: [{
+          value: 'children',
+          label: 'Children'
+        }, {
+          value: 'parents',
+          label: 'Parents'
+        }]
+      }, {
+        id: 'uuid',
+        label: 'UUID',
+        type: 'text'
+      }, {
+        id: 'category',
+        label: 'Category',
+        type: 'tree',
+        nodes: [{
+          value: 'network',
+          label: 'Network infra',
+          children: [{
+            value: 'routing',
+            label: 'Routing'
+          }, {
+            value: 'switching',
+            label: 'Switching'
+          }]
+        }, {
+          value: 'security',
+          label: 'Security'
+        }]
+      }, {
+        id: 'name',
+        label: 'Workflow name',
+        type: 'single-select',
+        dependsOn: 'category',
+        loadOptions: (search, draft) => {
+          const {
+            category = []
+          } = partsOf(draft);
+          const categories = typeof category === 'string' ? [category] : category;
+          return Promise.resolve(categories.flatMap(item => workflowNames[item] ?? []).filter(name => name.label.toLowerCase().includes(search.toLowerCase())));
+        }
+      }, {
+        id: 'version',
+        label: 'Version',
+        type: 'enum',
+        dependsOn: 'name',
+        loadOptions: (search, draft) => {
+          const {
+            name
+          } = partsOf(draft);
+          const versions = typeof name === 'string' ? workflowVersions[name] ?? [] : [];
+          return Promise.resolve(versions.filter(version => version.includes(search)).map(version => ({
+            value: version,
+            label: version
+          })));
+        }
+      }]
+    };
     const [value, setValue] = useState<DsFilterDocument>({
       conditions: [{
         kind: 'field',
@@ -1713,14 +2179,119 @@ const TreeSideTree = function Render() {
       }]
     });
     return <DsStack direction="column" gap="var(--standard)">
-                <DsFiltersBar {...args} fields={[embeddedWorkflows]} value={value} defaultExpanded onValueChange={setValue} />
-                <DsTypography variant="body-sm-reg">Value: {JSON.stringify(workflowsOf(value))}</DsTypography>
+                <DsFiltersBar {...args} fields={[workflows]} value={value} defaultExpanded onValueChange={setValue} />
+                <DsTypography variant="body-sm-reg">Value: {JSON.stringify(partsOf(value))}</DsTypography>
             </DsStack>;
   }
 }
 
 ### MCP manifest
 const EmbeddedWorkflows = () => {
+    const workflowNames: Record<string, DsFilterOption[]> = {
+        routing: [
+            { value: 'bgp-check', label: 'BGP session check' },
+            { value: 'route-audit', label: 'Route audit' },
+        ],
+        switching: [{ value: 'vlan-sync', label: 'VLAN sync' }],
+        security: [
+            { value: 'firewall-audit', label: 'Firewall audit' },
+            { value: 'vpn-rotation', label: 'VPN key rotation' },
+        ],
+    };
+    const workflowVersions: Record<string, string[]> = {
+        'bgp-check': ['1.0', '1.1'],
+        'route-audit': ['2.0'],
+        'vlan-sync': ['1.0'],
+        'firewall-audit': ['1.0', '1.1', '2.0'],
+        'vpn-rotation': ['3.2'],
+    };
+
+    const partsOf = (draft: DsFilterDocument): DsFilterGroupValue => {
+        const condition = draft.conditions.find(
+            (item): item is DsFilterFieldCondition => item.kind === 'field' && item.field === 'workflows',
+        );
+
+        return (condition?.value ?? {}) as DsFilterGroupValue;
+    };
+
+    const workflows: DsFilterGroupField = {
+        type: 'group',
+        id: 'workflows',
+        label: 'Embedded workflows',
+        parts: [
+            {
+                id: 'depth',
+                label: 'Depth',
+                type: 'single-select',
+                required: true,
+                defaultValue: 'direct',
+                options: [
+                    { value: 'direct', label: 'Direct' },
+                    { value: 'all', label: 'All levels' },
+                ],
+            },
+            {
+                id: 'relationship',
+                label: 'Relationship',
+                type: 'single-select',
+                required: true,
+                options: [
+                    { value: 'children', label: 'Children' },
+                    { value: 'parents', label: 'Parents' },
+                ],
+            },
+            { id: 'uuid', label: 'UUID', type: 'text' },
+            {
+                id: 'category',
+                label: 'Category',
+                type: 'tree',
+                nodes: [
+                    {
+                        value: 'network',
+                        label: 'Network infra',
+                        children: [
+                            { value: 'routing', label: 'Routing' },
+                            { value: 'switching', label: 'Switching' },
+                        ],
+                    },
+                    { value: 'security', label: 'Security' },
+                ],
+            },
+            {
+                id: 'name',
+                label: 'Workflow name',
+                type: 'single-select',
+                dependsOn: 'category',
+                loadOptions: (search, draft) => {
+                    const { category = [] } = partsOf(draft);
+                    const categories = typeof category === 'string' ? [category] : category;
+
+                    return Promise.resolve(
+                        categories
+                            .flatMap((item) => workflowNames[item] ?? [])
+                            .filter((name) => name.label.toLowerCase().includes(search.toLowerCase())),
+                    );
+                },
+            },
+            {
+                id: 'version',
+                label: 'Version',
+                type: 'enum',
+                dependsOn: 'name',
+                loadOptions: (search, draft) => {
+                    const { name } = partsOf(draft);
+                    const versions = typeof name === 'string' ? (workflowVersions[name] ?? []) : [];
+
+                    return Promise.resolve(
+                        versions
+                            .filter((version) => version.includes(search))
+                            .map((version) => ({ value: version, label: version })),
+                    );
+                },
+            },
+        ],
+    };
+
     const [value, setValue] = useState<DsFilterDocument>({
         conditions: [
             {
@@ -1747,11 +2318,11 @@ const EmbeddedWorkflows = () => {
     return (
         <DsStack direction="column" gap="var(--standard)">
             <DsFiltersBar
-                fields={[embeddedWorkflows]}
+                fields={[workflows]}
                 value={value}
                 defaultExpanded
                 onValueChange={setValue} />
-            <DsTypography variant="body-sm-reg">Value: {JSON.stringify(workflowsOf(value))}</DsTypography>
+            <DsTypography variant="body-sm-reg">Value: {JSON.stringify(partsOf(value))}</DsTypography>
         </DsStack>
     );
 };

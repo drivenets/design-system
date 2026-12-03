@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { Highlight } from '@ark-ui/react/highlight';
 import { TreeView } from '@ark-ui/react/tree-view';
 import classNames from 'classnames';
 import { DsTree, createDsTreeCollection, type DsTreeNode } from '../../../ds-tree';
@@ -32,32 +33,6 @@ const toOptionNodes = (nodes: ReadonlyArray<DsFilterTreeNode>): OptionNode[] =>
 		...(option.children?.length && { children: toOptionNodes(option.children) }),
 	}));
 
-const highlight = (label: string, query: string): ReactNode[] => {
-	const needle = query.trim().toLowerCase();
-
-	if (!needle) {
-		return [label];
-	}
-
-	const parts: ReactNode[] = [];
-	const haystack = label.toLowerCase();
-	let start = 0;
-
-	for (let at = haystack.indexOf(needle); at !== -1; at = haystack.indexOf(needle, start)) {
-		parts.push(label.slice(start, at));
-		parts.push(
-			<DsTypography key={at} variant="body-sm-semi-bold">
-				{label.slice(at, at + needle.length)}
-			</DsTypography>,
-		);
-		start = at + needle.length;
-	}
-
-	parts.push(label.slice(start));
-
-	return parts;
-};
-
 interface NodeLabelProps {
 	option: DsFilterOption;
 	search: string;
@@ -73,7 +48,7 @@ const NodeLabel = ({ option, search, renderOption }: NodeLabelProps) => (
 				<span className={styles.visuallyHidden}>{option.label}</span>
 			</>
 		) : (
-			highlight(option.label, search)
+			<Highlight className={styles.match} text={option.label} query={search.trim()} ignoreCase matchAll />
 		)}
 	</DsTypography>
 );

@@ -23,3 +23,9 @@
 .visuallyHidden {
 	@include mixins.visually-hidden;
 }
+
+.match {
+	color: inherit;
+	background: var(--background-warning);
+	border-radius: 2px;
+}
