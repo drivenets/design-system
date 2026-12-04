@@ -382,7 +382,9 @@ const LayersPanel = function Render() {
         {
             id: 'planning-status',
             label: 'Planning status',
-            items: [{ id: 'planned', label: 'Planned', icon: <DsMapPanelIcon variant="stage" stage="planned" /> }],
+            items: [
+                { id: 'planned', label: 'Planned', icon: <DsMapPanelIcon variant="stage" stage="planned" /> },
+            ],
         },
         { id: 'markets', label: 'Markets', items: [{ id: 'kansas', label: 'Kansas' }] },
         {
