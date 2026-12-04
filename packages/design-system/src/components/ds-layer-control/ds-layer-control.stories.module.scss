@@ -1,0 +1,15 @@
+$row-width: 280px;
+$panel-width: 425px;
+
+.row {
+	width: $row-width;
+}
+
+.panel {
+	display: flex;
+	flex-direction: column;
+	width: $panel-width;
+	padding: var(--sm) var(--lg);
+	gap: var(--xs);
+	background: var(--background);
+}

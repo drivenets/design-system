@@ -1,0 +1,432 @@
+# DsLayerControl docs snippets
+
+## Default
+
+### Show code
+<DsLayerControl
+  items={[
+    {
+      id: 'iof',
+      label: 'IOF'
+    },
+    {
+      id: 'tie',
+      label: 'TIE'
+    }
+  ]}
+  label="Cables"
+  onItemRemove={() => {}}
+  onOpen={() => {}}
+/>
+
+### MCP manifest
+const Default = () => <DsLayerControl
+    label="Cables"
+    items={[
+        { id: 'iof', label: 'IOF' },
+        { id: 'tie', label: 'TIE' },
+    ]}
+    onOpen={fn()}
+    onItemRemove={fn()} />;
+
+## Empty
+
+### Show code
+<DsLayerControl
+  items={[]}
+  label="Markets"
+  onOpen={() => {}}
+/>
+
+### MCP manifest
+const Empty = () => <DsLayerControl label="Markets" items={[]} onOpen={fn()} />;
+
+## With Icons
+
+### Show code
+<DsLayerControl
+  items={[
+    {
+      icon: <DsMapPanelIcon color="blue" variant="site"/>,
+      id: 'tier-1',
+      label: 'Tier-1'
+    },
+    {
+      icon: <DsMapPanelIcon color="orange" variant="site"/>,
+      id: 'tier-2',
+      label: 'Tier-2'
+    },
+    {
+      icon: <DsMapPanelIcon color="teal" variant="site"/>,
+      id: 'fst',
+      label: 'FST'
+    }
+  ]}
+  label="Sites"
+  onItemRemove={() => {}}
+  onOpen={() => {}}
+/>
+
+### MCP manifest
+const WithIcons = () => <DsLayerControl
+    label="Sites"
+    items={[
+        { id: 'tier-1', label: 'Tier-1', icon: <DsMapPanelIcon variant="site" color="blue" /> },
+        { id: 'tier-2', label: 'Tier-2', icon: <DsMapPanelIcon variant="site" color="orange" /> },
+        { id: 'fst', label: 'FST', icon: <DsMapPanelIcon variant="site" color="teal" /> },
+    ]}
+    onOpen={fn()}
+    onItemRemove={fn()} />;
+
+## Many Items
+
+### Show code
+<DsLayerControl
+  items={[
+    {
+      id: 'och',
+      label: 'OCH'
+    },
+    {
+      id: 'odu',
+      label: 'ODU'
+    },
+    {
+      id: 'oms',
+      label: 'OMS'
+    },
+    {
+      id: 'ots',
+      label: 'OTS'
+    },
+    {
+      id: 'fbb-gpon',
+      label: 'FBB GPON'
+    },
+    {
+      id: 'carrier-ethernet-customer',
+      label: 'Carrier Ethernet customer network to network interface'
+    }
+  ]}
+  label="Technology"
+  onItemRemove={() => {}}
+  onOpen={() => {}}
+/>
+
+### MCP manifest
+const ManyItems = () => <DsLayerControl
+    label="Technology"
+    items={[
+        { id: 'och', label: 'OCH' },
+        { id: 'odu', label: 'ODU' },
+        { id: 'oms', label: 'OMS' },
+        { id: 'ots', label: 'OTS' },
+        { id: 'fbb-gpon', label: 'FBB GPON' },
+        { id: 'carrier-ethernet-customer', label: 'Carrier Ethernet customer network to network interface' },
+    ]}
+    onOpen={fn()}
+    onItemRemove={fn()} />;
+
+## Without Count
+
+### Show code
+<DsLayerControl
+  items={[
+    {
+      icon: <DsMapPanelIcon stage="planned" variant="stage"/>,
+      id: 'planned',
+      label: 'Planned'
+    }
+  ]}
+  label="Planning status"
+  onItemRemove={() => {}}
+  onOpen={() => {}}
+  showCount={false}
+/>
+
+### MCP manifest
+const WithoutCount = () => <DsLayerControl
+    label="Planning status"
+    showCount={false}
+    items={[{ id: 'planned', label: 'Planned', icon: <DsMapPanelIcon variant="stage" stage="planned" /> }]}
+    onOpen={fn()}
+    onItemRemove={fn()} />;
+
+## Read Only Items
+
+### Show code
+<DsLayerControl
+  items={[
+    {
+      id: 'kansas',
+      label: 'Kansas'
+    }
+  ]}
+  label="Markets"
+  onOpen={() => {}}
+/>
+
+### MCP manifest
+const ReadOnlyItems = () => <DsLayerControl label="Markets" items={[{ id: 'kansas', label: 'Kansas' }]} onOpen={fn()} />;
+
+## Disabled
+
+### Show code
+<DsLayerControl
+  disabled
+  items={[]}
+  label="Sites"
+  onOpen={() => {}}
+/>
+
+### MCP manifest
+const Disabled = () => <DsLayerControl label="Sites" disabled items={[]} onOpen={fn()} />;
+
+## Disabled With Items
+
+### Show code
+<DsLayerControl
+  disabled
+  items={[
+    {
+      icon: <DsMapPanelIcon color="blue" variant="site"/>,
+      id: 'tier-1',
+      label: 'Tier-1'
+    }
+  ]}
+  label="Sites"
+  onItemRemove={() => {}}
+  onOpen={() => {}}
+/>
+
+### MCP manifest
+const DisabledWithItems = () => <DsLayerControl
+    label="Sites"
+    disabled
+    items={[{ id: 'tier-1', label: 'Tier-1', icon: <DsMapPanelIcon variant="site" color="blue" /> }]}
+    onOpen={fn()}
+    onItemRemove={fn()} />;
+
+## Localized
+
+### Show code
+<DsLayerControl
+  items={[
+    {
+      id: 'tier-1',
+      label: 'Tier-1'
+    }
+  ]}
+  label="Sites"
+  locale={{
+    openLabel: () => {},
+    removeItemLabel: () => {},
+    selectedCount: () => {}
+  }}
+  onItemRemove={() => {}}
+  onOpen={() => {}}
+/>
+
+### MCP manifest
+const Localized = () => <DsLayerControl
+    label="Sites"
+    items={[{ id: 'tier-1', label: 'Tier-1' }]}
+    locale={{
+        openLabel: (label) => `Show ${label} values`,
+        selectedCount: (count) => `${String(count)} chosen`,
+        removeItemLabel: (itemLabel) => `Clear ${itemLabel}`,
+    }}
+    onOpen={fn()}
+    onItemRemove={fn()} />;
+
+## Controlled
+
+### Show code
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  render: function Render() {
+    const [items, setItems] = useState<LayerControlItem[]>([{
+      id: 'tier-1',
+      label: 'Tier-1',
+      icon: <DsMapPanelIcon variant="site" color="blue" />
+    }, {
+      id: 'tier-2',
+      label: 'Tier-2',
+      icon: <DsMapPanelIcon variant="site" color="orange" />
+    }, {
+      id: 'fst',
+      label: 'FST',
+      icon: <DsMapPanelIcon variant="site" color="teal" />
+    }]);
+    return <DsLayerControl label="Sites" items={items} onOpen={() => {
+      console.log('Open the list of sites');
+    }} onItemRemove={removed => {
+      setItems(current => current.filter(item => item.id !== removed.id));
+    }} />;
+  }
+}
+
+### MCP manifest
+const Controlled = function Render() {
+    const [items, setItems] = useState<LayerControlItem[]>([
+        { id: 'tier-1', label: 'Tier-1', icon: <DsMapPanelIcon variant="site" color="blue" /> },
+        { id: 'tier-2', label: 'Tier-2', icon: <DsMapPanelIcon variant="site" color="orange" /> },
+        { id: 'fst', label: 'FST', icon: <DsMapPanelIcon variant="site" color="teal" /> },
+    ]);
+
+    return (
+        <DsLayerControl
+            label="Sites"
+            items={items}
+            onOpen={() => {
+                console.log('Open the list of sites');
+            }}
+            onItemRemove={(removed) => {
+                setItems((current) => current.filter((item) => item.id !== removed.id));
+            }}
+        />
+    );
+};
+
+## Layers Panel
+
+### Show code
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  decorators: [Story => <div className={styles.panel}>
+                <Story />
+            </div>],
+  render: function Render() {
+    const [layers, setLayers] = useState<{
+      id: string;
+      label: string;
+      items: LayerControlItem[];
+    }[]>([{
+      id: 'planning-status',
+      label: 'Planning status',
+      items: [{
+        id: 'planned',
+        label: 'Planned',
+        icon: <DsMapPanelIcon variant="stage" stage="planned" />
+      }]
+    }, {
+      id: 'markets',
+      label: 'Markets',
+      items: [{
+        id: 'kansas',
+        label: 'Kansas'
+      }]
+    }, {
+      id: 'sites',
+      label: 'Sites',
+      items: [{
+        id: 'tier-1',
+        label: 'Tier-1',
+        icon: <DsMapPanelIcon variant="site" color="blue" />
+      }, {
+        id: 'tier-2',
+        label: 'Tier-2',
+        icon: <DsMapPanelIcon variant="site" color="orange" />
+      }, {
+        id: 'fst',
+        label: 'FST',
+        icon: <DsMapPanelIcon variant="site" color="teal" />
+      }, {
+        id: 'sfu',
+        label: 'SFU',
+        icon: <DsMapPanelIcon variant="site" color="pink" />
+      }]
+    }, {
+      id: 'cables',
+      label: 'Cables',
+      items: [{
+        id: 'iof',
+        label: 'IOF'
+      }, {
+        id: 'tie',
+        label: 'TIE'
+      }]
+    }, {
+      id: 'technology',
+      label: 'Technology',
+      items: []
+    }]);
+    return <>
+                {layers.map(layer => <DsLayerControl key={layer.id} label={layer.label} items={layer.items} onOpen={() => {
+        console.log(`Open the list of ${layer.label}`);
+      }} onItemRemove={removed => {
+        setLayers(current => current.map(candidate => candidate.id === layer.id ? {
+          ...candidate,
+          items: candidate.items.filter(item => item.id !== removed.id)
+        } : candidate));
+      }} />)}
+            </>;
+  }
+}
+
+### MCP manifest
+const LayersPanel = function Render() {
+    const [layers, setLayers] = useState<{ id: string; label: string; items: LayerControlItem[] }[]>([
+        {
+            id: 'planning-status',
+            label: 'Planning status',
+            items: [{ id: 'planned', label: 'Planned', icon: <DsMapPanelIcon variant="stage" stage="planned" /> }],
+        },
+        { id: 'markets', label: 'Markets', items: [{ id: 'kansas', label: 'Kansas' }] },
+        {
+            id: 'sites',
+            label: 'Sites',
+            items: [
+                { id: 'tier-1', label: 'Tier-1', icon: <DsMapPanelIcon variant="site" color="blue" /> },
+                { id: 'tier-2', label: 'Tier-2', icon: <DsMapPanelIcon variant="site" color="orange" /> },
+                { id: 'fst', label: 'FST', icon: <DsMapPanelIcon variant="site" color="teal" /> },
+                { id: 'sfu', label: 'SFU', icon: <DsMapPanelIcon variant="site" color="pink" /> },
+            ],
+        },
+        {
+            id: 'cables',
+            label: 'Cables',
+            items: [
+                { id: 'iof', label: 'IOF' },
+                { id: 'tie', label: 'TIE' },
+            ],
+        },
+        { id: 'technology', label: 'Technology', items: [] },
+    ]);
+
+    return (
+        <>
+            {layers.map((layer) => (
+                <DsLayerControl
+                    key={layer.id}
+                    label={layer.label}
+                    items={layer.items}
+                    onOpen={() => {
+                        console.log(`Open the list of ${layer.label}`);
+                    }}
+                    onItemRemove={(removed) => {
+                        setLayers((current) =>
+                            current.map((candidate) =>
+                                candidate.id === layer.id
+                                    ? { ...candidate, items: candidate.items.filter((item) => item.id !== removed.id) }
+                                    : candidate,
+                            ),
+                        );
+                    }}
+                />
+            ))}
+        </>
+    );
+};
