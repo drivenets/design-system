@@ -1,5 +1,15 @@
 # @drivenets/design-system-mcp
 
+## 0.2.0
+
+### Minor Changes
+
+- 5ad53cf: Serve the docs of the `@drivenets/design-system` version installed in your project; pass `--project-dir` when the server doesn't start there.
+
+### Patch Changes
+
+- bab59e0: Fix the server instructions pointing agents at tools that don't exist; they now name `docs-list`, `docs-show` and `docs-show-story`.
+
 ## 0.1.8
 
 ### Patch Changes
