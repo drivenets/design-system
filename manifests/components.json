@@ -4925,6 +4925,112 @@
       ],
       "import": "import { DsButtonV3, DsDapHeaderLogo } from '@drivenets/design-system';"
     },
+    "components-dapicon": {
+      "id": "components-dapicon",
+      "name": "DsDapIcon",
+      "path": "./src/components/ds-dap-icon/ds-dap-icon.stories.tsx",
+      "jsDocTags": {
+        "summary": [
+          "The DAP brand mark as a single-color vector glyph."
+        ]
+      },
+      "description": "",
+      "summary": "The DAP brand mark as a single-color vector glyph.",
+      "reactDocgen": {
+        "description": "@summary The DAP brand mark as a single-color vector glyph.",
+        "methods": [],
+        "displayName": "DsDapIcon",
+        "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-dap-icon/ds-dap-icon.tsx",
+        "actualName": "DsDapIcon",
+        "exportName": "default",
+        "props": {
+          "size": {
+            "required": false,
+            "tsType": {
+              "name": "unknown[number]",
+              "raw": "(typeof dsDapIconSizes)[number]"
+            },
+            "description": "`small` is 16 px, `medium` is 32 px. Each size has its own optically tuned glyph.\n@default 'medium'",
+            "defaultValue": {
+              "value": "'medium'",
+              "computed": false
+            }
+          },
+          "color": {
+            "required": false,
+            "tsType": {
+              "name": "unknown[number]",
+              "raw": "(typeof dsDapIconColors)[number]"
+            },
+            "description": "Use `dark-blue` on light surfaces and `white` on dark or colored ones.\n@default 'dark-blue'",
+            "defaultValue": {
+              "value": "'dark-blue'",
+              "computed": false
+            }
+          },
+          "className": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "style": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties"
+            },
+            "description": ""
+          },
+          "ref": {
+            "required": false,
+            "tsType": {
+              "name": "Ref",
+              "elements": [
+                {
+                  "name": "SVGSVGElement"
+                }
+              ],
+              "raw": "Ref<SVGSVGElement>"
+            },
+            "description": ""
+          },
+          "aria-label": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": "Accessible name, usually the brand name. Without it the mark is decorative and hidden from assistive tech."
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "components-dapicon--default",
+          "name": "Default",
+          "snippet": "const Default = () => <DsDapIcon size=\"medium\" color=\"dark-blue\" />;"
+        },
+        {
+          "id": "components-dapicon--small",
+          "name": "Small",
+          "snippet": "const Small = () => <DsDapIcon size=\"small\" />;",
+          "description": "The 16 px mark, for favicons and dense UI such as tabs or compact headers."
+        },
+        {
+          "id": "components-dapicon--white",
+          "name": "White",
+          "snippet": "const White = () => <DsDapIcon color=\"white\" />;",
+          "description": "Use `white` when the mark sits on a dark or colored surface."
+        },
+        {
+          "id": "components-dapicon--labelled",
+          "name": "Labelled",
+          "snippet": "const Labelled = () => <DsDapIcon aria-label=\"DAP\" />;",
+          "description": "Pass `aria-label` with the brand name when the mark carries meaning, e.g. as the only content of a home link."
+        }
+      ],
+      "import": "import { DsDapIcon } from '@drivenets/design-system';"
+    },
     "components-dateinput-deprecated": {
       "id": "components-dateinput-deprecated",
       "name": "DsDateInput",
@@ -37384,6 +37490,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 6288
+    "durationMs": 4901
   }
 }
