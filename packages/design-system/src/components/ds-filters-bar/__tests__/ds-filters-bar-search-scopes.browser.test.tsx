@@ -162,6 +162,17 @@ describe('DsFiltersBar search scope popover', () => {
 		await expect.element(scope('Inputs')).not.toBeInTheDocument();
 		await expect.element(searchInput()).toHaveFocus();
 	});
+
+	it('stretches each scope row to the full width of the list', async () => {
+		await page.render(<ScopedBar />);
+
+		await searchInput().click();
+
+		const list = page.getByRole('group', { name: 'Search in' }).element();
+		const row = scope('Basic').element().closest('label');
+
+		expect(row?.getBoundingClientRect().width).toBe(list.getBoundingClientRect().width);
+	});
 });
 
 describe('DsFiltersBar search scope popover, other cases', () => {
