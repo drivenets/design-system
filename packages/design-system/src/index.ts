@@ -43,6 +43,7 @@ export * from './components/ds-loader';
 export * from './components/ds-main-menu';
 export * from './components/ds-map-pin';
 export * from './components/ds-modal';
+export * from './components/ds-net-gen-logo';
 export * from './components/ds-number-input';
 export * from './components/ds-panel';
 export * from './components/ds-password-input';

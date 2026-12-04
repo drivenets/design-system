@@ -47,6 +47,7 @@ const COMPONENTS = [
 	'loader',
 	'main-menu',
 	'modal',
+	'net-gen-logo',
 	'number-input',
 	'panel',
 	'password-input',
