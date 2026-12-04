@@ -11264,6 +11264,111 @@
       ],
       "import": "import { DsButtonV3, DsFormControl, DsIcon, DsModal, DsStack, DsTypography } from '@drivenets/design-system';"
     },
+    "components-netgenlogo": {
+      "id": "components-netgenlogo",
+      "name": "DsNetGenLogo",
+      "path": "./src/components/ds-net-gen-logo/ds-net-gen-logo.stories.ts",
+      "jsDocTags": {
+        "summary": [
+          "The NetGen AI companion's brand mark, for NetGen surfaces and entry points only. Its colors are fixed."
+        ]
+      },
+      "description": "",
+      "summary": "The NetGen AI companion's brand mark, for NetGen surfaces and entry points only. Its colors are fixed.",
+      "reactDocgen": {
+        "description": "@summary The NetGen AI companion's brand mark, for NetGen surfaces and entry points only. Its colors are fixed.",
+        "methods": [],
+        "displayName": "DsNetGenLogo",
+        "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-net-gen-logo/ds-net-gen-logo.tsx",
+        "actualName": "DsNetGenLogo",
+        "exportName": "default",
+        "props": {
+          "tone": {
+            "required": false,
+            "tsType": {
+              "name": "unknown[number]",
+              "raw": "(typeof netGenLogoTones)[number]"
+            },
+            "description": "`greyscale` signals that NetGen is unavailable or the entry point is disabled.\n@default 'color'",
+            "defaultValue": {
+              "value": "'color'",
+              "computed": false
+            }
+          },
+          "size": {
+            "required": false,
+            "tsType": {
+              "name": "number"
+            },
+            "description": "Width and height in px. Figma's reference size is 48; keep it at 16 or more.\n@default 48",
+            "defaultValue": {
+              "value": "48",
+              "computed": false
+            }
+          },
+          "className": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "style": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties"
+            },
+            "description": ""
+          },
+          "ref": {
+            "required": false,
+            "tsType": {
+              "name": "Ref",
+              "elements": [
+                {
+                  "name": "SVGSVGElement"
+                }
+              ],
+              "raw": "Ref<SVGSVGElement>"
+            },
+            "description": ""
+          },
+          "aria-label": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": "Accessible name, e.g. \"NetGen\". Leave it out when a visible \"NetGen\" label sits next to the logo."
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "components-netgenlogo--default",
+          "name": "Default",
+          "snippet": "const Default = () => <DsNetGenLogo tone=\"color\" />;"
+        },
+        {
+          "id": "components-netgenlogo--greyscale",
+          "name": "Greyscale",
+          "snippet": "const Greyscale = () => <DsNetGenLogo tone=\"greyscale\" />;",
+          "description": "NetGen is unavailable, or the entry point is disabled."
+        },
+        {
+          "id": "components-netgenlogo--labelled",
+          "name": "Labelled",
+          "snippet": "const Labelled = () => <DsNetGenLogo aria-label=\"NetGen\" />;",
+          "description": "Pass `aria-label` when the logo is a standalone, icon-only entry point."
+        },
+        {
+          "id": "components-netgenlogo--small",
+          "name": "Small",
+          "snippet": "const Small = () => <DsNetGenLogo size={16} />;",
+          "description": "The mark stays legible down to 16 px."
+        }
+      ],
+      "import": "import { DsNetGenLogo } from '@drivenets/design-system';"
+    },
     "components-numberinput": {
       "id": "components-numberinput",
       "name": "DsNumberInput",
@@ -37490,6 +37595,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 4901
+    "durationMs": 5416
   }
 }
