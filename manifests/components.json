@@ -10413,6 +10413,310 @@
       ],
       "import": "import {\n  DsIcon,\n  DsKeyValuePair,\n  DsSelect,\n  DsSlider,\n  DsStack,\n  DsTag,\n  DsTextarea,\n  DsTextInput,\n  DsTooltip,\n} from '@drivenets/design-system';\nimport storyStyles from './ds-key-value-pair.stories.module.scss';\nimport { DsIcon } from '../ds-icon';"
     },
+    "components-listitemcontrol": {
+      "id": "components-listitemcontrol",
+      "name": "DsListItemControl",
+      "path": "./src/components/ds-list-item-control/ds-list-item-control.stories.tsx",
+      "jsDocTags": {
+        "summary": [
+          "One list row with a leading icon, a title and a one-line description Use it for lists where every item needs an icon, a title and supporting text. With `onClick` the row is a button. Inside `DsListItemControlGroup` rows can be reordered by dragging the handle that shows on hover, or with Alt+ArrowUp / Alt+ArrowDown."
+        ]
+      },
+      "description": "",
+      "summary": "One list row with a leading icon, a title and a one-line description Use it for lists where every item needs an icon, a title and supporting text. With `onClick` the row is a button. Inside `DsListItemControlGroup` rows can be reordered by dragging the handle that shows on hover, or with Alt+ArrowUp / Alt+ArrowDown.",
+      "reactDocgen": {
+        "description": "@summary One list row with a leading icon, a title and a one-line description\n\nUse it for lists where every item needs an icon, a title and supporting\ntext. With `onClick` the row is a button. Inside `DsListItemControlGroup`\nrows can be reordered by dragging the handle that shows on hover, or with\nAlt+ArrowUp / Alt+ArrowDown.",
+        "methods": [],
+        "displayName": "DsListItemControl",
+        "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-list-item-control/ds-list-item-control.tsx",
+        "actualName": "DsListItemControl",
+        "exportName": "default",
+        "props": {
+          "ref": {
+            "required": false,
+            "tsType": {
+              "name": "Ref",
+              "elements": [
+                {
+                  "name": "HTMLDivElement"
+                }
+              ],
+              "raw": "Ref<HTMLDivElement>"
+            },
+            "description": ""
+          },
+          "className": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "style": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties"
+            },
+            "description": ""
+          },
+          "value": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": "Identifies the row in the `value` of `DsListItemControlGroup`. Required\ninside a group; a row without it cannot be reordered."
+          },
+          "label": {
+            "required": true,
+            "tsType": {
+              "name": "string"
+            },
+            "description": "Row title, kept on one line and truncated with an ellipsis. Also names the\nrow in reorder announcements."
+          },
+          "description": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": "Supporting text under the label, kept on one line and truncated with an ellipsis."
+          },
+          "icon": {
+            "required": false,
+            "tsType": {
+              "name": "ReactNode"
+            },
+            "description": "Content shown before the text, such as a `DsIcon` or a colored tile."
+          },
+          "disabled": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Makes the row unavailable: not focusable, not clickable and not draggable.\n@default false"
+          },
+          "dragged": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Shows the row as lifted while it is being moved. `DsListItemControlGroup`\nhandles this itself; set it only when you render your own drag preview.\n@default false"
+          },
+          "onClick": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(event: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "union",
+                      "raw": "MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>",
+                      "elements": [
+                        {
+                          "name": "MouseEvent",
+                          "elements": [
+                            {
+                              "name": "HTMLDivElement"
+                            }
+                          ],
+                          "raw": "MouseEvent<HTMLDivElement>"
+                        },
+                        {
+                          "name": "KeyboardEvent",
+                          "elements": [
+                            {
+                              "name": "HTMLDivElement"
+                            }
+                          ],
+                          "raw": "KeyboardEvent<HTMLDivElement>"
+                        }
+                      ]
+                    },
+                    "name": "event"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Makes the row a button. Fires on click, Enter and Space."
+          }
+        }
+      },
+      "subcomponents": {
+        "DsListItemControlGroup": {
+          "name": "DsListItemControlGroup",
+          "path": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-list-item-control/index.ts",
+          "description": "",
+          "summary": "List of `DsListItemControl` rows that can be reordered Rows are dragged by the handle that shows on hover, with a dashed line marking where the row will land, or moved with Alt+ArrowUp / Alt+ArrowDown. Each move is announced to screen readers. The group is controlled: render the rows in the order of `value` and update it in `onValueChange`.",
+          "import": "import { DsListItemControlGroup } from '@drivenets/design-system';",
+          "jsDocTags": {
+            "summary": [
+              "List of `DsListItemControl` rows that can be reordered Rows are dragged by the handle that shows on hover, with a dashed line marking where the row will land, or moved with Alt+ArrowUp / Alt+ArrowDown. Each move is announced to screen readers. The group is controlled: render the rows in the order of `value` and update it in `onValueChange`."
+            ]
+          },
+          "reactDocgen": {
+            "description": "@summary List of `DsListItemControl` rows that can be reordered\n\nRows are dragged by the handle that shows on hover, with a dashed line\nmarking where the row will land, or moved with Alt+ArrowUp / Alt+ArrowDown.\nEach move is announced to screen readers. The group is controlled: render\nthe rows in the order of `value` and update it in `onValueChange`.",
+            "methods": [],
+            "displayName": "DsListItemControlGroup",
+            "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-list-item-control/ds-list-item-control-group.tsx",
+            "actualName": "DsListItemControlGroup",
+            "exportName": "default",
+            "props": {
+              "ref": {
+                "required": false,
+                "tsType": {
+                  "name": "Ref",
+                  "elements": [
+                    {
+                      "name": "HTMLDivElement"
+                    }
+                  ],
+                  "raw": "Ref<HTMLDivElement>"
+                },
+                "description": ""
+              },
+              "className": {
+                "required": false,
+                "tsType": {
+                  "name": "string"
+                },
+                "description": ""
+              },
+              "style": {
+                "required": false,
+                "tsType": {
+                  "name": "CSSProperties"
+                },
+                "description": ""
+              },
+              "children": {
+                "required": false,
+                "tsType": {
+                  "name": "ReactNode"
+                },
+                "description": "`DsListItemControl` rows, rendered in the order of `value`."
+              },
+              "value": {
+                "required": true,
+                "tsType": {
+                  "name": "Array",
+                  "elements": [
+                    {
+                      "name": "string"
+                    }
+                  ],
+                  "raw": "string[]"
+                },
+                "description": "Row values in their current order."
+              },
+              "locale": {
+                "required": false,
+                "tsType": {
+                  "name": "DsListItemControlGroupLocale"
+                },
+                "description": ""
+              },
+              "aria-label": {
+                "required": false,
+                "tsType": {
+                  "name": "string"
+                },
+                "description": ""
+              },
+              "aria-labelledby": {
+                "required": false,
+                "tsType": {
+                  "name": "string"
+                },
+                "description": ""
+              },
+              "onValueChange": {
+                "required": true,
+                "tsType": {
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(value: string[], details: DsListItemControlMoveDetails) => void",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "Array",
+                          "elements": [
+                            {
+                              "name": "string"
+                            }
+                          ],
+                          "raw": "string[]"
+                        },
+                        "name": "value"
+                      },
+                      {
+                        "type": {
+                          "name": "DsListItemControlMoveDetails"
+                        },
+                        "name": "details"
+                      }
+                    ],
+                    "return": {
+                      "name": "void"
+                    }
+                  }
+                },
+                "description": "Called with the new order after a row is dropped in a new place or moved\nwith Alt+ArrowUp / Alt+ArrowDown. Pass it back as `value` and render the\nrows in that order to apply the move."
+              }
+            }
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "components-listitemcontrol--default",
+          "name": "Default",
+          "snippet": "const Default = () => <DsListItemControl\n    label=\"Section name\"\n    description=\"A short line about this section\"\n    icon={<DsIcon icon=\"check_circle\" size=\"small\" />} />;"
+        },
+        {
+          "id": "components-listitemcontrol--clickable",
+          "name": "Clickable",
+          "snippet": "const Clickable = () => <DsListItemControl\n    label=\"Trigger\"\n    description=\"Starts on an incoming HTTP request\"\n    icon={<DsIcon icon=\"bolt\" size=\"small\" />}\n    onClick={() => undefined} />;",
+          "description": "Pass `onClick` when choosing the row does something, such as opening its\ndetails. The row becomes a button and reacts to hover, focus and press."
+        },
+        {
+          "id": "components-listitemcontrol--long-text",
+          "name": "Long Text",
+          "snippet": "const LongText = () => <DsListItemControl\n    label=\"A section name that is too long to fit on one line\"\n    description=\"Supporting text that is also too long to fit in the width of the row\"\n    icon={<DsIcon icon=\"check_circle\" size=\"small\" />} />;",
+          "description": "Long text stays on one line and ends with an ellipsis, so every row keeps the same height."
+        },
+        {
+          "id": "components-listitemcontrol--disabled",
+          "name": "Disabled",
+          "snippet": "const Disabled = () => <DsListItemControl\n    label=\"Section name\"\n    description=\"A short line about this section\"\n    icon={<DsIcon icon=\"check_circle\" size=\"small\" />}\n    disabled />;",
+          "description": "Use a disabled row for an item that exists but is not available right now."
+        },
+        {
+          "id": "components-listitemcontrol--dragged",
+          "name": "Dragged",
+          "snippet": "const Dragged = () => <DsListItemControl\n    label=\"Section name\"\n    description=\"A short line about this section\"\n    icon={<DsIcon icon=\"check_circle\" size=\"small\" />}\n    dragged />;",
+          "description": "The look of a row while it is being moved. `DsListItemControlGroup` applies\nit to its own drag preview; set `dragged` only when you build the preview yourself."
+        },
+        {
+          "id": "components-listitemcontrol--reorderable",
+          "name": "Reorderable",
+          "snippet": "const Reorderable = function Render() {\n    const [items, setItems] = useState([\n        {\n            id: 'trigger',\n            label: 'Trigger',\n            description: 'Starts on an incoming HTTP request',\n            icon: 'bolt' as const,\n        },\n        {\n            id: 'branch',\n            label: 'Branch',\n            description: 'Starts multiple branches that run concurrently',\n            icon: 'call_split' as const,\n        },\n        {\n            id: 'wait',\n            label: 'Wait & listen',\n            description: 'Pauses until a request arrives',\n            icon: 'schedule' as const,\n        },\n        {\n            id: 'combine',\n            label: 'Combine',\n            description: 'Waits for all branches to finish',\n            icon: 'merge' as const,\n        },\n        { id: 'finish', label: 'Finish', description: 'Ends the workflow', icon: 'flag' as const },\n    ]);\n\n    return (\n        <DsListItemControlGroup\n            aria-label=\"Building blocks\"\n            value={items.map((item) => item.id)}\n            onValueChange={(order) =>\n                setItems((current) => order.flatMap((id) => current.find((item) => item.id === id) ?? []))\n            }\n        >\n            {items.map((item) => (\n                <DsListItemControl\n                    key={item.id}\n                    value={item.id}\n                    label={item.label}\n                    description={item.description}\n                    icon={<DsIcon icon={item.icon} size=\"small\" />}\n                    disabled={item.id === 'finish'}\n                />\n            ))}\n        </DsListItemControlGroup>\n    );\n};",
+          "description": "Wrap the rows in `DsListItemControlGroup` to let users reorder them. Drag a\nrow by the handle that shows on hover, or focus it and press Alt+ArrowUp or\nAlt+ArrowDown. A disabled row stays in place but other rows can move around it."
+        },
+        {
+          "id": "components-listitemcontrol--localized",
+          "name": "Localized",
+          "snippet": "const Localized = function Render() {\n    const [items, setItems] = useState([\n        { id: 'trigger', label: 'Trigger', description: 'Starts on an incoming HTTP request' },\n        { id: 'wait', label: 'Wait & listen', description: 'Pauses until a request arrives' },\n        { id: 'finish', label: 'Finish', description: 'Ends the workflow' },\n    ]);\n\n    return (\n        <DsListItemControlGroup\n            aria-label=\"Building blocks\"\n            value={items.map((item) => item.id)}\n            locale={{\n                moved: (label, position, total) => `${label} is now step ${String(position)} of ${String(total)}`,\n            }}\n            onValueChange={(order) =>\n                setItems((current) => order.flatMap((id) => current.find((item) => item.id === id) ?? []))\n            }\n        >\n            {items.map((item) => (\n                <DsListItemControl\n                    key={item.id}\n                    value={item.id}\n                    label={item.label}\n                    description={item.description}\n                    icon={<DsIcon icon=\"check_circle\" size=\"small\" />}\n                />\n            ))}\n        </DsListItemControlGroup>\n    );\n};",
+          "description": "Reword the message a screen reader hears after a row moves with `locale.moved`."
+        }
+      ],
+      "import": "import { DsIcon, DsListItemControl, DsListItemControlGroup } from '@drivenets/design-system';\nimport { DsIcon } from '../ds-icon';"
+    },
     "components-loader": {
       "id": "components-loader",
       "name": "DsLoader",
@@ -37595,6 +37899,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 5416
+    "durationMs": 5597
   }
 }

@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";var t;function n(){return(n=e((()=>{t=(...e)=>t=>{e.filter(e=>!!e).forEach(e=>{typeof e==`function`?e(t):e.current=t})}})))()}export{t as n,n as t};
