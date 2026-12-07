@@ -15,7 +15,7 @@ The Routine releases the Design System packages every Wednesday morning without 
 | Setting      | Value                                                                       |
 | ------------ | --------------------------------------------------------------------------- |
 | Repository   | `drivenets/design-system`                                                   |
-| Schedule     | `CRON_TZ=Europe/Warsaw 57 8 * * 3` (Wednesdays 08:57 Warsaw)                |
+| Schedule     | `57 8 * * 3` (Wednesdays 08:57 Warsaw)                                      |
 | Skill        | [`release`](../../../.agents/skills/release/SKILL.md)                       |
 | Announcement | `#dap-ask-design-system` (`C08T4JRKXGB`)                                    |
 | Status       | `#design-system-ai-notifications`                                           |
@@ -26,14 +26,14 @@ The Routine releases the Design System packages every Wednesday morning without 
 
 Nobody watches this session: never ask a question or wait for an answer. Follow the [`release`](../../../.agents/skills/release/SKILL.md) skill, with these additions:
 
-1. **Prerequisites.** Do every GitHub step with the session's GitHub MCP tools, as listed in [GitHub tools](#github-tools). Skip the GitHub CLI check in the skill's [SETUP.md](../../../.agents/skills/release/SETUP.md): in a cloud session `gh auth status` always fails and `gh pr` commands are blocked, so this is the normal path, not a fallback. Don't mention `gh` or its login in the session or the reports. Slack is required; without it, stop and say so in the session (there's nowhere to post).
+1. **Prerequisites.** In a local run, do every GitHub step with `gh`, as the skill's [SETUP.md](../../../.agents/skills/release/SETUP.md) describes; if `gh auth status` fails, post the error to the status channel and stop. In a cloud session, use the GitHub MCP tools listed in [GitHub tools](#github-tools) instead, since `gh pr` commands are blocked there. Slack is required; without it, stop and say so in the session (there's nowhere to post).
 2. **Nothing to release.** If no Release PR is open, or its body has no `## @drivenets/…@x.y.z` headings, post `Weekly release: nothing to release` to the status channel and stop.
 3. **Head changed.** When the skill sends you back to close and reopen, do it at most 2 times in one run, then stop and report.
 4. **Someone else acted.** If the Release PR gets merged or closed by someone else during the run, stop and report. Don't post the announcement.
 
 ## GitHub tools
 
-Use these in place of the `gh` commands in the skill. Repository: owner `drivenets`, repo `design-system`.
+Only in a cloud session: use these in place of the `gh` commands in the skill. Repository: owner `drivenets`, repo `design-system`.
 
 | Skill step             | Tool calls                                                                                                                                                                                                     |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
