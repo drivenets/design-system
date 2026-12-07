@@ -1,8 +1,39 @@
 @use '../../styles/shared/input' as input;
+@use '../../styles/typography' as typography;
+
+$badge-radius: 3px;
 
 .textInputContainer {
 	@include input.inputContainer;
 	gap: var(--xs);
+
+	&:has(.input:disabled) .badge {
+		background: var(--background-secondary);
+		color: var(--font-disabled);
+	}
+}
+
+.badge {
+	@include typography.body-xs-bold;
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	align-self: stretch;
+	justify-content: center;
+	margin-block: calc(-1 * var(--xs));
+	margin-inline-start: calc(-1 * var(--sm));
+	padding-inline: var(--xs);
+	border-start-start-radius: $badge-radius;
+	border-end-start-radius: $badge-radius;
+	background: var(--background-tertiary);
+	color: var(--font-main);
+	white-space: nowrap;
+	transition: background-color 0.2s;
+}
+
+.iconBadge {
+	padding-inline: var(--3xs);
+	color: var(--icon-main);
 }
 
 .input {
