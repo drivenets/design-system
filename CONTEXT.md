@@ -237,7 +237,7 @@ The design system's evaluation of a **Filter document** and the switched-on **Pi
 _Avoid_: evaluator, filter engine, matchRows
 
 **Routine**:
-A scheduled, unattended Claude Code session that does one recurring Design System chore, owned by one person's claude.ai account and driven by an instructions file in `docs/agents/routines/`.
+A scheduled, unattended Claude Code session that does one recurring Design System chore, owned by one person (a scheduled task in their Claude desktop app) and driven by an instructions file in `docs/agents/routines/`.
 _Avoid_: bot, cron job, automation (as the concept name)
 
 **Routine switch**:
