@@ -8,6 +8,11 @@ $radio-dot-size: 8px;
 	display: flex;
 	flex-direction: column;
 	gap: var(--standard);
+
+	&[data-orientation='horizontal'] {
+		flex-flow: row wrap;
+		align-items: flex-start;
+	}
 }
 
 .radioItemContainer {

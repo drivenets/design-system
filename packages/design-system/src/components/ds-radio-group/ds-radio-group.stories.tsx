@@ -55,6 +55,20 @@ export const WithDisabledItems: Story = {
 };
 
 /**
+ * Set `orientation="horizontal"` to lay the options out in a row. Use it for a
+ * few short options where vertical space is tight.
+ */
+export const Horizontal: Story = {
+	render: () => (
+		<DsRadioGroup.Root defaultValue="option2" orientation="horizontal">
+			<DsRadioGroup.Item value="option1" label="Option 1" labelInfo="Info text for option 1" />
+			<DsRadioGroup.Item value="option2" label="Option 2" labelInfo="Info text for option 2" />
+			<DsRadioGroup.Item value="option3" label="Option 3" labelInfo="Info text for option 3" />
+		</DsRadioGroup.Root>
+	),
+};
+
+/**
  * Controlled radio group where the parent owns the value via
  * `value`/`onValueChange`. Use when other UI must react to the selection.
  */

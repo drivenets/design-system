@@ -82,4 +82,50 @@ describe('DsRadioGroup', () => {
 		await expect.element(page.getByRole('radio', { name: /B/i })).toBeChecked();
 		expect(onValueChange).toHaveBeenCalledWith('b');
 	});
+
+	it('should stack items by default', async () => {
+		await page.render(
+			<DsRadioGroup.Root>
+				<DsRadioGroup.Item value="a" label="First" />
+				<DsRadioGroup.Item value="b" label="Second" />
+			</DsRadioGroup.Root>,
+		);
+
+		const first = page.getByText('First').element().getBoundingClientRect();
+		const second = page.getByText('Second').element().getBoundingClientRect();
+
+		expect(second.top).toBeGreaterThanOrEqual(first.bottom);
+		expect(second.left).toBe(first.left);
+	});
+
+	it('should lay items out in a row when orientation is horizontal', async () => {
+		await page.render(
+			<DsRadioGroup.Root orientation="horizontal">
+				<DsRadioGroup.Item value="a" label="First" labelInfo="First info" />
+				<DsRadioGroup.Item value="b" label="Second" labelInfo="Second info" />
+			</DsRadioGroup.Root>,
+		);
+
+		const first = page.getByText('First', { exact: true }).element().getBoundingClientRect();
+		const second = page.getByText('Second', { exact: true }).element().getBoundingClientRect();
+
+		expect(second.top).toBe(first.top);
+		expect(second.left).toBeGreaterThan(first.right);
+	});
+
+	it('should keep the info text under its own label when horizontal', async () => {
+		await page.render(
+			<DsRadioGroup.Root orientation="horizontal">
+				<DsRadioGroup.Item value="a" label="First" labelInfo="First info" />
+				<DsRadioGroup.Item value="b" label="Second" labelInfo="Second info" />
+			</DsRadioGroup.Root>,
+		);
+
+		const label = page.getByText('First', { exact: true }).element().getBoundingClientRect();
+		const info = page.getByText('First info').element().getBoundingClientRect();
+		const nextLabel = page.getByText('Second', { exact: true }).element().getBoundingClientRect();
+
+		expect(info.top).toBeGreaterThanOrEqual(label.bottom);
+		expect(info.right).toBeLessThan(nextLabel.left);
+	});
 });
