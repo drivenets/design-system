@@ -1,0 +1,20 @@
+.root {
+	display: block;
+	flex-shrink: 0;
+}
+
+.top {
+	fill: var(--net-gen-logo-dodger-blue);
+
+	.root[data-tone='greyscale'] & {
+		fill: var(--net-gen-logo-light-grey);
+	}
+}
+
+.bottom {
+	fill: var(--net-gen-logo-ultramarine-blue);
+
+	.root[data-tone='greyscale'] & {
+		fill: var(--net-gen-logo-dark-grey);
+	}
+}
