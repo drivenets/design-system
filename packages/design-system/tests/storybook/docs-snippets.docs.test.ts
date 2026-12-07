@@ -45,6 +45,7 @@ const COMPONENTS = [
 	'illustration',
 	'key-value-pair',
 	'layer-control',
+	'list-item-control',
 	'loader',
 	'main-menu',
 	'map-panel-icon',
