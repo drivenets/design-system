@@ -26,9 +26,38 @@ const nameComponentsForDocs: ArgTypesEnhancer = ({ component, subcomponents, arg
 	return argTypes;
 };
 
+const UNRESOLVED_TYPE = /^unknown(\[number\])?$/;
+
+// react-docgen reports types it cannot follow across files as `unknown`.
+const hideUnresolvedTypes: ArgTypesEnhancer = ({ argTypes }) => {
+	const resolved = { ...argTypes };
+
+	for (const [name, argType] of Object.entries(argTypes)) {
+		const summary = argType.table?.type?.summary;
+
+		if (!summary || !UNRESOLVED_TYPE.test(summary)) {
+			continue;
+		}
+
+		const options = (argType.options ?? []).map((option) =>
+			typeof option === 'string' ? `'${option}'` : String(option),
+		);
+		const type = options.length ? { summary: options.join(' | ') } : undefined;
+
+		resolved[name] = { ...argType, table: { ...argType.table, type } };
+	}
+
+	return resolved;
+};
+
+const extractComponentDescription = (component?: { __docgenInfo?: { description?: string } }) =>
+	(component?.__docgenInfo?.description ?? '')
+		.replace(/^@summary\s+/, '')
+		.replaceAll(/\{@link (\S+?)\}/g, '`$1`');
+
 const preview: Preview = {
 	tags: ['autodocs'],
-	argTypesEnhancers: [nameComponentsForDocs],
+	argTypesEnhancers: [nameComponentsForDocs, hideUnresolvedTypes],
 	parameters: {
 		// Render function props (e.g. onClick spies) as a stable placeholder in
 		// Autodocs "Show code". Avoids leaking minified names/spy internals that
@@ -38,6 +67,7 @@ const preview: Preview = {
 		},
 		docs: {
 			theme: lightTheme,
+			extractComponentDescription,
 		},
 		options: {
 			storySort: {
