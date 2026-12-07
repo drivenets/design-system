@@ -37,7 +37,7 @@ Every stored prompt starts with this check, with the Routine's name and file pat
 ```text
 This is an unattended run: nobody watches this session, so never ask a question or wait for an answer.
 
-If `git rev-parse --git-dir` and `git rev-parse --git-common-dir` print the same path, this session is not in its own git worktree: post one message to the Slack channel #design-system-ai-notifications saying "<Routine name>: the scheduled task is not set to run in a worktree, nothing was run", and stop.
+If `git rev-parse --path-format=absolute --git-dir --git-common-dir` prints the same path twice, this session is not in its own git worktree: post one message to the Slack channel #design-system-ai-notifications saying "<Routine name>: the scheduled task is not set to run in a worktree, nothing was run", and stop.
 
 Find the git remote whose URL points to drivenets/design-system (`git remote -v`), run `git fetch <that remote> main`, then `git switch --detach <that remote>/main`.
 
@@ -55,11 +55,11 @@ Not a Routine: dependency updates. Dependabot already covers them (`.github/depe
 Rules for every run, on top of its instructions file:
 
 - **Worktree:** the run works only in its own worktree, which starts detached at `main` of `drivenets/design-system`. Never switch, commit or stash in another checkout. Branches for PRs start from that commit.
-- **Setup:** the worktree has no `node_modules`. Run `pnpm install --frozen-lockfile` before the first `pnpm` command (`.claude/hooks/cloud-setup.sh` does nothing locally).
-- **GitHub:** use `gh`, logged in as the owner. Push PR branches to the remote that points to `drivenets/design-system`, never to the owner's fork, except the Request triage [Screenshots](request-triage.md#settings) branch.
+- **Setup:** the worktree has no `node_modules`. Run `pnpm install --frozen-lockfile` before the first `pnpm` command (`.claude/hooks/cloud-setup.sh` does nothing locally). Before browser tests or screenshots, run `pnpm --filter @drivenets/design-system exec playwright install chromium`, so the Chromium build matches the lockfile.
+- **GitHub:** use `gh`, logged in as the owner. Push PR branches with `git push -u <drivenets remote> HEAD` and open PRs with `gh pr create -R drivenets/design-system --base main --head <branch>`. For Routines, this replaces the `origin` push in [`create-pr`](../../../.agents/skills/create-pr/SKILL.md) and the fork rule in [AGENTS.md](../../../AGENTS.md#git--prs), so teammates can push to the branch. Only the Request triage [Screenshots](request-triage.md#settings) branch goes to the owner's fork.
 - **Docker:** visual tests (`storybook-visual`) need Docker Desktop running. When `docker info` fails, skip them and say so in the run's report.
 - **Auto-fix:** after opening a PR, turn on Auto-fix for it with the app's PR tools, so the app wakes the session on CI failures, review comments and the merge. A wake-up only happens while the app is open; the next run's follow-up step covers what was missed.
-- **Missed runs:** a run due while the computer is asleep or the app is closed starts at the next launch. Nothing else catches up, so the instructions must cope with a late or skipped run.
+- **Missed runs:** a run due while the computer is asleep or the app is closed starts at the next launch. Nothing else catches up, so the instructions must cope with a late or skipped run (the Weekly release skips a late run).
 
 ## Flaky test tracker
 
