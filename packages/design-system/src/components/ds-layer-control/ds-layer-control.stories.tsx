@@ -10,11 +10,24 @@ const meta: Meta<typeof DsLayerControl> = {
 	component: DsLayerControl,
 	parameters: { layout: 'centered' },
 	decorators: [
-		(Story) => (
-			<div className={styles.row}>
-				<Story />
-			</div>
-		),
+		(Story, { args }) => {
+			const { items: initialItems, onItemRemove } = args;
+			const initialIds = initialItems?.map((item) => item.id).join() ?? '';
+			const [removal, setRemoval] = useState({ from: initialIds, ids: [] as string[] });
+			const removedIds = removal.from === initialIds ? removal.ids : [];
+			const items = initialItems?.filter((item) => !removedIds.includes(item.id));
+
+			const removeItem = (removed: LayerControlItem) => {
+				onItemRemove?.(removed);
+				setRemoval({ from: initialIds, ids: [...removedIds, removed.id] });
+			};
+
+			return (
+				<div className={styles.row}>
+					{Story({ args: { ...args, items, onItemRemove: onItemRemove && removeItem } })}
+				</div>
+			);
+		},
 	],
 	argTypes: {
 		label: { control: 'text' },
