@@ -93,6 +93,22 @@ describe('DsTable', () => {
 		await expect.element(page.getByRole('row').nth(1)).toMatchTextContent('Alpha');
 	});
 
+	it('should sort with the basic sort function when a column names it', async () => {
+		const basicColumns: DsColumnDef<Release>[] = [{ accessorKey: 'name', header: 'Name', sortFn: 'basic' }];
+		const data: Release[] = [
+			{ id: '1', name: 'beta', releasedAt: new Date('2024-03-15') },
+			{ id: '2', name: 'Gamma', releasedAt: new Date('2023-11-02') },
+			{ id: '3', name: 'Alpha', releasedAt: new Date('2025-06-20') },
+		];
+
+		await page.render(<DsTable columns={basicColumns} data={data} />);
+
+		await page.getByText('Name').click();
+
+		await expect.element(page.getByRole('row').nth(1)).toMatchTextContent('Alpha');
+		await expect.element(page.getByRole('row').nth(3)).toMatchTextContent('beta');
+	});
+
 	it('should call onSortingChange with the sorting state on each header click', async () => {
 		const onSortingChange = vi.fn();
 

@@ -6,13 +6,15 @@ export type { DsColumnGroupMeta } from './grouping';
 export type { DsTableEditDisabledResult } from './ds-table-column.types';
 
 export { default as DsTable } from './ds-table';
-export { dsTableFeatures, createDsColumnHelper } from './ds-table-features';
+export { dsTableFeatures, createDsColumnHelper, createColumnHelper } from './ds-table-features';
 export type {
 	DsCell,
 	DsCellContext,
+	ColumnDef,
 	DsColumn,
 	DsColumnDef,
 	DsColumnHelper,
+	DsColumnMeta,
 	DsFilterFn,
 	DsHeader,
 	DsHeaderContext,
@@ -23,9 +25,6 @@ export type {
 	DsTableState,
 } from './ds-table-features';
 export * from './ds-table.types';
-
-export { createColumnHelper } from '@tanstack/react-table';
-export type { ColumnDef } from '@tanstack/react-table';
 
 export { useCellEditor } from './hooks/use-cell-editor';
 export type {

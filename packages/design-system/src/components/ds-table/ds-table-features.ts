@@ -5,7 +5,7 @@ import {
 	columnResizingFeature,
 	columnSizingFeature,
 	columnVisibilityFeature,
-	createColumnHelper,
+	createColumnHelper as createTanStackColumnHelper,
 	createExpandedRowModel,
 	createFilteredRowModel,
 	createSortedRowModel,
@@ -20,6 +20,7 @@ import {
 	rowSelectionFeature,
 	rowSortingFeature,
 	sortFn_alphanumeric,
+	sortFn_basic,
 	sortFn_datetime,
 	sortFn_text,
 	tableFeatures,
@@ -27,7 +28,7 @@ import {
 	type CellContext,
 	type CellData,
 	type Column,
-	type ColumnDef,
+	type ColumnDef as TanStackColumnDef,
 	type ColumnHelper,
 	type FilterFn,
 	type Header,
@@ -69,8 +70,13 @@ export const dsTableFeatures = tableFeatures({
 	filteredRowModel: createFilteredRowModel(),
 	sortedRowModel: createSortedRowModel(),
 	expandedRowModel: createExpandedRowModel(),
-	// Only the names `'auto'` sorting and filtering look up; `basic` is the built-in sort fallback.
-	sortFns: { alphanumeric: sortFn_alphanumeric, text: sortFn_text, datetime: sortFn_datetime },
+	// The names `'auto'` looks up, plus `basic`, which v8 accepted as a string.
+	sortFns: {
+		alphanumeric: sortFn_alphanumeric,
+		text: sortFn_text,
+		datetime: sortFn_datetime,
+		basic: sortFn_basic,
+	},
 	filterFns: {
 		includesString: filterFn_includesString,
 		inNumberRange: filterFn_inNumberRange,
@@ -92,7 +98,7 @@ export type DsTableFeatures = typeof dsTableFeatures;
  * const columns: DsColumnDef<Person>[] = [{ accessorKey: 'name', header: 'Name' }];
  * ```
  */
-export type DsColumnDef<TData extends RowData, TValue extends CellData = unknown> = ColumnDef<
+export type DsColumnDef<TData extends RowData, TValue extends CellData = unknown> = TanStackColumnDef<
 	DsTableFeatures,
 	TData,
 	TValue
@@ -158,4 +164,10 @@ export type DsColumnHelper<TData extends RowData> = ColumnHelper<DsTableFeatures
  * ```
  */
 export const createDsColumnHelper = <TData extends RowData>(): DsColumnHelper<TData> =>
-	createColumnHelper<DsTableFeatures, TData>();
+	createTanStackColumnHelper<DsTableFeatures, TData>();
+
+/** @deprecated Use `DsColumnDef`. */
+export type ColumnDef<TData extends RowData, TValue extends CellData = unknown> = DsColumnDef<TData, TValue>;
+
+/** @deprecated Use `createDsColumnHelper`. */
+export const createColumnHelper = createDsColumnHelper;
