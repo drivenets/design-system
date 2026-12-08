@@ -9,7 +9,10 @@ How the Design System team fills sprint, estimate and parent fields on `AR` tick
 | Issue type | Sprint fields           | Estimate field  |
 | ---------- | ----------------------- | --------------- |
 | Epic       | Planned Sprints, Sprint | Dev Initial SPs |
-| Story, Bug | Sprint only             | Story Points    |
+| Story      | Sprint only             | Story Points    |
+| Bug        | Sprint only             | Story Points    |
+
+Don't estimate a Bug when you create, triage or plan it, so the sprint's planned Story Points count stories only. Set its Story Points to `1` when its fix is done, at the move to `Pending Merge`.
 
 ## Field reference
 
