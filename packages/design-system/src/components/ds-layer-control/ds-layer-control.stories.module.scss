@@ -13,3 +13,7 @@ $panel-width: 425px;
 	gap: var(--xs);
 	background: var(--background);
 }
+
+.back {
+	align-self: flex-start;
+}

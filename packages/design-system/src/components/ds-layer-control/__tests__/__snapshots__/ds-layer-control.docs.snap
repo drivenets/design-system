@@ -309,29 +309,39 @@ const Controlled = function Render() {
                 <Story />
             </div>],
   render: function Render() {
-    const [layers, setLayers] = useState<{
+    const layers: {
       id: string;
       label: string;
-      items: LayerControlItem[];
-    }[]>([{
+      values: LayerControlItem[];
+    }[] = [{
       id: 'planning-status',
       label: 'Planning status',
-      items: [{
+      values: [{
         id: 'planned',
         label: 'Planned',
         icon: <DsMapPanelIcon variant="stage" stage="planned" />
+      }, {
+        id: 'deployed',
+        label: 'Deployed',
+        icon: <DsMapPanelIcon variant="stage" stage="deployed" />
       }]
     }, {
       id: 'markets',
       label: 'Markets',
-      items: [{
+      values: [{
         id: 'kansas',
         label: 'Kansas'
+      }, {
+        id: 'texas',
+        label: 'Texas'
+      }, {
+        id: 'ohio',
+        label: 'Ohio'
       }]
     }, {
       id: 'sites',
       label: 'Sites',
-      items: [{
+      values: [{
         id: 'tier-1',
         label: 'Tier-1',
         icon: <DsMapPanelIcon variant="site" color="blue" />
@@ -351,26 +361,62 @@ const Controlled = function Render() {
     }, {
       id: 'cables',
       label: 'Cables',
-      items: [{
+      values: [{
         id: 'iof',
         label: 'IOF'
       }, {
         id: 'tie',
         label: 'TIE'
+      }, {
+        id: 'drop',
+        label: 'Drop'
       }]
     }, {
       id: 'technology',
       label: 'Technology',
-      items: []
-    }]);
+      values: [{
+        id: 'och',
+        label: 'OCH'
+      }, {
+        id: 'odu',
+        label: 'ODU'
+      }]
+    }];
+    const [selected, setSelected] = useState<Record<string, string[]>>({
+      'planning-status': ['planned'],
+      markets: ['kansas'],
+      sites: ['tier-1', 'tier-2', 'fst', 'sfu'],
+      cables: ['iof', 'tie']
+    });
+    const [openLayerId, setOpenLayerId] = useState<string>();
+    const selectedIds = (layerId: string) => selected[layerId] ?? [];
+    const toggle = (layerId: string, valueId: string, checked: boolean) => {
+      setSelected(current => {
+        const others = (current[layerId] ?? []).filter(id => id !== valueId);
+        return {
+          ...current,
+          [layerId]: checked ? [...others, valueId] : others
+        };
+      });
+    };
+    const openLayer = layers.find(layer => layer.id === openLayerId);
+    if (openLayer) {
+      return <>
+                    <DsButtonV3 className={styles.back} variant="tertiary" size="small" onClick={() => {
+          setOpenLayerId(undefined);
+        }}>
+                        Back to layers
+                    </DsButtonV3>
+                    {openLayer.values.map(value => <DsCheckbox key={value.id} label={value.label} checked={selectedIds(openLayer.id).includes(value.id)} onCheckedChange={checked => {
+          toggle(openLayer.id, value.id, checked === true);
+        }} />)}
+                </>;
+    }
     return <>
-                {layers.map(layer => <DsLayerControl key={layer.id} label={layer.label} items={layer.items} onOpen={() => {
-        console.log(`Open the list of ${layer.label}`);
+                {layers.map(layer => <DsLayerControl key={layer.id} label={layer.label} items={layer.values.filter(value => selectedIds(layer.id).includes(value.id))} onOpen={() => {
+        setOpenLayerId(layer.id);
       }} onItemRemove={removed => {
-        setLayers(current => current.map(candidate => candidate.id === layer.id ? {
-          ...candidate,
-          items: candidate.items.filter(item => item.id !== removed.id)
-        } : candidate));
+        toggle(layer.id, removed.id, false);
       }} />)}
             </>;
   }
@@ -378,19 +424,28 @@ const Controlled = function Render() {
 
 ### MCP manifest
 const LayersPanel = function Render() {
-    const [layers, setLayers] = useState<{ id: string; label: string; items: LayerControlItem[] }[]>([
+    const layers: { id: string; label: string; values: LayerControlItem[] }[] = [
         {
             id: 'planning-status',
             label: 'Planning status',
-            items: [
+            values: [
                 { id: 'planned', label: 'Planned', icon: <DsMapPanelIcon variant="stage" stage="planned" /> },
+                { id: 'deployed', label: 'Deployed', icon: <DsMapPanelIcon variant="stage" stage="deployed" /> },
             ],
         },
-        { id: 'markets', label: 'Markets', items: [{ id: 'kansas', label: 'Kansas' }] },
+        {
+            id: 'markets',
+            label: 'Markets',
+            values: [
+                { id: 'kansas', label: 'Kansas' },
+                { id: 'texas', label: 'Texas' },
+                { id: 'ohio', label: 'Ohio' },
+            ],
+        },
         {
             id: 'sites',
             label: 'Sites',
-            items: [
+            values: [
                 { id: 'tier-1', label: 'Tier-1', icon: <DsMapPanelIcon variant="site" color="blue" /> },
                 { id: 'tier-2', label: 'Tier-2', icon: <DsMapPanelIcon variant="site" color="orange" /> },
                 { id: 'fst', label: 'FST', icon: <DsMapPanelIcon variant="site" color="teal" /> },
@@ -400,13 +455,68 @@ const LayersPanel = function Render() {
         {
             id: 'cables',
             label: 'Cables',
-            items: [
+            values: [
                 { id: 'iof', label: 'IOF' },
                 { id: 'tie', label: 'TIE' },
+                { id: 'drop', label: 'Drop' },
             ],
         },
-        { id: 'technology', label: 'Technology', items: [] },
-    ]);
+        {
+            id: 'technology',
+            label: 'Technology',
+            values: [
+                { id: 'och', label: 'OCH' },
+                { id: 'odu', label: 'ODU' },
+            ],
+        },
+    ];
+
+    const [selected, setSelected] = useState<Record<string, string[]>>({
+        'planning-status': ['planned'],
+        markets: ['kansas'],
+        sites: ['tier-1', 'tier-2', 'fst', 'sfu'],
+        cables: ['iof', 'tie'],
+    });
+    const [openLayerId, setOpenLayerId] = useState<string>();
+
+    const selectedIds = (layerId: string) => selected[layerId] ?? [];
+
+    const toggle = (layerId: string, valueId: string, checked: boolean) => {
+        setSelected((current) => {
+            const others = (current[layerId] ?? []).filter((id) => id !== valueId);
+
+            return { ...current, [layerId]: checked ? [...others, valueId] : others };
+        });
+    };
+
+    const openLayer = layers.find((layer) => layer.id === openLayerId);
+
+    if (openLayer) {
+        return (
+            <>
+                <DsButtonV3
+                    className={styles.back}
+                    variant="tertiary"
+                    size="small"
+                    onClick={() => {
+                        setOpenLayerId(undefined);
+                    }}
+                >
+                    Back to layers
+                </DsButtonV3>
+                {openLayer.values.map((value) => (
+                    <DsCheckbox
+                        key={value.id}
+                        label={value.label}
+                        checked={selectedIds(openLayer.id).includes(value.id)}
+                        onCheckedChange={(checked) => {
+                            toggle(openLayer.id, value.id, checked === true);
+                        }}
+                    />
+                ))}
+            </>
+        );
+    }
 
     return (
         <>
@@ -414,18 +524,12 @@ const LayersPanel = function Render() {
                 <DsLayerControl
                     key={layer.id}
                     label={layer.label}
-                    items={layer.items}
+                    items={layer.values.filter((value) => selectedIds(layer.id).includes(value.id))}
                     onOpen={() => {
-                        console.log(`Open the list of ${layer.label}`);
+                        setOpenLayerId(layer.id);
                     }}
                     onItemRemove={(removed) => {
-                        setLayers((current) =>
-                            current.map((candidate) =>
-                                candidate.id === layer.id
-                                    ? { ...candidate, items: candidate.items.filter((item) => item.id !== removed.id) }
-                                    : candidate,
-                            ),
-                        );
+                        toggle(layer.id, removed.id, false);
                     }}
                 />
             ))}
