@@ -46,7 +46,7 @@ args = ["-y", "@drivenets/design-system-mcp"]
 
 ## Manifest source
 
-The server serves the docs of the `@drivenets/design-system` version your project has installed. At startup it looks for `node_modules/@drivenets/design-system/manifests/` in the project directory and each parent directory, so hoisted and pnpm installs both work.
+The server serves the docs of the `@drivenets/design-system` version your project depends on. At startup it finds the nearest `package.json` above the folder it starts in. If that project lists `@drivenets/design-system` as a dependency, the server reads `node_modules/@drivenets/design-system/manifests/` from the project or any folder up to its repo root (the folder with the lockfile or `.git`), so hoisted and pnpm installs both work. An install that the project doesn't list, or that sits above the repo root, is never used.
 
 If the installed version doesn't include `manifests/` (older releases) or the package isn't found, it falls back to `https://drivenets.github.io/design-system/manifests/*.json`, the Storybook on GitHub Pages built from unreleased `main`. That may document components or props your version doesn't have.
 
@@ -56,11 +56,11 @@ Manifests are cached in memory for 10 minutes. After that, calls get the cached 
 
 ## Options
 
-| Flag                     | Default               | Description                                                                                                                                                         |
-| ------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--project-dir <path>`   | the working directory | Where to look for the installed design system. Set it when your client doesn't start the server in the project, or the design system is installed in a sub-package. |
-| `--manifests-dir <path>` |                       | Read `components.json` and `docs.json` from this directory only.                                                                                                    |
-| `--manifests-url <url>`  |                       | Fetch `<url>/manifests/*.json` instead, e.g. `http://localhost:6006` for a local Storybook.                                                                         |
-| `--ttl-ms <ms>`          | `600000`              | How long a loaded manifest stays fresh before a background refresh.                                                                                                 |
+| Flag                     | Default               | Description                                                                                                                                               |
+| ------------------------ | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--project-dir <path>`   | the working directory | The project that lists the design system. Set it when your client doesn't start the server there, for example with a global config or at a monorepo root. |
+| `--manifests-dir <path>` |                       | Read `components.json` and `docs.json` from this directory only.                                                                                          |
+| `--manifests-url <url>`  |                       | Fetch `<url>/manifests/*.json` instead, e.g. `http://localhost:6006` for a local Storybook.                                                               |
+| `--ttl-ms <ms>`          | `600000`              | How long a loaded manifest stays fresh before a background refresh.                                                                                       |
 
 `--manifests-dir` and `--manifests-url` take precedence over the installed design system. To always use the hosted docs, pass `--manifests-url https://drivenets.github.io/design-system`.
