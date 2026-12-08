@@ -2,6 +2,28 @@
 
 `DsTable` now runs on `@tanstack/react-table` v9. This guide lists every change you may need to make in your code, with a `before` → `after` example for each.
 
+## Packages and tooling
+
+### Use one major of `@tanstack/react-table`
+
+If your app depends on `@tanstack/react-table` itself, upgrade it to `^9` too. With v8 and v9 side by side, types you import from `@tanstack/react-table` do not match `DsTable`'s. Tables you build with `useReactTable` must then follow TanStack's own v8 → v9 migration, which ships with the package in `node_modules/@tanstack/react-table/skills/migrate-v8-to-v9/SKILL.md`.
+
+### Node and Jest
+
+`@tanstack/react-table` v9 ships as ES modules only:
+
+- Code that loads the CommonJS build of `@drivenets/design-system` with `require()` needs Node 20.19+ or 22.12+.
+- Jest fails with `Cannot use import statement outside a module` until it transforms the TanStack packages. Vitest needs no change.
+
+```js
+// jest.config.js — after
+transformIgnorePatterns: [
+  '/node_modules/(?!(\\.pnpm/@tanstack\\+(react-table|table-core)@|@tanstack/(react-table|table-core)/))',
+],
+```
+
+Projects on `ts-jest` also need a transform for ES module JavaScript on those files, such as `@swc/jest` or `babel-jest`.
+
 ## Column definitions
 
 ### Use the `Ds*` types instead of TanStack's
@@ -44,6 +66,8 @@ const renderName = (row: DsRow<Person>) => row.original.name;
 const columnHelper = createDsColumnHelper<Person>();
 ```
 
+`ColumnDef` and `createColumnHelper` imported from `@drivenets/design-system` still work: they are deprecated aliases of `DsColumnDef` and `createDsColumnHelper`. The same names from `@tanstack/react-table` do not, because their first type argument is now the features.
+
 ### Build helper columns with `columnHelper.columns`
 
 In v9, column types are strict about the cell value type, so an array of `accessor` columns with different value types no longer fits `DsColumnDef<Person>[]`. Wrap the array in `columnHelper.columns`:
@@ -79,7 +103,7 @@ const columns = columnHelper.columns([
 - **Sort:** `alphanumeric`, `text`, `datetime`, `basic`
 - **Filter:** `includesString`, `inNumberRange`, `equals`, `arrIncludes`, `inDateRange`, `weakEquals`
 
-Any other name, such as `textCaseSensitive` or `arrIncludesSome`, is not registered. A filter with an unregistered name filters nothing. Import the function and pass it instead:
+Any other name, such as `textCaseSensitive` or `arrIncludesSome`, is not registered. A sort with an unregistered name falls back to basic sorting, and a filter with an unregistered name filters nothing. Import the function and pass it instead:
 
 ```tsx
 // before
@@ -93,7 +117,26 @@ import { filterFn_arrIncludesSome, sortFn_textCaseSensitive } from '@tanstack/re
 
 ### Your own `ColumnMeta` keys are no longer typed
 
-`column.meta` on a `DsColumnDef` is typed by `DsTable` only, so keys you added by augmenting TanStack's `ColumnMeta` (or `ColumnDefBase`) no longer type-check. They still reach the table at runtime.
+`column.meta` on a `DsColumnDef` is typed by `DsTable` only, so keys you added by augmenting TanStack's `ColumnMeta` (or `ColumnDefBase`) no longer type-check. They still reach the table at runtime. Type them locally by extending `DsColumnMeta`:
+
+```tsx
+// before
+declare module '@tanstack/react-table' {
+  interface ColumnMeta<TData, TValue> {
+    defaultVisible?: boolean;
+  }
+}
+
+// after
+import type { DsColumnMeta } from '@drivenets/design-system';
+
+interface MyColumnMeta extends DsColumnMeta {
+  defaultVisible?: boolean;
+}
+
+{ accessorKey: 'name', meta: { defaultVisible: false } as MyColumnMeta }
+const defaultVisible = (column.columnDef.meta as MyColumnMeta | undefined)?.defaultVisible;
+```
 
 ## State types
 
@@ -157,7 +200,7 @@ table.store.state.columnResizing;
 
 The instance only has the APIs of the features `DsTable` registers:
 
-- column sizing, resizing, visibility, pinning, and filtering
+- column sizing, resizing, visibility, pinning, ordering, and filtering
 - row sorting, expanding, and selection
 
-APIs from other TanStack features, such as pagination, row pinning, faceting, global filtering, column ordering, and grouping, no longer exist on it.
+APIs from other TanStack features, such as pagination, row pinning, faceting, global filtering, and grouping, no longer exist on it.
