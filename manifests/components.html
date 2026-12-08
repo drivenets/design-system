@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">113 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">65/113 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/113 without API description</a><span class="filter-pill ok" aria-disabled="true">715 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/715 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">113 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">65/113 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/113 without API description</a><span class="filter-pill ok" aria-disabled="true">718 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/718 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>6.2s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>7.0s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -35695,9 +35695,9 @@ beyond the limit, which is useful for length-restricted fields.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTextInput</h2>
       <div class="badges">
-        <label for="c-100-components-textinput-props" class="badge ok as-toggle">24 prop types</label>
+        <label for="c-100-components-textinput-props" class="badge ok as-toggle">25 prop types</label>
         <label for="c-100-components-textinput-info" class="badge info as-toggle">1 info</label>
-        <label for="c-100-components-textinput-stories" class="badge ok as-toggle">11 stories</label>
+        <label for="c-100-components-textinput-stories" class="badge ok as-toggle">14 stories</label>
         
         
       </div>
@@ -35731,11 +35731,16 @@ beyond the limit, which is useful for length-restricted fields.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">24 prop types</span>
+              <span class="badge ok">25 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-text-input/ds-text-input.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
             <pre><code>/**
+ * Short category marker pinned to the start edge of the field, before the start adornment.
+ */
+badge?: DsTextInputBadge
+
+/**
  * Additional CSS class names
  */
 className?: string
@@ -36103,6 +36108,40 @@ muted and non-interactive when the field is disabled.</div>
             /&gt;
         ),
     }} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Badge</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Mark what the field holds with a short text `badge`, such as a side, unit or
+category code. The badge stays pinned to the start edge while the value scrolls.</div>
+              <pre><code>const WithBadge = () =&gt; &lt;DsTextInput placeholder=&quot;Enter value...&quot; badge={{ label: &#39;LHS&#39; }} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Icon Badge</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Use an icon `badge` when a glyph identifies the category faster than text.
+The `label` is not shown; it names the icon for assistive technology.</div>
+              <pre><code>const WithIconBadge = () =&gt; &lt;DsTextInput
+    placeholder=&quot;Enter user name...&quot;
+    badge={{ label: &#39;User&#39;, icon: &#39;account_circle&#39; }} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Disabled With Badge</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">The badge mutes together with the field when the input is disabled.</div>
+              <pre><code>const DisabledWithBadge = () =&gt; &lt;DsTextInput value=&quot;Disabled value&quot; disabled badge={{ label: &#39;LHS&#39; }} /&gt;;</code></pre>
               
             </div>
         </div>

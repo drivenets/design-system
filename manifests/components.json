@@ -35513,6 +35513,13 @@
             },
             "description": "The tabIndex of the input"
           },
+          "badge": {
+            "required": false,
+            "tsType": {
+              "name": "DsTextInputBadge"
+            },
+            "description": "Short category marker pinned to the start edge of the field, before the start adornment."
+          },
           "slots": {
             "required": false,
             "tsType": {
@@ -35685,6 +35692,24 @@
           "name": "Disabled Adornments",
           "snippet": "const DisabledAdornments = () => <DsTextInput\n    value=\"Disabled value\"\n    disabled\n    slots={{\n        startAdornment: <DsButtonV3 variant=\"tertiary\" size=\"small\" icon=\"lock\" aria-label=\"Locked\" disabled />,\n        endAdornment: (\n            <DsButtonV3\n                variant=\"tertiary\"\n                size=\"small\"\n                icon=\"visibility\"\n                aria-label=\"Toggle visibility\"\n                disabled\n            />\n        ),\n    }} />;",
           "description": "Adornments inherit the disabled state of the input, so icon buttons render\nmuted and non-interactive when the field is disabled."
+        },
+        {
+          "id": "components-textinput--with-badge",
+          "name": "With Badge",
+          "snippet": "const WithBadge = () => <DsTextInput placeholder=\"Enter value...\" badge={{ label: 'LHS' }} />;",
+          "description": "Mark what the field holds with a short text `badge`, such as a side, unit or\ncategory code. The badge stays pinned to the start edge while the value scrolls."
+        },
+        {
+          "id": "components-textinput--with-icon-badge",
+          "name": "With Icon Badge",
+          "snippet": "const WithIconBadge = () => <DsTextInput\n    placeholder=\"Enter user name...\"\n    badge={{ label: 'User', icon: 'account_circle' }} />;",
+          "description": "Use an icon `badge` when a glyph identifies the category faster than text.\nThe `label` is not shown; it names the icon for assistive technology."
+        },
+        {
+          "id": "components-textinput--disabled-with-badge",
+          "name": "Disabled With Badge",
+          "snippet": "const DisabledWithBadge = () => <DsTextInput value=\"Disabled value\" disabled badge={{ label: 'LHS' }} />;",
+          "description": "The badge mutes together with the field when the input is disabled."
         }
       ],
       "import": "import { DsButtonV3, DsIcon, DsStack, DsTextInput } from '@drivenets/design-system';\nimport { DsIcon } from '../ds-icon';\nimport { DsButtonV3 } from '../ds-button-v3';"
@@ -37899,6 +37924,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 6244
+    "durationMs": 6999
   }
 }
