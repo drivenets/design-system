@@ -169,5 +169,8 @@ export const createDsColumnHelper = <TData extends RowData>(): DsColumnHelper<TD
 /** @deprecated Use `DsColumnDef`. */
 export type ColumnDef<TData extends RowData, TValue extends CellData = unknown> = DsColumnDef<TData, TValue>;
 
-/** @deprecated Use `createDsColumnHelper`. */
+/**
+ * @deprecated Use `createDsColumnHelper`.
+ * @alias
+ */
 export const createColumnHelper = createDsColumnHelper;
