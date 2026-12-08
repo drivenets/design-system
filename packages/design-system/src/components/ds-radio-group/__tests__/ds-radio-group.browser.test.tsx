@@ -128,4 +128,18 @@ describe('DsRadioGroup', () => {
 		expect(info.top).toBeGreaterThanOrEqual(label.bottom);
 		expect(info.right).toBeLessThan(nextLabel.left);
 	});
+
+	it('should size a horizontal item to its widest line', async () => {
+		await page.render(
+			<DsRadioGroup.Root orientation="horizontal">
+				<DsRadioGroup.Item value="a" label="First" labelInfo="First info" />
+				<DsRadioGroup.Item value="b" label="Second" labelInfo="Second info" />
+			</DsRadioGroup.Root>,
+		);
+
+		const info = page.getByText('First info').element();
+		const item = info.parentElement as HTMLElement;
+
+		expect(item.getBoundingClientRect().width).toBe(info.getBoundingClientRect().width);
+	});
 });

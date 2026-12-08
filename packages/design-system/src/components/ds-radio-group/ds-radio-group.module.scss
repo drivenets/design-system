@@ -32,6 +32,16 @@ $radio-dot-size: 8px;
 		}
 	}
 
+	// A wrapping flex row is sized as if the info text sat next to the label.
+	[data-orientation='horizontal'] &:has(.labelInfo) {
+		display: grid;
+		grid-template-columns: auto 1fr;
+
+		.labelInfo {
+			grid-column: 1 / -1;
+		}
+	}
+
 	&:has([data-disabled]) {
 		cursor: not-allowed;
 
