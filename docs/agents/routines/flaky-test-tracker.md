@@ -55,7 +55,7 @@ If an open ticket exists, add one comment with the new occurrences (run links, d
 
 ## 3. Confirm
 
-Rank the remaining candidates (re-run signal first, then occurrence count) and confirm the top 5 in this cloud session. Run only the one test, 30 times:
+Rank the remaining candidates (re-run signal first, then occurrence count) and confirm the top 5 in this session. Run only the one test, 30 times:
 
 ```bash
 pnpm --filter @drivenets/design-system exec vitest run <test file> --project=<project> -t "<test name>" --repeats=29 --reporter=verbose
@@ -72,7 +72,7 @@ pnpm --filter @drivenets/design-system test:visual:server --detach
 pnpm --filter @drivenets/design-system test:visual <test file> --run -t "<test name>" --repeats=29 --reporter=verbose
 ```
 
-The VM stops background processes when it pauses, so start the server again after resuming. See [cloud-environment.md](../cloud-environment.md#storybook-and-visual-checks).
+The server needs Docker. When `docker info` fails, don't confirm `storybook-visual` candidates: list them in the summary as "not confirmed: Docker not running". In a cloud session, the VM stops background processes when it pauses, so start the server again after resuming, see [cloud-environment.md](../cloud-environment.md#storybook-and-visual-checks).
 
 Result per candidate:
 
