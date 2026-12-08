@@ -2,7 +2,7 @@
 
 # Jira tickets
 
-How the Design System team fills sprint and estimate fields on `AR` tickets. Follow it whenever you create or plan a ticket.
+How the Design System team fills sprint, estimate and parent fields on `AR` tickets. Follow it whenever you create or plan a ticket.
 
 ## Sprint and estimate by issue type
 
@@ -21,3 +21,13 @@ How the Design System team fills sprint and estimate fields on `AR` tickets. Fol
 | Story Points        | `customfield_10023` | Number                                                                                                                                                                                |
 | Team                | `customfield_10200` | `DAP-Design-System` (`"0955dbd7-52ad-4809-a697-3bddddbeb1a3"`)                                                                                                                        |
 | Prod_Target_Version | `customfield_11797` | Required on Epics, e.g. `["v26.3"]`                                                                                                                                                   |
+
+## Bugs bucket
+
+A new DS Bug goes under the current version's bugs bucket, the `AR` Epic named `DAP-Design-System v<version> - Bugs Bucket` (for example `DAP-Design-System v26.3 - Bugs Bucket`). A new bucket opens for each version and the old one moves to Dev-Done, so look it up when you file instead of reusing a key:
+
+```
+project = AR AND issuetype = Epic AND summary ~ "\"DAP-Design-System\" \"Bugs Bucket\"" AND statusCategory != Done ORDER BY created DESC
+```
+
+Take the first result. When the query returns none, leave the parent empty.

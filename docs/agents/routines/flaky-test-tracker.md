@@ -19,7 +19,7 @@ The Routine finds tests that fail and then pass without a code change, confirms 
 | Test jobs               | `Test`, `Storybook Docs Tests`, `Visual Tests`, `Build` (its `Run Tests With Build` step)                                                       |
 | JUnit artifacts         | `junit-<job id>-attempt-<n>` (`junit-test`, `junit-docs-tests`, `junit-visual-tests`, `junit-build`), kept 14 days                              |
 | Look-back window        | 7 days                                                                                                                                          |
-| Jira                    | Project `AR`, issue type **Bug**, parent epic [AR-58393](https://drivenets.atlassian.net/browse/AR-58393)                                       |
+| Jira                    | Project `AR`, issue type **Bug**, parent epic: the current [bugs bucket](../jira.md#bugs-bucket), looked up once at the start of the run        |
 | Jira component, label   | `Design System`, `flaky-test`                                                                                                                   |
 | Jira priority, assignee | `Low`, the Routine's owner: the Jira user the Atlassian connector runs as (get its account ID with `atlassianUserInfo` at the start of the run) |
 | Slack                   | `#design-system-ai-notifications`                                                                                                               |
@@ -48,7 +48,7 @@ Write down for each candidate: package, test file, test name, Vitest project (`u
 Search Jira before doing anything else for a candidate:
 
 ```
-project = AR AND parent = AR-58393 AND labels = flaky-test AND statusCategory != Done AND text ~ "<test file name>"
+project = AR AND labels = flaky-test AND statusCategory != Done AND text ~ "<test file name>"
 ```
 
 If an open ticket exists, add one comment with the new occurrences (run links, dates) and don't confirm or open anything new for it. Also skip candidates with an open PR in this repo that already fixes them.
@@ -87,7 +87,7 @@ One Bug per confirmed or filed test:
 | ---------------- | -------------------------------------------------------------------------------------------------------- |
 | Summary          | `DAP \| Design System \| Flaky test: <ComponentName> – <short test name>`                                |
 | Issue type       | Bug                                                                                                      |
-| Parent           | AR-58393                                                                                                 |
+| Parent           | The bugs bucket (see [Settings](#settings)). When none is open, leave it empty and say so in the summary |
 | Component        | Design System                                                                                            |
 | Labels           | `flaky-test`                                                                                             |
 | Priority         | Low                                                                                                      |
