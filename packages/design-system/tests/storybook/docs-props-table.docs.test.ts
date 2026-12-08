@@ -9,6 +9,19 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 const packageRoot = path.resolve(dirname, '../../');
 
 const TAB_TIMEOUT_MS = 60_000;
+const PREVIEW_TIMEOUT_MS = 60_000;
+
+const DOCGEN_CANARY = { storyId: 'components-avatar--default', component: 'DsAvatar' };
+
+interface StorybookPreviewWindow {
+	__STORYBOOK_PREVIEW__?: {
+		storyStoreValue?: {
+			loadStory: (options: { storyId: string }) => Promise<{
+				component?: { __docgenInfo?: { displayName?: string } };
+			}>;
+		};
+	};
+}
 
 interface TabbedDocs {
 	docsId: string;
@@ -32,7 +45,7 @@ function findDocsWithSubcomponents(): TabbedDocs[] {
 	});
 }
 
-describe('docs props table tabs', () => {
+describe('docs props table', () => {
 	let browser: Browser;
 
 	beforeAll(async () => {
@@ -41,6 +54,30 @@ describe('docs props table tabs', () => {
 
 	afterAll(async () => {
 		await browser.close();
+	});
+
+	it('generates docgen data from component source', { timeout: PREVIEW_TIMEOUT_MS * 2 }, async () => {
+		const page = await browser.newPage();
+
+		try {
+			await page.goto(`${getStorybookUrl()}/iframe.html?viewMode=story&id=${DOCGEN_CANARY.storyId}`);
+			await page.waitForFunction(
+				() => Boolean((window as StorybookPreviewWindow).__STORYBOOK_PREVIEW__?.storyStoreValue),
+				undefined,
+				{ timeout: PREVIEW_TIMEOUT_MS },
+			);
+
+			const documentedName = await page.evaluate(async (storyId) => {
+				const store = (window as StorybookPreviewWindow).__STORYBOOK_PREVIEW__?.storyStoreValue;
+				const story = await store?.loadStory({ storyId });
+
+				return story?.component?.__docgenInfo?.displayName;
+			}, DOCGEN_CANARY.storyId);
+
+			expect(documentedName).toBe(DOCGEN_CANARY.component);
+		} finally {
+			await page.close();
+		}
 	});
 
 	it.each(findDocsWithSubcomponents())(

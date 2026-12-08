@@ -50,6 +50,41 @@ const hideUnresolvedTypes: ArgTypesEnhancer = ({ argTypes }) => {
 	return resolved;
 };
 
+const CALLBACK_PROP = /^on[A-Z]/;
+
+const CONTROL_BY_VALUE_TYPE: Partial<Record<string, 'boolean' | 'number' | 'text'>> = Object.freeze({
+	boolean: 'boolean',
+	number: 'number',
+	string: 'text',
+});
+
+// Storybook would later give a JSON editor to props whose type react-docgen could not resolve.
+const replaceFallbackControls: ArgTypesEnhancer = ({ argTypes, initialArgs }) => {
+	const repaired = { ...argTypes };
+
+	for (const [name, argType] of Object.entries(argTypes)) {
+		const isResolved = argType.type?.name !== undefined && argType.type.name !== 'other';
+
+		if (isResolved || argType.control !== undefined) {
+			continue;
+		}
+
+		if (CALLBACK_PROP.test(name)) {
+			repaired[name] = { ...argType, control: { disable: true } };
+			continue;
+		}
+
+		const value: unknown = initialArgs[name];
+		const controlType = CONTROL_BY_VALUE_TYPE[typeof value];
+
+		if (controlType) {
+			repaired[name] = { ...argType, control: { type: controlType } };
+		}
+	}
+
+	return repaired;
+};
+
 const extractComponentDescription = (component?: { __docgenInfo?: { description?: string } }) =>
 	(component?.__docgenInfo?.description ?? '')
 		.replace(/^@summary\s+/, '')
@@ -57,7 +92,7 @@ const extractComponentDescription = (component?: { __docgenInfo?: { description?
 
 const preview: Preview = {
 	tags: ['autodocs'],
-	argTypesEnhancers: [nameComponentsForDocs, hideUnresolvedTypes],
+	argTypesEnhancers: [nameComponentsForDocs, hideUnresolvedTypes, replaceFallbackControls],
 	parameters: {
 		// Render function props (e.g. onClick spies) as a stable placeholder in
 		// Autodocs "Show code". Avoids leaking minified names/spy internals that
