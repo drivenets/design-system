@@ -101,9 +101,7 @@ const REMOVED: DsFilterCondition = {
 };
 const AAA: DsFilterCondition = { kind: 'search', id: 'search-1', text: 'AAA' };
 
-const OR_QUERY = 'status = "active" OR status = "pending"';
-
-const conditions = (...items: DsFilterCondition[]): DsFilterDocument => ({ conditions: items, query: null });
+const conditions = (...items: DsFilterCondition[]): DsFilterDocument => ({ conditions: items });
 
 const ConditionsBar = (props: DsFiltersBarProps) => (
 	<DsFiltersBar defaultExpanded fields={FIELDS} {...props} />
@@ -121,7 +119,7 @@ const filtersDialog = () => page.getByRole('dialog', { name: 'Filters' });
 const fieldTab = (label: string) => page.getByRole('tab', { name: new RegExp(`^${label}(\\s|$)`) });
 
 describe('DsFiltersBar filters view field chips', () => {
-	it('renders one chip per condition, in document order, with the field path and value', async () => {
+	it('renders one chip per field condition, in document order, with the field path and value', async () => {
 		await page.render(<ConditionsBar defaultValue={conditions(STATUS, AAA, INPUT_NAME)} />);
 
 		await expect.element(chip('Status').getByText('Active, Pending', { exact: true })).toBeVisible();
@@ -134,7 +132,6 @@ describe('DsFiltersBar filters view field chips', () => {
 
 		expect(removeNames).toEqual([
 			'Remove filter: Status not equals Active, Pending',
-			'Remove filter: AAA',
 			'Remove filter: Input Name contains WF456',
 		]);
 	});
@@ -266,7 +263,7 @@ describe('DsFiltersBar filters view chip click', () => {
 	it('opens the filters dialog on the tab of an enum chip', async () => {
 		await page.render(<ConditionsBar defaultValue={conditions(TRIGGER)} />);
 
-		await chip('Trigger').click();
+		await chip('Trigger').getByText('Trigger', { exact: true }).click();
 
 		await expect.element(filtersDialog()).toBeVisible();
 		await expect.element(fieldTab('Trigger')).toHaveAttribute('aria-selected', 'true');
@@ -275,7 +272,7 @@ describe('DsFiltersBar filters view chip click', () => {
 	it('opens the dialog on the first tab from the add button after a chip opened it', async () => {
 		await page.render(<ConditionsBar defaultValue={conditions(TRIGGER)} />);
 
-		await chip('Trigger').click();
+		await chip('Trigger').getByText('Trigger', { exact: true }).click();
 		await page.getByRole('button', { name: 'Close' }).click();
 		await addFilterButton().click();
 
@@ -285,7 +282,7 @@ describe('DsFiltersBar filters view chip click', () => {
 	it('opens the dialog on the tab of a number, range or compound subfield chip', async () => {
 		await page.render(<ConditionsBar defaultValue={conditions(PARENTS_RANGE, INPUT_NAME)} />);
 
-		await chip('Parents').click();
+		await chip('Parents').getByText('Parents', { exact: true }).click();
 
 		await expect.element(fieldTab('Parents')).toHaveAttribute('aria-selected', 'true');
 		await expect.element(page.getByRole('spinbutton', { name: 'Parents from' })).toHaveValue('1');
@@ -305,7 +302,7 @@ describe('DsFiltersBar filters view chip click', () => {
 			<ConditionsBar defaultValue={conditions(STATUS, PARENTS_RANGE)} onValueChange={onValueChange} />,
 		);
 
-		await chip('Parents').click();
+		await chip('Parents').getByText('Parents', { exact: true }).click();
 		await page.getByRole('spinbutton', { name: 'Parents to' }).fill('9');
 		await page.getByRole('button', { name: 'Save filters' }).click();
 
@@ -320,54 +317,8 @@ describe('DsFiltersBar filters view chip click', () => {
 		await expect.element(chip('Trigger')).toHaveAttribute('aria-pressed', 'true');
 		await expect.element(chip('owner')).not.toHaveAttribute('aria-pressed');
 
-		await chip('owner').click();
+		await chip('owner').getByText('owner', { exact: true }).click();
 
 		await expect.element(filtersDialog()).not.toBeInTheDocument();
-	});
-});
-
-describe('DsFiltersBar filters view while an Advanced query is the source', () => {
-	it('shows no chips and no add button until the query is cleared', async () => {
-		await page.render(<ConditionsBar defaultValue={{ conditions: [STATUS, AAA], query: OR_QUERY }} />);
-
-		await expect.element(addFilterButton()).not.toBeInTheDocument();
-		await expect.element(removeButton('AAA')).not.toBeInTheDocument();
-		await expect.element(removeButton('Status not equals Active, Pending')).not.toBeInTheDocument();
-
-		await page.getByRole('button', { name: 'Clear all', exact: true }).click();
-
-		await expect.element(addFilterButton()).toBeVisible();
-	});
-
-	it('closes an open filters dialog when a query takes over', async () => {
-		const onValueChange = vi.fn();
-		const { rerender } = await page.render(
-			<ConditionsBar value={conditions(TRIGGER)} onValueChange={onValueChange} />,
-		);
-
-		await addFilterButton().click();
-		await expect.element(filtersDialog()).toBeVisible();
-
-		await rerender(
-			<ConditionsBar value={{ conditions: [TRIGGER], query: OR_QUERY }} onValueChange={onValueChange} />,
-		);
-		await rerender(<ConditionsBar value={conditions(TRIGGER)} onValueChange={onValueChange} />);
-
-		await expect.element(addFilterButton()).toBeVisible();
-		await expect.element(filtersDialog()).not.toBeInTheDocument();
-	});
-
-	it('brings the kept conditions back once the query is dropped', async () => {
-		const onValueChange = vi.fn();
-		const { rerender } = await page.render(
-			<ConditionsBar value={{ conditions: [STATUS], query: OR_QUERY }} onValueChange={onValueChange} />,
-		);
-
-		await expect.element(removeButton('Status not equals Active, Pending')).not.toBeInTheDocument();
-
-		await rerender(<ConditionsBar value={conditions(STATUS)} onValueChange={onValueChange} />);
-
-		await expect.element(removeButton('Status not equals Active, Pending')).toBeVisible();
-		await expect.element(addFilterButton()).toBeVisible();
 	});
 });

@@ -6,6 +6,7 @@ import DsTable from '../ds-table';
 import { DsTagFilter } from '../../ds-tag-filter';
 import { createCheckboxFilterAdapter, useTableFilters } from '../filters';
 import { type DsColumnDef } from '../ds-table-features';
+import { modalContainers } from '../../../../vitest/modal-containers';
 
 type DeviceRow = {
 	id: string;
@@ -64,6 +65,32 @@ function TableWithColumnFilters() {
 }
 
 const getDataRows = () => page.getByRole('row').all().slice(1);
+
+describe('DsTable - column filter popover stacking', () => {
+	it('stacks the popover at z-index 1000 by default', async () => {
+		await page.render(<TableWithColumnFilters />);
+
+		await page.getByRole('button', { name: 'Filter column' }).click();
+
+		await expect.element(page.getByRole('dialog')).toBeVisible();
+		expect(getComputedStyle(page.getByRole('dialog').element()).zIndex).toBe('1000');
+	});
+
+	it('stacks the popover at --z-index-popover when set on :root', async () => {
+		document.documentElement.style.setProperty('--z-index-popover', '1234');
+
+		try {
+			await page.render(<TableWithColumnFilters />);
+
+			await page.getByRole('button', { name: 'Filter column' }).click();
+
+			await expect.element(page.getByRole('dialog')).toBeVisible();
+			expect(getComputedStyle(page.getByRole('dialog').element()).zIndex).toBe('1234');
+		} finally {
+			document.documentElement.style.removeProperty('--z-index-popover');
+		}
+	});
+});
 
 describe('DsTable - column filters', () => {
 	it('opens the per-column popover, applies a selection, and filters the rows', async () => {
@@ -255,5 +282,53 @@ describe('DsTable - column filter state', () => {
 		await showMe10();
 
 		await expect.poll(() => getDataRows()).toHaveLength(2);
+	});
+});
+
+// A modal aria-hides content already portalled to <body> when it opens, so it must mount after.
+describe.each(modalContainers)('DsTable column filters inside $container', ({ Container }) => {
+	const ModalHarness = () => {
+		const [open, setOpen] = useState(true);
+
+		return (
+			<>
+				<button type="button" onClick={() => setOpen(true)}>
+					Open modal
+				</button>
+				<Container open={open} onOpenChange={setOpen}>
+					<TableWithColumnFilters />
+					<button type="button" onClick={() => setOpen(false)}>
+						Close modal
+					</button>
+				</Container>
+			</>
+		);
+	};
+
+	it('exposes the filter popover by role', async () => {
+		await page.render(<ModalHarness />);
+
+		await page.getByRole('button', { name: 'Filter column' }).click();
+
+		await expect.element(page.getByRole('checkbox', { name: 'PP-LGX' })).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Save' })).toBeVisible();
+	});
+
+	it('exposes the filter popover by role after the modal is closed and reopened', async () => {
+		await page.render(<ModalHarness />);
+
+		const trigger = page.getByRole('button', { name: 'Filter column' });
+		await trigger.click();
+		await expect.element(page.getByRole('checkbox', { name: 'OLT' })).toBeVisible();
+		await trigger.click();
+		await expect.element(page.getByRole('checkbox', { name: 'OLT' })).not.toBeInTheDocument();
+
+		await page.getByRole('button', { name: 'Close modal' }).click();
+		await page.getByRole('button', { name: 'Open modal' }).click();
+
+		await page.getByRole('button', { name: 'Filter column' }).click();
+
+		await expect.element(page.getByRole('checkbox', { name: 'OLT' })).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Save' })).toBeVisible();
 	});
 });

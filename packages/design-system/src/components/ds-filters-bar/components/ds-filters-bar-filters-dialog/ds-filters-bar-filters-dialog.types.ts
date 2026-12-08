@@ -1,17 +1,23 @@
 import type { CSSProperties } from 'react';
 import type {
 	DsFilterComparisonOperator,
+	DsFilterConditionOption,
+	DsFilterDocument,
 	DsFilterEnumOperator,
+	DsFilterGroupField,
+	DsFilterGroupValue,
+	DsFilterOption,
 	DsFilterResolvedOperator,
 	DsFilterRange,
 	DsFilterScalarField,
 	DsFilterTextOperator,
+	DsFilterTreeOperator,
 } from '../../ds-filters-bar.types';
 
 /**
- * One tab of the dialog: a top-level field, or one subfield of a compound field
+ * One tab of the dialog: a top-level field, one subfield of a compound field, or a group field
  */
-export interface DsFiltersBarFiltersDialogTab {
+interface DsFiltersBarFiltersDialogTabBase {
 	/**
 	 * `field`, or `field.subfield` for a compound field's subfield, as in the query language
 	 */
@@ -28,8 +34,19 @@ export interface DsFiltersBarFiltersDialogTab {
 	 * Field label, or `Field › Subfield`
 	 */
 	label: string;
+}
+
+export interface DsFiltersBarFiltersDialogScalarTab extends DsFiltersBarFiltersDialogTabBase {
 	schema: DsFilterScalarField;
 }
+
+export interface DsFiltersBarFiltersDialogGroupTab extends DsFiltersBarFiltersDialogTabBase {
+	schema: DsFilterGroupField;
+}
+
+export type DsFiltersBarFiltersDialogTab =
+	| DsFiltersBarFiltersDialogScalarTab
+	| DsFiltersBarFiltersDialogGroupTab;
 
 /**
  * `between` is picked from the operator select of number and date tabs and never stored on a
@@ -56,9 +73,41 @@ export interface DsFiltersBarFiltersDialogEnumEntry extends DsFiltersBarFiltersD
 	 */
 	selected: ReadonlyArray<string>;
 	/**
+	 * Checked options as the dialog listed them, so Save keeps their labels and `data` when the
+	 * field's options do not have them
+	 */
+	selectedOptions?: ReadonlyArray<DsFilterOption>;
+	/**
 	 * Pinned option values. Always empty for a compound field's subfield, which cannot be pinned.
 	 */
 	pinned: ReadonlyArray<string>;
+}
+
+export interface DsFiltersBarFiltersDialogTreeEntry extends DsFiltersBarFiltersDialogEntryBase {
+	type: 'tree';
+	operator: DsFilterTreeOperator;
+	/**
+	 * Checked node values, normalized: a fully checked branch with all its descendants
+	 */
+	selected: ReadonlyArray<string>;
+	/**
+	 * Checked nodes as the dialog listed them, with their parents, so Save keeps their labels and
+	 * `data` when the field's nodes do not have them
+	 */
+	selectedOptions?: ReadonlyArray<DsFilterConditionOption>;
+}
+
+export interface DsFiltersBarFiltersDialogGroupEntry extends DsFiltersBarFiltersDialogEntryBase {
+	type: 'group';
+	/**
+	 * One entry per filled part, by part id
+	 */
+	value: DsFilterGroupValue;
+	/**
+	 * Selected options of the parts as the dialog listed them, tagged with their part, so Save keeps
+	 * their labels and `data` when the parts' options do not have them
+	 */
+	selectedOptions?: ReadonlyArray<DsFilterConditionOption>;
 }
 
 export interface DsFiltersBarFiltersDialogTextEntry extends DsFiltersBarFiltersDialogEntryBase {
@@ -102,6 +151,8 @@ export interface DsFiltersBarFiltersDialogDateEntry extends DsFiltersBarFiltersD
  */
 export type DsFiltersBarFiltersDialogEntry =
 	| DsFiltersBarFiltersDialogEnumEntry
+	| DsFiltersBarFiltersDialogTreeEntry
+	| DsFiltersBarFiltersDialogGroupEntry
 	| DsFiltersBarFiltersDialogTextEntry
 	| DsFiltersBarFiltersDialogNumberEntry
 	| DsFiltersBarFiltersDialogDateEntry;
@@ -146,13 +197,47 @@ export interface DsFiltersBarFiltersDialogLocale {
 	 */
 	presets?: (fieldLabel: string) => string;
 	/**
-	 * Screen reader text for a tab's checked count, shown visually as `• N`
+	 * Screen reader text for a tab's checked count, shown visually as `• N`. A tree tab counts its
+	 * topmost fully checked nodes.
 	 */
 	selectedCount?: (count: number) => string;
 	/**
 	 * Accessible name of the pin icon on a tab that has pinned options
 	 */
 	pinned?: string;
+	/**
+	 * Shown while a field's `loadOptions` runs
+	 */
+	loading?: string;
+	/**
+	 * Shown when a field's `loadOptions` finds no options
+	 */
+	noOptions?: string;
+	/**
+	 * Shown when the search of a tree field matches no node
+	 */
+	noMatches?: string;
+	/**
+	 * Shown when a field's `loadOptions` fails
+	 */
+	loadError?: string;
+	/**
+	 * Button that runs a failed `loadOptions` again
+	 */
+	retry?: string;
+	/**
+	 * Shown after the label of a group's optional part
+	 */
+	optional?: string;
+	/**
+	 * Helper text of a group part whose parent part is empty. Receives the parent's label.
+	 */
+	selectParentFirst?: (parentLabel: string) => string;
+	/**
+	 * Shown next to the disabled Save while a group has an empty required part. Receives the tab's
+	 * label and the labels of its empty required parts.
+	 */
+	fillRequiredParts?: (tabLabel: string, partLabels: ReadonlyArray<string>) => string;
 }
 
 export const defaultDsFiltersBarFiltersDialogLocale: Required<DsFiltersBarFiltersDialogLocale> =
@@ -172,6 +257,15 @@ export const defaultDsFiltersBarFiltersDialogLocale: Required<DsFiltersBarFilter
 		presets: (fieldLabel: string) => `${fieldLabel} presets`,
 		selectedCount: (count: number) => `${String(count)} selected`,
 		pinned: 'Pinned',
+		loading: 'Loading…',
+		noOptions: 'No results',
+		noMatches: 'No matches',
+		loadError: 'Could not load the options',
+		retry: 'Try again',
+		optional: '(optional)',
+		selectParentFirst: (parentLabel: string) => `Select ${parentLabel} first`,
+		fillRequiredParts: (tabLabel: string, partLabels: ReadonlyArray<string>) =>
+			`Fill in ${partLabels.join(', ')} in ${tabLabel} to save.`,
 	});
 
 /**
@@ -189,10 +283,19 @@ export interface DsFiltersBarFiltersDialogProps {
 	 */
 	value: DsFiltersBarFiltersDialogValue;
 	/**
+	 * The document Save would produce from `value`, passed to a field's `loadOptions`
+	 * @default emptyFilterDocument
+	 */
+	draft?: DsFilterDocument;
+	/**
 	 * `DsFiltersBarFiltersDialogTab.id` selected each time the dialog opens. Falls back to the first
 	 * tab.
 	 */
 	initialTab?: string;
+	/**
+	 * Disables an option of an enum tab
+	 */
+	isOptionDisabled?: (tab: DsFiltersBarFiltersDialogTab, option: DsFilterOption) => boolean;
 	locale?: DsFiltersBarFiltersDialogLocale;
 	className?: string;
 	style?: CSSProperties;

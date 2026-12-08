@@ -4,7 +4,6 @@ import { useImperativeHandle, useMemo } from 'react';
 import {
 	type RowSelectionState,
 	type ColumnFiltersState,
-	type ColumnPinningState,
 	useTable,
 	type ColumnVisibilityState,
 	functionalUpdate,
@@ -16,12 +15,13 @@ import { DsBulkActions } from '../ds-bulk-actions';
 import { DsTableHeader } from './components/ds-table-header';
 import { DsTableResizeOverlay } from './components/ds-table-resize-overlay';
 import styles from './ds-table.module.scss';
-import type { DsDataTableProps, DsTableRowSize, DsTableStickyColumns } from './ds-table.types';
+import type { DsDataTableProps, DsTableRowSize } from './ds-table.types';
 import { applyDsTableDefaults } from './ds-table-defaults';
 import { dsTableFeatures, type DsColumnDef, type DsTableInstance } from './ds-table-features';
 import { DsTableRow } from './components/ds-table-row';
 import { useDragAndDrop } from './hooks/use-drag-and-drop';
 import { useColumnResize } from './hooks/use-column-resize';
+import { useColumnOrder } from './hooks/use-column-order';
 import { useTableVisibleWidth } from './hooks/use-table-visible-width';
 import { useStickyScrollState } from './hooks/use-sticky-scroll-state';
 import { DsTableContextProvider } from './context/ds-table-context';
@@ -32,13 +32,13 @@ import { getRowActionsColumnWidth, getUtilityColumnSizing } from './utils/column
 import { createSkeletonRows, getAugmentedColumns, toSkeletonColumns } from './utils/table-columns';
 import { createTableApi } from './utils/table-api';
 import { areBodiesFrozen } from './utils/frozen-body';
-import { resolveColumnPinning, toStickyColumns } from './utils/sticky-columns';
 
 // Row size to pixel height mapping (matches CSS variables)
 const ROW_SIZE_HEIGHT_MAP: Record<DsTableRowSize, number> = {
 	small: 36,
 	medium: 48,
 	large: 64,
+	auto: 48,
 };
 
 /**
@@ -84,8 +84,12 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 		primaryRowActions,
 		secondaryRowActions,
 		columnDisplay,
+		reorderableColumns,
+		columnOrder: externalColumnOrder,
+		onColumnOrderChange,
 		stickyColumns: externalStickyColumns,
 		onStickyColumnsChange,
+		stickyUtilityColumns,
 	} = tableProps;
 	// Column defs are invariant in `TValue`; widen like TanStack's `columnHelper.columns`.
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -93,7 +97,6 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 	const [data, setData] = React.useState(tableData);
 	const [internalColumnFilters, setInternalColumnFilters] = React.useState<ColumnFiltersState>([]);
 	const [internalColumnVisibility, setInternalColumnVisibility] = React.useState<ColumnVisibilityState>({});
-	const [internalStickyColumns, setInternalStickyColumns] = React.useState<DsTableStickyColumns>({});
 
 	const { DragWrapper, SortableWrapper } = useDragAndDrop<TData>({
 		isDragEnabled: reorderable && !virtualized,
@@ -176,26 +179,22 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 		],
 	);
 
-	const stickyColumns = externalStickyColumns ?? internalStickyColumns;
-	const stickyColumnsKey = JSON.stringify([stickyColumns.left, stickyColumns.right]);
-	const columnPinning = useMemo(
-		() => resolveColumnPinning(stickyColumns, columnsProp),
-		// Keyed on content so an inline `stickyColumns` object doesn't re-pin every render.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[stickyColumnsKey, columnsProp],
-	);
-	const handleColumnPinningChange = (
-		updaterOrValue: ColumnPinningState | ((old: ColumnPinningState) => ColumnPinningState),
-	) => {
-		const nextPinning = typeof updaterOrValue === 'function' ? updaterOrValue(columnPinning) : updaterOrValue;
-		const nextStickyColumns = toStickyColumns(nextPinning, stickyColumns, columnsProp);
-
-		if (externalStickyColumns === undefined) {
-			setInternalStickyColumns(nextStickyColumns);
-		}
-
-		onStickyColumnsChange?.(nextStickyColumns);
-	};
+	const {
+		columnOrder,
+		tableColumnOrder,
+		columnPinning,
+		onColumnOrderChange: handleColumnOrderChange,
+		onColumnPinningChange: handleColumnPinningChange,
+	} = useColumnOrder({
+		columnDefs: columnsProp,
+		tableColumnDefs: columns,
+		columnOrder: externalColumnOrder,
+		onColumnOrderChange,
+		stickyColumns: externalStickyColumns,
+		onStickyColumnsChange,
+		stickyUtilityColumns,
+		reorderEnabled: reorderableColumns && columnDisplay,
+	});
 
 	const skeletonColumns = useMemo(() => toSkeletonColumns(columns), [columns]);
 	const skeletonData = useMemo(() => createSkeletonRows<TData>(), []);
@@ -223,6 +222,7 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 		onColumnFiltersChange: handleColumnFiltersChange,
 		onColumnVisibilityChange: handleColumnVisibilityChange,
 		onColumnPinningChange: handleColumnPinningChange,
+		onColumnOrderChange: handleColumnOrderChange,
 		getRowId: (row) => row.id,
 		// TanStack resets expansion whenever `data` changes identity; keep it across re-renders.
 		autoResetExpanded: false,
@@ -232,6 +232,7 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 			columnFilters,
 			columnVisibility,
 			columnPinning,
+			columnOrder: tableColumnOrder,
 		},
 		enableRowSelection: typeof selectable === 'function' ? (row) => selectable(row.original) : selectable,
 	});
@@ -285,6 +286,7 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 				},
 				resize: resizeContext,
 				columnVisibility: baseColumnVisibility,
+				columnOrder,
 			}}
 		>
 			<div
@@ -297,9 +299,9 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 						!virtualized && styles.dataTableContainer,
 						virtualized && styles.virtualizedContainer,
 					)}
-					// Size containment drops the content width too; keep the column track as the
+					// Size containment drops the content width; keep the column track as the
 					// intrinsic width so a fit-content parent still sizes to the columns.
-					style={virtualized ? { containIntrinsicInlineSize: table.getTotalSize() } : undefined}
+					style={{ containIntrinsicInlineSize: table.getTotalSize() }}
 				>
 					<DragWrapper>
 						<Table

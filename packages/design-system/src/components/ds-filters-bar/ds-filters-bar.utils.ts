@@ -1,24 +1,42 @@
 import type {
 	DsFiltersBarFiltersDialogEnumEntry,
 	DsFiltersBarFiltersDialogEntry,
+	DsFiltersBarFiltersDialogGroupTab,
+	DsFiltersBarFiltersDialogScalarTab,
 	DsFiltersBarFiltersDialogTab,
+	DsFiltersBarFiltersDialogTreeEntry,
 	DsFiltersBarFiltersDialogValue,
 } from './components/ds-filters-bar-filters-dialog';
 import { serializeFilterQuery } from './query-language/serialize-query';
-import { resolveScalarField } from './resolve-fields';
+import {
+	cleanGroupValue,
+	defaultGroupValue,
+	describeGroupParts,
+	groupSnapshot,
+	isGroupEmpty,
+	isGroupSet,
+	isGroupValue,
+	isSameGroupValue,
+	missingRequiredParts,
+} from './group-field';
+import { resolveGroupField, resolveScalarField } from './resolve-fields';
 import {
 	comparisonFilterOperators,
 	defaultDsFiltersBarLocale,
 	enumFilterOperators,
 	filtersBarViews,
 	textFilterOperators,
+	treeFilterOperators,
 	type DsFilterComparisonOperator,
 	type DsFilterCondition,
+	type DsFilterConditionOption,
 	type DsFilterDocument,
+	type DsFilterDocumentInput,
 	type DsFilterEnumOperator,
 	type DsFiltersBarLocale,
 	type DsFiltersBarResolvedLocale,
 	type DsFilterResolvedField,
+	type DsFilterResolvedGroupPart,
 	type DsFilterFieldCondition,
 	type DsFilterOperatorLocale,
 	type DsFilterOperatorValue,
@@ -31,26 +49,17 @@ import {
 	type DsFilterResolvedScalarField,
 	type DsFilterSearchCondition,
 	type DsFilterTextOperator,
+	type DsFilterTreeOperator,
 	type DsFilterValue,
 	type DsFiltersBarView,
 } from './ds-filters-bar.types';
+import { filterTreeNames, filterTreeSnapshot, normalizeFilterTreeValue } from './tree-field';
 
 const ID_RANDOM_WORDS = 2;
 const HEX_RADIX = 16;
 
-const QUERY_LOCKED_VIEWS: ReadonlyArray<DsFiltersBarView> = Object.freeze(['filters', 'builder']);
-const NO_LOCKED_VIEWS: ReadonlyArray<DsFiltersBarView> = Object.freeze([]);
-
 export const isFiltersBarView = (value: string | null): value is DsFiltersBarView =>
 	filtersBarViews.some((view) => view === value);
-
-/**
- * Blank query text is not an edited query: it hands control back to the conditions.
- */
-export const normalizeQuery = (query: string | null): string | null => (query?.trim() ? query : null);
-
-export const lockedViewsFor = (query: string | null): ReadonlyArray<DsFiltersBarView> =>
-	query === null ? NO_LOCKED_VIEWS : QUERY_LOCKED_VIEWS;
 
 /**
  * Random, so ids stay unique across reloads and conditions restored from a **Saved filter**.
@@ -62,15 +71,78 @@ export const createConditionId = (): string => {
 	return `condition-${Array.from(words, (word) => word.toString(HEX_RADIX)).join('')}`;
 };
 
-export const createSearchCondition = (text: string): DsFilterSearchCondition | null => {
+const labelFor = (options: ReadonlyArray<DsFilterOption>, value: string) =>
+	options.find((option) => option.value === value)?.label ?? value;
+
+/**
+ * The trimmed text as a search condition, or `null` when blank. `scopes` is left out when empty.
+ */
+export const createSearchCondition = (
+	text: string,
+	scopes: ReadonlyArray<string> = [],
+	id: string = createConditionId(),
+): DsFilterSearchCondition | null => {
 	const trimmed = text.trim();
 
 	if (!trimmed) {
 		return null;
 	}
 
-	return { kind: 'search', id: createConditionId(), text: trimmed };
+	return { kind: 'search', id, text: trimmed, ...(scopes.length > 0 && { scopes }) };
 };
+
+/**
+ * The document's search condition. A document holds at most one; of a hand-written one with more,
+ * the first counts.
+ */
+export const searchConditionOf = (
+	conditions: ReadonlyArray<DsFilterCondition>,
+): DsFilterSearchCondition | undefined =>
+	conditions.find((condition): condition is DsFilterSearchCondition => condition.kind === 'search');
+
+/**
+ * Puts `search` in place of every search condition, where the first one was, else first. `null`
+ * removes them.
+ */
+export const withSearchCondition = (
+	conditions: ReadonlyArray<DsFilterCondition>,
+	search: DsFilterSearchCondition | null,
+): ReadonlyArray<DsFilterCondition> => {
+	const index = conditions.findIndex((condition) => condition.kind === 'search');
+	const others = conditions.filter((condition) => condition.kind !== 'search');
+
+	if (!search) {
+		return others;
+	}
+
+	const at = Math.max(index, 0);
+
+	return [...others.slice(0, at), search, ...others.slice(at)];
+};
+
+export const isSameScopes = (a: ReadonlyArray<string>, b: ReadonlyArray<string>) =>
+	a.length === b.length && a.every((value) => b.includes(value));
+
+/**
+ * Checked values in `options` order, any value missing from `options` last
+ */
+export const orderScopes = (
+	options: ReadonlyArray<DsFilterOption>,
+	values: ReadonlyArray<string>,
+): ReadonlyArray<string> => [
+	...options.flatMap((option) => (values.includes(option.value) ? [option.value] : [])),
+	...values.filter((value) => !options.some((option) => option.value === value)),
+];
+
+const SCOPE_SEPARATOR = ' + ';
+
+/**
+ * The checked scopes as one label, for example `Basic + Inputs`
+ */
+export const scopesLabel = (options: ReadonlyArray<DsFilterOption>, values: ReadonlyArray<string>): string =>
+	orderScopes(options, values)
+		.map((value) => labelFor(options, value))
+		.join(SCOPE_SEPARATOR);
 
 export const appendCondition = (
 	conditions: ReadonlyArray<DsFilterCondition>,
@@ -105,25 +177,50 @@ export interface DsFilterConditionDescription {
 	 */
 	operatorSymbol?: string;
 	value: string;
+	/**
+	 * The names `value` joins, for a tree condition only: its topmost fully checked nodes
+	 */
+	valueNames?: ReadonlyArray<string>;
+	/**
+	 * Every filled part in schema order, for a group condition only
+	 */
+	groupParts?: ReadonlyArray<{ id: string; label: string; value: string }>;
 }
 
 const RANGE_SEPARATOR = ' – ';
 
-const labelFor = (options: ReadonlyArray<DsFilterOption>, value: string) =>
-	options.find((option) => option.value === value)?.label ?? value;
+/**
+ * Where a selected option's label comes from: the condition's snapshot for a field that loads its
+ * options, the field's own options otherwise, so renaming a static option renames its chips
+ */
+export const preferredOptions = (
+	field: Extract<DsFilterResolvedScalarField, { type: 'enum' }>,
+	snapshot: ReadonlyArray<DsFilterOption>,
+): ReadonlyArray<DsFilterOption> =>
+	field.loadOptions ? [...snapshot, ...field.options] : [...field.options, ...snapshot];
 
 export const isRange = (value: DsFilterValue): value is DsFilterRange<number> | DsFilterRange<string> =>
 	typeof value === 'object' && 'from' in value;
 
-const formatValue = (value: DsFilterValue, field: DsFilterResolvedScalarField | undefined): string => {
+const VALUE_SEPARATOR = ', ';
+
+const formatValue = (
+	value: DsFilterValue,
+	field: DsFilterResolvedScalarField | undefined,
+	snapshot: ReadonlyArray<DsFilterConditionOption> = [],
+): string => {
 	if (isRange(value)) {
 		return [value.from ?? '', value.to ?? ''].map(String).join(RANGE_SEPARATOR).trim();
 	}
 
-	if (typeof value === 'object') {
-		const options = field?.type === 'enum' ? field.options : [];
+	if (isGroupValue(value)) {
+		return '';
+	}
 
-		return value.map((item) => labelFor(options, item)).join(', ');
+	if (typeof value === 'object') {
+		const options = field?.type === 'enum' ? preferredOptions(field, snapshot) : snapshot;
+
+		return value.map((item) => labelFor(options, item)).join(VALUE_SEPARATOR);
 	}
 
 	if (typeof value === 'string' && field?.type === 'date') {
@@ -146,6 +243,22 @@ export const describeCondition = (
 	}
 
 	const field = fields.find((item) => item.id === condition.field);
+
+	if (field?.type === 'group') {
+		const groupValue = isGroupValue(condition.value) ? condition.value : {};
+		const groupParts = describeGroupParts(field, groupValue, condition.options).map(({ part, names }) => ({
+			id: part.id,
+			label: part.label,
+			value: names.join(VALUE_SEPARATOR),
+		}));
+
+		return {
+			fieldPath: [field.label],
+			value: groupParts.map((part) => part.value).join(VALUE_SEPARATOR),
+			groupParts,
+		};
+	}
+
 	const subfield =
 		field?.type === 'compound' ? field.subfields.find((item) => item.id === condition.subfield) : undefined;
 	const scalarField = field?.type === 'compound' ? subfield : field;
@@ -157,12 +270,19 @@ export const describeCondition = (
 		fieldPath.push(subfield?.label ?? condition.subfield);
 	}
 
-	return {
+	const description = {
 		fieldPath,
 		operator: operator?.label ?? condition.operator,
 		operatorSymbol: operator?.symbol ?? condition.operator,
-		value: formatValue(condition.value, scalarField),
 	};
+
+	if (scalarField?.type === 'tree' && Array.isArray(condition.value)) {
+		const valueNames = filterTreeNames(scalarField.nodes, condition.value, condition.options);
+
+		return { ...description, value: valueNames.join(VALUE_SEPARATOR), valueNames };
+	}
+
+	return { ...description, value: formatValue(condition.value, scalarField, condition.options) };
 };
 
 /**
@@ -171,9 +291,16 @@ export const describeCondition = (
  */
 export type DsFiltersBarSummaryItem =
 	| { kind: 'empty' }
-	| { kind: 'advancedQuery' }
 	| { kind: 'savedFilter'; name: string }
-	| { kind: 'search'; id: string; value: string }
+	| {
+			kind: 'search';
+			id: string;
+			/**
+			 * The checked scopes, as in `Basic + Inputs`. Absent for a search without scopes.
+			 */
+			label?: string;
+			value: string;
+	  }
 	| {
 			kind: 'condition';
 			id: string;
@@ -187,8 +314,8 @@ export type DsFiltersBarSummaryItem =
 
 export interface DsFiltersBarSummarySource {
 	conditions: ReadonlyArray<DsFilterCondition>;
-	query: string | null;
 	fields: ReadonlyArray<DsFilterResolvedField>;
+	searchScopeOptions?: ReadonlyArray<DsFilterOption>;
 	activeSavedFilterName?: string;
 }
 
@@ -198,11 +325,19 @@ const FIELD_PATH_SEPARATOR = ' › ';
 const toSummaryCondition = (
 	condition: DsFilterCondition,
 	fields: ReadonlyArray<DsFilterResolvedField>,
+	searchScopeOptions: ReadonlyArray<DsFilterOption>,
 ): DsFiltersBarSummaryItem => {
 	const { fieldPath, operator, value } = describeCondition(condition, fields);
 
 	if (condition.kind === 'search') {
-		return { kind: 'search', id: condition.id, value };
+		const scopes = condition.scopes ?? [];
+
+		return {
+			kind: 'search',
+			id: condition.id,
+			...(scopes.length > 0 && { label: scopesLabel(searchScopeOptions, scopes) }),
+			value,
+		};
 	}
 
 	const shownOperator = condition.operator === EQUALS_OPERATOR ? undefined : operator;
@@ -217,19 +352,16 @@ const toSummaryCondition = (
 };
 
 /**
- * Orders the collapsed summary: the **Active saved filter** first, then the Advanced query label or
- * the conditions. `View: All` only shows when there is neither a saved filter nor anything to list.
+ * Orders the collapsed summary: the **Active saved filter** first, then the conditions. `View: All`
+ * only shows when there is neither a saved filter nor anything to list.
  */
 export const toSummaryItems = ({
 	conditions,
-	query,
 	fields,
+	searchScopeOptions = [],
 	activeSavedFilterName,
 }: DsFiltersBarSummarySource): DsFiltersBarSummaryItem[] => {
-	const items: DsFiltersBarSummaryItem[] =
-		query === null
-			? conditions.map((condition) => toSummaryCondition(condition, fields))
-			: [{ kind: 'advancedQuery' }];
+	const items = conditions.map((condition) => toSummaryCondition(condition, fields, searchScopeOptions));
 
 	if (activeSavedFilterName) {
 		return [{ kind: 'savedFilter', name: activeSavedFilterName }, ...items];
@@ -260,6 +392,11 @@ export const conditionOperators = (
 	}
 
 	const field = fields.find((item) => item.id === condition.field);
+
+	if (field?.type === 'group') {
+		return null;
+	}
+
 	const scalarField =
 		field?.type === 'compound' ? field.subfields.find((item) => item.id === condition.subfield) : field;
 
@@ -277,7 +414,11 @@ const scalarTab = (
 	schema: DsFilterResolvedScalarField,
 	parent?: DsFilterResolvedField,
 ): DsFiltersBarFiltersDialogTab | null => {
-	if (schema.type === 'enum' && !schema.options.length) {
+	if (schema.type === 'enum' && !schema.options.length && !schema.loadOptions) {
+		return null;
+	}
+
+	if (schema.type === 'tree' && !schema.nodes.length && !schema.loadOptions) {
 		return null;
 	}
 
@@ -295,13 +436,18 @@ const scalarTab = (
 };
 
 /**
- * One tab per top-level scalar field and per compound subfield, in `fields` order. Enum fields
- * without options are skipped.
+ * One tab per top-level scalar field, per compound subfield and per group field, in `fields`
+ * order. Enum fields with neither options nor `loadOptions`, and tree fields with neither nodes
+ * nor `loadOptions`, are skipped.
  */
 export const filtersDialogTabs = (
 	fields: ReadonlyArray<DsFilterResolvedField>,
 ): ReadonlyArray<DsFiltersBarFiltersDialogTab> =>
 	fields.flatMap((field) => {
+		if (field.type === 'group') {
+			return [{ id: field.id, field: field.id, label: field.label, schema: field }];
+		}
+
 		const tabs =
 			field.type === 'compound' ? field.subfields.map((sub) => scalarTab(sub, field)) : [scalarTab(field)];
 
@@ -311,7 +457,8 @@ export const filtersDialogTabs = (
 /**
  * Top-level enum tabs: the only ones whose options can be pinned, since a pin names no subfield
  */
-const canPinOptions = (tab: DsFiltersBarFiltersDialogTab) => tab.schema.type === 'enum' && !tab.subfield;
+export const canPinOptions = (tab: DsFiltersBarFiltersDialogTab) =>
+	tab.schema.type === 'enum' && !tab.subfield && !tab.schema.loadOptions;
 
 const isEntryOf = (entry: DsFiltersBarFiltersDialogEntry, tab: DsFiltersBarFiltersDialogTab) =>
 	entry.field === tab.field && entry.subfield === tab.subfield && entry.type === tab.schema.type;
@@ -328,13 +475,23 @@ const isScalarOrRange = (condition: DsFilterFieldCondition, scalar: 'number' | '
 	return typeof value === scalar && includesOperator(comparisonFilterOperators, operator);
 };
 
+type GroupTab = DsFiltersBarFiltersDialogGroupTab;
+type ScalarTab = DsFiltersBarFiltersDialogScalarTab;
+
+export const isGroupTab = (tab: DsFiltersBarFiltersDialogTab): tab is GroupTab => tab.schema.type === 'group';
+
 /**
  * The tab's field with its operators and presets spelled out. The bar builds tabs from resolved
  * fields, so this only fills in defaults for a tab built elsewhere.
  */
-const schemaOf = (tab: DsFiltersBarFiltersDialogTab) => resolveScalarField(tab.schema);
+const schemaOf = (tab: ScalarTab) => resolveScalarField(tab.schema);
 
-const fieldHasOperator = (tab: DsFiltersBarFiltersDialogTab, operator: string) =>
+/**
+ * The tab's group with every part's options or nodes filled in
+ */
+export const groupOf = (tab: GroupTab) => resolveGroupField(tab.schema);
+
+const fieldHasOperator = (tab: ScalarTab, operator: string) =>
 	schemaOf(tab).operators.some((item) => item.value === operator);
 
 /**
@@ -349,6 +506,10 @@ const tabShows = (
 		return false;
 	}
 
+	if (isGroupTab(tab)) {
+		return isGroupValue(condition.value);
+	}
+
 	if (!fieldHasOperator(tab, condition.operator)) {
 		return false;
 	}
@@ -356,6 +517,8 @@ const tabShows = (
 	switch (tab.schema.type) {
 		case 'enum':
 			return includesOperator(enumFilterOperators, condition.operator) && Array.isArray(condition.value);
+		case 'tree':
+			return includesOperator(treeFilterOperators, condition.operator) && Array.isArray(condition.value);
 		case 'text':
 			return includesOperator(textFilterOperators, condition.operator) && typeof condition.value === 'string';
 		case 'number':
@@ -384,6 +547,11 @@ export const emptyFiltersDialogEntry = (
 	tab: DsFiltersBarFiltersDialogTab,
 ): DsFiltersBarFiltersDialogEntry => {
 	const key = tab.subfield ? { field: tab.field, subfield: tab.subfield } : { field: tab.field };
+
+	if (isGroupTab(tab)) {
+		return { ...key, type: 'group', value: defaultGroupValue(groupOf(tab)) };
+	}
+
 	const schema = schemaOf(tab);
 
 	switch (schema.type) {
@@ -395,6 +563,8 @@ export const emptyFiltersDialogEntry = (
 				selected: NO_VALUES,
 				pinned: NO_VALUES,
 			};
+		case 'tree':
+			return { ...key, type: 'tree', operator: schema.operators[0]?.value ?? '=', selected: NO_VALUES };
 		case 'text':
 			return { ...key, type: 'text', operator: schema.operators[0]?.value ?? '=', text: '' };
 		case 'number':
@@ -418,7 +588,7 @@ export const emptyFiltersDialogEntry = (
 };
 
 /**
- * The `>=` and `<=` pair a range comes back as from the query language, as one range
+ * A `>=` and a `<=` condition on one field, such as two the builder added, read as one range
  */
 const rangeFromPair = (
 	conditions: ReadonlyArray<DsFilterFieldCondition>,
@@ -431,6 +601,12 @@ const rangeFromPair = (
 	}
 
 	return { from: lower.value as number | string, to: upper.value as number | string };
+};
+
+const treeNodesOf = (tab: ScalarTab) => {
+	const schema = schemaOf(tab);
+
+	return schema.type === 'tree' ? schema.nodes : [];
 };
 
 const seedEntry = (
@@ -447,6 +623,7 @@ const seedEntry = (
 					...empty,
 					operator: first.operator as DsFilterEnumOperator,
 					selected: first.value as ReadonlyArray<string>,
+					...(first.options && { selectedOptions: first.options }),
 					pinned,
 				}
 			: { ...empty, pinned };
@@ -454,6 +631,24 @@ const seedEntry = (
 
 	if (!first) {
 		return empty;
+	}
+
+	if (isGroupTab(tab) || empty.type === 'group') {
+		return {
+			type: 'group',
+			field: tab.field,
+			value: isGroupValue(first.value) ? first.value : {},
+			...(first.options && { selectedOptions: first.options }),
+		};
+	}
+
+	if (empty.type === 'tree') {
+		return {
+			...empty,
+			operator: first.operator as DsFilterTreeOperator,
+			selected: normalizeFilterTreeValue(treeNodesOf(tab), first.value as ReadonlyArray<string>),
+			...(first.options && { selectedOptions: first.options }),
+		};
 	}
 
 	if (empty.type === 'text') {
@@ -515,10 +710,22 @@ const hasRangeEnd = (range: DsFilterRange<number | string>) => range.from !== nu
  * The condition value an entry saves, or `null` when nothing is set
  */
 const entryCondition = (
+	tab: DsFiltersBarFiltersDialogTab,
 	entry: DsFiltersBarFiltersDialogEntry,
 ): Pick<DsFilterFieldCondition, 'operator' | 'value'> | null => {
 	switch (entry.type) {
+		case 'group': {
+			if (!isGroupTab(tab)) {
+				return null;
+			}
+
+			const group = groupOf(tab);
+			const value = cleanGroupValue(group, entry.value);
+
+			return isGroupSet(group, value) ? { operator: '=', value } : null;
+		}
 		case 'enum':
+		case 'tree':
 			return entry.selected.length ? { operator: entry.operator, value: entry.selected } : null;
 		case 'text':
 			return entry.text.trim() ? { operator: entry.operator, value: entry.text.trim() } : null;
@@ -543,14 +750,42 @@ const entryCondition = (
 /**
  * Whether Save turns the entry into a condition
  */
-export const isFiltersDialogEntrySet = (entry: DsFiltersBarFiltersDialogEntry) =>
-	entryCondition(entry) !== null;
+export const isFiltersDialogEntrySet = (
+	tab: DsFiltersBarFiltersDialogTab,
+	entry: DsFiltersBarFiltersDialogEntry,
+) => entryCondition(tab, entry) !== null;
+
+/**
+ * The empty required parts that keep Save disabled: none while the group is empty or holds only its
+ * defaults, as an untouched tab does
+ */
+export const filtersDialogEntryMissingParts = (
+	tab: DsFiltersBarFiltersDialogTab,
+	entry: DsFiltersBarFiltersDialogEntry,
+): ReadonlyArray<DsFilterResolvedGroupPart> => {
+	if (entry.type !== 'group' || !isGroupTab(tab)) {
+		return [];
+	}
+
+	const group = groupOf(tab);
+	const value = cleanGroupValue(group, entry.value);
+
+	if (isGroupEmpty(group, value) || isSameGroupValue(value, defaultGroupValue(group))) {
+		return [];
+	}
+
+	return missingRequiredParts(group, value);
+};
 
 type SavedCondition = Pick<DsFilterFieldCondition, 'operator' | 'value'>;
 
 const isSameValue = (a: DsFilterValue, b: DsFilterValue): boolean => {
 	if (Array.isArray(a) && Array.isArray(b)) {
 		return a.length === b.length && a.every((item, index) => item === b[index]);
+	}
+
+	if (isGroupValue(a) && isGroupValue(b)) {
+		return isSameGroupValue(a, b);
 	}
 
 	if (isRange(a) && isRange(b)) {
@@ -563,17 +798,69 @@ const isSameValue = (a: DsFilterValue, b: DsFilterValue): boolean => {
 const isSameSaved = (a: SavedCondition | null, b: SavedCondition | null) =>
 	a === null || b === null ? a === b : a.operator === b.operator && isSameValue(a.value, b.value);
 
+/**
+ * The checked options of an enum entry, in value order, labeled as `preferredOptions` says. Values
+ * no known option names are left out.
+ */
+const selectedOptionsOf = (
+	entry: DsFiltersBarFiltersDialogEnumEntry,
+	tab: ScalarTab,
+): ReadonlyArray<DsFilterOption> => {
+	const schema = schemaOf(tab);
+	const known = schema.type === 'enum' ? preferredOptions(schema, entry.selectedOptions ?? []) : [];
+
+	return entry.selected.flatMap((value) => known.find((option) => option.value === value) ?? []);
+};
+
+/**
+ * The checked nodes of a tree entry with their parents, from the field's nodes, else from the
+ * entry's snapshot
+ */
+const treeSnapshotOf = (
+	entry: DsFiltersBarFiltersDialogTreeEntry,
+	tab: ScalarTab,
+): ReadonlyArray<DsFilterConditionOption> => {
+	return filterTreeSnapshot(treeNodesOf(tab), entry.selected, entry.selectedOptions);
+};
+
+const optionsOf = (
+	tab: DsFiltersBarFiltersDialogTab,
+	entry: DsFiltersBarFiltersDialogEntry,
+	saved: Pick<DsFilterFieldCondition, 'value'>,
+): ReadonlyArray<DsFilterConditionOption> | undefined => {
+	if (isGroupTab(tab)) {
+		return entry.type === 'group' && isGroupValue(saved.value)
+			? groupSnapshot(groupOf(tab), saved.value, entry.selectedOptions)
+			: undefined;
+	}
+
+	switch (entry.type) {
+		case 'enum':
+			return selectedOptionsOf(entry, tab);
+		case 'tree':
+			return treeSnapshotOf(entry, tab);
+		default:
+			return undefined;
+	}
+};
+
 const toCondition = (
+	tab: DsFiltersBarFiltersDialogTab,
 	entry: DsFiltersBarFiltersDialogEntry,
 	saved: Pick<DsFilterFieldCondition, 'operator' | 'value'>,
 	id: string,
-): DsFilterFieldCondition => ({
-	kind: 'field',
-	id,
-	field: entry.field,
-	...(entry.subfield ? { subfield: entry.subfield } : {}),
-	...saved,
-});
+): DsFilterFieldCondition => {
+	const options = optionsOf(tab, entry, saved);
+
+	return {
+		kind: 'field',
+		id,
+		field: entry.field,
+		...(entry.subfield ? { subfield: entry.subfield } : {}),
+		...saved,
+		...(options && { options }),
+	};
+};
 
 /**
  * Save replaces every condition of a tab whose value changed: the new one keeps the id and position
@@ -593,7 +880,7 @@ export const fromFiltersDialogValue = (
 	const savedOf = (from: DsFiltersBarFiltersDialogValue, tab: DsFiltersBarFiltersDialogTab) => {
 		const entry = from.find((item) => isEntryOf(item, tab));
 
-		return entry ? entryCondition(entry) : null;
+		return entry ? entryCondition(tab, entry) : null;
 	};
 	const changedTabs = new Set(
 		tabs.filter((tab) => !isSameSaved(savedOf(seeded, tab), savedOf(entries, tab))).map((tab) => tab.id),
@@ -601,9 +888,9 @@ export const fromFiltersDialogValue = (
 	const committed = new Map(
 		tabs.flatMap((tab) => {
 			const entry = entries.find((item) => isEntryOf(item, tab));
-			const saved = entry && entryCondition(entry);
+			const saved = entry && entryCondition(tab, entry);
 
-			return entry && saved ? [[tab.id, { entry, saved }] as const] : [];
+			return entry && saved ? [[tab.id, { tab, entry, saved }] as const] : [];
 		}),
 	);
 	const placed = new Set<string>();
@@ -623,12 +910,12 @@ export const fromFiltersDialogValue = (
 
 		placed.add(tab.id);
 
-		return [toCondition(commit.entry, commit.saved, condition.id)];
+		return [toCondition(commit.tab, commit.entry, commit.saved, condition.id)];
 	});
 
 	const added = [...committed.entries()]
 		.filter(([tabId]) => changedTabs.has(tabId) && !placed.has(tabId))
-		.map(([, commit]) => toCondition(commit.entry, commit.saved, createConditionId()));
+		.map(([, commit]) => toCondition(commit.tab, commit.entry, commit.saved, createConditionId()));
 
 	const pinEntries = entries.filter(
 		(entry): entry is DsFiltersBarFiltersDialogEnumEntry => entry.type === 'enum' && !entry.subfield,
@@ -646,6 +933,81 @@ export const fromFiltersDialogValue = (
 	);
 
 	return { conditions: [...kept, ...added], pins: [...keptPins, ...addedPins] };
+};
+
+/**
+ * The draft an option of `field` (or of its `subfield`) is judged against: the document without the
+ * conditions on that field or subfield, whose value picking the option changes
+ */
+export const draftWithoutField = (
+	draft: DsFilterDocument,
+	field: string,
+	subfield?: string,
+): DsFilterDocument => ({
+	...draft,
+	conditions: draft.conditions.filter(
+		(condition) => condition.kind !== 'field' || condition.field !== field || condition.subfield !== subfield,
+	),
+});
+
+/**
+ * The host's `normalizeDraft` on conditions alone, for the parts that edit them. Returns `draft`
+ * itself when the host keeps the document, and gives an id to each condition the host added
+ * without one.
+ */
+export const conditionsNormalizer =
+	(document: DsFilterDocument, normalizeDraft: (draft: DsFilterDocument) => DsFilterDocumentInput) =>
+	(draft: ReadonlyArray<DsFilterCondition>): ReadonlyArray<DsFilterCondition> => {
+		const input = { ...document, conditions: draft };
+		const output = normalizeDraft(input);
+
+		if (output === input) {
+			return draft;
+		}
+
+		return (output.conditions ?? []).map((condition): DsFilterCondition => ({
+			...condition,
+			id: condition.id ?? createConditionId(),
+		}));
+	};
+
+/**
+ * The dialog value after the host's `normalizeDraft`. Tabs whose saved condition the host changed
+ * are seeded again from its draft, keeping their pins; every other tab keeps its entry as it is, so
+ * an operator picked without a value survives.
+ */
+export const normalizeFiltersDialogValue = (
+	fields: ReadonlyArray<DsFilterResolvedField>,
+	conditions: ReadonlyArray<DsFilterCondition>,
+	pins: ReadonlyArray<DsFilterPin>,
+	value: DsFiltersBarFiltersDialogValue,
+	normalizeConditions: (draft: ReadonlyArray<DsFilterCondition>) => ReadonlyArray<DsFilterCondition>,
+): DsFiltersBarFiltersDialogValue => {
+	const draft = fromFiltersDialogValue(fields, conditions, pins, value).conditions;
+	const normalized = normalizeConditions(draft);
+
+	if (normalized === draft) {
+		return value;
+	}
+
+	const reseeded = toFiltersDialogValue(fields, normalized, []);
+
+	return filtersDialogTabs(fields).flatMap((tab): DsFiltersBarFiltersDialogEntry[] => {
+		const current = value.find((entry) => isEntryOf(entry, tab));
+		const next = reseeded.find((entry) => isEntryOf(entry, tab));
+		const savedOf = (entry: DsFiltersBarFiltersDialogEntry | undefined) =>
+			entry && entryCondition(tab, entry);
+
+		if (isSameSaved(savedOf(current) ?? null, savedOf(next) ?? null)) {
+			return current ? [current] : [];
+		}
+
+		const seeded = next ?? emptyFiltersDialogEntry(tab);
+
+		return [
+			current?.type === 'enum' && seeded.type === 'enum' ? { ...seeded, pinned: current.pinned } : seeded,
+		];
+	});
 };
 
 /**
@@ -682,8 +1044,8 @@ const resolveOperatorsLocale = (
 };
 
 /**
- * Each section merged over its defaults, one level deep; the view names, the query's errors and
- * operators, and each operator's words deeper
+ * Each section merged over its defaults, one level deep; the view names and each operator's words
+ * deeper
  */
 export const resolveLocale = (locale: DsFiltersBarLocale | undefined): DsFiltersBarResolvedLocale => {
 	const defaults = defaultDsFiltersBarLocale;
@@ -702,12 +1064,6 @@ export const resolveLocale = (locale: DsFiltersBarLocale | undefined): DsFilters
 		chips: { ...defaults.chips, ...locale?.chips },
 		conditions: { ...defaults.conditions, ...locale?.conditions },
 		builder: { ...defaults.builder, ...locale?.builder },
-		query: {
-			...defaults.query,
-			...locale?.query,
-			errors: { ...defaults.query.errors, ...locale?.query?.errors },
-			operators: { ...defaults.query.operators, ...locale?.query?.operators },
-		},
 		savedFilters: { ...defaults.savedFilters, ...locale?.savedFilters },
 		clearAll: { ...defaults.clearAll, ...locale?.clearAll },
 		pinned: { ...defaults.pinned, ...locale?.pinned },
@@ -716,30 +1072,29 @@ export const resolveLocale = (locale: DsFiltersBarLocale | undefined): DsFilters
 	};
 };
 
-export const isEmptyDocument = (document: DsFilterDocument) =>
-	document.query === null && document.conditions.length === 0;
+export const isEmptyDocument = (document: DsFilterDocument) => document.conditions.length === 0;
 
 /**
  * Two documents with the same key filter the same way, whatever their condition ids
  */
-export const documentKey = (document: DsFilterDocument): string =>
-	document.query ?? serializeFilterQuery(document.conditions);
+export const documentKey = (document: DsFilterDocument): string => {
+	const search = searchConditionOf(document.conditions);
+	const fieldConditions = document.conditions.filter((condition) => condition.kind === 'field');
+
+	return JSON.stringify([
+		serializeFilterQuery(fieldConditions),
+		search?.text ?? null,
+		[...(search?.scopes ?? [])].sort(),
+	]);
+};
 
 /**
- * The view shown: `advanced` while a query is set, even when not listed, so the query stays
- * visible and clearable; else the asked-for view if listed; else the first listed one.
+ * The asked-for view if listed, else the first listed one
  */
 export const shownViewFor = (
-	query: string | null,
 	requested: DsFiltersBarView,
 	views: ReadonlyArray<DsFiltersBarView>,
-): DsFiltersBarView => {
-	if (query !== null) {
-		return 'advanced';
-	}
-
-	return views.includes(requested) ? requested : (views[0] ?? requested);
-};
+): DsFiltersBarView => (views.includes(requested) ? requested : (views[0] ?? requested));
 
 export const isSamePin = (a: DsFilterPin, b: DsFilterPin) => a.field === b.field && a.value === b.value;
 

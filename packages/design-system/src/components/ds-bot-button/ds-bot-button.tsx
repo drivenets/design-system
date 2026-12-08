@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 import styles from './ds-bot-button.module.scss';
 import type { DsBotButtonProps } from './ds-bot-button.types';
-import { NetGenLogo } from './net-gen-logo';
+import { DsNetGenLogo } from '../ds-net-gen-logo';
 import { DsButtonV3 } from '../ds-button-v3';
 
 const DEFAULT_LOCALE = Object.freeze({ label: 'NetGen' });
@@ -35,7 +35,7 @@ const DsBotButton = ({
 			{/* `DsButtonV3` renders its own spinner in the leading slot while loading. */}
 			{!loading && (
 				<span className={styles.mark}>
-					<NetGenLogo tone={disabled ? 'greyscale' : 'color'} />
+					<DsNetGenLogo tone={disabled ? 'greyscale' : 'color'} size={16} />
 				</span>
 			)}
 			<span className={styles.label}>{label}</span>

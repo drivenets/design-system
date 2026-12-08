@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { dateFilterPresets, type DsFilterField } from './ds-filters-bar.types';
+import { dateFilterPresets, type DsFilterField, type DsFilterGroupField } from './ds-filters-bar.types';
 import { resolveLocale } from './ds-filters-bar.utils';
-import { resolveFields } from './resolve-fields';
+import { resolveFields, resolveGroupField } from './resolve-fields';
 
 const operatorsOf = (fields: ReadonlyArray<DsFilterField>) =>
-	resolveFields(fields).flatMap((field) => (field.type === 'compound' ? [] : [field.operators]));
+	resolveFields(fields).flatMap((field) =>
+		field.type === 'compound' || field.type === 'group' ? [] : [field.operators],
+	);
 
 describe('resolveFields', () => {
 	it('gives a field without operators every operator of its type, with the default words', () => {
@@ -165,5 +167,24 @@ describe('resolveFields', () => {
 		);
 
 		expect(resolveFields(resolved)).toEqual(resolved);
+	});
+});
+
+describe('resolveGroupField', () => {
+	const group = (ids: ReadonlyArray<string>): DsFilterGroupField => ({
+		id: 'window',
+		label: 'Window',
+		type: 'group',
+		parts: ids.map((id) => ({ id, label: id, type: 'text' })),
+	});
+
+	it('rejects a group with both a from and a to part, whose value would read as a range', () => {
+		expect(() => resolveGroupField(group(['from', 'to', 'zone']))).toThrow(
+			'DsFiltersBar: group "window" cannot have both a "from" and a "to" part; rename one of them',
+		);
+	});
+
+	it('accepts a group with only one of them', () => {
+		expect(resolveGroupField(group(['from', 'zone'])).parts.map((part) => part.id)).toEqual(['from', 'zone']);
 	});
 });

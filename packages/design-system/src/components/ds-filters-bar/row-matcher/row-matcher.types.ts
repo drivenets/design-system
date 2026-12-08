@@ -9,7 +9,7 @@ import type {
 export interface DsFilterRowsOptions<TRow> {
 	fields: ReadonlyArray<DsFilterField>;
 	/**
-	 * The **Filter document**: its conditions, or the **Advanced query** while `query` is set
+	 * The **Filter document**. A row matches when it matches every condition.
 	 */
 	value: DsFilterDocumentInput;
 	/**
@@ -20,8 +20,10 @@ export interface DsFilterRowsOptions<TRow> {
 	 */
 	activeToggles?: ReadonlyArray<DsFilterPin>;
 	/**
-	 * Reads a field value from a row
-	 * @default reads `row[field]`, or `row[field][subfield]` for a compound field
+	 * Reads a field value from a row. For a group, it is called once per filled part, with the
+	 * part id as `subfield`.
+	 * @default reads `row[field]`, or `row[field][subfield]` for a compound field's subfield or a
+	 * group's part
 	 */
 	getValue?: (row: TRow, field: string, subfield?: string) => unknown;
 	/**

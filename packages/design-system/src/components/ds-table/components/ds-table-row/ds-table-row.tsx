@@ -12,7 +12,7 @@ import { useDsTableContext } from '../../context/ds-table-context';
 import { mergeRefs } from '../../../../utils/merge-refs';
 import { isEditingCell } from '../../utils/editing';
 import { getBodyCellLayoutProps, type BodyCellLayoutProps } from '../../utils/sticky-columns';
-import { isFirstLeafColumnOfGroup } from '../../grouping';
+import { getGroupBoundaryColumnIds } from '../../grouping';
 import {
 	EXPANDER_COLUMN_ID,
 	REORDER_COLUMN_ID,
@@ -71,6 +71,8 @@ const DsTableRow = <TData extends RowData>({ ref, row, isSelected }: DsTableRowP
 	} = useDsTableContext<TData, unknown>();
 	const isExpanded = isRowExpanded(row);
 	const isActive = activeRowId === row.id;
+	const visibleCells = row.getVisibleCells();
+	const groupBoundaryIds = getGroupBoundaryColumnIds(visibleCells.map((cell) => cell.column));
 
 	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
 		id: row.id,
@@ -103,6 +105,7 @@ const DsTableRow = <TData extends RowData>({ ref, row, isSelected }: DsTableRowP
 						[styles.sizeSmall]: rowSize === 'small',
 						[styles.sizeMedium]: rowSize === 'medium',
 						[styles.sizeLarge]: rowSize === 'large',
+						[styles.sizeAuto]: rowSize === 'auto',
 					},
 					onRowClick && styles.clickableRow,
 					!bordered && styles.rowNoBorder,
@@ -113,7 +116,7 @@ const DsTableRow = <TData extends RowData>({ ref, row, isSelected }: DsTableRowP
 				onClick={() => onRowClick?.(row.original)}
 				onDoubleClick={() => onRowDoubleClick?.(row.original)}
 			>
-				{row.getVisibleCells().map((cell) => {
+				{visibleCells.map((cell) => {
 					const { style: cellStyle, stickyAttributes } = getBodyCellLayoutProps(cell, !!resizeSizingReady);
 
 					if (cell.column.id === REORDER_COLUMN_ID) {
@@ -137,7 +140,7 @@ const DsTableRow = <TData extends RowData>({ ref, row, isSelected }: DsTableRowP
 								cell.column.id === EXPANDER_COLUMN_ID && styles.expandableCell,
 								cell.column.id === SELECT_COLUMN_ID && styles.selectableCell,
 								cell.column.id === ROW_ACTIONS_COLUMN_ID && styles.rowActionsCell,
-								isFirstLeafColumnOfGroup(cell.column) && styles.groupStart,
+								groupBoundaryIds.has(cell.column.id) && styles.groupStart,
 								typeof cell.column.columnDef.editCell === 'function' && styles.editableCell,
 							)}
 							style={cellStyle}
@@ -152,7 +155,7 @@ const DsTableRow = <TData extends RowData>({ ref, row, isSelected }: DsTableRowP
 
 			{isExpanded && renderExpandedRow && (
 				<TableRow className={styles.expandedRow}>
-					<TableCell colSpan={row.getVisibleCells().length} className={styles.tableCell}>
+					<TableCell colSpan={visibleCells.length} className={styles.tableCell}>
 						<div data-expanded-content>{renderExpandedRow(row.original)}</div>
 					</TableCell>
 				</TableRow>

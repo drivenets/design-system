@@ -12,7 +12,7 @@ export const DsTableCell = <TData extends RowData, TValue>({
 	row,
 	cell,
 }: DsTableCellProps<TData, TValue>) => {
-	const { editing, loading } = useDsTableContext<TData, TValue>();
+	const { editing, loading, rowSize } = useDsTableContext<TData, TValue>();
 	const isCellBeingEdited =
 		editing !== null && editing.cell.row.id === row.id && editing.cell.column.id === cell.column.id;
 
@@ -21,17 +21,25 @@ export const DsTableCell = <TData extends RowData, TValue>({
 		return <DsTableRowActionsCell row={row} />;
 	}
 
-	return <CellContent cell={cell} isCellBeingEdited={isCellBeingEdited} />;
+	return (
+		<CellContent
+			cell={cell}
+			isCellBeingEdited={isCellBeingEdited}
+			contentClassName={rowSize === 'auto' ? styles.tableCellWrap : styles.tableCellEllipsis}
+		/>
+	);
 };
 
 interface CellContentProps<TData extends RowData, TValue> {
 	cell: DsCell<TData, TValue>;
 	isCellBeingEdited: boolean;
+	contentClassName: string | undefined;
 }
 
 const CellContent = <TData extends RowData, TValue>({
 	cell,
 	isCellBeingEdited,
+	contentClassName,
 }: CellContentProps<TData, TValue>) => {
 	const columnDef = cell.column.columnDef;
 	const isEditable = typeof columnDef.editCell === 'function';
@@ -43,7 +51,7 @@ const CellContent = <TData extends RowData, TValue>({
 	if (isEditable) {
 		return (
 			<DsTableEditableCell cell={cell}>
-				<div className={styles.tableCellEllipsis}>
+				<div className={contentClassName}>
 					<FlexRender cell={cell} />
 				</div>
 			</DsTableEditableCell>
@@ -51,7 +59,7 @@ const CellContent = <TData extends RowData, TValue>({
 	}
 
 	return (
-		<div className={styles.tableCellEllipsis}>
+		<div className={contentClassName}>
 			<FlexRender cell={cell} />
 		</div>
 	);

@@ -1,16 +1,17 @@
 import type {
 	DsFilterCondition,
-	DsFilterDocument,
 	DsFilterFieldCondition,
+	DsFilterGroupValue,
 	DsFilterOperatorValue,
 	DsFilterPin,
 	DsFilterRange,
 	DsFilterResolvedField,
+	DsFilterResolvedGroupField,
 	DsFilterResolvedScalarField,
 	DsFilterValue,
 } from '../ds-filters-bar.types';
 import { toFilterDocument } from '../filter-document';
-import { parseFilterQuery, type DsFilterQueryNode } from '../query-language';
+import { isGroupPartFilled, isGroupValue } from '../group-field';
 import { resolveFields } from '../resolve-fields';
 import { builtInPresetDays, type DayInterval as Interval } from './date-presets';
 import type { DsFilterRowsOptions, DsFilterRowsResult } from './row-matcher.types';
@@ -92,6 +93,10 @@ const scalarOf = (
 ): DsFilterResolvedScalarField | undefined => {
 	const match = fields.find((item) => item.id === field);
 
+	if (match?.type === 'group') {
+		return undefined;
+	}
+
 	if (match?.type !== 'compound') {
 		return match;
 	}
@@ -123,7 +128,8 @@ const matchesText = (actual: string, operator: DsFilterOperatorValue, expected: 
 };
 
 /**
- * A row may hold one option or several; it is included when any of them is one of `expected`
+ * A row may hold one option (or tree node) or several; it is included when any of them is one of
+ * `expected`
  */
 const matchesEnum = (actual: unknown, operator: DsFilterOperatorValue, expected: DsFilterValue) => {
 	const values: unknown[] = Array.isArray(actual) ? actual : [actual];
@@ -205,9 +211,40 @@ const matchesInterval = (actual: number, operator: DsFilterOperatorValue, interv
 	interval !== null && compareToInterval(actual, operator, interval);
 
 /**
- * One clause, the same shape whether it came from a **Filter condition** or a query AST node
+ * AND of the filled parts. A single-select or enum part matches like an enum field, a tree part
+ * like a tree field, and a text part like a text field's `=`.
  */
+const matchesGroup = <TRow extends object>(
+	row: TRow,
+	group: DsFilterResolvedGroupField,
+	value: DsFilterGroupValue,
+	context: MatchContext<TRow>,
+) =>
+	group.parts.every((part) => {
+		const expected = value[part.id];
+
+		if (!isGroupPartFilled(expected)) {
+			return true;
+		}
+
+		const actual = context.getValue(row, group.id, part.id);
+
+		if (typeof expected === 'string') {
+			return part.type === 'text'
+				? typeof actual === 'string' && matchesText(actual, '=', expected)
+				: matchesEnum(actual, '=', [expected]);
+		}
+
+		return matchesEnum(actual, 'IN', expected);
+	});
+
 const matchesClause = <TRow extends object>(row: TRow, clause: FieldClause, context: MatchContext<TRow>) => {
+	const group = context.fields.find((item) => item.id === clause.field);
+
+	if (group?.type === 'group') {
+		return isGroupValue(clause.value) && matchesGroup(row, group, clause.value, context);
+	}
+
 	const scalar = scalarOf(context.fields, clause.field, clause.subfield);
 
 	if (!scalar) {
@@ -218,6 +255,7 @@ const matchesClause = <TRow extends object>(row: TRow, clause: FieldClause, cont
 
 	switch (scalar.type) {
 		case 'enum':
+		case 'tree':
 			return matchesEnum(actual, clause.operator, clause.value);
 		case 'text':
 			return (
@@ -245,48 +283,6 @@ const matchesCondition = <TRow extends object>(
 	context: MatchContext<TRow>,
 ) =>
 	condition.kind === 'search' ? matchesSearch(row, condition.text) : matchesClause(row, condition, context);
-
-const matchesNode = <TRow extends object>(
-	row: TRow,
-	node: DsFilterQueryNode,
-	context: MatchContext<TRow>,
-): boolean => {
-	switch (node.kind) {
-		case 'clause':
-			return matchesClause(row, node, context);
-		case 'search':
-			return matchesSearch(row, node.text);
-		case 'and':
-			return node.children.every((child) => matchesNode(row, child, context));
-		case 'or':
-			return node.children.some((child) => matchesNode(row, child, context));
-		case 'group':
-			return matchesNode(row, node.child, context);
-		default:
-			return false;
-	}
-};
-
-/**
- * Whether a row matches the **Filter document**. An invalid query never reaches the document, so
- * one that fails to parse filters nothing.
- */
-const documentMatcher = <TRow extends object>(
-	{ conditions, query }: DsFilterDocument,
-	context: MatchContext<TRow>,
-): ((row: TRow) => boolean) => {
-	if (query === null) {
-		return (row) => conditions.every((condition) => matchesCondition(row, condition, context));
-	}
-
-	const parsed = parseFilterQuery(query, context.fields);
-
-	if (!parsed.ok) {
-		return () => true;
-	}
-
-	return (row) => matchesNode(row, parsed.node, context);
-};
 
 /**
  * A pin is a field option, so on an enum field it means `= option`, and on a date field `= preset`
@@ -326,7 +322,10 @@ export const filterRows = <TRow extends object>(
 	}: DsFilterRowsOptions<TRow>,
 ): DsFilterRowsResult<TRow> => {
 	const context: MatchContext<TRow> = { fields: resolveFields(fields), getValue, resolveDatePreset, now };
-	const documentRows = rows.filter(documentMatcher(toFilterDocument(value), context));
+	const { conditions } = toFilterDocument(value);
+	const documentRows = rows.filter((row) =>
+		conditions.every((condition) => matchesCondition(row, condition, context)),
+	);
 	// The bar hides pins on fields missing from `fields`, so their toggles do not narrow either.
 	const toggleGroups = groupByField(
 		activeToggles.filter((pin) => context.fields.some((field) => field.id === pin.field)),

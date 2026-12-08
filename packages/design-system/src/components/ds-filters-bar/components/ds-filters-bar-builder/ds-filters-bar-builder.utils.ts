@@ -1,11 +1,37 @@
-import type {
-	DsFilterResolvedField,
-	DsFilterFieldCondition,
-	DsFilterOperatorValue,
-	DsFilterResolvedScalarField,
-	DsFilterValue,
+import type { ReactNode } from 'react';
+import {
+	emptyFilterDocument,
+	type DsFilterCondition,
+	type DsFilterConditionOption,
+	type DsFilterDocument,
+	type DsFilterResolvedField,
+	type DsFilterFieldCondition,
+	type DsFilterGroupPartValue,
+	type DsFilterGroupValue,
+	type DsFilterOperatorValue,
+	type DsFilterOption,
+	type DsFilterResolvedGroupField,
+	type DsFilterResolvedGroupPart,
+	type DsFilterResolvedScalarField,
+	type DsFilterTreeNode,
+	type DsFilterValue,
 } from '../../ds-filters-bar.types';
-import { isRange } from '../../ds-filters-bar.utils';
+import { preferredOptions } from '../../ds-filters-bar.utils';
+import {
+	cleanGroupValue,
+	defaultGroupValue,
+	describeGroupParts,
+	groupDependents,
+	groupSnapshot,
+	isGroupPartBlocked,
+	isGroupPartFilled,
+	isGroupSet,
+	isGroupValue,
+	isSameGroupValue,
+	setGroupPart,
+} from '../../group-field';
+import { filterTreeNames, filterTreeSnapshot, normalizeFilterTreeValue } from '../../tree-field';
+import { type OptionLoaderFn, treeOptionsLoader } from '../../use-option-loader';
 import type { DsFiltersBarBuilderLocale } from './ds-filters-bar-builder.types';
 
 const COMPLETE_NUMBER = /^-?\d+(\.\d+)?$/;
@@ -23,15 +49,51 @@ export interface BuilderDraft {
 	 */
 	optionValue: string | null;
 	/**
-	 * Text filtering the current list of choices. Unused while the input is the value itself.
+	 * The selected enum option as it was listed, kept for its label and `data` once the list
+	 * changes
+	 */
+	selectedOption: DsFilterOption | null;
+	/**
+	 * Checked tree nodes, normalized. Empty for every other field type.
+	 */
+	treeValues: ReadonlyArray<string>;
+	/**
+	 * The checked tree nodes as they were listed, with their parents, kept for their labels and
+	 * `data` once the tree changes
+	 */
+	treeOptions: ReadonlyArray<DsFilterConditionOption>;
+	/**
+	 * Text filtering the current list of choices or tree. Unused while the input is the value itself.
 	 */
 	query: string;
+	/**
+	 * The parts of a group field. Empty for every other field type.
+	 */
+	groupValue: DsFilterGroupValue;
+	/**
+	 * The selected options of the group's parts as they were listed, kept for their labels and
+	 * `data` once the lists change
+	 */
+	groupOptions: ReadonlyArray<DsFilterConditionOption>;
+	/**
+	 * Optional parts the user added, which keep their box while empty
+	 */
+	shownParts: ReadonlyArray<string>;
+	/**
+	 * The part whose control shows below the part boxes
+	 */
+	activePart: string | null;
 }
 
 export interface BuilderChoice {
 	kind: 'field' | 'subfield' | 'operator' | 'option';
 	id: string;
 	label: string;
+	/**
+	 * What the choice shows instead of `label`, from the field's `renderOption`
+	 */
+	content?: ReactNode;
+	disabled?: boolean;
 }
 
 export interface BuilderPathSegment {
@@ -44,6 +106,14 @@ export type BuilderInputMode = 'search' | 'value';
 
 export interface BuilderStepView {
 	inputMode: BuilderInputMode;
+	/**
+	 * The group step, which shows part boxes instead of choices
+	 */
+	showsGroup: boolean;
+	/**
+	 * The value step of a tree field, which shows the tree instead of choices
+	 */
+	showsTree: boolean;
 	placeholder: string;
 	caption: string | null;
 	inputValue: string;
@@ -56,6 +126,9 @@ type Locale = Required<DsFiltersBarBuilderLocale>;
 
 interface ResolvedField {
 	field: DsFilterResolvedField;
+	/**
+	 * `null` for a group, and for a compound field until its subfield is chosen
+	 */
 	scalar: DsFilterResolvedScalarField | null;
 }
 
@@ -65,7 +138,14 @@ export const emptyBuilderDraft = (): BuilderDraft => ({
 	operator: null,
 	valueText: '',
 	optionValue: null,
+	selectedOption: null,
+	treeValues: [],
+	treeOptions: [],
 	query: '',
+	groupValue: {},
+	groupOptions: [],
+	shownParts: [],
+	activePart: null,
 });
 
 const defaultOperator = (field: DsFilterResolvedScalarField): DsFilterOperatorValue | null =>
@@ -104,6 +184,75 @@ const offeredFields = (
 	});
 };
 
+/**
+ * The scalar field the draft has reached, or `null` before one is chosen
+ */
+export const builderScalar = (
+	fields: ReadonlyArray<DsFilterResolvedField>,
+	draft: BuilderDraft,
+): DsFilterResolvedScalarField | null => resolveField(fields, draft)?.scalar ?? null;
+
+/**
+ * What the value step loads. A tree loads whole and is searched on the client, so it ignores the
+ * search.
+ */
+export const builderOptionLoader = (
+	scalar: DsFilterResolvedScalarField | null,
+): OptionLoaderFn<DsFilterTreeNode> | undefined => {
+	switch (scalar?.type) {
+		case 'enum':
+			return scalar.loadOptions;
+		case 'tree':
+			return treeOptionsLoader(scalar.loadOptions);
+		default:
+			return undefined;
+	}
+};
+
+/**
+ * `fields` with the draft's enum field listing `loaded` instead of its own options, and the
+ * selected option kept first when `loaded` leaves it out; or the draft's tree field with `loaded`
+ * as its nodes
+ */
+export const withLoadedOptions = (
+	fields: ReadonlyArray<DsFilterResolvedField>,
+	draft: BuilderDraft,
+	loaded: ReadonlyArray<DsFilterTreeNode>,
+): ReadonlyArray<DsFilterResolvedField> => {
+	const { selectedOption } = draft;
+	const kept =
+		selectedOption && !loaded.some((option) => option.value === selectedOption.value) ? [selectedOption] : [];
+	const options = [...kept, ...loaded];
+	const replace = (scalar: DsFilterResolvedScalarField): DsFilterResolvedScalarField => {
+		if (scalar.type === 'enum' && scalar.loadOptions) {
+			return { ...scalar, options };
+		}
+
+		return scalar.type === 'tree' && scalar.loadOptions ? { ...scalar, nodes: loaded } : scalar;
+	};
+
+	return fields.map((field) => {
+		if (field.id !== draft.fieldId) {
+			return field;
+		}
+
+		if (field.type === 'group') {
+			return field;
+		}
+
+		if (field.type !== 'compound') {
+			return replace(field);
+		}
+
+		return {
+			...field,
+			subfields: field.subfields.map((subfield) =>
+				subfield.id === draft.subfieldId ? replace(subfield) : subfield,
+			),
+		};
+	});
+};
+
 const resolveField = (
 	fields: ReadonlyArray<DsFilterResolvedField>,
 	draft: BuilderDraft,
@@ -112,6 +261,10 @@ const resolveField = (
 
 	if (!field) {
 		return null;
+	}
+
+	if (field.type === 'group') {
+		return { field, scalar: null };
 	}
 
 	if (field.type !== 'compound') {
@@ -126,9 +279,13 @@ const resolveField = (
 const stepOf = (
 	resolved: ResolvedField | null,
 	draft: BuilderDraft,
-): 'field' | 'subfield' | 'operator' | 'value' => {
+): 'field' | 'subfield' | 'group' | 'operator' | 'value' => {
 	if (!resolved) {
 		return 'field';
+	}
+
+	if (resolved.field.type === 'group') {
+		return 'group';
 	}
 
 	if (!resolved.scalar) {
@@ -142,10 +299,16 @@ const stepOf = (
 	return 'value';
 };
 
+/**
+ * Enum and tree fields search their values; the others type the value itself
+ */
+const searchesValues = (scalar: DsFilterResolvedScalarField | null | undefined): boolean =>
+	scalar?.type === 'enum' || scalar?.type === 'tree';
+
 const isValueInput = (fields: ReadonlyArray<DsFilterResolvedField>, draft: BuilderDraft): boolean => {
 	const resolved = resolveField(fields, draft);
 
-	return stepOf(resolved, draft) === 'value' && resolved?.scalar?.type !== 'enum';
+	return stepOf(resolved, draft) === 'value' && !searchesValues(resolved?.scalar);
 };
 
 const fieldChoices = (
@@ -176,11 +339,25 @@ const operatorChoices = (scalar: DsFilterResolvedScalarField, query: string): Re
 		.filter((operator) => matchesQuery(operator.label, query))
 		.map((operator) => ({ kind: 'operator', id: operator.value, label: operator.label }));
 
-const optionChoices = (scalar: DsFilterResolvedScalarField, query: string): ReadonlyArray<BuilderChoice> => {
+const optionChoices = (
+	scalar: DsFilterResolvedScalarField,
+	query: string,
+	draft: DsFilterDocument,
+	held: ReadonlyArray<string>,
+): ReadonlyArray<BuilderChoice> => {
 	if (scalar.type === 'enum') {
+		const { renderOption, isOptionDisabled } = scalar;
+
+		// The loader already searched, possibly by more than the label.
 		return scalar.options
-			.filter((option) => matchesQuery(option.label, query))
-			.map((option) => ({ kind: 'option', id: option.value, label: option.label }));
+			.filter((option) => !!scalar.loadOptions || matchesQuery(option.label, query))
+			.map((option) => ({
+				kind: 'option',
+				id: option.value,
+				label: option.label,
+				...(renderOption ? { content: renderOption(option) } : {}),
+				...(!held.includes(option.value) && isOptionDisabled?.(option, draft) ? { disabled: true } : {}),
+			}));
 	}
 
 	if (scalar.type === 'date') {
@@ -194,13 +371,34 @@ const optionChoices = (scalar: DsFilterResolvedScalarField, query: string): Read
 	return [];
 };
 
+const selectedOptionOf = (
+	scalar: DsFilterResolvedScalarField,
+	draft: BuilderDraft,
+): DsFilterOption | null => {
+	if (scalar.type !== 'enum' || !draft.optionValue) {
+		return null;
+	}
+
+	const listed = scalar.options.find((option) => option.value === draft.optionValue);
+
+	if (listed || !scalar.loadOptions) {
+		return listed ?? null;
+	}
+
+	return draft.selectedOption?.value === draft.optionValue ? draft.selectedOption : null;
+};
+
 const valueLabel = (scalar: DsFilterResolvedScalarField | null, draft: BuilderDraft): string | null => {
 	if (!scalar) {
 		return null;
 	}
 
 	if (scalar.type === 'enum') {
-		return scalar.options.find((option) => option.value === draft.optionValue)?.label ?? null;
+		return selectedOptionOf(scalar, draft)?.label ?? (scalar.loadOptions ? draft.optionValue : null);
+	}
+
+	if (scalar.type === 'tree') {
+		return filterTreeNames(scalar.nodes, draft.treeValues, draft.treeOptions).join(', ') || null;
 	}
 
 	const text = draft.valueText.trim();
@@ -260,12 +458,15 @@ const selectedChoiceId = (scalar: DsFilterResolvedScalarField | null, draft: Bui
 
 /**
  * What the dialog shows for the current draft: the input, the caption, and the choices.
+ * `optionsDraft` is the document enum options are disabled against.
  */
 export const describeBuilderStep = (
 	fields: ReadonlyArray<DsFilterResolvedField>,
 	draft: BuilderDraft,
 	suggestedFields: ReadonlyArray<string> | undefined,
 	locale: Locale,
+	optionsDraft: DsFilterDocument = emptyFilterDocument,
+	heldValues: ReadonlyArray<string> = [],
 ): BuilderStepView => {
 	const resolved = resolveField(fields, draft);
 	const step = stepOf(resolved, draft);
@@ -274,6 +475,8 @@ export const describeBuilderStep = (
 	if (step === 'field') {
 		return {
 			inputMode: 'search',
+			showsGroup: false,
+			showsTree: false,
 			placeholder: locale.searchField,
 			caption: locale.selectField,
 			inputValue: draft.query,
@@ -286,6 +489,8 @@ export const describeBuilderStep = (
 	if (step === 'subfield' && resolved) {
 		return {
 			inputMode: 'search',
+			showsGroup: false,
+			showsTree: false,
 			placeholder: locale.searchSubfield,
 			caption: locale.selectSubfield,
 			inputValue: draft.query,
@@ -295,9 +500,25 @@ export const describeBuilderStep = (
 		};
 	}
 
+	if (step === 'group') {
+		return {
+			inputMode: 'search',
+			showsGroup: true,
+			showsTree: false,
+			placeholder: locale.searchValue,
+			caption: null,
+			inputValue: draft.query,
+			choices: [],
+			selectedChoiceId: null,
+			path: pathOf(resolved, draft),
+		};
+	}
+
 	if (step === 'operator' && scalar) {
 		return {
 			inputMode: 'search',
+			showsGroup: false,
+			showsTree: false,
 			placeholder: locale.searchOperator,
 			caption: locale.selectOperator,
 			inputValue: draft.query,
@@ -307,8 +528,16 @@ export const describeBuilderStep = (
 		};
 	}
 
-	const choices = scalar ? optionChoices(scalar, scalar.type === 'enum' ? draft.query : '') : [];
-	const searchingOptions = scalar?.type === 'enum';
+	const choices = scalar
+		? optionChoices(
+				scalar,
+				scalar.type === 'enum' ? draft.query : '',
+				optionsDraft,
+				draft.optionValue ? [...heldValues, draft.optionValue] : heldValues,
+			)
+		: [];
+	const searchingOptions = searchesValues(scalar);
+	const showsTree = scalar?.type === 'tree';
 	const presetLabel =
 		scalar?.type === 'date'
 			? scalar.presets.find((preset) => preset.value === draft.valueText)?.label
@@ -316,8 +545,10 @@ export const describeBuilderStep = (
 
 	return {
 		inputMode: searchingOptions ? 'search' : 'value',
+		showsGroup: false,
+		showsTree,
 		placeholder: searchingOptions ? locale.searchValue : locale.valuePlaceholder,
-		caption: choices.length > 0 || searchingOptions ? locale.selectValue : null,
+		caption: !showsTree && (choices.length > 0 || searchingOptions) ? locale.selectValue : null,
 		inputValue: searchingOptions ? draft.query : (presetLabel ?? draft.valueText),
 		choices,
 		selectedChoiceId: selectedChoiceId(scalar, draft),
@@ -325,10 +556,212 @@ export const describeBuilderStep = (
 	};
 };
 
+const filledOptionalParts = (
+	group: DsFilterResolvedGroupField,
+	value: DsFilterGroupValue,
+): ReadonlyArray<string> =>
+	group.parts.filter((part) => !part.required && isGroupPartFilled(value[part.id])).map((part) => part.id);
+
+const hasPartBox = (
+	part: DsFilterResolvedGroupPart,
+	value: DsFilterGroupValue,
+	shownParts: ReadonlyArray<string>,
+): boolean => !!part.required || isGroupPartFilled(value[part.id]) || shownParts.includes(part.id);
+
+/**
+ * The part active when the step opens or a part is removed: the first required part, else the
+ * first part with a box
+ */
+const restingActivePart = (
+	group: DsFilterResolvedGroupField,
+	value: DsFilterGroupValue,
+	shownParts: ReadonlyArray<string>,
+): string | null =>
+	(
+		group.parts.find((part) => part.required) ??
+		group.parts.find((part) => hasPartBox(part, value, shownParts))
+	)?.id ?? null;
+
+/**
+ * The group field the draft has reached, or `null` on any other field
+ */
+export const builderGroup = (
+	fields: ReadonlyArray<DsFilterResolvedField>,
+	draft: BuilderDraft,
+): DsFilterResolvedGroupField | null => {
+	const field = resolveField(fields, draft)?.field;
+
+	return field?.type === 'group' ? field : null;
+};
+
+export interface BuilderPartBox {
+	part: DsFilterResolvedGroupPart;
+	/**
+	 * The value in words, empty while the part is
+	 */
+	names: ReadonlyArray<string>;
+	/**
+	 * A required part that is empty
+	 */
+	missing: boolean;
+}
+
+export interface BuilderAddablePart {
+	part: DsFilterResolvedGroupPart;
+	/**
+	 * While the part it depends on is empty
+	 */
+	disabled: boolean;
+}
+
+export interface BuilderGroupView {
+	/**
+	 * Required parts, filled parts and the optional parts the user added, in schema order
+	 */
+	boxes: ReadonlyArray<BuilderPartBox>;
+	/**
+	 * The optional parts without a box
+	 */
+	addable: ReadonlyArray<BuilderAddablePart>;
+	/**
+	 * The part whose control shows, `null` when no part has a box
+	 */
+	active: DsFilterResolvedGroupPart | null;
+}
+
+export const describeBuilderGroup = (
+	group: DsFilterResolvedGroupField,
+	draft: BuilderDraft,
+): BuilderGroupView => {
+	const { groupValue, shownParts } = draft;
+	const described = new Map(
+		describeGroupParts(group, groupValue, draft.groupOptions).map(({ part, names }) => [part.id, names]),
+	);
+	const boxed = group.parts.filter((part) => hasPartBox(part, groupValue, shownParts));
+	const activeId = boxed.some((part) => part.id === draft.activePart)
+		? draft.activePart
+		: restingActivePart(group, groupValue, shownParts);
+
+	return {
+		boxes: boxed.map((part) => ({
+			part,
+			names: described.get(part.id) ?? [],
+			missing: !!part.required && !described.has(part.id),
+		})),
+		addable: group.parts
+			.filter((part) => !hasPartBox(part, groupValue, shownParts))
+			.map((part) => ({ part, disabled: isGroupPartBlocked(group, groupValue, part) })),
+		active: boxed.find((part) => part.id === activeId) ?? null,
+	};
+};
+
+/**
+ * Sets a part of the draft's group. A change clears the parts that depend on it, and the cleared
+ * optional parts lose their box.
+ */
+export const setBuilderGroupPart = (
+	group: DsFilterResolvedGroupField,
+	draft: BuilderDraft,
+	partId: string,
+	partValue: DsFilterGroupPartValue | undefined,
+	loaded: ReadonlyArray<DsFilterTreeNode> = [],
+): BuilderDraft => {
+	const groupValue = setGroupPart(group, draft.groupValue, partId, partValue);
+	const cleared = groupValue === draft.groupValue ? [] : groupDependents(group, partId);
+	const kept = draft.shownParts.filter((id) => !cleared.includes(id));
+	const isRequired = group.parts.some((part) => part.id === partId && part.required);
+
+	return {
+		...draft,
+		groupValue,
+		groupOptions: groupSnapshot(group, groupValue, draft.groupOptions, { [partId]: loaded }),
+		shownParts: isRequired || kept.includes(partId) ? kept : [...kept, partId],
+	};
+};
+
+/**
+ * Removes an optional part and the parts that depend on it. The first required part becomes active.
+ */
+export const removeBuilderGroupPart = (
+	group: DsFilterResolvedGroupField,
+	draft: BuilderDraft,
+	partId: string,
+): BuilderDraft => {
+	const groupValue = setGroupPart(group, draft.groupValue, partId, undefined);
+	const dropped = [partId, ...groupDependents(group, partId)];
+	const shownParts = draft.shownParts.filter((id) => !dropped.includes(id));
+
+	return {
+		...draft,
+		groupValue,
+		groupOptions: groupSnapshot(group, groupValue, draft.groupOptions),
+		shownParts,
+		activePart: restingActivePart(group, groupValue, shownParts),
+		query: '',
+	};
+};
+
+/**
+ * Gives an optional part a box and makes it active
+ */
+export const addBuilderGroupPart = (draft: BuilderDraft, partId: string): BuilderDraft => ({
+	...draft,
+	shownParts: draft.shownParts.includes(partId) ? draft.shownParts : [...draft.shownParts, partId],
+	activePart: partId,
+	query: '',
+});
+
+export const activateBuilderGroupPart = (draft: BuilderDraft, partId: string): BuilderDraft => ({
+	...draft,
+	activePart: partId,
+	query: '',
+});
+
+const groupDraft = (group: DsFilterResolvedGroupField, groupValue: DsFilterGroupValue): BuilderDraft => {
+	const filled = filledOptionalParts(group, groupValue);
+	const firstPart = group.parts[0];
+	const opensEmpty = !group.parts.some((part) => part.required) && !filled.length && firstPart;
+	const shownParts = opensEmpty ? [firstPart.id] : filled;
+
+	return {
+		...emptyBuilderDraft(),
+		fieldId: group.id,
+		operator: '=',
+		groupValue,
+		shownParts,
+		activePart: restingActivePart(group, groupValue, shownParts),
+	};
+};
+
+const groupCondition = (
+	group: DsFilterResolvedGroupField,
+	draft: BuilderDraft,
+): Omit<DsFilterFieldCondition, 'id'> | null => {
+	const value = cleanGroupValue(group, draft.groupValue);
+
+	if (!isGroupSet(group, value)) {
+		return null;
+	}
+
+	return {
+		kind: 'field',
+		field: group.id,
+		operator: '=',
+		value,
+		options: groupSnapshot(group, value, draft.groupOptions),
+	};
+};
+
 const clearedValue = {
 	valueText: '',
 	optionValue: null,
+	selectedOption: null,
+	treeValues: [],
+	treeOptions: [],
 	query: '',
+	groupValue: {},
+	groupOptions: [],
+	shownParts: [],
 } as const;
 
 /**
@@ -344,6 +777,12 @@ export const chooseBuilderOption = (
 
 		if (!field) {
 			return draft;
+		}
+
+		if (field.type === 'group') {
+			const groupValue = defaultGroupValue(field);
+
+			return { ...groupDraft(field, groupValue), groupOptions: groupSnapshot(field, groupValue) };
 		}
 
 		return {
@@ -391,7 +830,7 @@ export const chooseBuilderOption = (
 			return draft;
 		}
 
-		return { ...draft, query: '', optionValue: option.value };
+		return { ...draft, query: '', optionValue: option.value, selectedOption: option };
 	}
 
 	if (choice.kind === 'option' && resolved.scalar?.type === 'date') {
@@ -429,6 +868,10 @@ export const toFieldCondition = (
 ): Omit<DsFilterFieldCondition, 'id'> | null => {
 	const resolved = resolveField(fields, draft);
 
+	if (resolved?.field.type === 'group') {
+		return groupCondition(resolved.field, draft);
+	}
+
 	if (!resolved?.scalar || !draft.operator) {
 		return null;
 	}
@@ -448,11 +891,25 @@ export const toFieldCondition = (
 	};
 
 	if (scalar.type === 'enum') {
-		if (!draft.optionValue || !scalar.options.some((option) => option.value === draft.optionValue)) {
+		const option = selectedOptionOf(scalar, draft);
+
+		if (option) {
+			return { ...base, value: [option.value], options: [option] };
+		}
+
+		return scalar.loadOptions && draft.optionValue ? { ...base, value: [draft.optionValue] } : null;
+	}
+
+	if (scalar.type === 'tree') {
+		if (!draft.treeValues.length) {
 			return null;
 		}
 
-		return { ...base, value: [draft.optionValue] };
+		return {
+			...base,
+			value: draft.treeValues,
+			options: filterTreeSnapshot(scalar.nodes, draft.treeValues, draft.treeOptions),
+		};
 	}
 
 	const text = draft.valueText.trim();
@@ -473,6 +930,10 @@ export const toFieldCondition = (
 };
 
 const sameValue = (a: DsFilterValue, b: DsFilterValue): boolean => {
+	if (isGroupValue(a) && isGroupValue(b)) {
+		return isSameGroupValue(a, b);
+	}
+
 	if (Array.isArray(a) && Array.isArray(b)) {
 		return a.length === b.length && a.every((item, index) => item === b[index]);
 	}
@@ -480,19 +941,49 @@ const sameValue = (a: DsFilterValue, b: DsFilterValue): boolean => {
 	return a === b;
 };
 
-const valueDraft = (
-	scalar: DsFilterResolvedScalarField,
-	value: DsFilterValue,
-): Pick<BuilderDraft, 'valueText' | 'optionValue'> => {
+const isList = (value: DsFilterValue): value is ReadonlyArray<string> => Array.isArray(value);
+
+type ValueDraft = Pick<
+	BuilderDraft,
+	'valueText' | 'optionValue' | 'selectedOption' | 'treeValues' | 'treeOptions'
+>;
+
+const valueDraft = (scalar: DsFilterResolvedScalarField, condition: DsFilterFieldCondition): ValueDraft => {
+	const { value } = condition;
+	const empty: ValueDraft = {
+		valueText: '',
+		optionValue: null,
+		selectedOption: null,
+		treeValues: [],
+		treeOptions: [],
+	};
+
 	if (typeof value === 'string' || typeof value === 'number') {
-		return { valueText: scalar.type === 'enum' ? '' : String(value), optionValue: null };
+		return { ...empty, valueText: searchesValues(scalar) ? '' : String(value) };
 	}
 
-	if (isRange(value) || scalar.type !== 'enum') {
-		return { valueText: '', optionValue: null };
+	if (!isList(value)) {
+		return empty;
 	}
 
-	return { valueText: '', optionValue: value[0] ?? null };
+	if (scalar.type === 'tree') {
+		return {
+			...empty,
+			treeValues: normalizeFilterTreeValue(scalar.nodes, value),
+			treeOptions: condition.options ?? [],
+		};
+	}
+
+	if (scalar.type !== 'enum') {
+		return empty;
+	}
+
+	const [optionValue = null] = value;
+	const listed = preferredOptions(scalar, condition.options ?? []).find(
+		(option) => option.value === optionValue,
+	);
+
+	return { ...empty, optionValue, selectedOption: listed ?? null };
 };
 
 /**
@@ -514,6 +1005,12 @@ export const builderDraftFromCondition = (
 		return emptyBuilderDraft();
 	}
 
+	if (located.field.type === 'group') {
+		const { value, options = [] } = condition;
+
+		return { ...groupDraft(located.field, isGroupValue(value) ? value : {}), groupOptions: options };
+	}
+
 	const base: BuilderDraft = {
 		...emptyBuilderDraft(),
 		fieldId: located.field.id,
@@ -526,8 +1023,88 @@ export const builderDraftFromCondition = (
 	}
 
 	const withOperator: BuilderDraft = { ...base, operator: condition.operator };
-	const filled: BuilderDraft = { ...withOperator, ...valueDraft(scalar, condition.value) };
+	const filled: BuilderDraft = { ...withOperator, ...valueDraft(scalar, condition) };
 	const rebuilt = toFieldCondition(fields, filled);
 
-	return rebuilt && sameValue(rebuilt.value, condition.value) ? filled : withOperator;
+	const expected = scalar.type === 'tree' ? filled.treeValues : condition.value;
+
+	return rebuilt && sameValue(rebuilt.value, expected) ? filled : withOperator;
+};
+
+/**
+ * The enum values the edited condition `id` holds, while the draft is still on its field. They stay
+ * enabled, as checked options do in the filters dialog.
+ */
+export const heldOptionValues = (
+	conditions: ReadonlyArray<DsFilterCondition>,
+	id: string,
+	draft: BuilderDraft,
+): ReadonlyArray<string> => {
+	const edited = conditions.find((condition) => condition.id === id);
+
+	if (
+		edited?.kind !== 'field' ||
+		edited.field !== draft.fieldId ||
+		(edited.subfield ?? null) !== draft.subfieldId ||
+		!isList(edited.value)
+	) {
+		return [];
+	}
+
+	return edited.value;
+};
+
+/**
+ * The conditions Save would leave: the built condition added, or in place of the one with its
+ * `id`, then passed through `normalizeConditions`. With no complete condition yet, the
+ * conditions as they are.
+ */
+export const builderDraftConditions = (
+	conditions: ReadonlyArray<DsFilterCondition>,
+	built: DsFilterFieldCondition | null,
+	normalizeConditions: (draft: ReadonlyArray<DsFilterCondition>) => ReadonlyArray<DsFilterCondition>,
+): ReadonlyArray<DsFilterCondition> => {
+	if (!built) {
+		return normalizeConditions(conditions);
+	}
+
+	const exists = conditions.some((condition) => condition.id === built.id);
+	const applied = exists
+		? conditions.map((condition) => (condition.id === built.id ? built : condition))
+		: [...conditions, built];
+
+	return normalizeConditions(applied);
+};
+
+/**
+ * The builder draft after the host's `normalizeDraft`: the draft that edits the built condition as
+ * the host changed it, `draft` at its value step with the value cleared when the host removed it,
+ * else `draft` as it is.
+ */
+export const normalizeBuilderDraft = (
+	fields: ReadonlyArray<DsFilterResolvedField>,
+	draft: BuilderDraft,
+	built: DsFilterFieldCondition | null,
+	normalized: ReadonlyArray<DsFilterCondition>,
+): BuilderDraft => {
+	if (!built) {
+		return draft;
+	}
+
+	const changed = normalized.find((condition) => condition.id === built.id);
+
+	if (changed?.kind !== 'field') {
+		return { ...draft, ...clearedValue };
+	}
+
+	if (
+		changed.field === built.field &&
+		changed.subfield === built.subfield &&
+		changed.operator === built.operator &&
+		sameValue(changed.value, built.value)
+	) {
+		return draft;
+	}
+
+	return builderDraftFromCondition(fields, changed);
 };

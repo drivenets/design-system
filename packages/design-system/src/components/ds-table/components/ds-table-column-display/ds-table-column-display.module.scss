@@ -1,13 +1,17 @@
-@use '../../../../styles/mixin' as mixins;
 @use '../../../../styles/scrollbars' as scrollbars;
 @use '../../../../styles/shared/dropdown';
+@use '../../../../styles/typography';
+
+$indent-per-level: calc(var(--lg) + var(--sm));
+// Figma's `Part_DisplayItem` row, taller than DsTree's medium density
+$row-height: 38px;
 
 .content {
 	--column-display-min-width: 240px;
 	--column-display-max-width: 320px;
 	--column-display-list-max-height: 480px;
 
-	z-index: dropdown.$dropdown-z-index;
+	z-index: dropdown.z-index();
 	display: flex;
 	flex-direction: column;
 	gap: var(--4xs);
@@ -32,35 +36,24 @@
 	color: var(--icon-main);
 }
 
-.header {
+.search {
 	padding: var(--xs);
-}
-
-// Rows sit edge to edge, so their hover highlights touch. The list keeps a
-// thin inset so the scroll container doesn't clip a focused row's ring.
-.list,
-.children {
-	display: flex;
-	flex-direction: column;
-	margin: 0;
-	list-style: none;
 }
 
 .list {
 	@include scrollbars.scrollbar-on-hover;
+
+	--ds-tree-row-start: var(--xs);
+	--ds-tree-indent-per-level: #{$indent-per-level};
 
 	max-height: var(--column-display-list-max-height);
 	padding: var(--4xs);
 	overflow-y: auto;
 }
 
-.children {
-	padding: 0 0 0 var(--lg);
-}
-
-.item {
-	display: flex;
-	flex-direction: column;
+.list .row {
+	min-height: $row-height;
+	padding-inline-end: var(--sm);
 }
 
 // The sticky toggle shows on hover or keyboard focus, and stays while the
@@ -68,6 +61,47 @@
 @media (hover: hover) {
 	.row:not(:hover, :focus-within) .stickyToggle:not([aria-pressed='true']) {
 		opacity: 0;
+	}
+}
+
+.checkbox {
+	flex-shrink: 0;
+	width: var(--md);
+	height: var(--md);
+	margin-inline-end: var(--3xs);
+}
+
+.label {
+	color: var(--font-main);
+}
+
+.row[data-disabled] .label {
+	color: var(--font-disabled);
+}
+
+.highlightedLabel {
+	@include typography.ellipsis;
+
+	min-width: 0;
+}
+
+.match {
+	color: inherit;
+	background: var(--background-warning);
+	border-radius: 2px;
+}
+
+.noMatches {
+	@include typography.body-sm-reg;
+
+	margin: 0;
+	padding: var(--xs) var(--sm);
+	color: var(--font-secondary);
+
+	// The live region stays mounted so its text is announced; empty, it must not add a flex gap
+	&:empty {
+		position: absolute;
+		padding: 0;
 	}
 }
 
@@ -81,8 +115,4 @@
 .content .divider {
 	width: auto;
 	margin: 0 var(--xs) var(--4xs);
-}
-
-.visuallyHidden {
-	@include mixins.visually-hidden;
 }

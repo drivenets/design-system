@@ -12,17 +12,15 @@ import {
 	defaultDsFiltersBarFiltersDialogLocale,
 	type DsFiltersBarFiltersDialogLocale,
 } from './components/ds-filters-bar-filters-dialog/ds-filters-bar-filters-dialog.types';
-import {
-	defaultDsFiltersBarQueryLocale,
-	type DsFiltersBarQueryLocale,
-} from './components/ds-filters-bar-query/ds-filters-bar-query.types';
-import type { DsFilterQueryErrorCode } from './query-language/query-language.types';
 
 export const filterOperatorValues = ['=', '!=', '>', '>=', '<', '<=', 'IN', 'NOT IN', '~', '!~'] as const;
 export type DsFilterOperatorValue = (typeof filterOperatorValues)[number];
 
 export const enumFilterOperators = ['=', '!=', 'IN', 'NOT IN'] as const;
 export type DsFilterEnumOperator = (typeof enumFilterOperators)[number];
+
+export const treeFilterOperators = ['=', '!='] as const;
+export type DsFilterTreeOperator = (typeof treeFilterOperators)[number];
 
 export const textFilterOperators = ['=', '!=', '~', '!~'] as const;
 export type DsFilterTextOperator = (typeof textFilterOperators)[number];
@@ -61,7 +59,43 @@ export type DsFilterOperators<TValue extends DsFilterOperatorValue> = ReadonlyAr
 export interface DsFilterOption {
 	value: string;
 	label: string;
+	/**
+	 * Host metadata, such as the ids behind a name. A condition keeps it with the selected option, so
+	 * a saved filter stores it too: keep it serializable.
+	 */
+	data?: unknown;
 }
+
+/**
+ * Loads the options of a field from the server while the user types. `draft` is the document the
+ * open dialog would save now, without the conditions on this field, so a field can depend on
+ * another; for a group part, see the part's `loadOptions`. The bar debounces `search` and aborts
+ * `signal` when a newer request starts or the list closes.
+ */
+export type DsFilterOptionsLoader = (
+	search: string,
+	draft: DsFilterDocument,
+	signal: AbortSignal,
+) => Promise<ReadonlyArray<DsFilterOption>>;
+
+/**
+ * A node of a tree field. A node with `children` is a branch. `value` must be unique across the
+ * whole tree; for a prefix-match API, a path such as `network/routing` works.
+ */
+export interface DsFilterTreeNode extends DsFilterOption {
+	children?: ReadonlyArray<DsFilterTreeNode>;
+}
+
+/**
+ * Loads the whole tree of a field from the server each time a list opens. `draft` is the document
+ * the open dialog would save now, without the conditions on this field; for a group part, see the
+ * part's `loadOptions`. The bar aborts `signal` when the list closes. The search filters the
+ * loaded tree on the client.
+ */
+export type DsFilterTreeLoader = (
+	draft: DsFilterDocument,
+	signal: AbortSignal,
+) => Promise<ReadonlyArray<DsFilterTreeNode>>;
 
 export const dateFilterPresets = [
 	'today',
@@ -93,7 +127,63 @@ export interface DsFilterEnumField extends DsFilterFieldBase {
 	 * @default enumFilterOperators
 	 */
 	operators?: DsFilterOperators<DsFilterEnumOperator>;
-	options: ReadonlyArray<DsFilterOption>;
+	/**
+	 * With `loadOptions`, these only name values in chips and the summary when a condition has no
+	 * snapshot of its options.
+	 * @default []
+	 */
+	options?: ReadonlyArray<DsFilterOption>;
+	/**
+	 * Lists the options from the server instead of `options`. Checked options stay listed and
+	 * selected when a newer result leaves them out.
+	 */
+	loadOptions?: DsFilterOptionsLoader;
+	/**
+	 * Draws an option row in the filters dialog and the query builder, for example with a status
+	 * badge. Chips, the summary and saved filters still show `label`. The row keeps `label` as its
+	 * accessible name and hides this content from screen readers, so it must not be interactive.
+	 * @default the option's `label`
+	 */
+	renderOption?: (option: DsFilterOption) => ReactNode;
+	/**
+	 * Disables an option while a filters dialog or query builder is open. `draft` is the document
+	 * Save would produce now, without the conditions on this field (or subfield), so an option is
+	 * judged against the other fields. An option the edited condition already holds stays enabled,
+	 * so it can be unchecked.
+	 */
+	isOptionDisabled?: (option: DsFilterOption, draft: DsFilterDocument) => boolean;
+}
+
+/**
+ * Picked from a tree with checkboxes, several nodes at once. Checking a branch checks all its
+ * descendants. The value holds a fully checked branch with all its descendants, and only the
+ * checked nodes of a partly checked one; chips and the summary name the topmost fully checked
+ * nodes. A `value` you pass must follow the same rule: `normalizeFilterTreeValue` makes one.
+ */
+export interface DsFilterTreeField extends DsFilterFieldBase {
+	type: 'tree';
+	/**
+	 * Takes its words from `locale.operators.enum`
+	 * @default treeFilterOperators
+	 */
+	operators?: DsFilterOperators<DsFilterTreeOperator>;
+	/**
+	 * With `loadOptions`, these only name values in chips and the summary when a condition has no
+	 * snapshot of its nodes.
+	 * @default []
+	 */
+	nodes?: ReadonlyArray<DsFilterTreeNode>;
+	/**
+	 * Loads the tree from the server instead of `nodes`
+	 */
+	loadOptions?: DsFilterTreeLoader;
+	/**
+	 * Draws a node row in the filters dialog and the query builder. Chips, the summary and saved
+	 * filters still show `label`. The row keeps `label` as its accessible name and hides this
+	 * content from screen readers, so it must not be interactive.
+	 * @default the node's `label`
+	 */
+	renderOption?: (option: DsFilterOption) => ReactNode;
 }
 
 export interface DsFilterTextField extends DsFilterFieldBase {
@@ -140,10 +230,131 @@ export interface DsFilterCompoundField extends DsFilterFieldBase {
 
 export type DsFilterScalarField =
 	| DsFilterEnumField
+	| DsFilterTreeField
 	| DsFilterTextField
 	| DsFilterNumberField
 	| DsFilterDateField;
-export type DsFilterField = DsFilterScalarField | DsFilterCompoundField;
+
+interface DsFilterGroupPartBase {
+	/**
+	 * Unique within the group, and the key of this part in the condition's value. A group cannot
+	 * have both a `from` and a `to` part: its value would read as a range.
+	 */
+	id: string;
+	label: string;
+	/**
+	 * A required part always holds a value: the group cannot be saved while it is empty, and the
+	 * query builder offers no way to remove it.
+	 * @default false
+	 */
+	required?: boolean;
+	/**
+	 * Id of an earlier part this one depends on. A change to that part clears this one, and this
+	 * part stays disabled while that part is empty.
+	 */
+	dependsOn?: string;
+}
+
+/**
+ * One option out of a list: radios for a required part with up to 4 `options`, else a select that
+ * an optional part can clear
+ */
+export interface DsFilterGroupSingleSelectPart extends DsFilterGroupPartBase {
+	type: 'single-select';
+	/**
+	 * With `loadOptions`, these only name values in chips and the summary when a condition has no
+	 * snapshot of its options.
+	 * @default []
+	 */
+	options?: ReadonlyArray<DsFilterOption>;
+	/**
+	 * Lists the options from the server instead of `options`. `draft` holds this group's condition
+	 * without this part and the parts that depend on it. The list loads again when a part on its
+	 * `dependsOn` chain changes, not when another part does. In the filters dialog, `search` is
+	 * always empty.
+	 */
+	loadOptions?: DsFilterOptionsLoader;
+	/**
+	 * Option value the part holds when the group is added
+	 */
+	defaultValue?: string;
+}
+
+/**
+ * Several options out of a list
+ */
+export interface DsFilterGroupEnumPart extends DsFilterGroupPartBase {
+	type: 'enum';
+	/**
+	 * With `loadOptions`, these only name values in chips and the summary when a condition has no
+	 * snapshot of its options.
+	 * @default []
+	 */
+	options?: ReadonlyArray<DsFilterOption>;
+	/**
+	 * Lists the options from the server instead of `options`. `draft` holds this group's condition
+	 * without this part and the parts that depend on it. The list loads again when a part on its
+	 * `dependsOn` chain changes, not when another part does.
+	 */
+	loadOptions?: DsFilterOptionsLoader;
+	/**
+	 * Option values the part holds when the group is added
+	 */
+	defaultValue?: ReadonlyArray<string>;
+}
+
+/**
+ * Free text, matched as `=`
+ */
+export interface DsFilterGroupTextPart extends DsFilterGroupPartBase {
+	type: 'text';
+	defaultValue?: string;
+}
+
+/**
+ * Nodes of a tree, stored as a tree field stores them
+ */
+export interface DsFilterGroupTreePart extends DsFilterGroupPartBase {
+	type: 'tree';
+	/**
+	 * With `loadOptions`, these only name values in chips and the summary when a condition has no
+	 * snapshot of its nodes.
+	 * @default []
+	 */
+	nodes?: ReadonlyArray<DsFilterTreeNode>;
+	/**
+	 * Loads the tree from the server instead of `nodes`. `draft` holds this group's condition
+	 * without this part and the parts that depend on it. The tree loads again when a part on its
+	 * `dependsOn` chain changes, not when another part does.
+	 */
+	loadOptions?: DsFilterTreeLoader;
+	/**
+	 * Node values the part holds when the group is added, normalized as `normalizeFilterTreeValue`
+	 * does
+	 */
+	defaultValue?: ReadonlyArray<string>;
+}
+
+export type DsFilterGroupPart =
+	| DsFilterGroupSingleSelectPart
+	| DsFilterGroupEnumPart
+	| DsFilterGroupTextPart
+	| DsFilterGroupTreePart;
+
+/**
+ * One filter made of parts that always go together, for example Depth, Relationship and Version
+ * of an embedded workflow. A condition on it holds every filled part; the parts combine with AND,
+ * and an empty optional part means "any".
+ */
+export interface DsFilterGroupField extends DsFilterFieldBase {
+	type: 'group';
+	/**
+	 * In display order. A part may only depend on a part listed before it.
+	 */
+	parts: ReadonlyArray<DsFilterGroupPart>;
+}
+
+export type DsFilterField = DsFilterScalarField | DsFilterCompoundField | DsFilterGroupField;
 
 /**
  * An operator with its words filled in, from the field, `locale.operators` or the defaults
@@ -163,7 +374,12 @@ type Resolved<TField extends DsFilterScalarField, TValue extends DsFilterOperato
  * Internal: a field with every operator and preset spelled out, as the bar's parts read it
  */
 export type DsFilterResolvedScalarField =
-	| Resolved<DsFilterEnumField, DsFilterEnumOperator>
+	| (Omit<Resolved<DsFilterEnumField, DsFilterEnumOperator>, 'options'> & {
+			options: ReadonlyArray<DsFilterOption>;
+	  })
+	| (Omit<Resolved<DsFilterTreeField, DsFilterTreeOperator>, 'nodes'> & {
+			nodes: ReadonlyArray<DsFilterTreeNode>;
+	  })
 	| Resolved<DsFilterTextField, DsFilterTextOperator>
 	| Resolved<DsFilterNumberField, DsFilterComparisonOperator>
 	| (Omit<Resolved<DsFilterDateField, DsFilterComparisonOperator>, 'presets'> & {
@@ -174,7 +390,23 @@ export type DsFilterResolvedCompoundField = Omit<DsFilterCompoundField, 'subfiel
 	subfields: ReadonlyArray<DsFilterResolvedScalarField>;
 };
 
-export type DsFilterResolvedField = DsFilterResolvedScalarField | DsFilterResolvedCompoundField;
+/**
+ * Internal: a group part with its options or nodes filled in
+ */
+export type DsFilterResolvedGroupPart =
+	| (Omit<DsFilterGroupSingleSelectPart, 'options'> & { options: ReadonlyArray<DsFilterOption> })
+	| (Omit<DsFilterGroupEnumPart, 'options'> & { options: ReadonlyArray<DsFilterOption> })
+	| DsFilterGroupTextPart
+	| (Omit<DsFilterGroupTreePart, 'nodes'> & { nodes: ReadonlyArray<DsFilterTreeNode> });
+
+export type DsFilterResolvedGroupField = Omit<DsFilterGroupField, 'parts'> & {
+	parts: ReadonlyArray<DsFilterResolvedGroupPart>;
+};
+
+export type DsFilterResolvedField =
+	| DsFilterResolvedScalarField
+	| DsFilterResolvedCompoundField
+	| DsFilterResolvedGroupField;
 
 /**
  * Inclusive range. `null` leaves that side open.
@@ -185,25 +417,63 @@ export interface DsFilterRange<T> {
 }
 
 /**
+ * A group part's value: a string for single-select and text parts, an array for enum and tree parts
+ */
+export type DsFilterGroupPartValue = string | ReadonlyArray<string>;
+
+/**
+ * The value of a group condition: one entry per filled part, by part id. An empty optional part
+ * has no entry.
+ */
+export type DsFilterGroupValue = Readonly<Partial<Record<string, DsFilterGroupPartValue>>>;
+
+/**
  * The value shape depends on the field type:
  * - enum: option values, always an array, even for one
+ * - tree: node values, always an array, in tree order
  * - text: a string
  * - number: a number, or a range
  * - date: a preset value, an ISO 8601 date, or a range of ISO 8601 dates
+ * - group: an object with one entry per filled part
  *
- * A range only goes with the `=` operator, meaning "within", both ends included.
+ * A range only goes with the `=` operator, meaning "within", both ends included. A group always
+ * goes with `=`.
  */
 export type DsFilterValue =
 	| ReadonlyArray<string>
 	| string
 	| number
 	| DsFilterRange<number>
-	| DsFilterRange<string>;
+	| DsFilterRange<string>
+	| DsFilterGroupValue;
 
+/**
+ * The free-text search. A document holds at most one.
+ */
 export interface DsFilterSearchCondition {
 	kind: 'search';
 	id: string;
 	text: string;
+	/**
+	 * Values of the scopes the text is searched in, from `slotProps.search.scopes`. Absent when the
+	 * search has no scopes. The row matcher ignores them.
+	 */
+	scopes?: ReadonlyArray<string>;
+}
+
+/**
+ * An option saved on a condition. On a tree condition, `parent` lets chips name the topmost nodes
+ * without the tree.
+ */
+export interface DsFilterConditionOption extends DsFilterOption {
+	/**
+	 * Value of the parent node, on a tree condition only. Absent for a root node.
+	 */
+	parent?: string;
+	/**
+	 * Id of the part the option belongs to, on a group condition only
+	 */
+	part?: string;
 }
 
 export interface DsFilterFieldCondition {
@@ -222,6 +492,14 @@ export interface DsFilterFieldCondition {
 	 */
 	operator: DsFilterOperatorValue;
 	value: DsFilterValue;
+	/**
+	 * The selected options of an enum or tree value, or of a group's single-select, enum and tree
+	 * parts, with their labels and `data`, so chips and the host need no option list. The filters
+	 * dialog and the query builder fill it on every enum, tree and group condition they save,
+	 * leaving out values whose option they never had. Chips take enum labels from it first only on
+	 * a field or part with `loadOptions`, and show any other value as it is.
+	 */
+	options?: ReadonlyArray<DsFilterConditionOption>;
 }
 
 /**
@@ -230,15 +508,10 @@ export interface DsFilterFieldCondition {
 export type DsFilterCondition = DsFilterSearchCondition | DsFilterFieldCondition;
 
 /**
- * The **Filter document**: what the bar filters by. `query` is `null` while the conditions are the
- * source; while set, it alone filters and the conditions are ignored.
+ * The **Filter document**: what the bar filters by, its **Filter conditions** only
  */
 export interface DsFilterDocument {
 	conditions: ReadonlyArray<DsFilterCondition>;
-	/**
-	 * Advanced query: a valid query the conditions cannot hold (one with `OR` or parentheses)
-	 */
-	query: string | null;
 }
 
 export interface DsFilterSearchConditionInput extends Omit<DsFilterSearchCondition, 'id'> {
@@ -264,15 +537,10 @@ export interface DsFilterDocumentInput {
 	 * @default []
 	 */
 	conditions?: ReadonlyArray<DsFilterConditionInput>;
-	/**
-	 * @default null
-	 */
-	query?: string | null;
 }
 
 export const emptyFilterDocument: DsFilterDocument = Object.freeze({
 	conditions: Object.freeze([]),
-	query: null,
 });
 
 /**
@@ -284,7 +552,7 @@ export interface DsFilterPin {
 	value: string;
 }
 
-export const filtersBarViews = ['filters', 'builder', 'advanced'] as const;
+export const filtersBarViews = ['filters', 'builder'] as const;
 export type DsFiltersBarView = (typeof filtersBarViews)[number];
 
 export interface DsFiltersBarSummaryLocale {
@@ -302,22 +570,30 @@ export interface DsFiltersBarSummaryLocale {
 	emptyLabel?: string;
 	emptyValue?: string;
 	/**
-	 * Label shown before the text of a search condition, as in `Search: AAA`
+	 * Label shown before the text of a search condition without scopes, as in `Search: AAA`
 	 */
 	search?: string;
-	/**
-	 * Shown in place of the conditions while an Advanced query is the source
-	 */
-	advancedQuery?: string;
 }
 
 export interface DsFiltersBarSearchLocale {
 	label?: string;
 	placeholder?: string;
 	/**
-	 * Accessible name of the button that clears the pending text
+	 * Accessible name of the button that clears the search
 	 */
 	clear?: string;
+	/**
+	 * Accessible name of the button that applies the typed text
+	 */
+	apply?: string;
+	/**
+	 * Caption above the scope checkboxes
+	 */
+	scopesCaption?: string;
+	/**
+	 * Tooltip of the last checked scope, which cannot be switched off
+	 */
+	lastScopeHint?: string;
 }
 
 export interface DsFiltersBarViewSwitchLocale {
@@ -326,13 +602,9 @@ export interface DsFiltersBarViewSwitchLocale {
 	 * Accessible names of the icon-only items
 	 */
 	views?: Partial<Record<DsFiltersBarView, string>>;
-	/**
-	 * Tooltip and accessible description of a view locked by an edited advanced query
-	 */
-	lockedView?: string;
 }
 
-export type { DsFiltersBarBuilderLocale, DsFiltersBarQueryLocale };
+export type { DsFiltersBarBuilderLocale };
 
 /**
  * Strings of the filters dialog that the filters view opens
@@ -377,6 +649,9 @@ export interface DsFilterOperatorLocale {
  */
 export interface DsFiltersBarOperatorsLocale {
 	text?: Partial<Record<DsFilterTextOperator, DsFilterOperatorLocale>>;
+	/**
+	 * Also used by tree fields
+	 */
 	enum?: Partial<Record<DsFilterEnumOperator, DsFilterOperatorLocale>>;
 	number?: Partial<Record<DsFilterComparisonOperator, DsFilterOperatorLocale>>;
 	date?: Partial<Record<DsFilterComparisonOperator, DsFilterOperatorLocale>>;
@@ -426,7 +701,6 @@ export interface DsFiltersBarLocale {
 	 * The query builder dialog
 	 */
 	builder?: DsFiltersBarBuilderLocale;
-	query?: DsFiltersBarQueryLocale;
 	/**
 	 * The saved-filters picker and the save button
 	 */
@@ -459,10 +733,6 @@ export interface DsFiltersBarResolvedLocale {
 	chips: Required<DsFiltersBarChipsLocale>;
 	conditions: Required<DsFiltersBarConditionsLocale>;
 	builder: Required<DsFiltersBarBuilderLocale>;
-	query: Required<Omit<DsFiltersBarQueryLocale, 'errors' | 'operators'>> & {
-		errors: Readonly<Record<DsFilterQueryErrorCode, (text: string) => string>>;
-		operators: Readonly<Record<DsFilterOperatorValue, string>>;
-	};
 	savedFilters: Required<DsFiltersBarSavedFiltersLocale>;
 	clearAll: Required<DsFiltersBarClearAllLocale>;
 	pinned: Required<DsFiltersBarPinnedLocale>;
@@ -480,26 +750,25 @@ export const defaultDsFiltersBarLocale: DsFiltersBarResolvedLocale = Object.free
 		emptyLabel: 'View',
 		emptyValue: 'All',
 		search: 'Search',
-		advancedQuery: 'Advanced query',
 	}),
 	search: Object.freeze({
 		label: 'Search',
 		placeholder: 'Type ‘/’ to search',
 		clear: 'Clear search',
+		apply: 'Apply search',
+		scopesCaption: 'Search in',
+		lastScopeHint: 'At least one scope stays on',
 	}),
 	viewSwitch: Object.freeze({
 		label: 'Filter view',
 		views: Object.freeze({
 			filters: 'Filters',
 			builder: 'Query builder',
-			advanced: 'Advanced query',
 		}),
-		lockedView: 'Clear the advanced query to switch views',
 	}),
 	chips: defaultDsFiltersBarConditionChipsLocale,
 	conditions: defaultDsFiltersBarFiltersDialogLocale,
 	builder: defaultDsFiltersBarBuilderLocale,
-	query: defaultDsFiltersBarQueryLocale,
 	savedFilters: defaultDsSavedFiltersLocale,
 	clearAll: Object.freeze({ label: 'Clear all' }),
 	pinned: Object.freeze({ label: 'Pinned' }),
@@ -612,24 +881,56 @@ export interface DsFiltersBarSaveFilterSlotProps extends DsFiltersBarPartSlotPro
 	disabled?: boolean;
 }
 
+export const filtersBarSearchApplyModes = ['submit', 'change'] as const;
+export type DsFiltersBarSearchApplyMode = (typeof filtersBarSearchApplyModes)[number];
+
 /**
  * `ref` reaches the input; `className` and `style` its field wrapper.
  */
 export interface DsFiltersBarSearchSlotProps extends DsFiltersBarPartSlotProps<HTMLInputElement> {
 	/**
-	 * Pending text, before Enter adds it as a search condition. Pair with `onValueChange`.
+	 * Typed text. It is written to the document's search condition as `applyMode` says. Pair with
+	 * `onValueChange`, which also reports the applied text after Clear all or a loaded saved filter.
+	 * While uncontrolled, the field shows the applied text again whenever the search condition
+	 * changes.
 	 */
 	value?: string;
 	/**
-	 * @default ''
+	 * @default the text of the document's search condition
 	 */
 	defaultValue?: string;
 	/**
-	 * Always disabled while an Advanced query is the source
 	 * @default false
 	 */
 	disabled?: boolean;
+	/**
+	 * When the typed text applies: `submit` on Enter or the Apply button; `change` once the user
+	 * stops typing for `applyDelay`, with no Apply button. Enter applies at once in both modes.
+	 * @default 'submit'
+	 */
+	applyMode?: DsFiltersBarSearchApplyMode;
+	/**
+	 * Milliseconds without typing before the text applies, with `applyMode: 'change'`
+	 * @default 300
+	 */
+	applyDelay?: number;
+	/**
+	 * Where the text can be searched, in display order. With scopes the field shows the checked ones
+	 * and a popover to change them; at least one stays checked. Omit for a plain search.
+	 * @default []
+	 */
+	scopes?: ReadonlyArray<DsFilterOption>;
+	/**
+	 * Values of the scopes checked at first and after Clear all
+	 * @default the first of `scopes`
+	 */
+	defaultScopes?: ReadonlyArray<string>;
 	onValueChange?: (value: string) => void;
+	/**
+	 * Reports the checked scopes when the user changes them, and when Clear all or a loaded saved
+	 * filter changes them. A `value` set by the host does not report.
+	 */
+	onScopesChange?: (scopes: ReadonlyArray<string>) => void;
 }
 
 export type DsFiltersBarViewSwitchSlotProps = DsFiltersBarPartSlotProps<HTMLDivElement>;
@@ -642,22 +943,6 @@ export interface DsFiltersBarBuilderSlotProps extends DsFiltersBarPartSlotProps<
 	 * @default all fields, in `fields` order
 	 */
 	suggestedFields?: ReadonlyArray<string>;
-}
-
-/**
- * `ref` reaches the code editor's textarea; `className` and `style` its field wrapper.
- */
-export interface DsFiltersBarQuerySlotProps extends DsFiltersBarPartSlotProps<HTMLTextAreaElement> {
-	/**
-	 * @default false
-	 */
-	disabled?: boolean;
-	slots?: {
-		/**
-		 * Replaces the content of the syntax reference, for example with a link to product docs
-		 */
-		help?: ReactNode;
-	};
 }
 
 export type DsFiltersBarClearAllSlotProps = DsFiltersBarPartSlotProps<HTMLButtonElement>;
@@ -674,7 +959,6 @@ export interface DsFiltersBarSlotProps {
 	viewSwitch?: DsFiltersBarViewSwitchSlotProps;
 	conditions?: DsFiltersBarConditionsSlotProps;
 	builder?: DsFiltersBarBuilderSlotProps;
-	query?: DsFiltersBarQuerySlotProps;
 	clearAll?: DsFiltersBarClearAllSlotProps;
 	pinned?: DsFiltersBarPinnedSlotProps;
 }
@@ -724,9 +1008,7 @@ export interface DsFiltersBarProps {
 	 */
 	defaultExpanded?: boolean;
 	/**
-	 * Asked-for view. While an Advanced query is the source, the bar shows the advanced view
-	 * instead, and shows this one again once the query is cleared; `onViewChange` does not fire for
-	 * either. A view missing from `views` falls back to the first of `views`. Pair with
+	 * Shown view. A view missing from `views` falls back to the first of `views`. Pair with
 	 * `onViewChange`.
 	 */
 	view?: DsFiltersBarView;
@@ -735,9 +1017,8 @@ export interface DsFiltersBarProps {
 	 */
 	defaultView?: DsFiltersBarView;
 	/**
-	 * Views the view switch offers. With one view the switch is hidden. An Advanced query still
-	 * shows the advanced view, so it stays visible and clearable.
-	 * @default ['filters', 'builder', 'advanced']
+	 * Views the view switch offers. With one view the switch is hidden.
+	 * @default ['filters', 'builder']
 	 */
 	views?: ReadonlyArray<DsFiltersBarView>;
 	/**
@@ -753,6 +1034,19 @@ export interface DsFiltersBarProps {
 	 * Count shown on a pin's toggle, which is disabled at 0 unless switched on. Omit to show no counts.
 	 */
 	getPinCount?: (pin: DsFilterPin) => number;
+	/**
+	 * Applies rules across fields while the filters dialog or the query builder is open: for example,
+	 * checking an option of one field sets another field. Runs when they open, after each change in
+	 * them and on their Save, so it must be pure and keep a draft it already normalized as it is. The
+	 * query builder shows only the condition it builds, but its Save keeps what this changed in the
+	 * others. It does not run for edits outside them, such as removing a chip, switching a chip's
+	 * operator, applying a saved filter or clearing; to keep the rule there too, apply it to a
+	 * controlled `value` in `onValueChange`.
+	 *
+	 * `draft` is the document Save would produce now. Return `draft` itself to keep it. A condition
+	 * you add may leave out `id`.
+	 */
+	normalizeDraft?: (draft: DsFilterDocument) => DsFilterDocumentInput;
 	locale?: DsFiltersBarLocale;
 	/**
 	 * Props forwarded to one part

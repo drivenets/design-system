@@ -12,6 +12,7 @@ export interface ManifestComponent {
 	name: string;
 	path: string;
 	stories?: ManifestStory[];
+	error?: { name: string; message: string };
 }
 
 interface ComponentsManifest {
@@ -35,6 +36,12 @@ async function getManifest(): Promise<ComponentsManifest> {
 	manifestPromise ??= fetchManifest();
 
 	return manifestPromise;
+}
+
+export async function getManifestComponents(): Promise<ManifestComponent[]> {
+	const manifest = await getManifest();
+
+	return Object.values(manifest.components).sort((a, b) => a.id.localeCompare(b.id));
 }
 
 /**

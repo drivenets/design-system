@@ -1,5 +1,90 @@
 # @drivenets/design-system
 
+## 0.29.0
+
+### Minor Changes
+
+- 9f025fa: Give a `DsBulkActions.Item`, its menu entries and a `DsDropdownMenu.Item` an accessible name other than the visible label with the new `aria-label` prop.
+- dc325ba: Add `DsCable`, a line for one cable between two locations on a map.
+- 368f1a1: Add `rowSize="auto"` to `DsTable` so rows grow to fit wrapped or multi-line cell content.
+- d1855b0: Add `DsTechnology`, a line that shows the network technology and lifecycle stage of a service path.
+
+### Patch Changes
+
+- bb01a77: Fix screen readers announcing a `DsButtonV3` without `selected` as a toggle button.
+- f208a7f: Fix `DsStepper` step labels and connector lines not lining up with the center of the step indicator.
+- 88ce255: Fix `DsTable` columns without a `size` widening the table past its container when they hold long content.
+- b66c003: Fix `DsToast` `actions` so footer buttons line up on the right with even spacing, without a wrapper.
+- bb01a77: Match the `DsToast` close button's hover and focus states to the design.
+- 48cf303: Fix the selected `DsVerticalTabs.Tab` so it shows the blue background and blue right border from the design.
+- 2f6b7d3: Update dependencies
+- cff8d68: Update dependencies
+
+## 0.28.0
+
+### Minor Changes
+
+- 3cecbf9: Add `DsBreadcrumbBack`, a standalone back crumb for drawer and modal drill-down headers.
+- b4c82b5: Add `stickyUtilityColumns` to `DsTable` to let the expander, select, reorder and row actions columns scroll with the content.
+
+### Patch Changes
+
+- 95b10e8: Fix the `DsBreadcrumb` dropdown crumb to show a chevron instead of a drop-down triangle, matching the design.
+- 15710a6: Match `DsBreadcrumb` item hover, keyboard focus and pressed states to the design, and stop a mouse click from leaving a focus outline.
+
+## 0.27.0
+
+### Minor Changes
+
+- d8d0c38: Add a search field to the `DsTable` Columns popup (`columnDisplay`), with new `clearSearch` and `noMatchingColumns` locale strings.
+- 0bc1a60: Add `DsPinDevices` component
+- b43e06a: Add the `--z-index-popover` CSS custom property, so `DsPopover.Panel` and the `DsTable` column filter popover can open above `DsDrawer` and `DsModal`.
+- a0c2136: Add `--z-index-popover`, `--z-index-drawer`, `--z-index-modal`, `--z-index-dropdown` and `--z-index-tooltip` tokens so apps can stack their own overlays against the design system's tiers.
+
+### Patch Changes
+
+- 9fc5955: Bump `@ark-ui/react` to 5.40.0 and `@zag-js/*` to 1.47.0.
+
+  - Fix `DsCheckbox` mounted with `checked="indeterminate"` being announced as unchecked by assistive technology
+
+- b390d34: Show the full `DsKeyValuePair` value in a tooltip on hover when it is truncated.
+- 2caad9a: Fix `DsStepper` to match the design: in the horizontal stepper only the current step's line is highlighted and pending labels use the main text color, error steps use a neutral line, step descriptions use the secondary text color, and `DsNextStepButton` shows a trailing arrow.
+- 5ec047e: Fix `DsTable` cells showing an icon beside wrapping text being cut to one line in Safari; cells with their own block or flex layout no longer get the two-line clamp, but text, spans and links still do.
+- 5ed0772: Fix the `DsTooltip` arrow being a different color from the tooltip body.
+- d8d0c38: Fix `DsTree.Root` with `typeahead={false}` still moving focus when a letter is typed.
+  Fix `DsTree.Sortable` sizing the drop space below the list from root nodes that render nothing.
+- fe8d556: Fix `BREAKPOINT_LG` being `NaN` in 0.9.0 through 0.26.0, so responsive props such as `DsStack` `direction` now switch at the `lg` breakpoint.
+- 2835841: Fix `DsPopover`, `DsDropdownMenu`, `DsDatePicker`, `DsDateRangePicker`, `DsDateInput`, `DsTimePicker`, `DsCodeInput` and `DsTable` column filter popups being unreachable by screen readers inside `DsModal` and `DsDialog`.
+
+## 0.26.0
+
+### Minor Changes
+
+- 2115db7: Add a tags mode to `DsAutocomplete` (`multiple`) for picking existing options or creating new ones as removable tags.
+- 102842d: Add drag-and-drop sorting to `DsTree` with `DsTree.Sortable`, and to the `DsTable` Columns popup with `reorderableColumns`.
+- 1ed0d8e: Add `DsMapPin` component
+
+### Patch Changes
+
+- fe93a92: Fix the `DsTag` delete button being hidden until the tag is hovered or focused.
+
+## 0.25.0
+
+### Minor Changes
+
+- 120cd46: Stop static `DsStatusBadgeV2` badges from acting as screen reader live regions, and accept `aria-live` for badges that update in place.
+- 98906e9: Add `slotProps.input` to `DsTextInput` to set ARIA attributes and `role` on its `<input>`.
+
+### Patch Changes
+
+- 1515343: Fix `DsTable` throwing on mount in jsdom tests, and stop its row actions from briefly overflowing the table while the icon font loads.
+- 3fc7cfd: Fix low-contrast dropzone text in `DsFileUpload`, and make its select-file button the dropzone's only keyboard and screen-reader control.
+- 13c549d: Darken `--font-action` and `--font-action-hover` to meet AA text contrast on `--background-page`.
+- 3d2d3a7: Fix the required asterisk in `DsFormControl` sitting too close to the label text.
+- b0297ff: Fix `DsIllustration` and `DsEmptyState` illustrations showing a white tile on non-white surfaces.
+- 15540a8: Fix screen readers not announcing the highlighted `DsSelect` option while typing in its search field or after reopening a multi-select with chips.
+- 14fe429: Fix `DsSelect` failing the axe `aria-required-children` check when it shows the search input or the multi-select chips.
+
 ## 0.24.0
 
 ### Minor Changes

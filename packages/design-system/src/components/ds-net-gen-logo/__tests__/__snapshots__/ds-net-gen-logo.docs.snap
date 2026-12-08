@@ -1,0 +1,33 @@
+# DsNetGenLogo docs snippets
+
+## Default
+
+### Show code
+<DsNetGenLogo tone="color" />
+
+### MCP manifest
+const Default = () => <DsNetGenLogo tone="color" />;
+
+## Greyscale
+
+### Show code
+<DsNetGenLogo tone="greyscale" />
+
+### MCP manifest
+const Greyscale = () => <DsNetGenLogo tone="greyscale" />;
+
+## Labelled
+
+### Show code
+<DsNetGenLogo aria-label="NetGen" />
+
+### MCP manifest
+const Labelled = () => <DsNetGenLogo aria-label="NetGen" />;
+
+## Small
+
+### Show code
+<DsNetGenLogo size={16} />
+
+### MCP manifest
+const Small = () => <DsNetGenLogo size={16} />;

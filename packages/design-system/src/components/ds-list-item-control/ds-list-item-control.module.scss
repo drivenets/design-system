@@ -1,0 +1,191 @@
+@use '../../styles/mixin' as mixins;
+@use '../../styles/shared/dropdown';
+@use '../../styles/typography';
+
+$content-min-height: 50px;
+$drag-area-width: 16px;
+$focus-ring-width: 2px;
+$dragged-border-width: 1px;
+$dragged-opacity: 0.85;
+$dragged-shadow: 0 2px 6px 0 var(--shadow-moderate);
+$source-opacity: 0.3;
+$drop-line-width: 1px;
+$transition-duration: 0.2s;
+
+.group {
+	display: flex;
+	flex-direction: column;
+	gap: var(--xs);
+	min-width: 0;
+}
+
+.root {
+	position: relative;
+	display: flex;
+	min-width: 0;
+
+	&[data-source] {
+		opacity: $source-opacity;
+	}
+
+	&[data-drop]::before {
+		content: '';
+		position: absolute;
+		inset-inline: var(--xs);
+		border-top: $drop-line-width dashed var(--border-action-primary);
+		pointer-events: none;
+	}
+
+	&[data-drop='before']::before {
+		top: calc((var(--xs) + #{$drop-line-width}) / -2);
+	}
+
+	&[data-drop='after']::before {
+		bottom: calc((var(--xs) + #{$drop-line-width}) / -2);
+	}
+}
+
+.control {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: var(--xs);
+	box-sizing: border-box;
+	min-width: 0;
+	min-height: calc(#{$content-min-height} + 2 * var(--xs));
+	padding: var(--xs) var(--sm) var(--xs) var(--2xs);
+	border-radius: var(--xs);
+	background: var(--background);
+	color: var(--font-main);
+	transition: background-color $transition-duration;
+
+	&[data-interactive] {
+		&:hover {
+			background: var(--background-secondary-hover);
+		}
+
+		&:active {
+			background: var(--background-tertiary);
+		}
+	}
+
+	&[role='button'][data-interactive] {
+		cursor: pointer;
+	}
+
+	&:focus-visible {
+		outline: $focus-ring-width solid var(--border-field-focus);
+		outline-offset: -$focus-ring-width;
+	}
+
+	&[data-disabled] {
+		background: var(--background-secondary);
+		color: var(--font-disabled);
+		cursor: not-allowed;
+	}
+
+	&[data-dragged] {
+		background: var(--background);
+		box-shadow:
+			0 0 0 $dragged-border-width var(--border-action-primary),
+			$dragged-shadow;
+		opacity: $dragged-opacity;
+	}
+}
+
+.dragArea {
+	align-self: stretch;
+	display: flex;
+	align-items: flex-start;
+	flex-shrink: 0;
+	width: $drag-area-width;
+	padding-block: var(--2xs);
+}
+
+.dragHandle {
+	display: inline-flex;
+	border-radius: var(--4xs);
+	color: var(--icon-secondary);
+	cursor: grab;
+	opacity: 0;
+	touch-action: none;
+	transition: opacity $transition-duration;
+
+	&:active {
+		cursor: grabbing;
+	}
+}
+
+.control:hover .dragHandle,
+.control:focus-visible .dragHandle,
+.control[data-dragged] .dragHandle {
+	opacity: 1;
+}
+
+@media (hover: none) {
+	.dragHandle {
+		opacity: 1;
+	}
+}
+
+.icon {
+	align-self: flex-start;
+	display: flex;
+	flex-shrink: 0;
+	margin-block-start: var(--3xs);
+	color: var(--icon-main);
+}
+
+.singleLine .icon {
+	align-self: center;
+	margin-block-start: 0;
+}
+
+.control[data-disabled] .icon {
+	color: var(--icon-disabled);
+}
+
+.text {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.label {
+	@include typography.heading4;
+	@include typography.ellipsis;
+}
+
+.description {
+	@include typography.body-md-reg;
+	@include typography.ellipsis;
+
+	color: var(--font-secondary);
+}
+
+.control[data-disabled] .description {
+	color: var(--font-disabled);
+}
+
+// Above dropdown surfaces, like the DsTree drag preview
+.dragLayer {
+	position: fixed;
+	inset: 0 auto auto 0;
+	z-index: dropdown.z-index(1);
+}
+
+.dragPreview {
+	display: flex;
+	cursor: grabbing;
+
+	> div {
+		flex: 1;
+		display: flex;
+		min-width: 0;
+	}
+}
+
+.liveRegion {
+	@include mixins.visually-hidden;
+}

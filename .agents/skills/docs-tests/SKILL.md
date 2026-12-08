@@ -1,7 +1,6 @@
 ---
 name: docs-tests
 description: Write and run Storybook docs snippet tests (`*.docs.test.ts`) for Show code and MCP manifest verification against production storybook-static. Use when adding or editing docs tests or verifying Autodocs snippets after story changes.
-user-invocable: false
 ---
 
 # Docs Tests Skill
@@ -68,11 +67,22 @@ If a story has no Autodocs **Show code** button, the test fails loudly. Non-Show
 
 Stories with `docs.canvas.sourceState: 'none'` or showcase matrices must be tagged `!manifest` so they are excluded from `components.json` and therefore from docs test coverage.
 
+## Manifest docgen guard
+
+[`components-manifest.docs.test.ts`](../../../packages/design-system/tests/storybook/components-manifest.docs.test.ts) fails for any `components.json` entry with a docgen `error`. Such an entry has no props, so agents using the DS MCP `docs-show` tool have to guess the API.
+
+The manifest's react-docgen only documents **exported** components, and it stops at any import it can't resolve. Two causes we have hit:
+
+- `meta.component` is a member of a plain namespace object (`DsTabs.Root` where `export const DsTabs = { Root, … }`). Export the Root from its module too (`export const DsTabsRoot`). Leave the barrel as is, and add the file to `ignoreIssues` in `knip.json`.
+- A props type imports from a types-only package such as `csstype`. Use React's types instead (`CSSProperties['gap']`).
+
 ## Commands
 
 ```bash
-pnpm test:storybook-docs -- tests/storybook/docs-snippets.docs.test.ts --run
+pnpm test:storybook-docs -- --run
 ```
+
+Run one file by adding its path, e.g. `tests/storybook/docs-snippets.docs.test.ts`.
 
 Update snapshots after verifying output: add `--run -u`.
 
@@ -84,4 +94,3 @@ Once every component is in the allowlist, delete `COMPONENTS` and iterate `Objec
 
 - Story authoring: [storybook](../storybook/SKILL.md)
 - Behavioral tests: [browser-tests](../browser-tests/SKILL.md)
-- PR snippet check: [pr-prep](../pr-prep/SKILL.md)

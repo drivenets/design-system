@@ -6,14 +6,17 @@ export {
 	emptyFilterDocument,
 	enumFilterOperators,
 	filterOperatorValues,
+	filtersBarSearchApplyModes,
 	filtersBarViews,
 	textFilterOperators,
+	treeFilterOperators,
 } from './ds-filters-bar.types';
 export type {
 	DsFilterComparisonOperator,
 	DsFilterCompoundField,
 	DsFilterCondition,
 	DsFilterConditionInput,
+	DsFilterConditionOption,
 	DsFilterDateField,
 	DsFilterDatePresetValue,
 	DsFilterDocument,
@@ -23,12 +26,21 @@ export type {
 	DsFilterField,
 	DsFilterFieldCondition,
 	DsFilterFieldConditionInput,
+	DsFilterGroupEnumPart,
+	DsFilterGroupField,
+	DsFilterGroupPart,
+	DsFilterGroupPartValue,
+	DsFilterGroupSingleSelectPart,
+	DsFilterGroupTextPart,
+	DsFilterGroupTreePart,
+	DsFilterGroupValue,
 	DsFilterNumberField,
 	DsFilterOperator,
 	DsFilterOperatorLocale,
 	DsFilterOperators,
 	DsFilterOperatorValue,
 	DsFilterOption,
+	DsFilterOptionsLoader,
 	DsFilterPin,
 	DsFilterRange,
 	DsFilterResolvedOperator,
@@ -37,6 +49,10 @@ export type {
 	DsFilterSearchConditionInput,
 	DsFilterTextField,
 	DsFilterTextOperator,
+	DsFilterTreeField,
+	DsFilterTreeLoader,
+	DsFilterTreeNode,
+	DsFilterTreeOperator,
 	DsFilterValue,
 	DsFiltersBarBuilderLocale,
 	DsFiltersBarBuilderSlotProps,
@@ -53,8 +69,6 @@ export type {
 	DsFiltersBarPinnedLocale,
 	DsFiltersBarPinnedSlotProps,
 	DsFiltersBarProps,
-	DsFiltersBarQueryLocale,
-	DsFiltersBarQuerySlotProps,
 	DsFiltersBarResolvedLocale,
 	DsFiltersBarResolvedOperatorsLocale,
 	DsFiltersBarSavedFilter,
@@ -62,6 +76,7 @@ export type {
 	DsFiltersBarSavedFiltersLocale,
 	DsFiltersBarSavedFiltersSlotProps,
 	DsFiltersBarSaveFilterSlotProps,
+	DsFiltersBarSearchApplyMode,
 	DsFiltersBarSearchLocale,
 	DsFiltersBarSearchSlotProps,
 	DsFiltersBarSlotProps,
@@ -73,18 +88,9 @@ export type {
 	DsFiltersBarViewSwitchSlotProps,
 } from './ds-filters-bar.types';
 
-export { parseFilterQuery, serializeFilterQuery, filterQueryErrorCodes } from './query-language';
-export type {
-	DsFilterQueryAnd,
-	DsFilterQueryClause,
-	DsFilterQueryError,
-	DsFilterQueryErrorCode,
-	DsFilterQueryGroup,
-	DsFilterQueryNode,
-	DsFilterQueryOr,
-	DsFilterQueryResult,
-	DsFilterQuerySearch,
-} from './query-language';
+export { normalizeFilterTreeValue } from './tree-field';
+
+export { serializeFilterQuery } from './query-language';
 
 export { filterRows, useFilteredRows } from './row-matcher';
 export type { DsFilterRowsOptions, DsFilterRowsResult } from './row-matcher';

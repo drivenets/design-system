@@ -1,41 +1,46 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { DsButtonV3 } from '../ds-button-v3';
 import { DsStack } from '../ds-stack';
-import { DsTable } from '../ds-table';
+import { DsStatusBadgeV2 } from '../ds-status-badge-v2';
+import { DsTable, type DsColumnDef } from '../ds-table';
+import { DsTree, createDsTreeCollection, type DsTreeNode } from '../ds-tree';
+import { DsTypography } from '../ds-typography';
 import {
 	DsFiltersBar,
 	emptyFilterDocument,
 	filtersBarViews,
+	normalizeFilterTreeValue,
 	useFilteredRows,
+	type DsFilterCondition,
+	type DsFilterFieldCondition,
 	type DsFilterDocument,
+	type DsFilterField,
+	type DsFilterGroupField,
+	type DsFilterGroupValue,
+	type DsFilterOption,
 	type DsFilterPin,
+	type DsFilterTreeNode,
 	type DsFiltersBarSavedFilter,
 } from './index';
-import {
-	deviceColumns,
-	deviceFields,
-	devices,
-	deviceSavedFilters,
-	STORY_NOW,
-} from './stories/common/story-data';
 
 const meta: Meta<typeof DsFiltersBar> = {
 	title: 'Components/FiltersBar',
 	component: DsFiltersBar,
+	tags: ['visual'],
 	parameters: {
 		layout: 'padded',
 		docs: {
 			description: {
 				component: `
 Filters a table or list. One component renders every part: the collapsed summary, and when expanded
-the saved-filters picker, search, view switch, the active view (filter chips, query builder or
-advanced query), save and clear all, with the pinned row below. Every view edits one **Filter
-document**, \`{ conditions, query }\`, checked against \`fields\`.
+the saved-filters picker, search, view switch, the active view (filter chips or query builder),
+save and clear all, with the pinned row below. Both views edit one **Filter document**,
+\`{ conditions }\`, checked against \`fields\`.
 
 A field lists \`operators\` only to narrow its type's built-in set, by value; their words come from
 \`locale.operators\`. A date field lists built-in \`presets\` such as \`'last7Days'\` by value. A
-document you pass in may leave out \`query\` and condition ids; the bar always reports full ones.
+document you pass in may leave out condition ids; the bar always reports full ones.
 
 The bar never filters rows. Evaluate the document yourself, or with \`useFilteredRows\` for data held
 on the client, and pass back \`resultCount\` and \`getPinCount\`. Persist **Saved filters** through
@@ -83,7 +88,12 @@ export const Default: Story = {
 			{
 				id: 'saved-attention',
 				name: 'Needs attention',
-				document: { query: 'status = "inactive" OR ports > 40' },
+				document: {
+					conditions: [
+						{ kind: 'field', field: 'status', operator: '=', value: ['inactive'] },
+						{ kind: 'field', field: 'ports', operator: '>', value: 40 },
+					],
+				},
 			},
 		]);
 
@@ -149,10 +159,10 @@ export const Default: Story = {
 /**
  * The full loop, with the bar as a sibling above `DsTable`. The story controls the document and the
  * active toggles, and `useFilteredRows` turns them into the table's rows, the summary count and
- * each pin's count. Every edit — a chip, a builder condition, a typed query, a loaded **Saved
+ * each pin's count. Every edit — a chip, a builder condition, a search, a loaded **Saved
  * filter**, a pinned toggle, Clear all — changes the table.
  *
- * Keep the matcher's inputs stable: `fields` and `now` live at module scope, the document and
+ * Keep the matcher's inputs stable: `fields`, the rows and `now` are memoized, the document and
  * toggles in state. The matcher resolves the built-in `lastSeen` presets itself, counting from
  * `now`, which is fixed here so the rows never change; omit it to count from the current time.
  */
@@ -161,21 +171,185 @@ export const WithTable: Story = {
 		docs: { source: { type: 'code' } },
 	},
 	render: function Render() {
+		interface Device {
+			id: string;
+			name: string;
+			status: string;
+			role: string;
+			hardware: { vendor: string; model: string };
+			ports: number;
+			lastSeen: string;
+		}
+
+		const fields = useMemo<DsFilterField[]>(
+			() => [
+				{ type: 'text', id: 'name', label: 'Name' },
+				{
+					type: 'enum',
+					id: 'status',
+					label: 'Status',
+					options: [
+						{ value: 'active', label: 'Active' },
+						{ value: 'pending', label: 'Pending' },
+						{ value: 'inactive', label: 'Inactive' },
+						{ value: 'deprecated', label: 'Deprecated' },
+					],
+				},
+				{
+					type: 'enum',
+					id: 'role',
+					label: 'Role',
+					operators: ['IN', 'NOT IN'],
+					options: [
+						{ value: 'core', label: 'Core' },
+						{ value: 'edge', label: 'Edge' },
+						{ value: 'access', label: 'Access' },
+						{ value: 'aggregation', label: 'Aggregation' },
+					],
+				},
+				{
+					type: 'compound',
+					id: 'hardware',
+					label: 'Hardware',
+					subfields: [
+						{
+							type: 'enum',
+							id: 'vendor',
+							label: 'Vendor',
+							options: [
+								{ value: 'atlas', label: 'Atlas' },
+								{ value: 'orion', label: 'Orion' },
+								{ value: 'vertex', label: 'Vertex' },
+							],
+						},
+						{ type: 'text', id: 'model', label: 'Model', operators: ['~', '='] },
+					],
+				},
+				{ type: 'number', id: 'ports', label: 'Ports' },
+				{ type: 'date', id: 'lastSeen', label: 'Last seen', presets: ['today', 'last7Days', 'last30Days'] },
+			],
+			[],
+		);
+
+		const devices = useMemo(() => {
+			const tuples: Array<[string, string, string, string, string, number, string]> = [
+				['core-router-01', 'active', 'core', 'atlas', 'AT-9000', 64, '2026-05-20'],
+				['core-router-02', 'active', 'core', 'atlas', 'AT-9000', 64, '2026-05-19'],
+				['core-router-03', 'pending', 'core', 'orion', 'OR-7400', 48, '2026-05-17'],
+				['core-router-04', 'deprecated', 'core', 'vertex', 'VX-500', 32, '2026-04-05'],
+				['edge-router-01', 'active', 'edge', 'orion', 'OR-2200', 24, '2026-05-20'],
+				['edge-router-02', 'active', 'edge', 'orion', 'OR-2200', 24, '2026-05-18'],
+				['edge-router-03', 'inactive', 'edge', 'vertex', 'VX-320', 16, '2026-05-08'],
+				['edge-router-04', 'active', 'edge', 'atlas', 'AT-4100', 32, '2026-05-15'],
+				['edge-router-05', 'pending', 'edge', 'atlas', 'AT-4100', 32, '2026-05-20'],
+				['edge-router-06', 'deprecated', 'edge', 'vertex', 'VX-320', 16, '2026-02-19'],
+				['access-switch-01', 'active', 'access', 'vertex', 'VX-120', 48, '2026-05-20'],
+				['access-switch-02', 'active', 'access', 'vertex', 'VX-120', 48, '2026-05-19'],
+				['access-switch-03', 'active', 'access', 'orion', 'OR-1000', 24, '2026-05-14'],
+				['access-switch-04', 'inactive', 'access', 'orion', 'OR-1000', 24, '2026-04-30'],
+				['access-switch-05', 'pending', 'access', 'atlas', 'AT-1200', 12, '2026-05-16'],
+				['access-switch-06', 'active', 'access', 'atlas', 'AT-1200', 12, '2026-05-20'],
+				['access-switch-07', 'deprecated', 'access', 'vertex', 'VX-100', 8, '2026-01-20'],
+				['access-switch-08', 'active', 'access', 'orion', 'OR-1000', 24, '2026-05-11'],
+				['agg-switch-01', 'active', 'aggregation', 'atlas', 'AT-6000', 96, '2026-05-20'],
+				['agg-switch-02', 'active', 'aggregation', 'atlas', 'AT-6000', 96, '2026-05-18'],
+				['agg-switch-03', 'pending', 'aggregation', 'orion', 'OR-5200', 72, '2026-05-13'],
+				['agg-switch-04', 'inactive', 'aggregation', 'vertex', 'VX-700', 48, '2026-04-17'],
+				['agg-switch-05', 'active', 'aggregation', 'orion', 'OR-5200', 72, '2026-05-19'],
+				['lab-router-01', 'inactive', 'edge', 'atlas', 'AT-4100', 32, '2026-03-21'],
+				['lab-router-02', 'pending', 'core', 'vertex', 'VX-500', 32, '2026-05-06'],
+				['lab-switch-01', 'active', 'access', 'vertex', 'VX-120', 48, '2026-05-17'],
+				['lab-switch-02', 'deprecated', 'aggregation', 'orion', 'OR-5200', 72, '2025-11-01'],
+				['dc-gateway-01', 'active', 'edge', 'orion', 'OR-7400', 48, '2026-05-20'],
+				['dc-gateway-02', 'active', 'edge', 'orion', 'OR-7400', 48, '2026-05-19'],
+				['dc-gateway-03', 'pending', 'edge', 'atlas', 'AT-9000', 64, '2026-04-25'],
+			];
+
+			return tuples.map(([name, status, role, vendor, model, ports, lastSeen], index): Device => ({
+				id: `device-${String(index + 1)}`,
+				name,
+				status,
+				role,
+				hardware: { vendor, model },
+				ports,
+				lastSeen,
+			}));
+		}, []);
+
+		const columns = useMemo<Array<DsColumnDef<Device>>>(() => {
+			const labels: Record<string, string> = {
+				active: 'Active',
+				pending: 'Pending',
+				inactive: 'Inactive',
+				deprecated: 'Deprecated',
+				core: 'Core',
+				edge: 'Edge',
+				access: 'Access',
+				aggregation: 'Aggregation',
+				atlas: 'Atlas',
+				orion: 'Orion',
+				vertex: 'Vertex',
+			};
+
+			return [
+				{ accessorKey: 'name', header: 'Name' },
+				{ accessorKey: 'status', header: 'Status', cell: (info) => labels[info.row.original.status] },
+				{ accessorKey: 'role', header: 'Role', cell: (info) => labels[info.row.original.role] },
+				{
+					id: 'vendor',
+					accessorFn: (row) => row.hardware.vendor,
+					header: 'Vendor',
+					cell: (info) => labels[info.row.original.hardware.vendor],
+				},
+				{ id: 'model', accessorFn: (row) => row.hardware.model, header: 'Model' },
+				{ accessorKey: 'ports', header: 'Ports' },
+				{ accessorKey: 'lastSeen', header: 'Last seen' },
+			];
+		}, []);
+
+		const now = useMemo(() => new Date('2026-05-20T12:00:00Z'), []);
+
 		const [value, setValue] = useState<DsFilterDocument>(emptyFilterDocument);
 		const [activeToggles, setActiveToggles] = useState<ReadonlyArray<DsFilterPin>>([]);
-		const [savedFilters, setSavedFilters] = useState(deviceSavedFilters);
+		const [savedFilters, setSavedFilters] = useState<ReadonlyArray<DsFiltersBarSavedFilter>>([
+			{
+				id: 'saved-core',
+				name: 'Active core',
+				document: {
+					conditions: [
+						{ kind: 'field', field: 'status', operator: '=', value: ['active'] },
+						{ kind: 'field', field: 'role', operator: 'IN', value: ['core'] },
+					],
+				},
+			},
+			{
+				id: 'saved-recent-edge',
+				name: 'Edge seen this week',
+				document: {
+					conditions: [
+						{ kind: 'field', field: 'role', operator: 'IN', value: ['edge'] },
+						{ kind: 'field', field: 'lastSeen', operator: '=', value: 'last7Days' },
+					],
+				},
+			},
+			{
+				id: 'saved-attention',
+				name: 'Needs attention',
+				document: {
+					conditions: [
+						{ kind: 'field', field: 'status', operator: 'IN', value: ['inactive', 'pending'] },
+						{ kind: 'field', field: 'ports', operator: '>', value: 40 },
+					],
+				},
+			},
+		]);
 
-		const { rows, getPinCount } = useFilteredRows(devices, {
-			fields: deviceFields,
-			value,
-			activeToggles,
-			now: STORY_NOW,
-		});
+		const { rows, getPinCount } = useFilteredRows(devices, { fields, value, activeToggles, now });
 
 		return (
 			<DsStack direction="column" gap="var(--standard)">
 				<DsFiltersBar
-					fields={deviceFields}
+					fields={fields}
 					value={value}
 					activeToggles={activeToggles}
 					defaultPins={[
@@ -208,7 +382,7 @@ export const WithTable: Story = {
 					onActiveTogglesChange={setActiveToggles}
 				/>
 
-				<DsTable columns={deviceColumns} data={rows} stickyHeader bordered fullWidth />
+				<DsTable columns={columns} data={rows} stickyHeader bordered fullWidth />
 			</DsStack>
 		);
 	},
@@ -288,13 +462,11 @@ export const Localized: Story = {
 					search: { label: 'Find', placeholder: 'Press ‘/’ to find', clear: 'Clear text' },
 					viewSwitch: {
 						label: 'Presentation',
-						views: { filters: 'Quick filters', builder: 'Guided query', advanced: 'Query editor' },
-						lockedView: 'Remove the custom query to switch',
+						views: { filters: 'Quick filters', builder: 'Guided query' },
 					},
 					chips: { addFilter: 'Add refinement' },
 					conditions: { title: 'Refinements', save: 'Apply' },
 					builder: { title: 'Build a condition', save: 'Add condition' },
-					query: { label: 'Query editor', help: 'Syntax' },
 					savedFilters: {
 						savedFilters: 'Presets',
 						saveFilter: 'Save preset',
@@ -314,8 +486,9 @@ export const Localized: Story = {
 };
 
 /**
- * Collapsed, the bar reads as one line: each condition as `Label operator: value;`, a search as
- * `Search: text;`, then `resultCount`. It starts collapsed unless `defaultExpanded` is set.
+ * Collapsed, the bar reads as one line: each condition as `Label operator: value;`, the search as
+ * `Search: text;` (or `Scope: text;` with scopes), then `resultCount`. It starts collapsed unless
+ * `defaultExpanded` is set.
  */
 export const Collapsed: Story = {
 	args: {
@@ -341,8 +514,9 @@ export const Collapsed: Story = {
 };
 
 /**
- * Without `fields`, the bar filters by free text only: Enter adds the typed text as a search chip.
- * `/` focuses the search from anywhere outside a text field or dialog.
+ * Without `fields`, the bar filters by free text only. The field holds the one applied search:
+ * typing changes nothing until Enter or the Apply button, and the Clear button removes it. `/`
+ * focuses the search from anywhere outside a text field or dialog.
  */
 export const SearchOnly: Story = {
 	args: {
@@ -352,13 +526,75 @@ export const SearchOnly: Story = {
 };
 
 /**
- * `views` limits the view switch to the listed views, in their usual order. With one view the
- * switch is hidden.
+ * `slotProps.search.scopes` names where the text is searched, for an API that searches in several
+ * places. Focus the empty field or click the scope label to check scopes; at least one stays
+ * checked, and each change applies at once. The search condition keeps `{ text, scopes }`, the
+ * collapsed summary reads `Basic + Inputs: router`, and Clear all checks `defaultScopes` again.
+ */
+export const SearchScopes: Story = {
+	args: {
+		defaultExpanded: true,
+		fields: [
+			{
+				type: 'enum',
+				id: 'status',
+				label: 'Status',
+				options: [
+					{ value: 'active', label: 'Active' },
+					{ value: 'failed', label: 'Failed' },
+				],
+			},
+		],
+		defaultValue: {
+			conditions: [{ kind: 'search', text: 'router', scopes: ['basic', 'inputs'] }],
+		},
+		slotProps: {
+			search: {
+				scopes: [
+					{ value: 'basic', label: 'Basic' },
+					{ value: 'inputs', label: 'Inputs' },
+				],
+				defaultScopes: ['basic'],
+			},
+		},
+	},
+};
+
+/**
+ * `slotProps.search.applyMode: 'change'` applies the search once the user stops typing for
+ * `applyDelay` (300 ms by default), for data that filters fast. The field has no Apply button;
+ * Enter applies at once.
+ */
+export const SearchAsYouType: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const [value, setValue] = useState<DsFilterDocument>(emptyFilterDocument);
+		const search = value.conditions.find((condition) => condition.kind === 'search');
+
+		return (
+			<DsStack direction="column" gap="var(--standard)">
+				<DsFiltersBar
+					{...args}
+					defaultExpanded
+					value={value}
+					slotProps={{ search: { applyMode: 'change' } }}
+					onValueChange={setValue}
+				/>
+				<DsTypography variant="body-sm-reg">Applied search: {search?.text ?? 'none'}</DsTypography>
+			</DsStack>
+		);
+	},
+};
+
+/**
+ * `views` limits the view switch to the listed views. With one view, as here, the switch is hidden.
  */
 export const Views: Story = {
 	args: {
 		defaultExpanded: true,
-		views: ['filters', 'advanced'],
+		views: ['builder'],
 		fields: [
 			{
 				type: 'enum',
@@ -378,27 +614,122 @@ export const Views: Story = {
 };
 
 /**
- * A query with `OR` or parentheses cannot be shown as conditions, so it becomes the document's
- * only source: the bar shows the advanced view, disables search, and locks the filters and builder
- * views until the query is cleared.
+ * `renderOption` draws an enum field's option rows, in the filters dialog and the query builder,
+ * with a status badge. Chips, the collapsed summary and saved filters still show the
+ * option's `label`.
  */
-export const AdvancedQuery: Story = {
-	args: {
-		defaultExpanded: true,
-		fields: [
-			{
-				type: 'enum',
-				id: 'status',
-				label: 'Status',
-				options: [
-					{ value: 'active', label: 'Active' },
-					{ value: 'inactive', label: 'Inactive' },
-				],
-			},
-			{ type: 'number', id: 'ports', label: 'Ports', operators: ['=', '>', '<'] },
-		],
-		defaultValue: { query: 'status = "inactive" OR ports > 40' },
+export const CustomOptionRows: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
 	},
+	render: () => (
+		<DsFiltersBar
+			defaultExpanded
+			fields={[
+				{
+					type: 'enum',
+					id: 'result',
+					label: 'Result',
+					options: [
+						{ value: 'passed', label: 'Passed' },
+						{ value: 'warning', label: 'Warning' },
+						{ value: 'failed', label: 'Failed' },
+					],
+					renderOption: (option) => (
+						<DsStatusBadgeV2
+							size="small"
+							label={option.label}
+							phase={
+								option.value === 'passed'
+									? 'result-succeeded'
+									: option.value === 'warning'
+										? 'result-warning'
+										: 'result-failed'
+							}
+						/>
+					),
+				},
+			]}
+			defaultValue={{
+				conditions: [{ kind: 'field', field: 'result', operator: 'IN', value: ['failed'] }],
+			}}
+		/>
+	),
+};
+
+/**
+ * Rules across fields act while the filters dialog or query builder is open, before Save.
+ * `isOptionDisabled` disables Regular and Moved while Type is only Scheduled. `normalizeDraft`
+ * runs on open and after each change: checking Regular or Moved sets Type to Recurrent.
+ */
+export const CoupledFields: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: () => (
+		<DsFiltersBar
+			defaultExpanded
+			fields={[
+				{
+					type: 'enum',
+					id: 'type',
+					label: 'Type',
+					options: [
+						{ value: 'scheduled', label: 'Scheduled' },
+						{ value: 'recurrent', label: 'Recurrent' },
+					],
+				},
+				{
+					type: 'enum',
+					id: 'recurrence',
+					label: 'Recurrence',
+					options: [
+						{ value: 'regular', label: 'Regular' },
+						{ value: 'moved', label: 'Moved' },
+					],
+					isOptionDisabled: (_option, draft) =>
+						draft.conditions.some(
+							(condition) =>
+								condition.kind === 'field' &&
+								condition.field === 'type' &&
+								Array.isArray(condition.value) &&
+								condition.value.length === 1 &&
+								condition.value[0] === 'scheduled',
+						),
+				},
+			]}
+			normalizeDraft={(draft) => {
+				const { conditions } = draft;
+				const isOnlyScheduled = (condition: DsFilterCondition) =>
+					condition.kind === 'field' &&
+					condition.field === 'type' &&
+					Array.isArray(condition.value) &&
+					condition.value.length === 1 &&
+					condition.value[0] === 'scheduled';
+
+				if (conditions.some(isOnlyScheduled)) {
+					return {
+						...draft,
+						conditions: conditions.filter(
+							(condition) => condition.kind !== 'field' || condition.field !== 'recurrence',
+						),
+					};
+				}
+
+				if (!conditions.some((condition) => condition.kind === 'field' && condition.field === 'recurrence')) {
+					return draft;
+				}
+
+				const others = conditions.filter(
+					(condition) => condition.kind !== 'field' || condition.field !== 'type',
+				);
+				return {
+					...draft,
+					conditions: [...others, { kind: 'field', field: 'type', operator: 'IN', value: ['recurrent'] }],
+				};
+			}}
+		/>
+	),
 };
 
 /**
@@ -444,9 +775,465 @@ export const Pinned: Story = {
 };
 
 /**
+ * Editors are searched on the server while the user types: `loadOptions` gets the search, the open
+ * draft and an abort signal, and the bar shows loading, empty and error states. Here the mock server
+ * answers after a short delay, narrows Editors to the Team checked in the same dialog, and fails
+ * for the search `error`. Each condition keeps a snapshot of its selected options, so the chip below
+ * shows names without a request, and the host reads each editor's instance ids from `data`.
+ */
+export const LoadedOptions: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render() {
+		const [value, setValue] = useState<DsFilterDocument>({
+			conditions: [
+				{
+					kind: 'field',
+					id: 'editors-1',
+					field: 'editors',
+					operator: 'IN',
+					value: ['u-1'],
+					options: [
+						{ value: 'u-1', label: 'Alice Moss', data: { team: 'core', instances: ['i-10', 'i-11'] } },
+					],
+				},
+			],
+		});
+		const instances = value.conditions.flatMap((condition) =>
+			condition.kind === 'field' && condition.field === 'editors'
+				? (condition.options ?? []).flatMap((option) => (option.data as { instances: string[] }).instances)
+				: [],
+		);
+
+		return (
+			<DsStack direction="column" gap="var(--standard)">
+				<DsFiltersBar
+					fields={[
+						{
+							type: 'enum',
+							id: 'team',
+							label: 'Team',
+							options: [
+								{ value: 'core', label: 'Core' },
+								{ value: 'edge', label: 'Edge' },
+							],
+						},
+						{
+							type: 'enum',
+							id: 'editors',
+							label: 'Editors',
+							operators: ['IN', 'NOT IN'],
+							loadOptions: (search, draft, signal) =>
+								new Promise((resolve, reject) => {
+									const timer = setTimeout(() => {
+										if (search === 'error') {
+											reject(new Error('The editors service is down'));
+
+											return;
+										}
+
+										const teams = draft.conditions.flatMap((condition) =>
+											condition.kind === 'field' && condition.field === 'team'
+												? (condition.value as ReadonlyArray<string>)
+												: [],
+										);
+										const editors = [
+											{
+												value: 'u-1',
+												label: 'Alice Moss',
+												data: { team: 'core', instances: ['i-10', 'i-11'] },
+											},
+											{ value: 'u-2', label: 'Bruno Hale', data: { team: 'core', instances: ['i-20'] } },
+											{ value: 'u-3', label: 'Carla Reed', data: { team: 'edge', instances: ['i-30'] } },
+											{ value: 'u-4', label: 'Dan Ortiz', data: { team: 'edge', instances: [] } },
+										];
+
+										resolve(
+											editors.filter(
+												(editor) =>
+													editor.label.toLowerCase().includes(search.toLowerCase()) &&
+													(!teams.length || teams.includes(editor.data.team)),
+											),
+										);
+									}, 600);
+
+									signal.addEventListener('abort', () => clearTimeout(timer));
+								}),
+						},
+					]}
+					value={value}
+					defaultExpanded
+					onValueChange={setValue}
+				/>
+				<DsTypography variant="body-sm-reg">Instances: {instances.join(', ') || 'none'}</DsTypography>
+			</DsStack>
+		);
+	},
+};
+
+/**
+ * A `tree` field picks nodes from a checkbox tree, with a search that narrows it to the matching
+ * branches, in the filters dialog and in the query builder after `Category =`. Checking a parent
+ * checks all its descendants and stores the parent with them; checking some children stores only
+ * those children and leaves the parent indeterminate. The chip and the summary name only the
+ * topmost fully checked nodes: here Routing and Security.
+ */
+export const TreeField: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: () => (
+		<DsFiltersBar
+			defaultExpanded
+			fields={[
+				{
+					type: 'tree',
+					id: 'category',
+					label: 'Category',
+					nodes: [
+						{
+							value: 'network',
+							label: 'Network infra',
+							children: [
+								{
+									value: 'routing',
+									label: 'Routing',
+									children: [
+										{ value: 'bgp', label: 'BGP' },
+										{ value: 'ospf', label: 'OSPF' },
+									],
+								},
+								{
+									value: 'switching',
+									label: 'Switching',
+									children: [
+										{ value: 'vlan', label: 'VLAN' },
+										{ value: 'stp', label: 'STP' },
+									],
+								},
+							],
+						},
+						{
+							value: 'security',
+							label: 'Security',
+							children: [
+								{ value: 'firewall', label: 'Firewall' },
+								{ value: 'vpn', label: 'VPN' },
+							],
+						},
+						{
+							value: 'monitoring',
+							label: 'Monitoring',
+							children: [
+								{ value: 'alerts', label: 'Alerts' },
+								{ value: 'metrics', label: 'Metrics' },
+							],
+						},
+					],
+				},
+			]}
+			defaultValue={{
+				conditions: [
+					{
+						kind: 'field',
+						field: 'category',
+						operator: '=',
+						value: ['routing', 'bgp', 'ospf', 'security', 'firewall', 'vpn'],
+					},
+				],
+			}}
+		/>
+	),
+};
+
+/**
+ * A host binds its own side tree to the same controlled document: the side tree shows the Category
+ * condition's value as its checked nodes, and writes back what `normalizeFilterTreeValue` makes of
+ * its checks, the value the bar stores. Checking in either place updates the other.
+ */
+export const TreeSideTree: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render() {
+		const nodes: ReadonlyArray<DsFilterTreeNode> = [
+			{
+				value: 'network',
+				label: 'Network infra',
+				children: [
+					{
+						value: 'routing',
+						label: 'Routing',
+						children: [
+							{ value: 'bgp', label: 'BGP' },
+							{ value: 'ospf', label: 'OSPF' },
+						],
+					},
+					{
+						value: 'switching',
+						label: 'Switching',
+						children: [
+							{ value: 'vlan', label: 'VLAN' },
+							{ value: 'stp', label: 'STP' },
+						],
+					},
+				],
+			},
+			{
+				value: 'security',
+				label: 'Security',
+				children: [
+					{ value: 'firewall', label: 'Firewall' },
+					{ value: 'vpn', label: 'VPN' },
+				],
+			},
+			{
+				value: 'monitoring',
+				label: 'Monitoring',
+				children: [
+					{ value: 'alerts', label: 'Alerts' },
+					{ value: 'metrics', label: 'Metrics' },
+				],
+			},
+		];
+		const [value, setValue] = useState<DsFilterDocument>({
+			conditions: [{ kind: 'field', id: 'category-1', field: 'category', operator: '=', value: ['vlan'] }],
+		});
+		const isCategory = (condition: DsFilterCondition): condition is DsFilterFieldCondition =>
+			condition.kind === 'field' && condition.field === 'category';
+		const category = value.conditions.find(isCategory);
+		const checked = (category?.value as ReadonlyArray<string> | undefined) ?? [];
+		const toTreeNodes = (items: ReadonlyArray<DsFilterTreeNode>): DsTreeNode[] =>
+			items.map((item) => ({
+				id: item.value,
+				name: item.label,
+				...(item.children && { children: toTreeNodes(item.children) }),
+			}));
+		const collection = createDsTreeCollection(toTreeNodes(nodes));
+
+		const handleCheckedChange = (next: string[]) => {
+			const others = value.conditions.filter((condition) => !isCategory(condition));
+			const normalized = normalizeFilterTreeValue(nodes, next);
+
+			setValue({
+				conditions: normalized.length
+					? [
+							...others,
+							category
+								? { ...category, value: normalized }
+								: { kind: 'field', id: 'category-1', field: 'category', operator: '=', value: normalized },
+						]
+					: others,
+			});
+		};
+
+		const renderNode = (node: DsTreeNode, indexPath: number[]): ReactNode => (
+			<DsTree.NodeProvider key={node.id} node={node} indexPath={indexPath}>
+				{node.children ? (
+					<DsTree.Branch>
+						<DsTree.BranchControl>
+							<DsTree.BranchIndicator />
+							<DsTree.NodeCheckbox />
+							<DsTree.BranchText>{node.name}</DsTree.BranchText>
+						</DsTree.BranchControl>
+						<DsTree.BranchContent>
+							{node.children.map((child, index) => renderNode(child, [...indexPath, index]))}
+						</DsTree.BranchContent>
+					</DsTree.Branch>
+				) : (
+					<DsTree.Item>
+						<DsTree.ItemIndicator />
+						<DsTree.NodeCheckbox />
+						<DsTree.ItemText>{node.name}</DsTree.ItemText>
+					</DsTree.Item>
+				)}
+			</DsTree.NodeProvider>
+		);
+
+		return (
+			<DsStack direction="row" gap="var(--lg)" alignItems="flex-start">
+				<DsStack width="240px" flex="none">
+					<DsTree.Root
+						collection={collection}
+						checkedValue={[...checked]}
+						defaultExpandedValue={['network', 'switching']}
+						onCheckedChange={(details) => handleCheckedChange(details.checkedValue)}
+					>
+						<DsTree.Tree>
+							{collection.rootNode.children?.map((node, index) => renderNode(node, [index]))}
+						</DsTree.Tree>
+					</DsTree.Root>
+				</DsStack>
+				<DsStack flex="1 1 0">
+					<DsFiltersBar
+						defaultExpanded
+						fields={[{ type: 'tree', id: 'category', label: 'Category', nodes }]}
+						value={value}
+						onValueChange={setValue}
+					/>
+				</DsStack>
+			</DsStack>
+		);
+	},
+};
+
+/**
+ * A `group` field is one filter made of parts that always go together. Its condition holds
+ * `{ [partId]: value }` for the filled parts; they combine with AND, and an empty optional part
+ * means "any". It shows as one chip: hover it to see each part.
+ *
+ * Depth and Relationship are required. Workflow name loads its options for the checked
+ * categories, and Version for the chosen name, so changing Category clears both. In the filters
+ * dialog the parts stack in one panel; in the query builder each part is a box that can be
+ * edited, and the optional ones added (`+ Version`) or removed.
+ */
+export const EmbeddedWorkflows: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const workflowNames: Record<string, DsFilterOption[]> = {
+			routing: [
+				{ value: 'bgp-check', label: 'BGP session check' },
+				{ value: 'route-audit', label: 'Route audit' },
+			],
+			switching: [{ value: 'vlan-sync', label: 'VLAN sync' }],
+			security: [
+				{ value: 'firewall-audit', label: 'Firewall audit' },
+				{ value: 'vpn-rotation', label: 'VPN key rotation' },
+			],
+		};
+		const workflowVersions: Record<string, string[]> = {
+			'bgp-check': ['1.0', '1.1'],
+			'route-audit': ['2.0'],
+			'vlan-sync': ['1.0'],
+			'firewall-audit': ['1.0', '1.1', '2.0'],
+			'vpn-rotation': ['3.2'],
+		};
+
+		const partsOf = (draft: DsFilterDocument): DsFilterGroupValue => {
+			const condition = draft.conditions.find(
+				(item): item is DsFilterFieldCondition => item.kind === 'field' && item.field === 'workflows',
+			);
+
+			return (condition?.value ?? {}) as DsFilterGroupValue;
+		};
+
+		const workflows: DsFilterGroupField = {
+			type: 'group',
+			id: 'workflows',
+			label: 'Embedded workflows',
+			parts: [
+				{
+					id: 'depth',
+					label: 'Depth',
+					type: 'single-select',
+					required: true,
+					defaultValue: 'direct',
+					options: [
+						{ value: 'direct', label: 'Direct' },
+						{ value: 'all', label: 'All levels' },
+					],
+				},
+				{
+					id: 'relationship',
+					label: 'Relationship',
+					type: 'single-select',
+					required: true,
+					options: [
+						{ value: 'children', label: 'Children' },
+						{ value: 'parents', label: 'Parents' },
+					],
+				},
+				{ id: 'uuid', label: 'UUID', type: 'text' },
+				{
+					id: 'category',
+					label: 'Category',
+					type: 'tree',
+					nodes: [
+						{
+							value: 'network',
+							label: 'Network infra',
+							children: [
+								{ value: 'routing', label: 'Routing' },
+								{ value: 'switching', label: 'Switching' },
+							],
+						},
+						{ value: 'security', label: 'Security' },
+					],
+				},
+				{
+					id: 'name',
+					label: 'Workflow name',
+					type: 'single-select',
+					dependsOn: 'category',
+					loadOptions: (search, draft) => {
+						const { category = [] } = partsOf(draft);
+						const categories = typeof category === 'string' ? [category] : category;
+
+						return Promise.resolve(
+							categories
+								.flatMap((item) => workflowNames[item] ?? [])
+								.filter((name) => name.label.toLowerCase().includes(search.toLowerCase())),
+						);
+					},
+				},
+				{
+					id: 'version',
+					label: 'Version',
+					type: 'enum',
+					dependsOn: 'name',
+					loadOptions: (search, draft) => {
+						const { name } = partsOf(draft);
+						const versions = typeof name === 'string' ? (workflowVersions[name] ?? []) : [];
+
+						return Promise.resolve(
+							versions
+								.filter((version) => version.includes(search))
+								.map((version) => ({ value: version, label: version })),
+						);
+					},
+				},
+			],
+		};
+
+		const [value, setValue] = useState<DsFilterDocument>({
+			conditions: [
+				{
+					kind: 'field',
+					id: 'workflows-1',
+					field: 'workflows',
+					operator: '=',
+					value: {
+						depth: 'direct',
+						relationship: 'children',
+						category: ['security'],
+						name: 'firewall-audit',
+					},
+					options: [
+						{ value: 'direct', label: 'Direct', part: 'depth' },
+						{ value: 'children', label: 'Children', part: 'relationship' },
+						{ value: 'security', label: 'Security', part: 'category' },
+						{ value: 'firewall-audit', label: 'Firewall audit', part: 'name' },
+					],
+				},
+			],
+		});
+
+		return (
+			<DsStack direction="column" gap="var(--standard)">
+				<DsFiltersBar {...args} fields={[workflows]} value={value} defaultExpanded onValueChange={setValue} />
+				<DsTypography variant="body-sm-reg">Value: {JSON.stringify(partsOf(value))}</DsTypography>
+			</DsStack>
+		);
+	},
+};
+
+/**
  * The product owns the items and persists them; every callback may return a Promise, and the
  * control that launched it stays loading until it settles. Save as returns the new id, which
- * becomes the **Active saved filter**. A saved **Advanced query** loads into the advanced view.
+ * becomes the **Active saved filter**.
  */
 export const SavedFilters: Story = {
 	parameters: {
@@ -462,7 +1249,7 @@ export const SavedFilters: Story = {
 			{
 				id: 'core-or-edge',
 				name: 'Core or edge',
-				document: { query: 'role = "core" OR role = "edge"' },
+				document: { conditions: [{ kind: 'field', field: 'role', operator: '=', value: ['core', 'edge'] }] },
 			},
 		]);
 
@@ -523,9 +1310,8 @@ export const SavedFilters: Story = {
 };
 
 /**
- * `slotProps` forwards props to one part. Here `search.ref` lets a button focus the search,
- * `builder.suggestedFields` lists Role first in the query builder, and `query.slots.help` replaces
- * the advanced view's syntax reference.
+ * `slotProps` forwards props to one part. Here `search.ref` lets a button focus the search, and
+ * `builder.suggestedFields` lists Role first in the query builder.
  */
 export const SlotProps: Story = {
 	parameters: {
@@ -569,7 +1355,6 @@ export const SlotProps: Story = {
 					slotProps={{
 						search: { ref: searchRef },
 						builder: { suggestedFields: ['role', 'status'] },
-						query: { slots: { help: 'Combine clauses with AND or OR. See the product docs for more.' } },
 					}}
 				/>
 			</DsStack>

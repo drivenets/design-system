@@ -14,6 +14,7 @@ controlify
 cooldown
 cursoragents
 describedby
+descriptionless
 deslop
 domcontentloaded
 drivenets
@@ -25,13 +26,16 @@ Fira
 fromentries
 Gbps
 gnmi
+GPON
 greyscale
 gstatic
 haspopup
 iromanchuk
 issuetype
 labelledby
+laggy
 Lezer
+llms
 loadingdone
 matchall
 Mcpjson
@@ -44,8 +48,10 @@ networkidle
 noninteractive
 OKCAOKLU
 ondark
+ospf
 onwarn
 oxfmtrc
+ownedby
 pipefail
 prss
 reorderable
@@ -61,6 +67,7 @@ timelapse
 tmcp
 tosorted
 triaging
+trufflesecurity
 TSESTree
 unhover
 unitless

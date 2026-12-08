@@ -12,6 +12,7 @@ import { filterRows, type DsFilterRowsOptions } from './index';
 interface Device {
 	name: string;
 	status: string;
+	category: string | string[];
 	tags: string[];
 	latency: number;
 	created: string;
@@ -58,6 +59,22 @@ const FIELDS: ReadonlyArray<DsFilterField> = [
 			{ value: 'core', label: 'Core' },
 			{ value: 'edge', label: 'Edge' },
 			{ value: 'lab', label: 'Lab' },
+		],
+	},
+	{
+		type: 'tree',
+		id: 'category',
+		label: 'Category',
+		nodes: [
+			{
+				value: 'routing',
+				label: 'Routing',
+				children: [
+					{ value: 'bgp', label: 'BGP' },
+					{ value: 'ospf', label: 'OSPF' },
+				],
+			},
+			{ value: 'security', label: 'Security' },
 		],
 	},
 	{
@@ -113,6 +130,7 @@ const ROWS: ReadonlyArray<Device> = [
 	{
 		name: 'Edge router',
 		status: 'active',
+		category: 'bgp',
 		tags: ['core', 'lab'],
 		latency: 10,
 		created: '2026-10-01T08:30:00Z',
@@ -121,6 +139,7 @@ const ROWS: ReadonlyArray<Device> = [
 	{
 		name: 'Core switch',
 		status: 'pending',
+		category: ['routing', 'ospf'],
 		tags: ['edge'],
 		latency: 50,
 		created: '2026-10-05',
@@ -129,6 +148,7 @@ const ROWS: ReadonlyArray<Device> = [
 	{
 		name: 'Lab firewall',
 		status: 'offline',
+		category: 'security',
 		tags: [],
 		latency: 120,
 		created: '2026-10-07T23:59:59Z',
@@ -150,7 +170,7 @@ const clause = (
 type MatchOptions = Partial<Omit<DsFilterRowsOptions<Device>, 'value'>>;
 
 const matchConditions = (conditions: ReadonlyArray<DsFilterCondition>, options: MatchOptions = {}) =>
-	filterRows(ROWS, { fields: FIELDS, value: { conditions, query: null }, ...options });
+	filterRows(ROWS, { fields: FIELDS, value: { conditions }, ...options });
 
 const namesMatching = (conditions: ReadonlyArray<DsFilterCondition>, options?: MatchOptions) =>
 	matchConditions(conditions, options).rows.map((row) => row.name);
@@ -183,6 +203,12 @@ describe('filterRows', () => {
 		it('requires every condition to match', () => {
 			expect(namesMatching([search('lab'), search('firewall')])).toEqual(['Lab firewall']);
 		});
+
+		it('ignores the scopes', () => {
+			const scoped: DsFilterCondition = { kind: 'search', id: 'scoped', text: 'ROUTER', scopes: ['inputs'] };
+
+			expect(namesMatching([scoped])).toEqual(['Edge router']);
+		});
 	});
 
 	describe('text field', () => {
@@ -213,6 +239,16 @@ describe('filterRows', () => {
 		it('matches a row holding several values when any of them is an option', () => {
 			expect(namesMatching([clause('tags', 'IN', ['lab', 'edge'])])).toEqual(['Edge router', 'Core switch']);
 			expect(namesMatching([clause('tags', 'NOT IN', ['lab'])])).toEqual(['Core switch', 'Lab firewall']);
+		});
+	});
+
+	describe('tree field', () => {
+		it.each([
+			['=', ['bgp'], ['Edge router']],
+			['=', ['routing', 'bgp', 'ospf'], ['Edge router', 'Core switch']],
+			['!=', ['routing', 'bgp', 'ospf'], ['Lab firewall']],
+		] as const)('compares %s %j by membership in the stored set', (operator, value, expected) => {
+			expect(namesMatching([clause('category', operator, value)])).toEqual(expected);
 		});
 	});
 
@@ -334,7 +370,7 @@ describe('filterRows', () => {
 
 			const { rows: matched } = filterRows(rows, {
 				fields: FIELDS,
-				value: { conditions: [clause('input', '=', 'cisco', 'vendor')], query: null },
+				value: { conditions: [clause('input', '=', 'cisco', 'vendor')] },
 				getValue: (row, field, subfield) => row[`${field}.${subfield ?? ''}` as keyof typeof row],
 			});
 
@@ -344,29 +380,6 @@ describe('filterRows', () => {
 
 	it('matches nothing for a field missing from the schema', () => {
 		expect(namesMatching([clause('owner', '!=', 'nobody')])).toEqual([]);
-	});
-
-	describe('advanced query', () => {
-		const namesMatchingQuery = (query: string, conditions: ReadonlyArray<DsFilterCondition> = []) =>
-			filterRows(ROWS, { fields: FIELDS, value: { conditions, query } }).rows.map((row) => row.name);
-
-		it('evaluates OR', () => {
-			expect(namesMatchingQuery('status = active OR latency > 100')).toEqual(['Edge router', 'Lab firewall']);
-		});
-
-		it('evaluates groups, AND and search text', () => {
-			expect(namesMatchingQuery('(status = pending OR status = offline) AND "lab"')).toEqual([
-				'Lab firewall',
-			]);
-		});
-
-		it('ignores the conditions while a query is set', () => {
-			expect(namesMatchingQuery('status = pending', [search('router')])).toEqual(['Core switch']);
-		});
-
-		it('keeps every row for a query that does not parse', () => {
-			expect(namesMatchingQuery('status = = active')).toEqual(ROWS.map((row) => row.name));
-		});
 	});
 
 	describe('active toggles', () => {
@@ -598,16 +611,6 @@ describe('filterRows', () => {
 			expect(rows.map((event) => event.name)).toEqual(['september 1', 'september 30']);
 			expect(getPinCount({ field: 'at', value: 'last7Days' })).toBe(2);
 		});
-
-		it('resolves a preset written in an advanced query', () => {
-			const { rows } = filterRows(EVENTS, {
-				fields: PRESET_FIELDS,
-				value: { query: 'at = "Yesterday" OR at = today' },
-				now: NOW,
-			});
-
-			expect(rows.map((event) => event.name)).toEqual(['october 14', 'october 15']);
-		});
 	});
 
 	describe('shorthand fields and documents', () => {
@@ -623,7 +626,7 @@ describe('filterRows', () => {
 			{ type: 'number', id: 'latency', label: 'Latency' },
 		];
 
-		it('matches a document whose conditions have no ids and that has no query', () => {
+		it('matches a document whose conditions have no ids', () => {
 			const { rows } = filterRows(ROWS, {
 				fields: SHORTHAND_FIELDS,
 				value: { conditions: [{ kind: 'field', field: 'latency', operator: '>=', value: 50 }] },
@@ -635,23 +638,68 @@ describe('filterRows', () => {
 		it('keeps every row for an empty input document', () => {
 			expect(filterRows(ROWS, { fields: SHORTHAND_FIELDS, value: {} }).rows).toEqual(ROWS);
 		});
+	});
+});
 
-		it('parses a query against the built-in operators of a field that lists none', () => {
-			const { rows } = filterRows(ROWS, {
-				fields: SHORTHAND_FIELDS,
-				value: { query: 'name ~ "router" OR latency > 100' },
-			});
+describe('filterRows on a group field', () => {
+	interface Workflow {
+		name: string;
+		embedded: { depth: string; category: string; version: string; uuid: string };
+	}
 
-			expect(rows.map((row) => row.name)).toEqual(['Edge router', 'Lab firewall']);
+	const WORKFLOW_FIELDS: ReadonlyArray<DsFilterField> = [
+		{
+			type: 'group',
+			id: 'embedded',
+			label: 'Embedded workflows',
+			parts: [
+				{ id: 'depth', label: 'Depth', type: 'single-select', required: true },
+				{
+					id: 'category',
+					label: 'Category',
+					type: 'tree',
+					nodes: [{ value: 'network', label: 'Network', children: [{ value: 'routing', label: 'Routing' }] }],
+				},
+				{ id: 'version', label: 'Version', type: 'enum' },
+				{ id: 'uuid', label: 'UUID', type: 'text' },
+			],
+		},
+	];
+
+	const WORKFLOWS: ReadonlyArray<Workflow> = [
+		{ name: 'Backup', embedded: { depth: 'direct', category: 'routing', version: 'v1', uuid: 'AB-1' } },
+		{ name: 'Restore', embedded: { depth: 'direct', category: 'routing', version: 'v2', uuid: 'ab-2' } },
+		{ name: 'Audit', embedded: { depth: 'all', category: 'security', version: 'v1', uuid: 'ab-3' } },
+	];
+
+	const namesFor = (value: DsFilterValue) =>
+		filterRows(WORKFLOWS, {
+			fields: WORKFLOW_FIELDS,
+			value: { conditions: [{ kind: 'field', field: 'embedded', operator: '=', value }] },
+		}).rows.map((row) => row.name);
+
+	it('matches the AND of the filled parts', () => {
+		expect(namesFor({ depth: 'direct' })).toEqual(['Backup', 'Restore']);
+		expect(namesFor({ depth: 'direct', version: ['v2', 'v3'] })).toEqual(['Restore']);
+		expect(namesFor({ category: ['network', 'routing'], uuid: 'ab-1' })).toEqual(['Backup']);
+	});
+
+	it('treats an empty part as any', () => {
+		expect(namesFor({ depth: 'direct', version: [], uuid: '' })).toEqual(['Backup', 'Restore']);
+		expect(namesFor({})).toEqual(['Backup', 'Restore', 'Audit']);
+	});
+
+	it('reads each part through getValue, with the part as the subfield', () => {
+		const getValue = vi.fn((row: Workflow, _field: string, part?: string) =>
+			part === 'depth' ? row.embedded.depth : undefined,
+		);
+
+		filterRows(WORKFLOWS, {
+			fields: WORKFLOW_FIELDS,
+			value: { conditions: [{ kind: 'field', field: 'embedded', operator: '=', value: { depth: 'all' } }] },
+			getValue,
 		});
 
-		it('rejects, and so ignores, a query operator the field narrowed away', () => {
-			const { rows } = filterRows(ROWS, {
-				fields: SHORTHAND_FIELDS,
-				value: { query: 'status = active OR latency > 100' },
-			});
-
-			expect(rows).toEqual(ROWS);
-		});
+		expect(getValue).toHaveBeenCalledWith(WORKFLOWS[0], 'embedded', 'depth');
 	});
 });

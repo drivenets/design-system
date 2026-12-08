@@ -45,26 +45,32 @@
 │                                                                     │
 │  bin/mcp  →  dist/cli.js                               │
 │    │                                                                │
-│    │  parseArgs / env vars                                          │
+│    │  parseArgs                                                     │
+│    ▼                                                                │
+│  src/manifests-source.ts → resolveManifestsSource():                │
+│    --manifests-dir, else --manifests-url, else the installed        │
+│    @drivenets/design-system manifests/ (walk up node_modules from   │
+│    --project-dir or cwd), else GitHub Pages; plus a source note     │
+│    │                                                                │
 │    ▼                                                                │
 │  src/server.ts → createServer({ name, version, description,         │
-|    manifestsUrl, manifestsDir, ttlMs })                             │
+|    instructions, note, manifestsUrl, manifestsDir, ttlMs })         │
 │    │                                                                │
 │    │  McpServer (tmcp) + ValibotJsonSchemaAdapter                   │
 │    │  registers:                                                    │
-│    │    list-all-documentation                                      │
-│    │    get-documentation                                           │
-│    │    get-documentation-for-story                                 │
+│    │    docs-list                                                   │
+│    │    docs-show                                                   │
+│    │    docs-show-story                                             │
 │    │                                                                │
 │    ▼                                                                │
 │  StdioTransport(server).listen({ manifestProvider })                │
 │    │                                                                │
 │    │  per-request manifestProvider(request, path, source):          │
-│    │    cache hit (within TTL)? → return shared in-flight Promise   │
-│    │    miss:                                                       │
+│    │    cached? → return it; if past TTL, refresh in background     │
+│    │    miss (first load, concurrent loads share one Promise):      │
 │    │      - manifestsDir set?  → readFile(manifestsDir/<file>)      │
 │    │      - otherwise          → fetch(<baseUrl>/manifests/<file>)  │
-│    │      on rejection → evict so next call retries                 │
+│    │      failed refresh → keep serving the last good value         │
 │    │                                                                │
 │    ▼                                                                │
 │  process.stdin / process.stdout  (JSON-RPC line-delimited)          │
@@ -86,14 +92,15 @@
 
 ## File map
 
-| File                       | Responsibility                                                                                                                                  |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/cli.ts`               | Entrypoint. Parses flags / env, builds options, calls `createServer().start()`.                                                                 |
-| `src/server.ts`            | Reusable `createServer()`. Builds the `McpServer`, registers the three Storybook tools, wires `StdioTransport`.                                 |
-| `src/manifest-provider.ts` | Fetch remote (default) or read local dir (`--manifests-dir`); in-memory cache with optional TTL; dedupes concurrent loads; evicts on rejection. |
-| `tsdown.config.ts`         | Builds ESM `dist/cli.js` + `dist/server.js` with type declarations.                                                                             |
+| File                       | Responsibility                                                                                                                               |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/cli.ts`               | Entrypoint. Parses flags, resolves the manifest source, calls `createServer().start()`.                                                      |
+| `src/server.ts`            | Reusable `createServer()`. Builds the `McpServer`, registers the three Storybook tools, wires `StdioTransport`.                              |
+| `src/manifests-source.ts`  | Picks the manifest source at startup and writes the docs source note appended to the server instructions.                                    |
+| `src/manifest-provider.ts` | Fetch remote (default) or read local dir (`--manifests-dir`); stale-while-revalidate in-memory cache (10 min TTL); dedupes concurrent loads. |
+| `tsdown.config.ts`         | Bundles `src/cli.ts` (with `server.ts`) into ESM `dist/cli.js` + `dist/cli.d.ts`.                                                            |
 
-There is intentionally no manifest snapshot baked into the npm tarball. The published gh-pages URL is the single source of truth and is updated by `deploy-storybook.yml` on every push to `main`, so the published MCP server is always one fetch away from the latest manifests.
+This package ships no manifests. Each `@drivenets/design-system` release ships its own in `manifests/`, and the server prefers those, so agents get the docs for the version the project installed. GitHub Pages, rebuilt from `main` on every push, is the fallback.
 
 ## Manifest Generation — What Happens Inside Storybook
 
@@ -145,15 +152,23 @@ Generated by Storybook's MDX indexer:
 ## How Manifests Reach This Server at Runtime
 
 ```
-Developer pushes to main
-  → deploy-storybook.yml runs `pnpm build:storybook`
+Release (release.yml, build job)
+  → `pnpm build:agent-docs`: `storybook build`, then `scripts/build-agent-docs.ts`
+    slims storybook-static/manifests/ (minified, no absolute paths, short docgen errors),
+    validates it with @storybook/mcp's schemas and writes packages/design-system/manifests/
+  → published in the @drivenets/design-system tarball
+  → the server finds node_modules/@drivenets/design-system/manifests/ from --project-dir or cwd
+
+Push to main (deploy-storybook.yml)
   → storybook-static/ (including manifests/) published to GitHub Pages
-  → end users running `npx @drivenets/design-system-mcp` fetch from that URL on demand
+  → used when the project's design system has no manifests (older releases) or isn't found
 ```
 
-The `release.yml` pipeline that publishes this package to npm is fully independent of the storybook deploy. The npm tarball contains only `dist/{cli,server}.js` and their `.d.ts` files; it never embeds a frozen copy of the manifests. Consumers always see the latest manifests from gh-pages.
+At startup the server logs the chosen source to stderr and, unless a flag chose it, appends a "Docs Source" note to its instructions: either the installed version the docs match, or a warning that the Pages docs come from unreleased `main`.
 
-If gh-pages is unreachable and the consumer didn't set `--manifests-dir`, tool calls return an error.
+Old tarballs keep the manifest format they were built with, while `npx -y` always runs the latest server. `src/__tests__/fixtures/<format>/` holds a slimmed manifest per format, and `server.test.ts` runs the tools against each. When Storybook changes the format, add a folder and keep the old ones. The v1 (`$ref`) format, written when `experimentalDocgenServer` is on, can't be packaged: `build:agent-docs` rejects it.
+
+If the source is GitHub Pages and it is unreachable, tool calls return an error.
 
 ## What Controls Manifest Quality
 
@@ -169,7 +184,6 @@ If gh-pages is unreachable and the consumer didn't set `--manifests-dir`, tool c
 
 ```
 @storybook/addon-mcp    (addon — preset that enables manifests + dev /mcp route)
-  └─ @storybook/mcp     (protocol handler — exposes addList/addGet/addGetStoryDocumentationTool)
 
 packages/mcp
   ├─ @storybook/mcp       (registers three Storybook tools on a tmcp server)
@@ -182,7 +196,8 @@ Note: `@storybook/addon-mcp` is a dependency of the **Storybook project**
 (`packages/design-system`), not of this MCP server. This server only depends on
 `@storybook/mcp` and the `tmcp` stack.
 
-Tools are exposed to clients as `list-all-documentation`,
-`get-documentation`, and `get-documentation-for-story` (the `storybook_` group
-prefix used by `createStorybookMcpHandler` is intentionally not applied here —
-this server only exposes Storybook tools, so no namespacing is needed).
+Tools are exposed to clients as `docs-list`, `docs-show`, and `docs-show-story`
+(the names `@storybook/mcp` exports as `LIST_TOOL_NAME`, `GET_TOOL_NAME` and
+`GET_STORY_TOOL_NAME`). `src/__tests__/instructions.test.ts` fails if
+`src/instructions.md` names any other tool, so a rename upstream is caught on
+the dependency bump.

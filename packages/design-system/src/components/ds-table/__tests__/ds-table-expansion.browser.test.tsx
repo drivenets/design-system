@@ -413,8 +413,10 @@ describe('DsTable Expansion', () => {
 		await page.getByRole('button', EXPAND_BUTTON).nth(0).click();
 		await expect.element(page.getByText('Details for Tanner')).toBeVisible();
 
-		await page.getByText('First Name').click();
-		await page.getByText('First Name').click();
+		const firstNameHeader = page.getByRole('columnheader', { name: /^First Name/ });
+
+		await firstNameHeader.click();
+		await firstNameHeader.click();
 
 		await expect.element(page.getByRole('row').nth(1)).toMatchTextContent('Tanner');
 		await expect.element(page.getByRole('row').nth(2)).toHaveTextContent('Details for Tanner');

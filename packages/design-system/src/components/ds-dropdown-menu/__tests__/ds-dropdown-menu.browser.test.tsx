@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { DsDropdownMenu, DsDropdownMenuLegacy } from '../ds-dropdown-menu';
 import { DsIcon } from '../../ds-icon';
 import { DsCheckbox } from '../../ds-checkbox';
 import { DsTypography } from '../../ds-typography';
 import { DsTooltip } from '../../ds-tooltip';
+import { modalContainers } from '../../../../vitest/modal-containers';
+import { readZIndex, resetZIndexTiers, setZIndexTier } from '../../../../vitest/z-index-tiers';
 
 describe('DsDropdownMenu', () => {
 	it('should open menu when trigger is clicked', async () => {
@@ -285,6 +287,70 @@ describe('DsDropdownMenu', () => {
 	});
 });
 
+// A modal aria-hides content already portalled to <body> when it opens, so it must mount after.
+describe.each(modalContainers)('DsDropdownMenu inside $container', ({ Container }) => {
+	const ModalHarness = ({ onSelect }: { onSelect: (value: string) => void }) => {
+		const [open, setOpen] = useState(true);
+
+		return (
+			<>
+				<button type="button" onClick={() => setOpen(true)}>
+					Open modal
+				</button>
+				<Container open={open} onOpenChange={setOpen}>
+					<DsDropdownMenu.Root onSelect={onSelect}>
+						<DsDropdownMenu.Trigger>
+							<span>Actions</span>
+						</DsDropdownMenu.Trigger>
+						<DsDropdownMenu.Content>
+							<DsDropdownMenu.Item value="edit">Edit</DsDropdownMenu.Item>
+							<DsDropdownMenu.Root onSelect={onSelect} positioning={{ placement: 'right-start' }}>
+								<DsDropdownMenu.TriggerItem>Share</DsDropdownMenu.TriggerItem>
+								<DsDropdownMenu.Content>
+									<DsDropdownMenu.Item value="share-email">Email</DsDropdownMenu.Item>
+								</DsDropdownMenu.Content>
+							</DsDropdownMenu.Root>
+						</DsDropdownMenu.Content>
+					</DsDropdownMenu.Root>
+					<button type="button" onClick={() => setOpen(false)}>
+						Close modal
+					</button>
+				</Container>
+			</>
+		);
+	};
+
+	it('exposes menu and submenu items by role', async () => {
+		await page.render(<ModalHarness onSelect={vi.fn()} />);
+
+		await page.getByRole('button', { name: 'Actions' }).click();
+		await expect.element(page.getByRole('menuitem', { name: 'Edit' })).toBeVisible();
+
+		await page.getByRole('menuitem', { name: /Share/ }).hover();
+		await userEvent.keyboard('{ArrowRight}');
+
+		await expect.element(page.getByRole('menu', { name: /Share/ })).toBeVisible();
+		await expect.element(page.getByRole('menuitem', { name: 'Email' })).toBeVisible();
+	});
+
+	it('exposes menu items by role after the modal is closed and reopened', async () => {
+		const onSelect = vi.fn();
+		await page.render(<ModalHarness onSelect={onSelect} />);
+
+		await page.getByRole('button', { name: 'Actions' }).click();
+		await page.getByRole('menuitem', { name: 'Edit' }).click();
+		await expect.element(page.getByRole('menu')).not.toBeInTheDocument();
+
+		await page.getByRole('button', { name: 'Close modal' }).click();
+		await page.getByRole('button', { name: 'Open modal' }).click();
+
+		await page.getByRole('button', { name: 'Actions' }).click();
+		await page.getByRole('menuitem', { name: 'Edit' }).click();
+
+		expect(onSelect).toHaveBeenCalledTimes(2);
+	});
+});
+
 describe('DsDropdownMenuLegacy', () => {
 	function LegacyDropdown({ onEdit }: { onEdit?: () => void }) {
 		return (
@@ -349,5 +415,53 @@ describe('DsDropdownMenuLegacy', () => {
 		await expect.element(page.getByRole('menuitem', { name: /Delete/ })).toBeVisible();
 		await expect.element(page.getByRole('menuitem', { name: /Share/ })).toBeVisible();
 		await expect.element(page.getByRole('menuitem', { name: /Disabled Option/ })).toBeVisible();
+	});
+});
+
+describe('DsDropdownMenu stacking', () => {
+	afterEach(resetZIndexTiers);
+
+	const openMenuAndSubmenu = async () => {
+		await page.render(
+			<DsDropdownMenu.Root>
+				<DsDropdownMenu.Trigger>
+					<span>Actions</span>
+				</DsDropdownMenu.Trigger>
+				<DsDropdownMenu.Content>
+					<DsDropdownMenu.Item value="edit">Edit</DsDropdownMenu.Item>
+					<DsDropdownMenu.Root positioning={{ placement: 'right-start' }}>
+						<DsDropdownMenu.TriggerItem>Share</DsDropdownMenu.TriggerItem>
+						<DsDropdownMenu.Content>
+							<DsDropdownMenu.Item value="email">Email</DsDropdownMenu.Item>
+						</DsDropdownMenu.Content>
+					</DsDropdownMenu.Root>
+				</DsDropdownMenu.Content>
+			</DsDropdownMenu.Root>,
+		);
+
+		await page.getByRole('button', { name: 'Actions' }).click();
+		await expect.element(page.getByRole('menu')).toBeVisible();
+		const menu = page.getByRole('menu').element();
+
+		await page.getByRole('menuitem', { name: /Share/ }).click();
+		await expect.element(page.getByRole('menu', { name: /Share/ })).toBeVisible();
+
+		return { menu, submenu: page.getByRole('menu', { name: /Share/ }).element() };
+	};
+
+	it('stacks the menu at 9999 and the submenu just above it by default', async () => {
+		const { menu, submenu } = await openMenuAndSubmenu();
+
+		expect(readZIndex(menu)).toBe(9999);
+		expect(readZIndex(submenu)).toBe(10000);
+	});
+
+	it('moves the menu and submenu with --z-index-dropdown', async () => {
+		setZIndexTier('dropdown', 5000);
+
+		const { menu, submenu } = await openMenuAndSubmenu();
+
+		expect(readZIndex(menu)).toBe(5000);
+		expect(readZIndex(submenu)).toBe(5001);
 	});
 });

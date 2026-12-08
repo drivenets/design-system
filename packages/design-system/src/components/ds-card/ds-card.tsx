@@ -3,11 +3,12 @@ import classNames from 'classnames';
 import styles from './ds-card.module.scss';
 import type { DsCardRootProps, DsCardHeaderProps, DsCardBodyProps, DsCardFooterProps } from './ds-card.types';
 
+// Exported for Storybook's component manifest: react-docgen skips components that aren't exported.
 /**
  * Card root component - container with optional selectable behavior.
  * Use composition with DsCard.Header, DsCard.Body, DsCard.Footer for full flexibility.
  */
-const Root = ({
+export const Root = ({
 	ref,
 	size = 'medium',
 	selectable = false,

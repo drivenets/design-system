@@ -1,31 +1,36 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
 	defaultDsFiltersBarLocale,
 	type DsFilterCondition,
+	type DsFilterDocument,
 	type DsFilterFieldCondition,
 	type DsFilterPin,
+	type DsFilterSearchCondition,
 } from './ds-filters-bar.types';
 import {
 	appendCondition,
 	conditionDialogTab,
 	conditionOperators,
 	conditionText,
+	conditionsNormalizer,
 	createConditionId,
 	createSearchCondition,
 	describeCondition,
+	documentKey,
 	emptyFiltersDialogEntry,
 	filtersDialogTabs,
 	isFiltersDialogEntrySet,
 	fromFiltersDialogValue,
 	isFiltersBarView,
-	lockedViewsFor,
-	normalizeQuery,
+	normalizeFiltersDialogValue,
 	removeConditionById,
 	replaceCondition,
 	resolveLocale,
+	scopesLabel,
 	toFiltersDialogValue,
 	toPinnedGroups,
 	toSummaryItems,
+	withSearchCondition,
 } from './ds-filters-bar.utils';
 import { resolveFields } from './resolve-fields';
 
@@ -60,32 +65,12 @@ const FIELDS = resolveFields([
 ]);
 
 describe('isFiltersBarView', () => {
-	it.each(['filters', 'builder', 'advanced'])('accepts %s', (value) => {
+	it.each(['filters', 'builder'])('accepts %s', (value) => {
 		expect(isFiltersBarView(value)).toBe(true);
 	});
 
-	it.each(['code', '', null])('rejects %s', (value) => {
+	it.each(['advanced', 'code', '', null])('rejects %s', (value) => {
 		expect(isFiltersBarView(value)).toBe(false);
-	});
-});
-
-describe('normalizeQuery', () => {
-	it('keeps edited text as is', () => {
-		expect(normalizeQuery(' status = "Active" ')).toBe(' status = "Active" ');
-	});
-
-	it.each(['', '   ', null])('turns %j into null', (query) => {
-		expect(normalizeQuery(query)).toBeNull();
-	});
-});
-
-describe('lockedViewsFor', () => {
-	it('locks nothing while the conditions are the source', () => {
-		expect(lockedViewsFor(null)).toEqual([]);
-	});
-
-	it('locks the filters and builder views while an edited query is the source', () => {
-		expect(lockedViewsFor('status = "Active"')).toEqual(['filters', 'builder']);
 	});
 });
 
@@ -105,6 +90,70 @@ describe('createSearchCondition', () => {
 
 	it('returns null for blank text', () => {
 		expect(createSearchCondition('   ')).toBeNull();
+	});
+
+	it('keeps the given id and scopes, and leaves out empty scopes', () => {
+		expect(createSearchCondition('AAA', ['basic'], 's1')).toEqual({
+			kind: 'search',
+			id: 's1',
+			text: 'AAA',
+			scopes: ['basic'],
+		});
+		expect(createSearchCondition('AAA', [], 's1')).toEqual({ kind: 'search', id: 's1', text: 'AAA' });
+	});
+});
+
+describe('withSearchCondition', () => {
+	const status: DsFilterCondition = { kind: 'field', id: 'f', field: 'status', operator: '=', value: 'a' };
+	const aaa: DsFilterCondition = { kind: 'search', id: 's1', text: 'AAA' };
+	const bbb: DsFilterCondition = { kind: 'search', id: 's2', text: 'BBB' };
+	const ccc: DsFilterSearchCondition = { kind: 'search', id: 's3', text: 'CCC' };
+
+	it('puts the search first when there is none', () => {
+		expect(withSearchCondition([status], ccc)).toEqual([ccc, status]);
+	});
+
+	it('replaces every search with one, where the first was', () => {
+		expect(withSearchCondition([status, aaa, bbb], ccc)).toEqual([status, ccc]);
+	});
+
+	it('removes every search for null', () => {
+		expect(withSearchCondition([aaa, status, bbb], null)).toEqual([status]);
+	});
+});
+
+describe('scopesLabel', () => {
+	const scopes = [
+		{ value: 'basic', label: 'Basic' },
+		{ value: 'inputs', label: 'Inputs' },
+	];
+
+	it('joins the labels in option order, with unknown values last as they are', () => {
+		expect(scopesLabel(scopes, ['gone', 'inputs', 'basic'])).toBe('Basic + Inputs + gone');
+	});
+});
+
+describe('documentKey', () => {
+	const search = (scopes: ReadonlyArray<string>): DsFilterCondition => ({
+		kind: 'search',
+		id: 's1',
+		text: 'AAA',
+		scopes,
+	});
+
+	it('tells documents apart by their search scopes, in any order', () => {
+		const key = documentKey({ conditions: [search(['basic', 'inputs'])] });
+
+		expect(documentKey({ conditions: [{ ...search(['inputs', 'basic']), id: 'other' }] })).toBe(key);
+		expect(documentKey({ conditions: [search(['basic'])] })).not.toBe(key);
+	});
+
+	it('ignores where the search sits among the conditions', () => {
+		const status: DsFilterCondition = { kind: 'field', id: 'f', field: 'status', operator: '=', value: 'a' };
+
+		expect(documentKey({ conditions: [status, search([])] })).toBe(
+			documentKey({ conditions: [search([]), status] }),
+		);
 	});
 });
 
@@ -134,6 +183,24 @@ describe('condition list helpers', () => {
 });
 
 describe('describeCondition', () => {
+	it('labels a static option from the field, and a loaded one from the condition snapshot', () => {
+		const snapshot = [{ value: 'active', label: 'Old name' }];
+		const loaded = resolveFields([
+			{ type: 'enum', id: 'status', label: 'Status', loadOptions: () => Promise.resolve([]) },
+		]);
+		const condition: DsFilterCondition = {
+			kind: 'field',
+			id: 'c1',
+			field: 'status',
+			operator: '=',
+			value: ['active'],
+			options: snapshot,
+		};
+
+		expect(describeCondition(condition, FIELDS).value).toBe('Active');
+		expect(describeCondition(condition, loaded).value).toBe('Old name');
+	});
+
 	it('describes a search condition by its text only', () => {
 		expect(describeCondition({ kind: 'search', id: '1', text: 'WF456' }, FIELDS)).toEqual({
 			fieldPath: [],
@@ -234,7 +301,7 @@ describe('describeCondition', () => {
 
 describe('toSummaryItems', () => {
 	it('shows the empty view for an empty document', () => {
-		expect(toSummaryItems({ conditions: [], query: null, fields: FIELDS })).toEqual([{ kind: 'empty' }]);
+		expect(toSummaryItems({ conditions: [], fields: FIELDS })).toEqual([{ kind: 'empty' }]);
 	});
 
 	it('lists field conditions in order, leaving out the operator only for `=`', () => {
@@ -243,7 +310,7 @@ describe('toSummaryItems', () => {
 			{ kind: 'field', id: 'c2', field: 'status', operator: '!=', value: ['deprecated'] },
 		];
 
-		expect(toSummaryItems({ conditions, query: null, fields: FIELDS })).toEqual([
+		expect(toSummaryItems({ conditions, fields: FIELDS })).toEqual([
 			{ kind: 'condition', id: 'c1', label: 'Status', value: 'Active' },
 			{ kind: 'condition', id: 'c2', label: 'Status', operator: 'not equals', value: 'Deprecated' },
 		]);
@@ -254,7 +321,7 @@ describe('toSummaryItems', () => {
 			{ kind: 'field', id: 'c1', field: 'input', subfield: 'name', operator: '~', value: 'WF456' },
 		];
 
-		expect(toSummaryItems({ conditions, query: null, fields: FIELDS })).toEqual([
+		expect(toSummaryItems({ conditions, fields: FIELDS })).toEqual([
 			{ kind: 'condition', id: 'c1', label: 'Input › Name', operator: 'contains', value: 'WF456' },
 		]);
 	});
@@ -265,7 +332,7 @@ describe('toSummaryItems', () => {
 			{ kind: 'search', id: 'c2', text: 'AAA' },
 		];
 
-		expect(toSummaryItems({ conditions, query: null, fields: FIELDS })).toEqual([
+		expect(toSummaryItems({ conditions, fields: FIELDS })).toEqual([
 			{ kind: 'condition', id: 'c1', label: 'Status', value: 'Active' },
 			{ kind: 'search', id: 'c2', value: 'AAA' },
 		]);
@@ -276,7 +343,7 @@ describe('toSummaryItems', () => {
 			{ kind: 'field', id: 'c1', field: 'parents', operator: '=', value: { from: 2, to: 5 } },
 		];
 
-		expect(toSummaryItems({ conditions, query: null, fields: FIELDS })).toEqual([
+		expect(toSummaryItems({ conditions, fields: FIELDS })).toEqual([
 			{ kind: 'condition', id: 'c1', label: 'Parents', value: '2 – 5' },
 		]);
 	});
@@ -286,24 +353,16 @@ describe('toSummaryItems', () => {
 			{ kind: 'field', id: 'c1', field: 'removed', subfield: 'gone', operator: '!=', value: 'x' },
 		];
 
-		expect(toSummaryItems({ conditions, query: null, fields: FIELDS })).toEqual([
+		expect(toSummaryItems({ conditions, fields: FIELDS })).toEqual([
 			{ kind: 'condition', id: 'c1', label: 'removed › gone', operator: '!=', value: 'x' },
 		]);
 	});
 
-	it('shows only the advanced query label, without its text or the conditions, while a query is the source', () => {
-		const conditions: DsFilterCondition[] = [{ kind: 'search', id: 'c1', text: 'AAA' }];
-
-		expect(toSummaryItems({ conditions, query: 'status = "active" OR parents > 2', fields: FIELDS })).toEqual(
-			[{ kind: 'advancedQuery' }],
-		);
-	});
-
 	describe('with an active saved filter', () => {
 		it('shows only the name, without the empty view, when nothing follows', () => {
-			expect(
-				toSummaryItems({ conditions: [], query: null, fields: FIELDS, activeSavedFilterName: 'Ira123' }),
-			).toEqual([{ kind: 'savedFilter', name: 'Ira123' }]);
+			expect(toSummaryItems({ conditions: [], fields: FIELDS, activeSavedFilterName: 'Ira123' })).toEqual([
+				{ kind: 'savedFilter', name: 'Ira123' },
+			]);
 		});
 
 		it('puts the name before the conditions', () => {
@@ -311,23 +370,10 @@ describe('toSummaryItems', () => {
 				{ kind: 'field', id: 'c1', field: 'status', operator: '=', value: ['active'] },
 			];
 
-			expect(
-				toSummaryItems({ conditions, query: null, fields: FIELDS, activeSavedFilterName: 'Ira123' }),
-			).toEqual([
+			expect(toSummaryItems({ conditions, fields: FIELDS, activeSavedFilterName: 'Ira123' })).toEqual([
 				{ kind: 'savedFilter', name: 'Ira123' },
 				{ kind: 'condition', id: 'c1', label: 'Status', value: 'Active' },
 			]);
-		});
-
-		it('puts the name before the advanced query', () => {
-			expect(
-				toSummaryItems({
-					conditions: [],
-					query: 'status = "active" OR parents > 2',
-					fields: FIELDS,
-					activeSavedFilterName: 'Ira123',
-				}),
-			).toEqual([{ kind: 'savedFilter', name: 'Ira123' }, { kind: 'advancedQuery' }]);
 		});
 	});
 });
@@ -513,30 +559,34 @@ describe('isFiltersDialogEntrySet', () => {
 	it('is false for every empty entry', () => {
 		expect(
 			[statusTab, parentsTab, lastRunTab, nameTab].map(
-				(tab) => tab && isFiltersDialogEntrySet(emptyFiltersDialogEntry(tab)),
+				(tab) => tab && isFiltersDialogEntrySet(tab, emptyFiltersDialogEntry(tab)),
 			),
 		).toEqual([false, false, false, false]);
 	});
 
 	it('ignores blank text and a range without ends', () => {
-		expect(isFiltersDialogEntrySet({ type: 'text', field: 'name', operator: '~', text: '  ' })).toBe(false);
 		expect(
-			isFiltersDialogEntrySet({
-				type: 'number',
-				field: 'parents',
-				operator: 'between',
-				value: 3,
-				range: { from: null, to: null },
-			}),
+			nameTab && isFiltersDialogEntrySet(nameTab, { type: 'text', field: 'name', operator: '~', text: '  ' }),
 		).toBe(false);
 		expect(
-			isFiltersDialogEntrySet({
-				type: 'number',
-				field: 'parents',
-				operator: 'between',
-				value: null,
-				range: { from: 1, to: null },
-			}),
+			parentsTab &&
+				isFiltersDialogEntrySet(parentsTab, {
+					type: 'number',
+					field: 'parents',
+					operator: 'between',
+					value: 3,
+					range: { from: null, to: null },
+				}),
+		).toBe(false);
+		expect(
+			parentsTab &&
+				isFiltersDialogEntrySet(parentsTab, {
+					type: 'number',
+					field: 'parents',
+					operator: 'between',
+					value: null,
+					range: { from: 1, to: null },
+				}),
 		).toBe(true);
 	});
 });
@@ -720,7 +770,17 @@ describe('fromFiltersDialogValue', () => {
 
 		expect(result.conditions).toEqual([
 			search,
-			{ kind: 'field', id: 'c1', field: 'status', operator: '!=', value: ['active', 'deprecated'] },
+			{
+				kind: 'field',
+				id: 'c1',
+				field: 'status',
+				operator: '!=',
+				value: ['active', 'deprecated'],
+				options: [
+					{ value: 'active', label: 'Active' },
+					{ value: 'deprecated', label: 'Deprecated' },
+				],
+			},
 			unknown,
 			mismatched,
 		]);
@@ -926,6 +986,127 @@ describe('fromFiltersDialogValue', () => {
 	});
 });
 
+describe('tree fields', () => {
+	const TREE_FIELDS = resolveFields([
+		{
+			type: 'tree',
+			id: 'category',
+			label: 'Category',
+			nodes: [
+				{
+					value: 'network',
+					label: 'Network infra',
+					children: [
+						{
+							value: 'routing',
+							label: 'Routing',
+							children: [
+								{ value: 'bgp', label: 'BGP' },
+								{ value: 'ospf', label: 'OSPF' },
+							],
+						},
+						{ value: 'switching', label: 'Switching' },
+					],
+				},
+				{ value: 'monitoring', label: 'Monitoring' },
+			],
+		},
+		{ type: 'tree', id: 'empty', label: 'Empty' },
+		{
+			type: 'tree',
+			id: 'loaded',
+			label: 'Loaded',
+			loadOptions: () => Promise.resolve([]),
+		},
+	]);
+
+	it('has a tab per tree field with nodes or loadOptions', () => {
+		expect(filtersDialogTabs(TREE_FIELDS).map((tab) => tab.id)).toEqual(['category', 'loaded']);
+	});
+
+	it('seeds an entry from the tree condition of a field, with its snapshot', () => {
+		const options = [{ value: 'monitoring', label: 'Monitoring' }];
+		const conditions: DsFilterCondition[] = [
+			{ kind: 'field', id: 'c1', field: 'category', operator: '!=', value: ['monitoring'], options },
+		];
+
+		expect(toFiltersDialogValue(TREE_FIELDS, conditions, [])).toEqual([
+			{
+				type: 'tree',
+				field: 'category',
+				operator: '!=',
+				selected: ['monitoring'],
+				selectedOptions: options,
+			},
+		]);
+	});
+
+	it('saves the checked nodes with a snapshot that names each parent', () => {
+		const { conditions } = fromFiltersDialogValue(
+			TREE_FIELDS,
+			[],
+			[],
+			[{ type: 'tree', field: 'category', operator: '=', selected: ['routing', 'bgp', 'ospf'] }],
+		);
+
+		expect(conditions).toHaveLength(1);
+		expect(conditions[0]).toMatchObject({
+			kind: 'field',
+			field: 'category',
+			operator: '=',
+			value: ['routing', 'bgp', 'ospf'],
+			options: [
+				{ value: 'routing', label: 'Routing', parent: 'network' },
+				{ value: 'bgp', label: 'BGP', parent: 'routing' },
+				{ value: 'ospf', label: 'OSPF', parent: 'routing' },
+			],
+		});
+	});
+
+	it('keeps snapshot options for loaded nodes the field does not list', () => {
+		const selectedOptions = [{ value: 'remote', label: 'Remote' }];
+		const { conditions } = fromFiltersDialogValue(
+			TREE_FIELDS,
+			[],
+			[],
+			[{ type: 'tree', field: 'loaded', operator: '=', selected: ['remote'], selectedOptions }],
+		);
+
+		expect(conditions[0]).toMatchObject({ value: ['remote'], options: selectedOptions });
+	});
+
+	it('names only the topmost fully checked nodes in chips and the summary', () => {
+		const condition: DsFilterFieldCondition = {
+			kind: 'field',
+			id: 'c1',
+			field: 'category',
+			operator: '=',
+			value: ['routing', 'bgp', 'ospf', 'monitoring'],
+		};
+
+		expect(describeCondition(condition, TREE_FIELDS).value).toBe('Routing, Monitoring');
+		expect(toSummaryItems({ conditions: [condition], fields: TREE_FIELDS })).toEqual([
+			{ kind: 'condition', id: 'c1', label: 'Category', value: 'Routing, Monitoring' },
+		]);
+	});
+
+	it('names a loaded condition from its snapshot', () => {
+		const condition: DsFilterFieldCondition = {
+			kind: 'field',
+			id: 'c1',
+			field: 'loaded',
+			operator: '!=',
+			value: ['east', 'east-1'],
+			options: [
+				{ value: 'east', label: 'East' },
+				{ value: 'east-1', label: 'East 1', parent: 'east' },
+			],
+		};
+
+		expect(describeCondition(condition, TREE_FIELDS)).toMatchObject({ operator: 'is not', value: 'East' });
+	});
+});
+
 describe('built-in date presets in the bar', () => {
 	const SEEN_FIELDS = resolveFields(
 		[{ type: 'date', id: 'seen', label: 'Seen', presets: ['today', 'last7Days'] }],
@@ -974,5 +1155,243 @@ const unfrozenPaths = (value: unknown, path = 'locale'): string[] => {
 describe('defaultDsFiltersBarLocale', () => {
 	it('is frozen deeply', () => {
 		expect(unfrozenPaths(defaultDsFiltersBarLocale)).toEqual([]);
+	});
+});
+
+describe('normalizeFiltersDialogValue', () => {
+	const TYPE_FIELDS = resolveFields([
+		{
+			type: 'enum',
+			id: 'type',
+			label: 'Type',
+			options: [
+				{ value: 'scheduled', label: 'Scheduled' },
+				{ value: 'recurrent', label: 'Recurrent' },
+			],
+		},
+		{
+			type: 'enum',
+			id: 'recurrence',
+			label: 'Recurrence',
+			options: [
+				{ value: 'regular', label: 'Regular' },
+				{ value: 'moved', label: 'Moved' },
+			],
+		},
+		{ type: 'text', id: 'name', label: 'Name' },
+	]);
+	const setRecurrent = (draft: ReadonlyArray<DsFilterCondition>): ReadonlyArray<DsFilterCondition> => [
+		...draft.filter((condition) => condition.kind !== 'field' || condition.field !== 'type'),
+		{ kind: 'field', id: 'type-id', field: 'type', operator: 'IN', value: ['recurrent'] },
+	];
+
+	it('returns the value as it is when the host keeps the draft', () => {
+		const value = [{ field: 'name', type: 'text', operator: '~', text: '' }] satisfies ReturnType<
+			typeof toFiltersDialogValue
+		>;
+
+		expect(normalizeFiltersDialogValue(TYPE_FIELDS, [], [], value, (draft) => draft)).toBe(value);
+	});
+
+	it('seeds the tab whose condition the host changed, and keeps its pins', () => {
+		const value = toFiltersDialogValue(TYPE_FIELDS, [], [{ field: 'type', value: 'scheduled' }]).concat({
+			field: 'recurrence',
+			type: 'enum',
+			operator: '=',
+			selected: ['regular'],
+			pinned: [],
+		});
+
+		const normalized = normalizeFiltersDialogValue(
+			TYPE_FIELDS,
+			[],
+			[{ field: 'type', value: 'scheduled' }],
+			value,
+			setRecurrent,
+		);
+
+		expect(normalized).toContainEqual({
+			field: 'type',
+			type: 'enum',
+			operator: 'IN',
+			selected: ['recurrent'],
+			pinned: ['scheduled'],
+		});
+		expect(normalized).toContainEqual(value[1]);
+	});
+
+	it('keeps an entry with an operator and no value on a tab the host left alone', () => {
+		const pending = { field: 'name', type: 'text', operator: '=', text: '' } as const;
+
+		const normalized = normalizeFiltersDialogValue(TYPE_FIELDS, [], [], [pending], setRecurrent);
+
+		expect(normalized).toContainEqual(pending);
+	});
+
+	it('empties the tab whose conditions the host removed', () => {
+		const value = [
+			{ field: 'recurrence', type: 'enum', operator: '=', selected: ['moved'], pinned: [] },
+		] satisfies ReturnType<typeof toFiltersDialogValue>;
+
+		const normalized = normalizeFiltersDialogValue(TYPE_FIELDS, [], [], value, () => []);
+
+		expect(normalized).toEqual([
+			{ field: 'recurrence', type: 'enum', operator: '=', selected: [], pinned: [] },
+		]);
+	});
+});
+
+describe('conditionsNormalizer', () => {
+	const STATUS: DsFilterCondition = {
+		kind: 'field',
+		id: 'a',
+		field: 'status',
+		operator: '=',
+		value: ['active'],
+	};
+	const document = { conditions: [] };
+
+	it('hands the host the document with the draft conditions, and returns the draft when kept', () => {
+		const normalizeDraft = vi.fn((draft: DsFilterDocument) => draft);
+		const draft = [STATUS];
+
+		expect(conditionsNormalizer(document, normalizeDraft)(draft)).toBe(draft);
+		expect(normalizeDraft).toHaveBeenCalledWith({ conditions: draft });
+	});
+
+	it("returns the host's conditions when it changes the document", () => {
+		const normalize = conditionsNormalizer(document, (draft) => ({ ...draft, conditions: [] }));
+
+		expect(normalize([STATUS])).toEqual([]);
+	});
+});
+
+describe('group fields', () => {
+	const GROUP_FIELDS = resolveFields([
+		{
+			type: 'group',
+			id: 'workflows',
+			label: 'Embedded workflows',
+			parts: [
+				{
+					id: 'depth',
+					label: 'Depth',
+					type: 'single-select',
+					required: true,
+					defaultValue: 'direct',
+					options: [
+						{ value: 'direct', label: 'Direct' },
+						{ value: 'all', label: 'All levels' },
+					],
+				},
+				{
+					id: 'relationship',
+					label: 'Relationship',
+					type: 'single-select',
+					required: true,
+					options: [{ value: 'children', label: 'Children' }],
+				},
+				{ id: 'name', label: 'Workflow name', type: 'single-select', loadOptions: () => Promise.resolve([]) },
+				{ id: 'version', label: 'Version', type: 'enum', dependsOn: 'name' },
+			],
+		},
+	]);
+	const condition: DsFilterFieldCondition = {
+		kind: 'field',
+		id: 'c1',
+		field: 'workflows',
+		operator: '=',
+		value: { depth: 'direct', relationship: 'children', name: 'backup' },
+		options: [
+			{ value: 'direct', label: 'Direct', part: 'depth' },
+			{ value: 'backup', label: 'Nightly backup', part: 'name' },
+		],
+	};
+
+	it('describes a group by its label and the filled part values', () => {
+		expect(describeCondition(condition, GROUP_FIELDS)).toEqual({
+			fieldPath: ['Embedded workflows'],
+			value: 'Direct, Children, Nightly backup',
+			groupParts: [
+				{ id: 'depth', label: 'Depth', value: 'Direct' },
+				{ id: 'relationship', label: 'Relationship', value: 'Children' },
+				{ id: 'name', label: 'Workflow name', value: 'Nightly backup' },
+			],
+		});
+	});
+
+	it('shows no operator for a group', () => {
+		expect(conditionOperators(condition, GROUP_FIELDS)).toBeNull();
+		expect(toSummaryItems({ conditions: [condition], fields: GROUP_FIELDS })).toEqual([
+			{ kind: 'condition', id: 'c1', label: 'Embedded workflows', value: 'Direct, Children, Nightly backup' },
+		]);
+	});
+
+	it('has one tab per group, which starts from the part defaults', () => {
+		const [tab] = filtersDialogTabs(GROUP_FIELDS);
+
+		expect(tab?.id).toBe('workflows');
+		expect(tab && emptyFiltersDialogEntry(tab)).toEqual({
+			type: 'group',
+			field: 'workflows',
+			value: { depth: 'direct' },
+		});
+		expect(conditionDialogTab(condition, GROUP_FIELDS)).toBe('workflows');
+	});
+
+	it('is set only when every required part is filled', () => {
+		const [tab] = filtersDialogTabs(GROUP_FIELDS);
+		const entry = (value: Record<string, string>) => ({ type: 'group' as const, field: 'workflows', value });
+
+		expect(tab && isFiltersDialogEntrySet(tab, entry({ depth: 'direct' }))).toBe(false);
+		expect(tab && isFiltersDialogEntrySet(tab, entry({ depth: 'direct', relationship: 'children' }))).toBe(
+			true,
+		);
+	});
+
+	it('seeds the entry from the condition and saves it back in place with its snapshot', () => {
+		const seeded = toFiltersDialogValue(GROUP_FIELDS, [condition], []);
+
+		expect(seeded).toEqual([
+			{ type: 'group', field: 'workflows', value: condition.value, selectedOptions: condition.options },
+		]);
+
+		const saved = fromFiltersDialogValue(
+			GROUP_FIELDS,
+			[condition],
+			[],
+			[
+				{
+					type: 'group',
+					field: 'workflows',
+					value: { depth: 'all', relationship: 'children', name: 'backup' },
+				},
+			],
+		);
+
+		expect(saved.conditions).toEqual([
+			{
+				kind: 'field',
+				id: 'c1',
+				field: 'workflows',
+				operator: '=',
+				value: { depth: 'all', relationship: 'children', name: 'backup' },
+				options: [
+					{ value: 'all', label: 'All levels', part: 'depth' },
+					{ value: 'children', label: 'Children', part: 'relationship' },
+				],
+			},
+		]);
+	});
+
+	it('removes the group when every part is cleared', () => {
+		const saved = fromFiltersDialogValue(
+			GROUP_FIELDS,
+			[condition],
+			[],
+			[{ type: 'group', field: 'workflows', value: {} }],
+		);
+
+		expect(saved.conditions).toEqual([]);
 	});
 });

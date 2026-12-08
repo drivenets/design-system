@@ -9,7 +9,7 @@ import type { DsColumnDef, DsTableInstance } from './ds-table-features';
 /**
  * Row size variants based on Figma design specifications
  */
-export type DsTableRowSize = 'small' | 'medium' | 'large';
+export type DsTableRowSize = 'small' | 'medium' | 'large' | 'auto';
 
 /**
  * Column ids kept in view during horizontal scroll, per side. Array order is the
@@ -27,6 +27,26 @@ export interface DsTableStickyColumns {
 	 * display column.
 	 */
 	right?: string[];
+}
+
+/**
+ * Whether the utility columns stay in view during horizontal scroll, per side.
+ */
+export interface DsTableStickyUtilityColumns {
+	/**
+	 * The reorder, expander and select columns. They stay sticky while
+	 * `stickyColumns.left` has columns, since those follow them.
+	 * @default true
+	 */
+	left?: boolean;
+
+	/**
+	 * The row actions column, or the column display column without row actions.
+	 * It stays sticky while `stickyColumns.right` has columns, since those
+	 * precede it.
+	 * @default true
+	 */
+	right?: boolean;
 }
 
 /**
@@ -71,6 +91,16 @@ export interface DsTableLocale {
 	searchColumns: string;
 
 	/**
+	 * Accessible name for the button that clears the column display search.
+	 */
+	clearSearch: string;
+
+	/**
+	 * Shown in the column display popup when no column matches the search.
+	 */
+	noMatchingColumns: string;
+
+	/**
 	 * Label for the column display checkbox that shows or hides every column.
 	 */
 	allColumns: string;
@@ -93,6 +123,8 @@ export const defaultDsTableLocale: DsTableLocale = Object.freeze({
 	moreRowActions: 'More actions',
 	columns: 'Columns',
 	searchColumns: 'Search',
+	clearSearch: 'Clear search',
+	noMatchingColumns: 'No matches',
 	allColumns: 'All columns',
 	stickyColumn: 'Sticky',
 });
@@ -389,7 +421,9 @@ export interface DsDataTableProps<TData extends RowData, TValue> {
 	fullWidth?: boolean;
 
 	/**
-	 * Row size variant (small: 36px, medium: 48px, large: 64px)
+	 * Row size variant (small: 36px, medium: 48px, large: 64px). `auto` grows each
+	 * row to fit its content, at least the medium height, and cell text wraps
+	 * instead of being clamped to two lines.
 	 * @default 'medium'
 	 */
 	rowSize?: DsTableRowSize;
@@ -599,6 +633,13 @@ export interface DsDataTableProps<TData extends RowData, TValue> {
 	columnDisplay?: boolean;
 
 	/**
+	 * Lets users drag columns within their group in the `columnDisplay` popup. Pinning
+	 * moves a column to the end of the left-sticky block, unpinning to the start of the rest.
+	 * @default false
+	 */
+	reorderableColumns?: boolean;
+
+	/**
 	 * External column visibility state. When omitted, the table tracks visibility
 	 * itself and still calls `onColumnVisibilityChange`.
 	 * @example
@@ -622,13 +663,36 @@ export interface DsDataTableProps<TData extends RowData, TValue> {
 	onColumnVisibilityChange?: (visibility: ColumnVisibilityState) => void;
 
 	/**
+	 * Leaf column ids in display order; pass with `onColumnOrderChange` to control it.
+	 *
+	 * - Groups stay whole; unlisted columns go after the listed ones among their siblings.
+	 * - Utility columns keep their positions.
+	 *
+	 * @example
+	 * ```tsx
+	 * const [columnOrder, setColumnOrder] = useState(['lastName', 'firstName']);
+	 *
+	 * <DsTable
+	 *   columnDisplay
+	 *   reorderableColumns
+	 *   columnOrder={columnOrder}
+	 *   onColumnOrderChange={setColumnOrder}
+	 * />
+	 * ```
+	 */
+	columnOrder?: string[];
+
+	/** Called with the new leaf column order after a drop, or a pin that moves a column. */
+	onColumnOrderChange?: (columnOrder: string[]) => void;
+
+	/**
 	 * Columns kept in view during horizontal scroll. Omit for uncontrolled state;
 	 * pass it with `onStickyColumnsChange` to control it.
 	 *
-	 * - The reorder, expander and select columns are always sticky left, before
+	 * - The reorder, expander and select columns are sticky left, before
 	 *   these columns. The row actions column (or, without row actions, the
-	 *   `columnDisplay` column) is always sticky right, after them. Listing
-	 *   their ids has no effect.
+	 *   `columnDisplay` column) is sticky right, after them. Listing their ids
+	 *   has no effect; use `stickyUtilityColumns` to let them scroll.
 	 * - Listing a group id, or any leaf of a group, makes every leaf of that
 	 *   top-level group sticky.
 	 * - A sticky column without `size` renders at a fixed width (its
@@ -660,6 +724,17 @@ export interface DsDataTableProps<TData extends RowData, TValue> {
 	 * only, never utility column ids.
 	 */
 	onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) => void;
+
+	/**
+	 * Lets the utility columns of a side scroll with the content instead of
+	 * staying in view, for example in a table nested in an expanded row.
+	 * @default { left: true, right: true }
+	 * @example
+	 * ```tsx
+	 * <DsTable expandable secondaryRowActions={actions} stickyUtilityColumns={{ left: false, right: false }} />
+	 * ```
+	 */
+	stickyUtilityColumns?: DsTableStickyUtilityColumns;
 
 	/**
 	 * Controlled list of collapsed column-group ids. A group is collapsible when its

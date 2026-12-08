@@ -66,8 +66,6 @@ const STATUS_BOTH: DsFilterCondition = {
 };
 const SEARCH: DsFilterCondition = { kind: 'search', id: 'search-1', text: 'BBB' };
 
-const OR_QUERY = 'status = "active" OR status = "pending"';
-
 const dialog = () => page.getByRole('dialog', { name: 'Query builder' });
 const choice = (name: string) => page.getByRole('button', { name, exact: true });
 const field = () => page.getByRole('textbox', { name: 'Search field' });
@@ -87,7 +85,7 @@ const selectView = async (name: string) => {
 	(viewItem(name).element() as HTMLElement).click();
 };
 
-const conditions = (...items: DsFilterCondition[]): DsFilterDocument => ({ conditions: items, query: null });
+const conditions = (...items: DsFilterCondition[]): DsFilterDocument => ({ conditions: items });
 
 const Harness = (props: DsFiltersBarProps) => (
 	<DsFiltersBar
@@ -100,7 +98,7 @@ const Harness = (props: DsFiltersBarProps) => (
 );
 
 describe('DsFiltersBar builder view', () => {
-	it('shows the add button and the condition chips without opening the dialog when switched to', async () => {
+	it('shows the add button and the field chips without opening the dialog when switched to', async () => {
 		const onViewChange = vi.fn();
 
 		await page.render(
@@ -118,7 +116,8 @@ describe('DsFiltersBar builder view', () => {
 		await expect.element(dialog()).not.toBeInTheDocument();
 		await expect.element(addFilterButton()).toBeVisible();
 		await expect.element(chip('Input › Name').getByText('AAA', { exact: true })).toBeVisible();
-		await expect.element(removeButton('BBB')).toBeVisible();
+		await expect.element(removeButton('BBB')).not.toBeInTheDocument();
+		await expect.element(page.getByRole('textbox', { name: 'Search' })).toHaveValue('BBB');
 	});
 
 	it('removes a condition with its chip remove button', async () => {
@@ -143,16 +142,6 @@ describe('DsFiltersBar builder view', () => {
 		await page.getByRole('menuitem', { name: '= (equals)', exact: true }).click();
 
 		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(conditions({ ...STATUS_BOTH, operator: '=' }));
-		await expect.element(dialog()).not.toBeInTheDocument();
-	});
-
-	it('hands a search chip back to the search input instead of opening the dialog', async () => {
-		await page.render(<Harness defaultValue={conditions(SEARCH)} />);
-
-		await chip('BBB').click();
-
-		await expect.element(page.getByRole('textbox', { name: 'Search' })).toHaveValue('BBB');
-		await expect.element(removeButton('BBB')).not.toBeInTheDocument();
 		await expect.element(dialog()).not.toBeInTheDocument();
 	});
 });
@@ -312,7 +301,7 @@ describe('DsFiltersBar builder editing a condition', () => {
 		);
 		await expect.element(dialog()).not.toBeInTheDocument();
 		await expect.element(chip('Input › Name').getByText('CCC', { exact: true })).toBeVisible();
-		expect(page.getByRole('button', { name: /^Remove filter: / }).elements()).toHaveLength(2);
+		expect(page.getByRole('button', { name: /^Remove filter: / }).elements()).toHaveLength(1);
 	});
 
 	it('opens a chip with several enum values at the value step and replaces it on save', async () => {
@@ -331,7 +320,9 @@ describe('DsFiltersBar builder editing a condition', () => {
 		await choice('Pending').click();
 		await choice('Save query').click();
 
-		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(conditions({ ...STATUS_BOTH, value: ['pending'] }));
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(
+			conditions({ ...STATUS_BOTH, value: ['pending'], options: [{ value: 'pending', label: 'Pending' }] }),
+		);
 		await expect.element(dialog()).not.toBeInTheDocument();
 		await expect.element(chip('Status').getByText('Pending', { exact: true })).toBeVisible();
 		expect(page.getByRole('button', { name: /^Remove filter: / }).elements()).toHaveLength(1);
@@ -392,35 +383,6 @@ describe('DsFiltersBar builder closing', () => {
 
 		await expect.element(choice('Name')).not.toBeInTheDocument();
 		await expect.element(choice('Input')).toBeVisible();
-	});
-});
-
-describe('DsFiltersBar builder while an Advanced query is the source', () => {
-	it('shows no chips and no add button', async () => {
-		await page.render(<Harness defaultValue={{ conditions: [INPUT_NAME], query: OR_QUERY }} />);
-
-		await expect.element(addFilterButton()).not.toBeInTheDocument();
-		await expect.element(chip('Input › Name')).not.toBeInTheDocument();
-	});
-
-	it('closes an open dialog when a query takes over', async () => {
-		const onValueChange = vi.fn();
-		const { rerender } = await page.render(
-			<Harness value={conditions(INPUT_NAME)} onValueChange={onValueChange} />,
-		);
-
-		await addFilterButton().click();
-		await expect.element(dialog()).toBeVisible();
-
-		await rerender(
-			<Harness value={{ conditions: [INPUT_NAME], query: OR_QUERY }} onValueChange={onValueChange} />,
-		);
-		await expect.element(addFilterButton()).not.toBeInTheDocument();
-
-		await rerender(<Harness value={conditions(INPUT_NAME)} onValueChange={onValueChange} />);
-
-		await expect.element(addFilterButton()).toBeVisible();
-		await expect.element(dialog()).not.toBeInTheDocument();
 	});
 });
 

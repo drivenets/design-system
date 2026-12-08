@@ -1,5 +1,6 @@
 import {
 	columnFilteringFeature,
+	columnOrderingFeature,
 	columnPinningFeature,
 	columnResizingFeature,
 	columnSizingFeature,
@@ -59,6 +60,7 @@ export const dsTableFeatures = tableFeatures({
 	columnResizingFeature,
 	columnVisibilityFeature,
 	columnPinningFeature,
+	columnOrderingFeature,
 	columnFilteringFeature,
 	rowSortingFeature,
 	rowExpandingFeature,

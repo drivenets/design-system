@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import type { ColumnVisibilityState } from '@tanstack/react-table';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { DsCheckbox } from '../../ds-checkbox';
 import { DsModal } from '../../ds-modal';
 import DsTable from '../ds-table';
 import type { DsDataTableProps } from '../ds-table.types';
 import { columns, defaultData, type Person } from '../stories/common/story-data';
-import { COLUMN_DISPLAY_COLUMN_ID } from '../utils/constants';
+import { COLUMN_DISPLAY_COLUMN_ID, RESIZE_MIN_COLUMN_WIDTH } from '../utils/constants';
 import { createDsColumnHelper, type DsColumnDef } from '../ds-table-features';
+import { readZIndex, resetZIndexTiers, setZIndexTier } from '../../../../vitest/z-index-tiers';
 
 type SizedRow = { id: string; firstName: string; lastName: string };
 
@@ -141,6 +142,113 @@ describe('DsTable - Columns', () => {
 		expect(lastName.getBoundingClientRect().width).toBeGreaterThan(150);
 	});
 
+	describe('fitting the container', () => {
+		const LONG_TEXT =
+			'A long value that is much wider than its share of a narrow table and has to be truncated';
+		const longRows: SizedRow[] = [{ id: '1', firstName: LONG_TEXT, lastName: LONG_TEXT }];
+
+		const getScrollContainer = (): HTMLElement => {
+			const container = document.querySelector('table')?.parentElement;
+			if (!container) {
+				throw new Error('Expected the table scroll container');
+			}
+			return container;
+		};
+
+		it('fits unsized columns with long content into the container instead of scrolling', async () => {
+			const columns: DsColumnDef<SizedRow>[] = [
+				{ accessorKey: 'firstName', header: 'First Name' },
+				{ accessorKey: 'lastName', header: 'Last Name' },
+			];
+
+			await page.render(
+				<div style={{ width: 600 }}>
+					<DsTable columns={columns} data={longRows} />
+				</div>,
+			);
+
+			const container = getScrollContainer();
+
+			expect(container.scrollWidth).toBe(container.clientWidth);
+		});
+
+		it('fits unsized columns in a column group into the container', async () => {
+			const columns: DsColumnDef<SizedRow>[] = [
+				{
+					id: 'name',
+					header: 'Name',
+					columns: [
+						{ accessorKey: 'firstName', header: 'First Name' },
+						{ accessorKey: 'lastName', header: 'Last Name' },
+					],
+				},
+			];
+
+			await page.render(
+				<div style={{ width: 600 }}>
+					<DsTable columns={columns} data={longRows} />
+				</div>,
+			);
+
+			const container = getScrollContainer();
+
+			expect(container.scrollWidth).toBe(container.clientWidth);
+		});
+
+		it('keeps unsized columns at their minimum width next to sized columns wider than the container', async () => {
+			type MixedRow = SizedRow & { age: number };
+			const columns: DsColumnDef<MixedRow>[] = [
+				{ accessorKey: 'firstName', header: 'First Name', size: 400 },
+				{ accessorKey: 'age', header: 'Age' },
+				{ accessorKey: 'lastName', header: 'Last Name', size: 400, minSize: 120 },
+			];
+
+			await page.render(
+				<div style={{ width: 600 }}>
+					<DsTable columns={columns} data={[{ id: '1', firstName: 'Ada', lastName: 'Lovelace', age: 36 }]} />
+				</div>,
+			);
+
+			const container = getScrollContainer();
+
+			expect(getHeaderCell('age').getBoundingClientRect().width).toBe(RESIZE_MIN_COLUMN_WIDTH);
+			expect(container.scrollWidth).toBeGreaterThan(container.clientWidth);
+		});
+
+		it('keeps unsized columns at their minSize when it is wider than the default minimum', async () => {
+			const columns: DsColumnDef<SizedRow>[] = [
+				{ accessorKey: 'firstName', header: 'First Name', minSize: 200 },
+				{ accessorKey: 'lastName', header: 'Last Name', minSize: 200 },
+			];
+
+			await page.render(
+				<div style={{ width: 300 }}>
+					<DsTable columns={columns} data={longRows} />
+				</div>,
+			);
+
+			expect(getHeaderCell('firstName').getBoundingClientRect().width).toBe(200);
+			expect(getHeaderCell('lastName').getBoundingClientRect().width).toBe(200);
+		});
+
+		it('scrolls horizontally when authored column sizes exceed the container', async () => {
+			const columns: DsColumnDef<SizedRow>[] = [
+				{ accessorKey: 'firstName', header: 'First Name', size: 400 },
+				{ accessorKey: 'lastName', header: 'Last Name', size: 400 },
+			];
+
+			await page.render(
+				<div style={{ width: 600 }}>
+					<DsTable columns={columns} data={longRows} />
+				</div>,
+			);
+
+			const container = getScrollContainer();
+
+			expect(container.scrollWidth).toBeGreaterThan(container.clientWidth);
+		});
+	});
+
 	describe('column display', () => {
 		const groupedColumns: DsColumnDef<Person>[] = [
 			{
@@ -168,10 +276,7 @@ describe('DsTable - Columns', () => {
 		const columnCheckbox = (name: string) => page.getByRole('checkbox', { name, exact: true });
 
 		const getCheckboxState = (name: string) =>
-			columnCheckbox(name)
-				.element()
-				.closest('[data-scope="checkbox"][data-part="root"]')
-				?.getAttribute('data-state');
+			columnCheckbox(name).element().closest('[data-state]')?.getAttribute('data-state');
 
 		const getCenterX = (element: Element) => {
 			const { x, width } = element.getBoundingClientRect();
@@ -190,6 +295,28 @@ describe('DsTable - Columns', () => {
 			const topElement = document.elementFromPoint(x + width / 2, y + height / 2);
 
 			return topElement !== null && element.contains(topElement);
+		};
+
+		const columnsDialog = () => page.getByRole('dialog', { name: 'Columns' });
+		const searchField = () => columnsDialog().getByRole('textbox', { name: 'Search' });
+		const clearButton = () => columnsDialog().getByRole('button', { name: 'Clear search' });
+
+		const treeRows = () =>
+			Array.from(
+				document.querySelectorAll<HTMLElement>(
+					'[role="dialog"] :is([data-part="item"], [data-part="branch-control"])',
+				),
+			);
+		const shownRows = () => treeRows().map((row) => row.dataset.value);
+
+		const rowOf = (id: string) => {
+			const row = treeRows().find((element) => element.dataset.value === id);
+
+			if (!row) {
+				throw new Error(`Expected a column display row "${id}"`);
+			}
+
+			return row;
 		};
 
 		const openColumnDisplay = async (name = 'Columns') => {
@@ -262,28 +389,27 @@ describe('DsTable - Columns', () => {
 			expect(onColumnVisibilityChange).toHaveBeenLastCalledWith({ age: false });
 		});
 
-		it('filters the list from the search field and clears it on close', async () => {
+		it('lists every column with a search field and no search applied', async () => {
 			await renderTable({ columns: groupedColumns });
 			await openColumnDisplay();
 
-			const search = page.getByPlaceholder('Search');
-			await search.fill('pro');
-
-			await expect.element(columnCheckbox('Activity')).toBeVisible();
-			await expect.element(columnCheckbox('Profile Progress')).toBeVisible();
-			await expect.element(columnCheckbox('Visits')).not.toBeInTheDocument();
-			await expect.element(columnCheckbox('Identity')).not.toBeInTheDocument();
-
-			await search.fill('IDENT');
-
-			await expect.element(columnCheckbox('Age')).toBeVisible();
-			await expect.element(columnCheckbox('Activity')).not.toBeInTheDocument();
-
-			await userEvent.keyboard('{Escape}');
-			await openColumnDisplay();
-
-			await expect.element(page.getByPlaceholder('Search')).toHaveValue('');
-			await expect.element(columnCheckbox('Visits')).toBeVisible();
+			await expect.element(searchField()).toHaveValue('');
+			expect(shownRows()).toEqual([
+				'identity',
+				'firstName',
+				'lastName',
+				'age',
+				'activity',
+				'visits',
+				'status',
+				'progress',
+			]);
+			expect(document.querySelectorAll('[role="dialog"] [role="tree"] [aria-disabled="true"]')).toHaveLength(
+				0,
+			);
+			expect(document.querySelectorAll('[role="dialog"] mark')).toHaveLength(0);
+			await expect.element(clearButton()).not.toBeInTheDocument();
+			await expect.element(columnCheckbox('Identity')).toBeEnabled();
 		});
 
 		it('toggles every column from All columns', async () => {
@@ -499,7 +625,7 @@ describe('DsTable - Columns', () => {
 			);
 			await openColumnDisplay();
 
-			expect(isTopmostAtCenter(columnCheckbox('Age').element().closest('label'))).toBe(true);
+			expect(isTopmostAtCenter(columnCheckbox('Age').element())).toBe(true);
 
 			await columnCheckbox('Age').click();
 
@@ -527,12 +653,334 @@ describe('DsTable - Columns', () => {
 
 		it('uses the locale strings', async () => {
 			await renderTable({
-				locale: { columns: 'Choose columns', searchColumns: 'Find a column', allColumns: 'Every column' },
+				locale: { columns: 'Choose columns', allColumns: 'Every column' },
 			});
 			await openColumnDisplay('Choose columns');
 
-			await expect.element(page.getByPlaceholder('Find a column')).toBeVisible();
-			await expect.element(columnCheckbox('Every column')).toBeChecked();
+			await expect.element(page.getByRole('checkbox', { name: 'Every column', exact: true })).toBeChecked();
 		});
+
+		describe('search', () => {
+			const nestedColumns: DsColumnDef<Person>[] = [
+				{
+					id: 'identity',
+					header: 'Identity',
+					columns: [
+						{ accessorKey: 'firstName', header: 'First Name' },
+						{ accessorKey: 'lastName', header: 'Last Name' },
+					],
+				},
+				{
+					id: 'activity',
+					header: 'Activity',
+					columns: [
+						{
+							id: 'engagement',
+							header: 'Engagement',
+							columns: [
+								{ accessorKey: 'visits', header: 'Visits' },
+								{ accessorKey: 'progress', header: 'Profile Progress' },
+							],
+						},
+						{ accessorKey: 'status', header: 'Status' },
+					],
+				},
+				{ accessorKey: 'age', header: 'Age' },
+			];
+
+			const search = (text: string) => searchField().fill(text);
+
+			const marksIn = (id: string) =>
+				Array.from(rowOf(id).querySelectorAll('mark')).map((mark) => mark.textContent);
+
+			const labelOf = (id: string) =>
+				rowOf(id).querySelector(':is([data-part="branch-text"], [data-part="item-text"])');
+
+			const labelColor = (id: string) => {
+				const label = labelOf(id);
+
+				return label ? getComputedStyle(label).color : null;
+			};
+
+			const isDisabledRow = (id: string) =>
+				rowOf(id).closest('[role="treeitem"]')?.getAttribute('aria-disabled') === 'true';
+
+			const pressOnClearButton = async (key: string) => {
+				(clearButton().element() as HTMLElement).focus();
+				await userEvent.keyboard(key);
+			};
+
+			it('shows a search field with a search icon above the column tree', async () => {
+				await renderTable({ columns: groupedColumns });
+				await openColumnDisplay();
+
+				const input = searchField().element();
+				const icon = input.parentElement?.firstElementChild;
+
+				await expect.element(searchField()).toHaveAttribute('placeholder', 'Search');
+				expect(icon?.textContent).toBe('search');
+				expect(icon?.compareDocumentPosition(input)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+				expect(input.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+					columnsDialog().getByRole('tree').element().getBoundingClientRect().top,
+				);
+			});
+
+			it('narrows the tree to labels containing the text, ignoring case and surrounding whitespace', async () => {
+				await renderTable({ columns: groupedColumns });
+				await openColumnDisplay();
+				await search('  NAME ');
+
+				await expect.poll(shownRows).toEqual(['identity', 'firstName', 'lastName']);
+			});
+
+			it('shows only the matching columns of a matching group, and none when no column matches', async () => {
+				await renderTable({ columns: groupedColumns });
+				await openColumnDisplay();
+				await search('i');
+
+				await expect.poll(shownRows).toEqual(['identity', 'firstName', 'activity', 'visits', 'progress']);
+
+				await search('activity');
+
+				await expect.poll(shownRows).toEqual(['activity']);
+			});
+
+			it('keeps matching rows interactive', async () => {
+				await renderTable({ columns: groupedColumns });
+				await openColumnDisplay();
+				await search('i');
+
+				await expect.element(columnCheckbox('Identity')).toBeEnabled();
+				await expect.element(columnCheckbox('Visits')).toBeEnabled();
+				expect(isDisabledRow('identity')).toBe(false);
+				expect(isDisabledRow('visits')).toBe(false);
+				await expect.element(page.getByRole('button', { name: 'Sticky Identity' })).toBeInTheDocument();
+
+				await columnCheckbox('Visits').click();
+
+				await expect.element(columnHeader('Visits')).not.toBeInTheDocument();
+				await expect.element(columnCheckbox('Visits')).not.toBeChecked();
+
+				rowOf('visits').focus();
+				await userEvent.keyboard(' ');
+
+				await expect.element(columnHeader('Visits')).toBeVisible();
+			});
+
+			it('shows a reference row at every level above a match', async () => {
+				await renderTable({ columns: nestedColumns });
+				await openColumnDisplay();
+				await search('progress');
+
+				await expect.poll(shownRows).toEqual(['activity', 'engagement', 'progress']);
+				expect(['activity', 'engagement', 'progress'].map(isDisabledRow)).toEqual([true, true, false]);
+			});
+
+			it('shows a reference row greyed and read-only, with its true state and no sticky toggle', async () => {
+				await renderTable({ columns: nestedColumns });
+				await openColumnDisplay();
+				await columnCheckbox('Status').click();
+				await search('progress');
+
+				const activity = columnCheckbox('Activity');
+				await expect.element(activity).toBeDisabled();
+				await expect.poll(() => getCheckboxState('Activity')).toBe('indeterminate');
+				await expect.poll(() => getCheckboxState('Engagement')).toBe('checked');
+				await expect.element(page.getByRole('button', { name: 'Sticky Activity' })).not.toBeInTheDocument();
+				expect(labelColor('activity')).not.toBe(labelColor('progress'));
+
+				await activity.click({ force: true });
+				await columnsDialog().getByText('Activity', { exact: true }).click({ force: true });
+
+				await expect.element(columnHeader('Visits')).toBeVisible();
+				await expect.element(columnHeader('Status')).not.toBeInTheDocument();
+				await expect.poll(() => getCheckboxState('Activity')).toBe('indeterminate');
+			});
+
+			it('keeps reference rows out of keyboard focus', async () => {
+				await renderTable({ columns: nestedColumns });
+				await openColumnDisplay();
+				await search('progress');
+
+				const progress = rowOf('progress');
+				await expect.poll(() => progress.tabIndex).toBe(0);
+				expect(rowOf('activity').tabIndex).toBe(-1);
+				expect(rowOf('engagement').tabIndex).toBe(-1);
+
+				progress.focus();
+				await userEvent.keyboard('{ArrowUp}');
+				await userEvent.keyboard('{ArrowLeft}');
+				await userEvent.keyboard('e');
+
+				expect(document.activeElement).toBe(progress);
+			});
+
+			it.each([
+				{ focused: 'activity', becomes: 'a reference row' },
+				{ focused: 'age', becomes: 'hidden' },
+			])(
+				'moves the tab stop to the first match when the focused row becomes $becomes',
+				async ({ focused }) => {
+					await renderTable({ columns: nestedColumns });
+					await openColumnDisplay();
+
+					rowOf(focused).focus();
+					await expect.poll(() => rowOf(focused).tabIndex).toBe(0);
+
+					await search('progress');
+
+					await expect.poll(() => rowOf('progress').tabIndex).toBe(0);
+					expect(treeRows().filter((row) => row.tabIndex === 0)).toEqual([rowOf('progress')]);
+				},
+			);
+
+			it('highlights every occurrence of the text in matching rows only', async () => {
+				await renderTable({ columns: nestedColumns });
+				await openColumnDisplay();
+				await search(' pro ');
+
+				await expect.poll(() => marksIn('progress')).toEqual(['Pro', 'Pro']);
+				expect(labelOf('progress')?.textContent).toBe('Profile Progress');
+				expect(marksIn('activity')).toEqual([]);
+				expect(marksIn('engagement')).toEqual([]);
+			});
+
+			it('keeps a matching group partial and toggles all of its columns', async () => {
+				await renderTable({ columns: groupedColumns });
+				await openColumnDisplay();
+				await columnCheckbox('Age').click();
+				await search('identity');
+
+				await expect.poll(shownRows).toEqual(['identity']);
+				await expect.poll(() => getCheckboxState('Identity')).toBe('indeterminate');
+
+				await columnCheckbox('Identity').click();
+
+				await expect.element(columnHeader('Age')).toBeVisible();
+				await expect.poll(() => getCheckboxState('Identity')).toBe('checked');
+
+				await columnCheckbox('Identity').click();
+
+				await expect.element(columnHeader('First Name')).not.toBeInTheDocument();
+				await expect.element(columnHeader('Last Name')).not.toBeInTheDocument();
+				await expect.element(columnHeader('Age')).not.toBeInTheDocument();
+				await expect.element(columnHeader('Visits')).toBeVisible();
+			});
+
+			it('keeps All columns reflecting and toggling every column', async () => {
+				await renderTable({ columns: groupedColumns });
+				await openColumnDisplay();
+				await columnCheckbox('Visits').click();
+				await search('name');
+
+				await expect.poll(() => getCheckboxState('All columns')).toBe('indeterminate');
+
+				await columnCheckbox('All columns').click();
+
+				await expect.element(columnHeader('Visits')).toBeVisible();
+				await expect.poll(() => getCheckboxState('All columns')).toBe('checked');
+
+				await columnCheckbox('All columns').click();
+
+				await expect.element(columnHeader('First Name')).not.toBeInTheDocument();
+				await expect.element(columnHeader('Status')).not.toBeInTheDocument();
+				await expect.element(columnHeader('Profile Progress')).not.toBeInTheDocument();
+			});
+
+			it.each([
+				{ method: 'a click', press: () => clearButton().click() },
+				{ method: 'Enter', press: () => pressOnClearButton('{Enter}') },
+				{ method: 'Space', press: () => pressOnClearButton(' ') },
+			])('clears the search with $method and keeps focus in the field', async ({ press }) => {
+				await renderTable({ columns: groupedColumns });
+				await openColumnDisplay();
+
+				await expect.element(clearButton()).not.toBeInTheDocument();
+
+				await search('name');
+
+				await expect.element(clearButton()).toBeVisible();
+
+				await press();
+
+				await expect.element(searchField()).toHaveValue('');
+				await expect.element(searchField()).toHaveFocus();
+				await expect.element(clearButton()).not.toBeInTheDocument();
+				expect(shownRows()).toHaveLength(8);
+			});
+
+			it('replaces the tree with a polite message when nothing matches', async () => {
+				await renderTable({ columns: groupedColumns });
+				await openColumnDisplay();
+
+				const message = columnsDialog().getByRole('status');
+				await expect.element(message).toBeEmptyDOMElement();
+
+				await search('zzz');
+
+				await expect.element(message).toHaveTextContent('No matches');
+				await expect.element(columnsDialog().getByRole('tree')).not.toBeInTheDocument();
+				await expect.element(searchField()).toBeVisible();
+				await expect.element(columnCheckbox('All columns')).toBeVisible();
+
+				await search('age');
+
+				await expect.element(message).toBeEmptyDOMElement();
+				await expect.poll(shownRows).toEqual(['identity', 'age']);
+			});
+
+			it('closes the popup on Escape and starts the next open with an empty search', async () => {
+				await renderTable({ columns: groupedColumns });
+				await openColumnDisplay();
+				await search('name');
+
+				await expect.element(searchField()).toHaveFocus();
+				await userEvent.keyboard('{Escape}');
+
+				await expect.element(columnsDialog()).not.toBeInTheDocument();
+
+				await openColumnDisplay();
+
+				await expect.element(searchField()).toHaveValue('');
+				expect(shownRows()).toHaveLength(8);
+			});
+
+			it('uses the locale strings', async () => {
+				await renderTable({
+					locale: { searchColumns: 'Find', clearSearch: 'Reset find', noMatchingColumns: 'Nothing found' },
+				});
+				await openColumnDisplay();
+
+				const field = columnsDialog().getByRole('textbox', { name: 'Find' });
+				await expect.element(field).toHaveAttribute('placeholder', 'Find');
+				await field.fill('zzz');
+
+				await expect.element(columnsDialog().getByRole('button', { name: 'Reset find' })).toBeVisible();
+				await expect.element(columnsDialog().getByRole('status')).toHaveTextContent('Nothing found');
+			});
+		});
+	});
+});
+
+describe('DsTable - Columns stacking', () => {
+	afterEach(resetZIndexTiers);
+
+	const openColumnDisplay = async () => {
+		await page.render(<DsTable columns={columns} data={defaultData} columnDisplay />);
+
+		await page.getByRole('button', { name: 'Columns' }).click();
+		await expect.element(page.getByRole('dialog', { name: 'Columns' })).toBeVisible();
+
+		return page.getByRole('dialog', { name: 'Columns' }).element();
+	};
+
+	it('stacks the column display at 9999 by default', async () => {
+		expect(readZIndex(await openColumnDisplay())).toBe(9999);
+	});
+
+	it('moves the column display with --z-index-dropdown', async () => {
+		setZIndexTier('dropdown', 5000);
+
+		expect(readZIndex(await openColumnDisplay())).toBe(5000);
 	});
 });

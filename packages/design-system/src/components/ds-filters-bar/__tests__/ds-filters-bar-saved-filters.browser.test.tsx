@@ -40,24 +40,18 @@ const FAILED: DsFilterCondition = {
 	value: ['failed'],
 };
 const ROUTER: DsFilterCondition = { kind: 'search', id: 'router-1', text: 'router' };
-const OR_QUERY = 'status = "active" OR status = "failed"';
 
 const NIGHT: DsFiltersBarSavedFilter = {
 	id: 'night',
 	name: 'Night shift',
-	document: { conditions: [ACTIVE], query: null },
+	document: { conditions: [ACTIVE] },
 };
 const FAILED_RUNS: DsFiltersBarSavedFilter = {
 	id: 'failed',
 	name: 'Failed runs',
-	document: { conditions: [FAILED, ROUTER], query: null },
+	document: { conditions: [FAILED, ROUTER] },
 };
-const EITHER: DsFiltersBarSavedFilter = {
-	id: 'either',
-	name: 'Either',
-	document: { conditions: [], query: OR_QUERY },
-};
-const ITEMS = [NIGHT, FAILED_RUNS, EITHER];
+const ITEMS = [NIGHT, FAILED_RUNS];
 
 const createDeferred = <T,>() => {
 	let resolve!: (value: T) => void;
@@ -131,8 +125,10 @@ const loadSavedFilter = async (name: string, tagName?: string) => {
 	await row(name).click();
 };
 
+const searchInput = () => page.getByRole('textbox', { name: 'Search' });
+
 const search = async (text: string) => {
-	await page.getByRole('textbox', { name: 'Search' }).fill(text);
+	await searchInput().fill(text);
 	await userEvent.keyboard('{Enter}');
 };
 
@@ -170,7 +166,7 @@ describe('DsFiltersBar saved filters picker', () => {
 		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(FAILED_RUNS.document);
 		expect(onActiveIdChange).toHaveBeenCalledExactlyOnceWith('failed');
 		await expect.element(tag('Failed runs')).toBeVisible();
-		await expect.element(page.getByRole('button', { name: 'Remove filter: router' })).toBeVisible();
+		await expect.element(searchInput()).toHaveValue('router');
 
 		await page.getByRole('button', { name: 'Hide filters' }).click();
 
@@ -179,14 +175,13 @@ describe('DsFiltersBar saved filters picker', () => {
 			.toMatchTextContent(/Filter: Failed runs/);
 	});
 
-	it('shows each item’s condition count, and none for an Advanced query', async () => {
+	it('shows each item’s condition count', async () => {
 		await page.render(<SavedFiltersBar />);
 
 		await openPicker();
 
 		await expect.element(rowMeta('Night shift').getByText('1', { exact: true })).toBeVisible();
 		await expect.element(rowMeta('Failed runs').getByText('2', { exact: true })).toBeVisible();
-		await expect.element(rowMeta('Either').getByText(/^\d+$/)).not.toBeInTheDocument();
 	});
 
 	it('marks the Active saved filter dirty once the document differs, and clean once it matches again', async () => {
@@ -199,18 +194,9 @@ describe('DsFiltersBar saved filters picker', () => {
 
 		await expect.element(tag('Night shift, Unsaved changes')).toBeVisible();
 
-		await page.getByRole('button', { name: 'Remove filter: edge' }).click();
+		await page.getByRole('button', { name: 'Clear search', exact: true }).click();
 
 		await expect.element(tag('Night shift')).toBeVisible();
-	});
-
-	it('loads a saved Advanced query into the advanced view', async () => {
-		await page.render(<SavedFiltersBar />);
-
-		await loadSavedFilter('Either');
-
-		await expect.element(page.getByRole('textbox', { name: 'Advanced query' })).toHaveValue(OR_QUERY);
-		await expect.element(page.getByRole('radio', { name: 'Filters', exact: true })).toBeDisabled();
 	});
 
 	it('clears the document and the Active saved filter from the tag', async () => {
@@ -240,7 +226,7 @@ describe('DsFiltersBar saved filters picker', () => {
 		);
 
 		await expect.element(tag('Failed runs')).toBeVisible();
-		await expect.element(page.getByRole('button', { name: 'Remove filter: router' })).toBeVisible();
+		await expect.element(searchInput()).toHaveValue('router');
 		await expect
 			.element(page.getByRole('button', { name: 'Remove filter: Status equals Failed' }))
 			.toBeVisible();
@@ -253,7 +239,7 @@ describe('DsFiltersBar saved filters picker', () => {
 		);
 
 		await expect.element(tag('Failed runs, Unsaved changes')).toBeVisible();
-		await expect.element(page.getByRole('button', { name: 'Remove filter: router' })).not.toBeInTheDocument();
+		await expect.element(searchInput()).toHaveValue('');
 	});
 
 	it('follows a controlled activeId', async () => {
@@ -282,12 +268,6 @@ describe('DsFiltersBar saving filters', () => {
 		await expect.element(saveButton()).toBeDisabled();
 
 		await search('router');
-
-		await expect.element(saveButton()).toBeEnabled();
-	});
-
-	it('enables the save button while an Advanced query is the source', async () => {
-		await page.render(<SavedFiltersBar defaultValue={EITHER.document} />);
 
 		await expect.element(saveButton()).toBeEnabled();
 	});
@@ -346,8 +326,7 @@ describe('DsFiltersBar saving filters', () => {
 		await page.getByRole('menuitem', { name: 'Update “Night shift”' }).click();
 
 		expect(onUpdate).toHaveBeenCalledExactlyOnceWith('night', {
-			conditions: [ACTIVE, expect.objectContaining({ kind: 'search', text: 'edge' })],
-			query: null,
+			conditions: [expect.objectContaining({ kind: 'search', text: 'edge' }), ACTIVE],
 		});
 	});
 

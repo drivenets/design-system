@@ -1,7 +1,6 @@
 ---
 name: storybook
 description: Write and update Storybook stories for design-system components. Use when editing `*.stories.tsx`, adding story variants, decorators, or removing Storybook play functions.
-user-invocable: false
 ---
 
 # Storybook Skill
@@ -124,9 +123,9 @@ For visual-only grids (size/variant matrices) that aren't real usage examples:
 
 ## Visual tests
 
-Stories tagged `visual` get a **Visual test**: a screenshot of `document.body` at 1280×800, compared against a committed **Baseline** (in `stories/__screenshots__/`) with a 200-pixel budget for CPU-dependent anti-aliasing. Wired in `.storybook/vitest.visual.setup.ts`; runs in the pinned `linux/amd64` Playwright container (same CPU architecture as CI) so pixels match on every machine.
+Stories tagged `visual` get a **Visual test**: a screenshot of `document.body` at 1280×800, compared against a committed **Baseline** (in the `__screenshots__/` folder next to the stories file) with a 200-pixel budget for CPU-dependent anti-aliasing. Wired in `.storybook/vitest.visual.setup.ts`; runs in the pinned `linux/amd64` Playwright container (same CPU architecture as CI) so pixels match on every machine.
 
-- **Opt in** — `tags: ['visual']` on the meta (DsTable today). Opt one story out with `tags: ['!visual']`.
+- **Opt in** — `tags: ['visual']` on the meta (DsTable, DsFiltersBar). Opt one story out with `tags: ['!visual']`.
 - **Deterministic stories** — no `Math.random()` / `Date.now()` in rendered output; seed data (see `ds-table/stories/common/story-data-generator.ts`). Animations and transitions are frozen globally.
 - **Async data** — `parameters: { chromatic: { delay: 500 } }` waits before the screenshot. `chromatic: { disableSnapshot: true }` skips it. We don't use Chromatic yet; the keys reuse its parameter names so stories need no changes if we migrate ([ADR 0008](../../../docs/adr/0008-visual-tests-on-stories-in-pinned-browser.md)).
 - **Run / update** — the browser runs in a pinned Linux Playwright container, because macOS and Linux render fonts and anti-aliasing differently; screenshots taken there match CI. Start it with `pnpm --filter @drivenets/design-system test:visual:server` (needs Docker; on Apple Silicon use Docker Desktop, or Colima with `--vm-type vz --vz-rosetta`: the amd64 image runs under Rosetta, and plain QEMU emulation can be very slow or crash Chromium) in one terminal, then `pnpm --filter @drivenets/design-system test:visual --run` (add `-u` to accept changes). Review every changed PNG in the diff before committing. On failure, `pnpm --filter @drivenets/design-system test:visual:report` builds `.vitest/attachments/visual-test-report.html` with baseline, actual and diff side by side (git-ignored; CI uploads the same file as an artifact).
@@ -140,7 +139,7 @@ Stories and MDX feed the DS MCP server (`packages/mcp`). Follow [Storybook AI be
 - **Story JSDoc** — plain prose explaining _why_ to use the variant, not only what it renders. Do NOT add `@summary` to a story: Autodocs renders a story's leading JSDoc verbatim under the title, so the tag shows as literal text. The manifest falls back to the description.
 - **MDX guidelines** — put token values and rules in the file body, not only in runtime `{map}` loops agents cannot see.
 - **Exclude noise** — `tags: ['!manifest']` on anti-pattern or human-only stories/docs.
-- **Verify manifest snippets** — with Storybook running (`pnpm start`), use local MCP (`http://localhost:6006/mcp` or `--manifests-url http://localhost:6006`): `list-all-documentation`, `get-documentation` / `get-documentation-for-story`. Confirm manifest render snippets use `<DsX>` not HOC names, descriptions have no `@summary`, `!manifest` stories are absent. This checks **agent-facing** snippets only — not the Autodocs Show code panel. Not `packages/mcp`, which serves published docs to DS _consumers_.
+- **Verify manifest snippets** — with Storybook running (`pnpm start`), use local MCP (`http://localhost:6006/mcp` or `--manifests-url http://localhost:6006`): `docs-list`, `docs-show` / `docs-show-story`. Confirm manifest render snippets use `<DsX>` not HOC names, descriptions have no `@summary`, `!manifest` stories are absent. This checks **agent-facing** snippets only — not the Autodocs Show code panel. Not `packages/mcp`, which serves published docs to DS _consumers_.
 - **Verify Show code** — run the global docs snippet test per [docs-tests](../docs-tests/SKILL.md). Published `@drivenets/design-system-mcp` serves DS consumers and may lag local edits.
 
 ## Related

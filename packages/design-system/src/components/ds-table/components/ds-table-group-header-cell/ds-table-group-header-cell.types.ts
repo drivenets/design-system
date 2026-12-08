@@ -10,4 +10,8 @@ export interface DsTableGroupHeaderCellProps<TData extends RowData, TValue> {
 	 * child columns).
 	 */
 	header: DsHeader<TData, TValue>;
+	/**
+	 * Leaf column ids that start at a group boundary, from `getGroupBoundaryColumnIds`.
+	 */
+	groupBoundaryIds: ReadonlySet<string>;
 }

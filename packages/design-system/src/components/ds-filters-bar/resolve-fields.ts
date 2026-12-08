@@ -3,14 +3,17 @@ import {
 	defaultDsFiltersBarLocale,
 	enumFilterOperators,
 	textFilterOperators,
+	treeFilterOperators,
 	type DsFilterDatePresetValue,
 	type DsFilterField,
+	type DsFilterGroupField,
 	type DsFilterOperator,
 	type DsFilterOperatorLocale,
 	type DsFilterOperators,
 	type DsFilterOperatorValue,
 	type DsFilterOption,
 	type DsFilterResolvedField,
+	type DsFilterResolvedGroupField,
 	type DsFilterResolvedOperator,
 	type DsFilterResolvedScalarField,
 	type DsFilterScalarField,
@@ -50,6 +53,8 @@ const resolvePresets = (
 		typeof preset === 'string' ? { value: preset, label: labels[preset] } : preset,
 	);
 
+const NO_NODES: ReadonlyArray<never> = Object.freeze([]);
+
 /**
  * The field with every operator and preset spelled out. Idempotent: a resolved field resolves to
  * the same words, whatever `locale`.
@@ -62,7 +67,14 @@ export const resolveScalarField = (
 		case 'enum':
 			return {
 				...field,
+				options: field.options ?? [],
 				operators: resolveOperators(field.operators, enumFilterOperators, locale.operators.enum),
+			};
+		case 'tree':
+			return {
+				...field,
+				nodes: field.nodes ?? NO_NODES,
+				operators: resolveOperators(field.operators, treeFilterOperators, locale.operators.enum),
 			};
 		case 'text':
 			return {
@@ -83,6 +95,37 @@ export const resolveScalarField = (
 	}
 };
 
+const RANGE_KEYS = ['from', 'to'];
+
+/**
+ * The group with every part's options or nodes filled in. Throws for a group with both a `from` and
+ * a `to` part, whose value would read as a range.
+ */
+export const resolveGroupField = (field: DsFilterGroupField): DsFilterResolvedGroupField => {
+	const ids = new Set(field.parts.map((part) => part.id));
+
+	if (RANGE_KEYS.every((key) => ids.has(key))) {
+		throw new Error(
+			`DsFiltersBar: group "${field.id}" cannot have both a "from" and a "to" part; rename one of them`,
+		);
+	}
+
+	return {
+		...field,
+		parts: field.parts.map((part) => {
+			switch (part.type) {
+				case 'single-select':
+				case 'enum':
+					return { ...part, options: part.options ?? [] };
+				case 'tree':
+					return { ...part, nodes: part.nodes ?? NO_NODES };
+				case 'text':
+					return part;
+			}
+		}),
+	};
+};
+
 /**
  * The **Field schema** as every part reads it: built-in operators and presets filled in, with their
  * words from `locale` where the field does not set them
@@ -91,8 +134,16 @@ export const resolveFields = (
 	fields: ReadonlyArray<DsFilterField>,
 	locale: DsFilterFieldsLocale = defaultDsFiltersBarLocale,
 ): ReadonlyArray<DsFilterResolvedField> =>
-	fields.map((field) =>
-		field.type === 'compound'
-			? { ...field, subfields: field.subfields.map((subfield) => resolveScalarField(subfield, locale)) }
-			: resolveScalarField(field, locale),
-	);
+	fields.map((field) => {
+		switch (field.type) {
+			case 'compound':
+				return {
+					...field,
+					subfields: field.subfields.map((subfield) => resolveScalarField(subfield, locale)),
+				};
+			case 'group':
+				return resolveGroupField(field);
+			default:
+				return resolveScalarField(field, locale);
+		}
+	});

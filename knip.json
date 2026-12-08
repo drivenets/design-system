@@ -6,14 +6,24 @@
 		"./packages/design-system/**/*.figma.batch.ts",
 		"./packages/design-system/types/**/figma.d.ts",
 		"./packages/design-system/src/components/ds-file-upload/stories/adapters/simple-file-upload-adapter.ts",
-		"./packages/eslint-plugin-internal/src/rules/__tests__/fixtures/*.ts"
+		"./packages/eslint-plugin-internal/src/rules/__tests__/fixtures/*.ts",
+		"./packages/design-system/vitest/jsdom-26.mjs"
+	],
+	"ignoreDependencies": [
+		"jsdom-26",
+		// No source import, but the published .d.ts references `import("csstype")` for DsStack props.
+		"csstype"
 	],
 	"ignoreExportsUsedInFile": {
 		"interface": true,
 		"type": true
 	},
-	"ignoreBinaries": ["tail"],
 	"ignoreIssues": {
-		"packages/design-system/src/components/ds-filters-bar/**/*.types.ts": ["exports"]
+		"packages/design-system/src/components/ds-filters-bar/**/*.types.ts": ["exports"],
+		"packages/design-system/src/components/ds-card/ds-card.tsx": ["exports"],
+		"packages/design-system/src/components/ds-radio-group/ds-radio-group.tsx": ["exports"],
+		"packages/design-system/src/components/ds-segment-group/ds-segment-group.tsx": ["exports"],
+		"packages/design-system/src/components/ds-tabs/ds-tabs.tsx": ["exports"],
+		"packages/design-system/src/components/ds-tree/ds-tree.tsx": ["exports"]
 	}
 }

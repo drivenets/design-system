@@ -2,6 +2,8 @@
 enabled: true
 ---
 
+<!-- cspell:ignore customfield -->
+
 # Flaky test tracker
 
 Instructions for the weekly **Flaky test tracker** Routine ([AR-100283](https://drivenets.atlassian.net/browse/AR-100283)). The Routine's stored prompt only points here, so edit this file (in a PR) to change what it does. Anyone can pause it by setting `enabled: false` above, see [Routine switch](README.md#routine-switch). Setup, owner and handover: [README.md](README.md).
@@ -17,7 +19,7 @@ The Routine finds tests that fail and then pass without a code change, confirms 
 | Test jobs               | `Test`, `Storybook Docs Tests`, `Visual Tests`, `Build` (its `Run Tests With Build` step)                                                       |
 | JUnit artifacts         | `junit-<job id>-attempt-<n>` (`junit-test`, `junit-docs-tests`, `junit-visual-tests`, `junit-build`), kept 14 days                              |
 | Look-back window        | 7 days                                                                                                                                          |
-| Jira                    | Project `AR`, issue type **Bug**, parent epic [AR-58393](https://drivenets.atlassian.net/browse/AR-58393)                                       |
+| Jira                    | Project `AR`, issue type **Bug**, parent epic: the current [bugs bucket](../jira.md#bugs-bucket), looked up once at the start of the run        |
 | Jira component, label   | `Design System`, `flaky-test`                                                                                                                   |
 | Jira priority, assignee | `Low`, the Routine's owner: the Jira user the Atlassian connector runs as (get its account ID with `atlassianUserInfo` at the start of the run) |
 | Slack                   | `#design-system-ai-notifications`                                                                                                               |
@@ -46,18 +48,20 @@ Write down for each candidate: package, test file, test name, Vitest project (`u
 Search Jira before doing anything else for a candidate:
 
 ```
-project = AR AND parent = AR-58393 AND labels = flaky-test AND statusCategory != Done AND text ~ "<test file name>"
+project = AR AND labels = flaky-test AND statusCategory != Done AND text ~ "<test file name>"
 ```
 
 If an open ticket exists, add one comment with the new occurrences (run links, dates) and don't confirm or open anything new for it. Also skip candidates with an open PR in this repo that already fixes them.
 
 ## 3. Confirm
 
-Rank the remaining candidates (re-run signal first, then occurrence count) and confirm the top 5 in this cloud session. Run only the one test, 30 times:
+Rank the remaining candidates (re-run signal first, then occurrence count) and confirm the top 5 in this session. Run only the one test, 30 times:
 
 ```bash
-pnpm --filter @drivenets/design-system exec vitest run <test file> --project=<project> -t "<test name>" --repeats=29
+pnpm --filter @drivenets/design-system exec vitest run <test file> --project=<project> -t "<test name>" --repeats=29 --reporter=verbose
 ```
+
+The summary counts a repeated test once (`Tests 1 passed`); the test's own line shows `(repeat x29)`. A failing repeat doesn't stop the rest: the test is reported failed with an error for each failing repeat; count them for the failure rate.
 
 Then run the whole file 3 more times as separate commands, since some flakes only show up with a fresh browser or test order.
 
@@ -65,10 +69,10 @@ Use the package's own filter for tests outside design-system. `storybook-visual`
 
 ```bash
 pnpm --filter @drivenets/design-system test:visual:server --detach
-pnpm --filter @drivenets/design-system test:visual <test file> --run -t "<test name>" --repeats=29
+pnpm --filter @drivenets/design-system test:visual <test file> --run -t "<test name>" --repeats=29 --reporter=verbose
 ```
 
-The VM stops background processes when it pauses, so start the server again after resuming. See [cloud-environment.md](../cloud-environment.md#storybook-and-visual-checks).
+The server needs Docker. When `docker info` fails, don't confirm `storybook-visual` candidates: list them in the summary as "not confirmed: Docker not running". In a cloud session, the VM stops background processes when it pauses, so start the server again after resuming, see [cloud-environment.md](../cloud-environment.md#storybook-and-visual-checks).
 
 Result per candidate:
 
@@ -79,16 +83,19 @@ Result per candidate:
 
 One Bug per confirmed or filed test:
 
-| Field       | Value                                                                                                    |
-| ----------- | -------------------------------------------------------------------------------------------------------- |
-| Summary     | `DAP \| Design System \| Flaky test: <ComponentName> – <short test name>`                                |
-| Issue type  | Bug                                                                                                      |
-| Parent      | AR-58393                                                                                                 |
-| Component   | Design System                                                                                            |
-| Labels      | `flaky-test`                                                                                             |
-| Priority    | Low                                                                                                      |
-| Assignee    | The Routine's owner (see [Settings](#settings)), set by account ID                                       |
-| Description | Test file and name, project, CI occurrences with run links, local result, error message, suspected cause |
+| Field            | Value                                                                                                    |
+| ---------------- | -------------------------------------------------------------------------------------------------------- |
+| Summary          | `DAP \| Design System \| Flaky test: <ComponentName> – <short test name>`                                |
+| Issue type       | Bug                                                                                                      |
+| Parent           | The bugs bucket (see [Settings](#settings)). When none is open, leave it empty and say so in the summary |
+| Component        | Design System                                                                                            |
+| Labels           | `flaky-test`                                                                                             |
+| Priority         | Low                                                                                                      |
+| Assignee         | The Routine's owner (see [Settings](#settings)), set by account ID                                       |
+| Affects versions | `Not_Required_For_GA` (`versions`: `[{"id": "22193"}]`)                                                  |
+| Environment Type | `Other` (`customfield_12006`: `{"id": "12122"}`)                                                         |
+| Team             | `DAP-Design-System` (`customfield_10200`: `"0955dbd7-52ad-4809-a697-3bddddbeb1a3"`)                      |
+| Description      | Test file and name, project, CI occurrences with run links, local result, error message, suspected cause |
 
 Add a line saying it was filed by the flaky test tracker Routine and link this file.
 

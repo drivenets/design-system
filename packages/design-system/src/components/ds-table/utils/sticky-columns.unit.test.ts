@@ -74,6 +74,29 @@ describe('resolveColumnPinning', () => {
 		});
 	});
 
+	it('leaves the utility columns of a side unpinned when stickyUtilityColumns turns it off', () => {
+		expect(resolveColumnPinning(undefined, flatColumns, undefined, { left: false })).toEqual({
+			start: [],
+			end: RIGHT_UTILITIES,
+		});
+		expect(resolveColumnPinning({ left: ['firstName'] }, flatColumns, undefined, { right: false })).toEqual({
+			start: [...LEFT_UTILITIES, 'firstName'],
+			end: [],
+		});
+	});
+
+	it('keeps the utility columns of a side pinned while consumer columns are sticky on it', () => {
+		expect(
+			resolveColumnPinning({ left: ['firstName'], right: ['status'] }, flatColumns, undefined, {
+				left: false,
+				right: false,
+			}),
+		).toEqual({
+			start: [...LEFT_UTILITIES, 'firstName'],
+			end: ['status', ...RIGHT_UTILITIES],
+		});
+	});
+
 	it('ignores utility ids listed by the consumer', () => {
 		expect(
 			resolveColumnPinning(
@@ -103,6 +126,20 @@ describe('resolveColumnPinning', () => {
 			'lastName',
 			...RIGHT_UTILITIES,
 		]);
+	});
+
+	it('orders sticky columns by the column order when one is given', () => {
+		expect(
+			resolveColumnPinning({ left: ['firstName', 'identity'], right: ['age', 'status'] }, groupedColumns, [
+				'status',
+				'lastName',
+				'firstName',
+				'age',
+			]),
+		).toEqual({
+			start: [...LEFT_UTILITIES, 'lastName', 'firstName'],
+			end: ['status', 'age', ...RIGHT_UTILITIES],
+		});
 	});
 
 	it('keeps a column on the left when it is listed on both sides', () => {

@@ -11,25 +11,25 @@ export interface DsRadioGroupRootProps extends Pick<
 	/**
 	 * Currently selected radio value (controlled). Pair with `onValueChange`.
 	 */
-	value?: RadioGroupRootProps['value'];
+	value?: string | null;
 	/**
 	 * Initially selected radio value when uncontrolled.
 	 */
-	defaultValue?: RadioGroupRootProps['defaultValue'];
+	defaultValue?: string | null;
 	/**
 	 * Whether the entire radio group is disabled.
 	 * @default false
 	 */
-	disabled?: RadioGroupRootProps['disabled'];
+	disabled?: boolean;
 	/**
 	 * HTML name attribute applied to each radio input, used in form submissions.
 	 */
-	name?: RadioGroupRootProps['name'];
+	name?: string;
 	/**
 	 * Layout orientation of the radio items.
 	 * @default vertical
 	 */
-	orientation?: RadioGroupRootProps['orientation'];
+	orientation?: 'horizontal' | 'vertical';
 	/**
 	 * Event handler called when the selected value changes
 	 */

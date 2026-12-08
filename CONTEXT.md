@@ -153,12 +153,20 @@ Full-height divider for the active resize boundary (hover or drag).
 _Avoid_: resize handle, drag line
 
 **Sticky column**:
-A **Leaf column** kept in view at the left or right edge while the table scrolls horizontally. Consumers choose them with `stickyColumns`; the **Utility columns** are always sticky.
+A **Leaf column** kept in view at the left or right edge while the table scrolls horizontally. Consumers choose them with `stickyColumns`; the **Utility columns** are sticky unless `stickyUtilityColumns` turns a side off.
 _Avoid_: pinned column (TanStack's term), frozen column, fixed column
 
 **Edge divider**:
 The border and shadow on the last left **Sticky column** or the first right one, shown only while scrolled content sits under it.
 _Avoid_: sticky shadow, separator
+
+**Column display**:
+The table popup, opened from the trailing column display **Utility column**, that lists every **Column group** and **Leaf column** for the user to show, hide, make sticky, or search.
+_Avoid_: column manager, column picker, column chooser
+
+**Reference row**:
+A read-only **Column display** row shown during a search for a **Column group** that does not match but has a descendant that does.
+_Avoid_: parent row, disabled row, context row
 
 **Code input**:
 A **Component** (`DsCodeInput`) whose value is one multiline code or query string, presented through a **Collapsed field** and an **Expanded overlay**.
@@ -181,20 +189,12 @@ The **Component** (`DsFiltersBar`) that renders the **Filter views**, the pinned
 _Avoid_: filter toolbar, search bar
 
 **Filter document**:
-The single state a **Filters bar** filters by: either its **Filter conditions** or an **Advanced query**, never both. **Pins** are not part of it.
+The single state a **Filters bar** filters by: its **Filter conditions**. **Pins** are not part of it.
 _Avoid_: filter state, s.filters, working copy
 
-**Advanced query**:
-Text in the **Query language** that the user edited and that is valid but not a **Compatible query**, so it replaces the **Filter conditions** as the source of the **Filter document**.
-_Avoid_: DQL, JQL, code (as the concept name), query override
-
 **Query language**:
-The design system's one filter grammar (`field op value` clauses, `AND`/`OR`, parentheses, free-text strings), validated against the **Field schema**.
+The text the design system writes **Filter conditions** as (`field op value` clauses and free-text strings, joined by `AND`); nothing parses it back.
 _Avoid_: DQL, JQL, query syntax (as a product-specific name)
-
-**Compatible query**:
-A valid query made only of clauses joined by `AND`, so it maps one-to-one onto **Filter conditions**.
-_Avoid_: simple query, flat query
 
 **Field schema**:
 The consumer's description of what can be filtered — each field's type, options, **Date presets** or subfields, and optionally the operators it narrows its type's built-in set to; the type decides what a **Filter condition** on that field can hold.
@@ -205,7 +205,7 @@ A named span of days a date field offers, such as `last7Days`: built-in, resolve
 _Avoid_: quick date, relative date (as the concept name)
 
 **Filter view**:
-One of the three presentations of the same **Filter document** — `filters`, `builder`, `advanced` — switched by the view switch. Switching changes the presentation only.
+One of the two presentations of the same **Filter document** — `filters`, `builder` — switched by the view switch. Switching changes the presentation only.
 _Avoid_: mode, segment, tab, code view
 
 **Pin**:
@@ -220,6 +220,10 @@ _Avoid_: savedSearch, preset, bookmark (the icon is not the concept)
 One chip or clause in a filter document. A **Saved filter**'s `count` is how many **Filter conditions** that snapshot holds.
 _Avoid_: individual filter (as a synonym for **Saved filter**), sub-filter
 
+**Search scope**:
+A named place the free search text is looked for in, such as _Basic_ or _Inputs_, offered through `slotProps.search.scopes`. The search **Filter condition** stores the checked ones; the **Row matcher** ignores them.
+_Avoid_: search mode, search field (that is the input)
+
 **Active saved filter**:
 The **Saved filter** currently applied. Distinct from merely having items in the list.
 _Avoid_: selected filter, current filter (when meaning the snapshot, not the working document)
@@ -233,7 +237,7 @@ The design system's evaluation of a **Filter document** and the switched-on **Pi
 _Avoid_: evaluator, filter engine, matchRows
 
 **Routine**:
-A scheduled, unattended Claude Code session that does one recurring Design System chore, owned by one person's claude.ai account and driven by an instructions file in `docs/agents/routines/`.
+A scheduled, unattended Claude Code session that does one recurring Design System chore, owned by one person (a scheduled task in their Claude desktop app) and driven by an instructions file in `docs/agents/routines/`.
 _Avoid_: bot, cron job, automation (as the concept name)
 
 **Routine switch**:
@@ -270,25 +274,23 @@ _Avoid_: maintenance branch, hotfix branch
 - A **Fill column** exists only when column resizing is off; with resizing on, every **Leaf column** has a pixel width
 - A **Resize overlay** marks the boundary of a **Resize handle** interaction; it is not the handle itself
 - A table has one scroll container for both axes; the header and every **Sticky column** stick inside it, and its vertical scrollbar sits at the visible right edge
-- **Utility columns** are always **Sticky columns** (select, expander and reorder on the left, the **Row actions column** or the column display column on the right) and are always sticky
+- **Utility columns** are **Sticky columns** by default (select, expander and reorder on the left, the **Row actions column** or the **Column display** column on the right); `stickyUtilityColumns` lets a side scroll, except while consumer **Sticky columns** are on that side
 - Making one **Leaf column** of a **Column group** sticky makes the whole top-level group sticky
+- A **Column display** search shows the rows that match plus a **Reference row** for each non-matching ancestor; a matching **Column group** shows only its matching descendants
+- A **Reference row** is context, not a control: it shows its group's true state but cannot be toggled or made sticky
 - A **Code input** has one editor document and two presentations: **Collapsed field** and **Expanded overlay**
 - A **Hidden-line indicator** belongs to the **Collapsed field**; an ellipsis on that field means horizontal clip only
 - An **Internal component** is not a public **Component**; consumers reach it only through the **Component** it belongs to
 - A **Filters bar** has zero or one **Active saved filter**
 - A **Saved filter** contains zero or more **Filter conditions**
 - A **Filters bar** has one **Filter document**; every **Filter view** reads and writes it
-- A **Filter document** is driven by its **Filter conditions** or by an **Advanced query**, never both at once
-- A **Compatible query** becomes **Filter conditions** (nothing locks); any other valid query becomes the **Advanced query** and locks the filters and builder **Filter views**; invalid text never reaches the **Filter document**
-- Clearing the query text leaves a **Compatible query** with zero clauses, so it empties the **Filter conditions**
-- A **Filter summary** describes whichever source drives the **Filter document**: it lists the **Filter conditions**, or, while an **Advanced query** is the source, names it without repeating its text
-- While an **Advanced query** is the source, the filters **Filter view** shows no **Filter conditions** and offers no way to add one; they return when the query is cleared
-- While an **Advanced query** is the source, the **Filters bar** shows the advanced **Filter view** whichever view was asked for; the asked-for view comes back when the query is cleared
+- A **Filter document** is driven by its **Filter conditions** only: they combine with `AND`, and the values inside one condition with `OR`
+- A **Filter summary** lists the **Filter conditions**
 - A **Filter condition** names a field from the **Field schema**, or is free search text
-- Anything that adds filters to a **Filters bar** either writes **Filter conditions** or is an exclusive source like the **Advanced query** — the query builder writes **Filter conditions**
-- The filters and builder **Filter views** show the same chips for the **Filter conditions**; they differ only in the dialog that adding a condition or clicking a chip opens — the filters dialog or the query builder
+- A **Filter document** holds at most one search **Filter condition**, with at least one **Search scope** when the bar offers scopes; it shows in the search field, never as a chip
+- Anything that adds filters to a **Filters bar** writes **Filter conditions** — the query builder too
+- The filters and builder **Filter views** show the same chips for the field **Filter conditions**; they differ only in the dialog that adding a condition or clicking a chip opens — the filters dialog or the query builder
 - A **Pin** shows as a toggle in the pinned row; turning it on narrows the results the **Filter document** produced. Like the **Pin** itself, whether it is on lives outside the **Filter document** and never appears in the **Filter summary**
-- A **Field schema** is the only validation rule set for the **Query language**; consumers narrow what can be queried by narrowing the schema
 - A **Filters bar** owns which **Pins** are switched on and its **Active saved filter**; clearing it empties the **Filter document**, switches every **Pin** off and drops the **Active saved filter**, but keeps the **Pins**
 - A **Row matcher** serves client-side data only; a server-filtered product evaluates the **Filter document** itself and passes the counts to the **Filters bar**
 
@@ -318,14 +320,17 @@ _Avoid_: maintenance branch, hotfix branch
 > **Dev:** "Should a long column title wrap onto two lines in the header?"
 > **Domain expert:** "No — that's a **Header label**. It stays one line with an ellipsis; don't call it a column title."
 
+> **Dev:** "The user searched 'Ca' and _Equipment_ shows up greyed — can they click it to hide the whole group?"
+> **Domain expert:** "No — that's a **Reference row**. It's there so _Cabinet Type_ has its context; its other columns are filtered out, so toggling it would change columns the user can't see."
+
 > **Dev:** "Is the compact query box a different editor from the overlay?"
 > **Domain expert:** "No — that's one **Code input**. The **Collapsed field** and **Expanded overlay** are two presentations of the same document, not two fields."
 
 > **Dev:** "Should we export `DsSavedFilters` from the package?"
 > **Domain expert:** "No — that's an **Internal component** of the **Filters bar**. Keep it out of the barrel; product gets **Saved filters** through the bar, not as its own **Component**."
 
-> **Dev:** "The user typed `status = \"A\" OR status = \"B\"` — do we lock the other views?"
-> **Domain expert:** "Yes. Any `OR` means it isn't a **Compatible query**, so it becomes the **Advanced query** and locks filters and builder. `status IN (\"A\", \"B\")` is compatible and stays as **Filter conditions**."
+> **Dev:** "The user wants status A or status B — where do they type the `OR`?"
+> **Domain expert:** "Nowhere. That's one **Filter condition** with two values, `status IN (\"A\", \"B\")`. **Filter conditions** combine with `AND`; there is no query text to edit."
 
 > **Dev:** "Is the number on the row how many **Saved filters** the user has?"
 > **Domain expert:** "No — that's **Filter condition** count on that **Saved filter**. The list length is how many snapshots exist; `count` is how many clauses that snapshot holds."
@@ -339,6 +344,6 @@ _Avoid_: maintenance branch, hotfix branch
 - "Expandable column width" was used to mean nested details columns — resolved: that width belongs to the expander **Utility column**.
 - "Query editor" / JQL editor in the compact-field spec meant this **Code input**, not a product-specific Component.
 - "individual filter" on a saved-filter row meant **Filter condition** count, not another **Saved filter**.
-- The filters-bar design says the query builder locks the other views like the **Advanced query** does, while its samples mix builder conditions with filter chips — resolved: the builder writes ordinary **Filter conditions** and never locks (pending design confirmation).
-- "One source of truth" for the filters bar described two stores (conditions and query text) kept in sync by hand — resolved: the **Filter document** has exactly one active source, **Filter conditions** or an **Advanced query**; a **Compatible query** is converted into conditions rather than kept as text.
-- "Valid query" was used both for syntax-correct text and for text the other views can show — resolved: validity is grammar plus **Field schema**; whether the other views can show it is **Compatible query**.
+- "Column manager" (AR-100688, Figma) and `columnDisplay` (code) name the same popup — resolved: say **Column display**.
+- The filters-bar design says the query builder locks the other views, while its samples mix builder conditions with filter chips — resolved: the builder writes ordinary **Filter conditions** and never locks (pending design confirmation).
+- "One source of truth" for the filters bar described two stores (conditions and query text) kept in sync by hand — resolved: the **Filter document** holds **Filter conditions** only; query text is written from them for display and never read back ([ADR 0009](docs/adr/0009-filters-bar-drops-advanced-query.md)).

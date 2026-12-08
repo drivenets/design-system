@@ -90,11 +90,9 @@ const DURATION_RANGE: DsFilterCondition = {
 };
 const SEARCH_AAA: DsFilterCondition = { kind: 'search', id: 'search-1', text: 'AAA' };
 
-const OR_QUERY = 'status = "active" OR status = "pending"';
 const SAVED_FILTER = 'Ira123';
 
-const conditions = (...items: DsFilterCondition[]): DsFilterDocument => ({ conditions: items, query: null });
-const orQuery: DsFilterDocument = { conditions: [], query: OR_QUERY };
+const conditions = (...items: DsFilterCondition[]): DsFilterDocument => ({ conditions: items });
 
 // The summary names the Active saved filter, whatever document the bar holds.
 const activeSavedFilter: DsFiltersBarSavedFiltersConfig = {
@@ -169,6 +167,28 @@ describe('DsFiltersBar summary text', () => {
 		await expect.element(region()).not.toMatchTextContent('equals');
 	});
 
+	it('labels the search by its scopes, joined by ` + `, or `Search` without scopes', async () => {
+		const { rerender } = await page.render(
+			<SummaryBar
+				defaultValue={conditions({ ...SEARCH_AAA, text: 'foo', scopes: ['inputs', 'basic'] })}
+				slotProps={{
+					search: {
+						scopes: [
+							{ value: 'basic', label: 'Basic' },
+							{ value: 'inputs', label: 'Inputs' },
+						],
+					},
+				}}
+			/>,
+		);
+
+		await expect.element(region()).toMatchTextContent('Basic + Inputs: foo;');
+
+		await rerender(<SummaryBar key="plain" defaultValue={conditions(SEARCH_AAA)} />);
+
+		await expect.element(region()).toMatchTextContent('Search: AAA;');
+	});
+
 	it('joins a compound field path with ` › `', async () => {
 		await page.render(<SummaryBar defaultValue={conditions(INPUT_NAME)} />);
 
@@ -179,17 +199,6 @@ describe('DsFiltersBar summary text', () => {
 		await page.render(<SummaryBar defaultValue={conditions(STATUS, SEARCH_AAA)} />);
 
 		await expect.element(region()).toMatchTextContent(summaryOf('Status: Active;', 'Search: AAA;'));
-	});
-
-	it('reads `Advanced query;` without conditions or query text while an Advanced query is the source', async () => {
-		await page.render(
-			<SummaryBar defaultValue={{ conditions: [STATUS], query: OR_QUERY }} resultCount={18} />,
-		);
-
-		await expect.element(region()).toMatchTextContent(summaryOf('Advanced query;', '(18)'));
-		await expect.element(region()).not.toMatchTextContent('Status');
-		await expect.element(region()).not.toMatchTextContent('OR');
-		await expect.element(region()).not.toMatchTextContent('View: All');
 	});
 
 	it('reads `Filter: <name>;` without `View: All` when the saved filter has nothing after it', async () => {
@@ -213,15 +222,6 @@ describe('DsFiltersBar summary text', () => {
 		await expect
 			.element(region())
 			.toMatchTextContent(summaryOf(`Filter: ${SAVED_FILTER}`, 'Status: Active;', 'Search: AAA;', '(18)'));
-		await expect.element(region()).not.toMatchTextContent(`${SAVED_FILTER};`);
-	});
-
-	it('drops the `;` after the saved filter name when an Advanced query follows', async () => {
-		await page.render(<SummaryBar defaultValue={orQuery} savedFilters={activeSavedFilter} />);
-
-		await expect
-			.element(region())
-			.toMatchTextContent(summaryOf(`Filter: ${SAVED_FILTER}`, 'Advanced query;'));
 		await expect.element(region()).not.toMatchTextContent(`${SAVED_FILTER};`);
 	});
 
@@ -341,15 +341,6 @@ describe('DsFiltersBar summary locale', () => {
 		await expect.element(region()).toMatchTextContent(summaryOf(`Saved view: ${SAVED_FILTER}`, 'Text: AAA;'));
 		await expect.element(region()).not.toMatchTextContent('Filter:');
 		await expect.element(region()).not.toMatchTextContent('Search:');
-	});
-
-	it('replaces the advanced query label', async () => {
-		await page.render(
-			<SummaryBar defaultValue={orQuery} locale={{ summary: { advancedQuery: 'Custom query' } }} />,
-		);
-
-		await expect.element(region()).toMatchTextContent('Custom query;');
-		await expect.element(region()).not.toMatchTextContent('Advanced query');
 	});
 });
 

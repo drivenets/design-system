@@ -7,7 +7,6 @@ $content-height: 472px;
 $content-max-height: 70vh;
 $tab-list-width: 200px;
 $tab-height: var(--2xl);
-$tab-indicator-width: var(--4xs);
 $counter-dot-size: var(--2xs);
 $transition-duration: 0.2s;
 
@@ -21,6 +20,11 @@ $transition-duration: 0.2s;
 	.header,
 	.footer {
 		padding: var(--sm) var(--lg);
+	}
+
+	.footer {
+		align-items: center;
+		gap: var(--md);
 	}
 
 	.body {
@@ -52,16 +56,10 @@ $transition-duration: 0.2s;
 	min-height: $tab-height;
 	padding: 0 var(--xs) 0 var(--standard);
 	border-bottom: none;
-	border-right: $tab-indicator-width solid transparent;
 	color: var(--font-main);
-
-	&[aria-selected='true'] {
-		background: var(--background-active-status);
-		border-right-color: var(--border-action-primary);
-	}
 }
 
-// Outranks DsVerticalTabs' hover rule, which would otherwise repaint the selected tab.
+// Keeps the selected background on hover instead of DsVerticalTabs' selected-hover color.
 .tabs .tabList .tab[aria-selected='true']:hover:not([data-disabled]) {
 	background: var(--background-active-status);
 }
@@ -139,6 +137,31 @@ $transition-duration: 0.2s;
 	width: 100%;
 }
 
+.treeOptions {
+	flex: 1;
+}
+
+.groupParts {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--md);
+	min-height: 0;
+	padding: var(--standard);
+	overflow-y: auto;
+}
+
+.groupPart {
+	display: flex;
+	flex-direction: column;
+	flex-shrink: 0;
+	gap: var(--xs);
+}
+
+.optional {
+	color: var(--font-secondary);
+}
+
 .optionPin {
 	transition:
 		color $transition-duration ease-in-out,
@@ -152,4 +175,9 @@ $transition-duration: 0.2s;
 
 .visuallyHidden {
 	@include mixins.visually-hidden;
+}
+
+.blockedReason {
+	margin: 0;
+	color: var(--font-secondary);
 }
