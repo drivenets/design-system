@@ -12,7 +12,7 @@ Schedules are in Europe/Warsaw time, the owner's computer time zone.
 
 | Routine                                     | Schedule                             | What it does                                                                                                                        | Owner            | Status |
 | ------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------ |
-| [Flaky test tracker](flaky-test-tracker.md) | Mondays 07:58                        | Finds flaky tests in `PR Checks`, files Bugs under AR-58393, fixes clear cases, posts to Slack                                      | `@iromanchuk-dn` | on     |
+| [Flaky test tracker](flaky-test-tracker.md) | Mondays 07:58                        | Finds flaky tests in `PR Checks`, files Bugs under the current bugs bucket, fixes clear cases, posts to Slack                       | `@iromanchuk-dn` | on     |
 | [Weekly release](weekly-release.md)         | Wednesdays 08:57                     | Merges the Release PR, waits for npm publish, posts the announcement and the DAP bump request                                       | `@iromanchuk-dn` | on     |
 | [Request triage](request-triage.md)         | Hourly 07–18 (08–19 Israel), Sun–Fri | Triages DS Bug tickets, asks reporters for missing info, opens fix and feature PRs, follows them until merged and closes the ticket | `@iromanchuk-dn` | on     |
 
@@ -63,15 +63,15 @@ Rules for every run, on top of its instructions file:
 
 ## Flaky test tracker
 
-| Field        | Value                                                                                                                                |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Task ID      | `flaky-test-tracker`                                                                                                                 |
-| Title        | `Flaky test tracker (design-system)`                                                                                                 |
-| Schedule     | `58 7 * * 1`                                                                                                                         |
-| Folder       | The owner's checkout of `drivenets/design-system`, worktree on                                                                       |
-| Connectors   | Atlassian (Jira), Slack. GitHub through `gh`.                                                                                        |
-| Instructions | [flaky-test-tracker.md](flaky-test-tracker.md)                                                                                       |
-| Output       | Jira Bugs under [AR-58393](https://drivenets.atlassian.net/browse/AR-58393), `claude/flaky-*` PRs, `#design-system-ai-notifications` |
+| Field        | Value                                                                                                                      |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Task ID      | `flaky-test-tracker`                                                                                                       |
+| Title        | `Flaky test tracker (design-system)`                                                                                       |
+| Schedule     | `58 7 * * 1`                                                                                                               |
+| Folder       | The owner's checkout of `drivenets/design-system`, worktree on                                                             |
+| Connectors   | Atlassian (Jira), Slack. GitHub through `gh`.                                                                              |
+| Instructions | [flaky-test-tracker.md](flaky-test-tracker.md)                                                                             |
+| Output       | Jira Bugs under the current [bugs bucket](../jira.md#bugs-bucket), `claude/flaky-*` PRs, `#design-system-ai-notifications` |
 
 Stored prompt: the [check](#routine-switch) with `Flaky test tracker` and `flaky-test-tracker.md`, then:
 
