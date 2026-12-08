@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">113 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">65/113 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/113 without API description</a><span class="filter-pill ok" aria-disabled="true">718 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/718 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">113 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">65/113 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/113 without API description</a><span class="filter-pill ok" aria-disabled="true">719 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/719 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>7.0s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.2s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -19705,18 +19705,17 @@ total?: number</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsRadioGroup.Root</h2>
       <div class="badges">
-        <label for="c-67-components-radiogroup-props" class="badge ok as-toggle">7 prop types</label>
+        <label for="c-67-components-radiogroup-props" class="badge ok as-toggle">6 prop types</label>
         
-        <label for="c-67-components-radiogroup-stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-67-components-radiogroup-stories" class="badge ok as-toggle">5 stories</label>
         
         
       </div>
     </div>
     <div class="meta" title="./src/components/ds-radio-group/ds-radio-group.stories.tsx">components-radiogroup · ./src/components/ds-radio-group/ds-radio-group.stories.tsx</div>
     
-    <div class="hint">DEPRECATED: Legacy DsRadioGroup component with options array
-Use compound component pattern instead: DsRadioGroup.Root + DsRadioGroup.Item</div>
-    <div class="kv"><span class="chip">deprecated: </span></div>
+    <div class="hint">Root component - provides radio group context</div>
+    
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
@@ -19735,44 +19734,41 @@ Use compound component pattern instead: DsRadioGroup.Root + DsRadioGroup.Item</d
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">7 prop types</span>
+              <span class="badge ok">6 prop types</span>
             </div>
-            <pre><code>Component: src/components/ds-radio-group/ds-radio-group.tsx::DsRadioGroupLegacy</code></pre>
+            <pre><code>Component: src/components/ds-radio-group/ds-radio-group.tsx::DsRadioGroupRoot</code></pre>
             <pre><code>Props:</code></pre>
             <pre><code>/**
- * Additional CSS class names
+ * Initially selected radio value when uncontrolled.
  */
-className?: string
-
-/**
- * The default selected value
- */
-defaultValue?: TOption[&#39;value&#39;]
+defaultValue?: string | null
 
 /**
  * Whether the entire radio group is disabled.
+ * @default false
  */
 disabled?: boolean
 
 /**
+ * HTML name attribute applied to each radio input, used in form submissions.
+ */
+name?: string
+
+/**
  * Event handler called when the selected value changes
  */
-onValueChange?: (value: TOption[&#39;value&#39;]) =&gt; void
+onValueChange?: (value: string | null) =&gt; void
 
 /**
- * The radio group options
+ * Layout orientation of the radio items.
+ * @default vertical
  */
-options: TOption[]
+orientation?: &#39;horizontal&#39; | &#39;vertical&#39;
 
 /**
- * Additional inline styles
+ * Currently selected radio value (controlled). Pair with `onValueChange`.
  */
-style?: React.CSSProperties
-
-/**
- * The selected value
- */
-value?: TOption[&#39;value&#39;]</code></pre>
+value?: string | null</code></pre>
           </div>
         </div>
     
@@ -19823,6 +19819,23 @@ unavailable option. Use `labelInfo` for supporting text under a label.</div>
         /&gt;
         &lt;DsRadioGroup.Item value=&quot;option2&quot; label=&quot;Option 2&quot; labelInfo=&quot;Available option&quot; /&gt;
         &lt;DsRadioGroup.Item value=&quot;option3&quot; label=&quot;Option 3&quot; /&gt;
+    &lt;/DsRadioGroup.Root&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Horizontal</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Set `orientation=&quot;horizontal&quot;` to lay the options out in a row. Use it for a
+few short options where vertical space is tight.</div>
+              <pre><code>const Horizontal = () =&gt; (
+    &lt;DsRadioGroup.Root defaultValue=&quot;option2&quot; orientation=&quot;horizontal&quot;&gt;
+        &lt;DsRadioGroup.Item value=&quot;option1&quot; label=&quot;Option 1&quot; labelInfo=&quot;Info text for option 1&quot; /&gt;
+        &lt;DsRadioGroup.Item value=&quot;option2&quot; label=&quot;Option 2&quot; labelInfo=&quot;Info text for option 2&quot; /&gt;
+        &lt;DsRadioGroup.Item value=&quot;option3&quot; label=&quot;Option 3&quot; labelInfo=&quot;Info text for option 3&quot; /&gt;
     &lt;/DsRadioGroup.Root&gt;
 );</code></pre>
               

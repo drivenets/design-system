@@ -13456,61 +13456,100 @@
       "id": "components-radiogroup",
       "name": "DsRadioGroup.Root",
       "path": "./src/components/ds-radio-group/ds-radio-group.stories.tsx",
-      "jsDocTags": {
-        "deprecated": [
-          ""
-        ]
-      },
-      "description": "DEPRECATED: Legacy DsRadioGroup component with options array\nUse compound component pattern instead: DsRadioGroup.Root + DsRadioGroup.Item",
+      "jsDocTags": {},
+      "description": "Root component - provides radio group context",
       "reactDocgen": {
-        "description": "DEPRECATED: Legacy DsRadioGroup component with options array\nUse compound component pattern instead: DsRadioGroup.Root + DsRadioGroup.Item\n@deprecated",
+        "description": "Root component - provides radio group context",
         "methods": [],
-        "displayName": "DsRadioGroupLegacy",
+        "displayName": "DsRadioGroupRoot",
         "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-radio-group/ds-radio-group.tsx",
-        "actualName": "DsRadioGroupLegacy",
-        "exportName": "DsRadioGroupLegacy",
+        "actualName": "DsRadioGroupRoot",
+        "exportName": "DsRadioGroupRoot",
         "props": {
-          "options": {
-            "required": true,
-            "tsType": {
-              "name": "Array",
-              "elements": [
-                {
-                  "name": "TOption"
-                }
-              ],
-              "raw": "TOption[]"
-            },
-            "description": "The radio group options"
-          },
           "value": {
             "required": false,
             "tsType": {
-              "name": "TOption['value']",
-              "raw": "TOption['value']"
+              "name": "union",
+              "raw": "string | null",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "null"
+                }
+              ]
             },
-            "description": "The selected value"
+            "description": "Currently selected radio value (controlled). Pair with `onValueChange`."
           },
           "defaultValue": {
             "required": false,
             "tsType": {
-              "name": "TOption['value']",
-              "raw": "TOption['value']"
+              "name": "union",
+              "raw": "string | null",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "null"
+                }
+              ]
             },
-            "description": "The default selected value"
+            "description": "Initially selected radio value when uncontrolled."
+          },
+          "disabled": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether the entire radio group is disabled.\n@default false"
+          },
+          "name": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": "HTML name attribute applied to each radio input, used in form submissions."
+          },
+          "orientation": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "'horizontal' | 'vertical'",
+              "elements": [
+                {
+                  "name": "literal",
+                  "value": "'horizontal'"
+                },
+                {
+                  "name": "literal",
+                  "value": "'vertical'"
+                }
+              ]
+            },
+            "description": "Layout orientation of the radio items.\n@default vertical"
           },
           "onValueChange": {
             "required": false,
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(value: TOption['value']) => void",
+              "raw": "(value: string | null) => void",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "TOption['value']",
-                      "raw": "TOption['value']"
+                      "name": "union",
+                      "raw": "string | null",
+                      "elements": [
+                        {
+                          "name": "string"
+                        },
+                        {
+                          "name": "null"
+                        }
+                      ]
                     },
                     "name": "value"
                   }
@@ -13521,30 +13560,11 @@
               }
             },
             "description": "Event handler called when the selected value changes"
-          },
-          "disabled": {
-            "required": false,
-            "tsType": {
-              "name": "boolean"
-            },
-            "description": "Whether the entire radio group is disabled."
-          },
-          "className": {
-            "required": false,
-            "tsType": {
-              "name": "string"
-            },
-            "description": "Additional CSS class names"
-          },
-          "style": {
-            "required": false,
-            "tsType": {
-              "name": "ReactCSSProperties",
-              "raw": "React.CSSProperties"
-            },
-            "description": "Additional inline styles"
           }
-        }
+        },
+        "composes": [
+          "Pick"
+        ]
       },
       "stories": [
         {
@@ -13558,6 +13578,12 @@
           "name": "With Disabled Items",
           "snippet": "const WithDisabledItems = () => (\n    <DsRadioGroup.Root defaultValue=\"option2\">\n        <DsRadioGroup.Item\n            value=\"option1\"\n            label=\"Disabled Option\"\n            labelInfo=\"This option is disabled\"\n            disabled\n        />\n        <DsRadioGroup.Item value=\"option2\" label=\"Option 2\" labelInfo=\"Available option\" />\n        <DsRadioGroup.Item value=\"option3\" label=\"Option 3\" />\n    </DsRadioGroup.Root>\n);",
           "description": "Disable individual items with the `disabled` prop to prevent selecting an\nunavailable option. Use `labelInfo` for supporting text under a label."
+        },
+        {
+          "id": "components-radiogroup--horizontal",
+          "name": "Horizontal",
+          "snippet": "const Horizontal = () => (\n    <DsRadioGroup.Root defaultValue=\"option2\" orientation=\"horizontal\">\n        <DsRadioGroup.Item value=\"option1\" label=\"Option 1\" labelInfo=\"Info text for option 1\" />\n        <DsRadioGroup.Item value=\"option2\" label=\"Option 2\" labelInfo=\"Info text for option 2\" />\n        <DsRadioGroup.Item value=\"option3\" label=\"Option 3\" labelInfo=\"Info text for option 3\" />\n    </DsRadioGroup.Root>\n);",
+          "description": "Set `orientation=\"horizontal\"` to lay the options out in a row. Use it for a\nfew short options where vertical space is tight."
         },
         {
           "id": "components-radiogroup--controlled",
@@ -37924,6 +37950,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 6999
+    "durationMs": 5240
   }
 }
