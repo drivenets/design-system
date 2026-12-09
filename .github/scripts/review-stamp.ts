@@ -15,7 +15,7 @@ const STAMP_PATTERN = /<!-- ds-review: patch=([0-9a-f]{40}) head=([0-9a-f]{7,40}
 const COMMENT_TAG = '<!-- ds-review-check -->';
 const OUTPUT_MAX_BYTES = 256 * 1024 * 1024;
 
-// Local and CI hashes must match, so no user, system, repo or env git config may shape the diff.
+// Local and CI hashes must match: drop env and global config, and pin every setting or attribute that shapes the diff.
 const PATCH_ENV = {
 	...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_(CONFIG|DIFF_OPTS)/.test(key))),
 	GIT_CONFIG_GLOBAL: '/dev/null',
@@ -25,8 +25,15 @@ const DIFF_ARGS = [
 	'-c',
 	'core.quotePath=true',
 	'-c',
+	'core.attributesFile=/dev/null',
+	'-c',
+	'core.bigFileThreshold=512m',
+	'-c',
 	'diff.renameLimit=1000',
+	'-c',
+	'diff.suppressBlankEmpty=false',
 	'diff',
+	'--text',
 	'--no-ext-diff',
 	'--no-color',
 	'--no-textconv',
@@ -115,7 +122,6 @@ function check() {
 function patchId(base: string, head: string) {
 	const diff = execFileSync('git', [...DIFF_ARGS, base, head], {
 		cwd: ROOT_DIR,
-		encoding: 'utf8',
 		env: PATCH_ENV,
 		maxBuffer: OUTPUT_MAX_BYTES,
 	});
