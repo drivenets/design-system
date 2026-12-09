@@ -8,3 +8,10 @@
 	transition: none !important;
 	caret-color: transparent !important;
 }
+
+/* A reverse-direction freeze style is injected during the run; with 0s durations it leaves open popovers on their hidden first frame. */
+:root *,
+:root *::before,
+:root *::after {
+	animation-direction: normal !important;
+}
