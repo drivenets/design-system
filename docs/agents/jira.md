@@ -36,7 +36,7 @@ Move a ticket as its work moves. From `getTransitionsForJiraIssue`, pick the tra
 | PR approved by a person with write access, checks green | `Pending Merge` | stays         |
 | PR merged                                               | `Closed`        | `Dev-Done`    |
 
-- Each move to `In Progress` or `In Review` also sets the ticket's Sprint (`customfield_10008`) to the current [sprint](routines/request-triage.md#settings): pass its ID with the transition. This is the one value you replace. No sprint or more than one matches → leave it and say so.
+- Each move to `In Progress` or `In Review` also sets the ticket's Sprint (`customfield_10008`) to the current [sprint](routines/request-triage.md#settings): set it with `editJiraIssue` right after the transition, since no transition screen has the field. This is the one value you replace. No sprint or more than one matches → leave it and say so.
 - Bug `In Progress` requires Affects versions and Components; `Pending Merge` requires Affects versions, Fix versions and Story Points. When the ticket has none, pass the current [version](routines/request-triage.md#settings), the `Design System` component, and Story Points `1`. Look the version up again at each move: a PR can stay open for days.
 - Bug `Closed`: pass no resolution; the transition sets it. A Bug merged while still in `In Review` goes through `Pending Merge` first.
 - Story `Dev-Done` has no transition screen: set Story Points with an edit first. A Story with no Story Points → leave the status and say so.
