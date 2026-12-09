@@ -65,11 +65,7 @@ export const Active: Story = {
 	},
 };
 
-/**
- * The dot is hidden from assistive technology, so put the status in text next
- * to it. Here each item has visually hidden text after its label: ", filled",
- * ", error" and ", empty".
- */
+/** The dot is hidden from assistive technology, so put the status in text next to it. */
 export const WithStatusText: Story = {
 	tags: ['!manifest'],
 	parameters: {

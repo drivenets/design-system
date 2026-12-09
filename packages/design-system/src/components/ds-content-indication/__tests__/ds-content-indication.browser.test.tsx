@@ -5,10 +5,10 @@ import { page } from 'vitest/browser';
 import { contentIndicationStatuses } from '../ds-content-indication.types';
 import DsContentIndication from '../ds-content-indication';
 
-const getDot = (container: HTMLElement) => {
-	const dot = container.querySelector<HTMLElement>('[data-status]');
+const getDot = (parent: Element | null) => {
+	const dot = parent?.firstElementChild;
 
-	if (!dot) {
+	if (!(dot instanceof HTMLElement)) {
 		throw new Error('The dot was not rendered');
 	}
 
@@ -39,7 +39,7 @@ describe('DsContentIndication', () => {
 	it('shows the empty status by default', async () => {
 		const { container } = await page.render(<DsContentIndication />);
 
-		expect(getDot(container)).toHaveAttribute('data-status', 'empty');
+		expect(getComputedStyle(getDot(container)).backgroundColor).toBe(resolveColor(statusTokens.empty));
 	});
 
 	it.each(contentIndicationStatuses)('colors the %s dot with its token', async (status) => {
@@ -57,9 +57,7 @@ describe('DsContentIndication', () => {
 			</>,
 		);
 
-		const colors = [...container.querySelectorAll('[data-status]')].map(
-			(dot) => getComputedStyle(dot).backgroundColor,
-		);
+		const colors = [...container.children].map((dot) => getComputedStyle(dot).backgroundColor);
 
 		expect(new Set(colors).size).toBe(contentIndicationStatuses.length);
 	});
@@ -71,7 +69,7 @@ describe('DsContentIndication', () => {
 			</div>,
 		);
 
-		const dot = getDot(container);
+		const dot = getDot(container.firstElementChild);
 		const { width, height } = dot.getBoundingClientRect();
 
 		expect({ width, height }).toEqual({ width: 8, height: 8 });
