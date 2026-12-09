@@ -48,8 +48,8 @@ export interface DsLayerControlProps {
 	 */
 	showCount?: boolean;
 	/**
-	 * Greys out the row and blocks opening the layer and removing values. The header stays focusable
-	 * and is marked with `aria-disabled`.
+	 * Greys out the row and blocks opening the layer and removing values. The header stays focusable,
+	 * so screen reader users still reach it.
 	 * @default false
 	 */
 	disabled?: boolean;

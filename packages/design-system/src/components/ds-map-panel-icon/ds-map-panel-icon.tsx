@@ -1,10 +1,10 @@
 import classNames from 'classnames';
-import { DsTechnology } from '../ds-technology';
+import { DsTechnology, type TechnologyStage } from '../ds-technology';
 import { getLinePath, LINE_THICKNESS, lineWidths } from './ds-map-panel-icon.config';
-import type { DsMapPanelIconProps, MapPanelIconStage } from './ds-map-panel-icon.types';
+import type { DsMapPanelIconProps } from './ds-map-panel-icon.types';
 import styles from './ds-map-panel-icon.module.scss';
 
-const Line = ({ width, stage = 'deployed' }: { width: number; stage?: MapPanelIconStage }) => (
+const Line = ({ width, stage = 'deployed' }: { width: number; stage?: TechnologyStage }) => (
 	<svg
 		className={styles.line}
 		width={width}

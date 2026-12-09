@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
-import { DsLayerControl, type LayerControlItem } from './index';
+import { DsLayerControl, type DsLayerControlProps, type LayerControlItem } from './index';
 import { DsButtonV3 } from '../ds-button-v3';
 import { DsCheckbox } from '../ds-checkbox';
 import { DsMapPanelIcon } from '../ds-map-panel-icon';
@@ -12,21 +13,18 @@ const meta: Meta<typeof DsLayerControl> = {
 	component: DsLayerControl,
 	parameters: { layout: 'centered' },
 	decorators: [
-		(Story, { args }) => {
-			const { items: initialItems, onItemRemove } = args;
-			const initialIds = initialItems?.map((item) => item.id).join() ?? '';
-			const [removal, setRemoval] = useState({ from: initialIds, ids: [] as string[] });
-			const removedIds = removal.from === initialIds ? removal.ids : [];
-			const items = initialItems?.filter((item) => !removedIds.includes(item.id));
+		(Story, { args, parameters }) => {
+			const [, updateArgs] = useArgs<DsLayerControlProps>();
+			const { items, onItemRemove } = args;
 
 			const removeItem = (removed: LayerControlItem) => {
 				onItemRemove?.(removed);
-				setRemoval({ from: initialIds, ids: [...removedIds, removed.id] });
+				updateArgs({ items: items?.filter((item) => item.id !== removed.id) });
 			};
 
 			return (
-				<div className={styles.row}>
-					{Story({ args: { ...args, items, onItemRemove: onItemRemove && removeItem } })}
+				<div className={parameters.panel ? styles.panel : styles.row}>
+					{Story({ args: { ...args, onItemRemove: onItemRemove && removeItem } })}
 				</div>
 			);
 		},
@@ -188,14 +186,7 @@ export const Controlled: Story = {
  * and keep the selection of all layers in one state.
  */
 export const LayersPanel: Story = {
-	parameters: { docs: { source: { type: 'code' } } },
-	decorators: [
-		(Story) => (
-			<div className={styles.panel}>
-				<Story />
-			</div>
-		),
-	],
+	parameters: { panel: true, docs: { source: { type: 'code' } } },
 	render: function Render() {
 		const layers: { id: string; label: string; values: LayerControlItem[] }[] = [
 			{

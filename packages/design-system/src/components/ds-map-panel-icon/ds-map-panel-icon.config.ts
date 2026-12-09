@@ -1,4 +1,5 @@
-import type { MapPanelIconSize, MapPanelIconStage } from './ds-map-panel-icon.types';
+import type { TechnologyStage } from '../ds-technology';
+import type { MapPanelIconSize } from './ds-map-panel-icon.types';
 
 export const LINE_THICKNESS = 2;
 
@@ -12,7 +13,7 @@ export const lineWidths: Record<'cable' | 'stage', Record<MapPanelIconSize, numb
 
 const segment = (from: number, length: number) => `M${String(from)} ${String(CAP_RADIUS)}h${String(length)}`;
 
-export const getLinePath = (stage: MapPanelIconStage, width: number): string => {
+export const getLinePath = (stage: TechnologyStage, width: number): string => {
 	const start = CAP_RADIUS;
 	const length = width - LINE_THICKNESS;
 

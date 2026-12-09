@@ -1,16 +1,12 @@
 import type { CSSProperties, Ref } from 'react';
+import type { MapPinColor } from '../ds-map-pin';
+import type { TechnologyStage } from '../ds-technology';
 
 export const mapPanelIconVariants = ['site', 'cable', 'stage', 'tech', 'device'] as const;
 export type MapPanelIconVariant = (typeof mapPanelIconVariants)[number];
 
 export const mapPanelIconSizes = ['small', 'medium'] as const;
 export type MapPanelIconSize = (typeof mapPanelIconSizes)[number];
-
-export const mapPanelIconColors = ['blue', 'orange', 'teal', 'pink'] as const;
-export type MapPanelIconColor = (typeof mapPanelIconColors)[number];
-
-export const mapPanelIconStages = ['deployed', 'planned', 'designed'] as const;
-export type MapPanelIconStage = (typeof mapPanelIconStages)[number];
 
 export interface DsMapPanelIconProps {
 	ref?: Ref<HTMLSpanElement>;
@@ -21,7 +17,7 @@ export interface DsMapPanelIconProps {
 	 */
 	variant?: MapPanelIconVariant;
 	/**
-	 * `small` is 16px, for tags; `medium` is 20px, for list rows and legends.
+	 * `small` for tags; `medium` for list rows and legends.
 	 * @default 'small'
 	 */
 	size?: MapPanelIconSize;
@@ -30,13 +26,13 @@ export interface DsMapPanelIconProps {
 	 * Ignored by the other variants.
 	 * @default 'blue'
 	 */
-	color?: MapPanelIconColor;
+	color?: MapPinColor;
 	/**
 	 * Line pattern of the `stage` variant: `deployed` is solid, `planned` is dotted, `designed` is dashed.
 	 * Ignored by the other variants.
 	 * @default 'deployed'
 	 */
-	stage?: MapPanelIconStage;
+	stage?: TechnologyStage;
 	/**
 	 * Accessible name. Set it only when no text next to the icon says the same; without it the icon
 	 * is hidden from assistive technology.

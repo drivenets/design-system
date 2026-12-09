@@ -299,15 +299,13 @@ const Controlled = function Render() {
 ### Show code
 {
   parameters: {
+    panel: true,
     docs: {
       source: {
         type: 'code'
       }
     }
   },
-  decorators: [Story => <div className={styles.panel}>
-                <Story />
-            </div>],
   render: function Render() {
     const layers: {
       id: string;

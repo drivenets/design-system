@@ -1,12 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import {
-	mapPanelIconColors,
-	mapPanelIconSizes,
-	mapPanelIconStages,
-	mapPanelIconVariants,
-} from './ds-map-panel-icon.types';
+import { mapPanelIconSizes, mapPanelIconVariants } from './ds-map-panel-icon.types';
 import { DsMapPanelIcon } from './index';
+import { mapPinColors } from '../ds-map-pin';
 import { DsTag } from '../ds-tag';
+import { technologyStages } from '../ds-technology';
 import { DsTypography } from '../ds-typography';
 import styles from './ds-map-panel-icon.stories.module.scss';
 
@@ -17,8 +14,8 @@ const meta: Meta<typeof DsMapPanelIcon> = {
 	argTypes: {
 		variant: { control: 'select', options: mapPanelIconVariants },
 		size: { control: 'select', options: mapPanelIconSizes },
-		color: { control: 'select', options: mapPanelIconColors },
-		stage: { control: 'select', options: mapPanelIconStages },
+		color: { control: 'select', options: mapPinColors },
+		stage: { control: 'select', options: technologyStages },
 		'aria-label': { control: 'text' },
 		className: { table: { disable: true } },
 		style: { table: { disable: true } },
@@ -73,7 +70,7 @@ export const Device: Story = {
 	},
 };
 
-/** The 20px size, for list rows and legends where the icon stands next to larger text. */
+/** The larger size, for list rows and legends where the icon stands next to larger text. */
 export const Medium: Story = {
 	args: {
 		variant: 'site',
@@ -107,11 +104,11 @@ export const AllVariants: Story = {
 			{mapPanelIconSizes.map((size) => (
 				<div key={size} className={styles.matrixRow}>
 					<DsTypography variant="body-sm-reg">{size}</DsTypography>
-					{mapPanelIconColors.map((color) => (
+					{mapPinColors.map((color) => (
 						<DsMapPanelIcon key={color} variant="site" color={color} size={size} />
 					))}
 					<DsMapPanelIcon variant="cable" size={size} />
-					{mapPanelIconStages.map((stage) => (
+					{technologyStages.map((stage) => (
 						<DsMapPanelIcon key={stage} variant="stage" stage={stage} size={size} />
 					))}
 					<DsMapPanelIcon variant="tech" size={size} />
