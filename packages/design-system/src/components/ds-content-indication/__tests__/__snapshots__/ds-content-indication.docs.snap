@@ -1,0 +1,33 @@
+# DsContentIndication docs snippets
+
+## Default
+
+### Show code
+<DsContentIndication status="empty" />
+
+### MCP manifest
+const Default = () => <DsContentIndication status="empty" />;
+
+## Success
+
+### Show code
+<DsContentIndication status="success" />
+
+### MCP manifest
+const Success = () => <DsContentIndication status="success" />;
+
+## Error
+
+### Show code
+<DsContentIndication status="error" />
+
+### MCP manifest
+const Error = () => <DsContentIndication status="error" />;
+
+## Active
+
+### Show code
+<DsContentIndication status="active" />
+
+### MCP manifest
+const Active = () => <DsContentIndication status="active" />;
