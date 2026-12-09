@@ -1,0 +1,171 @@
+# DsAccordion docs snippets
+
+## Default
+
+### Show code
+<DsAccordion title="Resource manager">
+  Allocates compute, memory and storage to the services that run on the cluster.
+</DsAccordion>
+
+### MCP manifest
+const Default = () => <DsAccordion title="Resource manager">Allocates compute, memory and storage to the services that run on the cluster.</DsAccordion>;
+
+## Default Open
+
+### Show code
+<DsAccordion
+  defaultOpen
+  title="Resource manager"
+>
+  Allocates compute, memory and storage to the services that run on the cluster.
+</DsAccordion>
+
+### MCP manifest
+const DefaultOpen = () => <DsAccordion title="Resource manager" defaultOpen>Allocates compute, memory and storage to the services that run on the cluster.</DsAccordion>;
+
+## With End Adornment
+
+### Show code
+<DsAccordion
+  endAdornment={<><DsIcon icon="deployed_code" size="small"/>1.0.4</>}
+  title="Resource manager"
+>
+  Allocates compute, memory and storage to the services that run on the cluster.
+</DsAccordion>
+
+### MCP manifest
+const WithEndAdornment = () => <DsAccordion
+    title="Resource manager"
+    endAdornment={(<>
+        <DsIcon icon="deployed_code" size="small" />1.0.4
+                    </>)}>Allocates compute, memory and storage to the services that run on the cluster.</DsAccordion>;
+
+## Long Title
+
+### Show code
+<DsAccordion
+  endAdornment="1.0.4"
+  title="Resource manager for the services that run on the primary and the standby cluster"
+>
+  Allocates compute, memory and storage to the services that run on the cluster.
+</DsAccordion>
+
+### MCP manifest
+const LongTitle = () => <DsAccordion
+    title="Resource manager for the services that run on the primary and the standby cluster"
+    endAdornment="1.0.4">Allocates compute, memory and storage to the services that run on the cluster.</DsAccordion>;
+
+## Disabled
+
+### Show code
+<DsAccordion
+  disabled
+  title="Resource manager"
+>
+  Allocates compute, memory and storage to the services that run on the cluster.
+</DsAccordion>
+
+### MCP manifest
+const Disabled = () => <DsAccordion title="Resource manager" disabled>Allocates compute, memory and storage to the services that run on the cluster.</DsAccordion>;
+
+## Disabled Open
+
+### Show code
+<DsAccordion
+  defaultOpen
+  disabled
+  title="Resource manager"
+>
+  Allocates compute, memory and storage to the services that run on the cluster.
+</DsAccordion>
+
+### MCP manifest
+const DisabledOpen = () => <DsAccordion title="Resource manager" disabled defaultOpen>Allocates compute, memory and storage to the services that run on the cluster.</DsAccordion>;
+
+## Controlled
+
+### Show code
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  render: function Render() {
+    const [open, setOpen] = useState(true);
+    return <DsAccordion title={open ? 'Hide details' : 'Show details'} open={open} onOpenChange={setOpen}>
+                Allocates compute, memory and storage to the services that run on the cluster.
+            </DsAccordion>;
+  }
+}
+
+### MCP manifest
+const Controlled = function Render() {
+    const [open, setOpen] = useState(true);
+
+    return (
+        <DsAccordion title={open ? 'Hide details' : 'Show details'} open={open} onOpenChange={setOpen}>
+            Allocates compute, memory and storage to the services that run on the cluster.
+        </DsAccordion>
+    );
+};
+
+## Stacked
+
+### Show code
+{
+  render: () => <>
+            <DsAccordion title="Resource manager" endAdornment="1.0.4" defaultOpen>
+                Allocates compute, memory and storage to the services that run on the cluster.
+            </DsAccordion>
+            <DsAccordion title="Scheduler" endAdornment="2.3.0">
+                Decides when and where each job runs.
+            </DsAccordion>
+            <DsAccordion title="Telemetry collector" endAdornment="0.9.1">
+                Gathers metrics and logs from every node.
+            </DsAccordion>
+        </>
+}
+
+### MCP manifest
+const Stacked = () => (
+    <>
+        <DsAccordion title="Resource manager" endAdornment="1.0.4" defaultOpen>
+            Allocates compute, memory and storage to the services that run on the cluster.
+        </DsAccordion>
+        <DsAccordion title="Scheduler" endAdornment="2.3.0">
+            Decides when and where each job runs.
+        </DsAccordion>
+        <DsAccordion title="Telemetry collector" endAdornment="0.9.1">
+            Gathers metrics and logs from every node.
+        </DsAccordion>
+    </>
+);
+
+## Nested
+
+### Show code
+{
+  render: () => <DsAccordion title="Packages" defaultOpen>
+            <DsAccordion title="Resource manager" endAdornment="1.0.4" defaultOpen>
+                Allocates compute, memory and storage to the services that run on the cluster.
+            </DsAccordion>
+            <DsAccordion title="Scheduler" endAdornment="2.3.0">
+                Decides when and where each job runs.
+            </DsAccordion>
+        </DsAccordion>
+}
+
+### MCP manifest
+const Nested = () => (
+    <DsAccordion title="Packages" defaultOpen>
+        <DsAccordion title="Resource manager" endAdornment="1.0.4" defaultOpen>
+            Allocates compute, memory and storage to the services that run on the cluster.
+        </DsAccordion>
+        <DsAccordion title="Scheduler" endAdornment="2.3.0">
+            Decides when and where each job runs.
+        </DsAccordion>
+    </DsAccordion>
+);
