@@ -18,6 +18,7 @@ const COMPONENTS = [
 	'bulk-actions',
 	'button-v3',
 	'cable',
+	'canvas-control',
 	'card',
 	'catalog-layout',
 	'checkbox',
