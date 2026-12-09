@@ -18,4 +18,4 @@
 
 <!-- Only trade-offs, risks, or follow-ups. -->
 
-<!-- Last line: the output of `pnpm review:stamp`, after a clean ds-review. See AGENTS.md#git--prs. -->
+<!-- Last line: the output of `pnpm review:stamp`, once every ds-review finding is fixed or explained above. See AGENTS.md#git--prs. -->

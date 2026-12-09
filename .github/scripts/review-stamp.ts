@@ -2,6 +2,12 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 
+type PullRequest = {
+	body: string;
+	baseRefName: string;
+	headRefOid: string;
+};
+
 const ROOT_DIR = path.resolve(import.meta.dirname, '../../');
 const UPSTREAM_REPO = 'drivenets/design-system';
 const UPSTREAM_REPO_PATTERN = /[:/]drivenets\/design-system(\.git)?$/;
@@ -9,16 +15,21 @@ const STAMP_PATTERN = /<!-- ds-review: patch=([0-9a-f]{40}) head=([0-9a-f]{7,40}
 const COMMENT_TAG = '<!-- ds-review-check -->';
 const OUTPUT_MAX_BYTES = 256 * 1024 * 1024;
 
-// Pinned so local git config (prefixes, diff algorithm, renames) can't change the hash CI computes.
+// The hash must match between a developer's clone and CI, so user-level git config is ignored
+// and every diff setting that changes the output is pinned.
+const PATCH_ENV = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
 const DIFF_ARGS = [
 	'diff',
 	'--no-ext-diff',
 	'--no-color',
 	'--no-textconv',
 	'--no-relative',
+	'--full-index',
 	'--find-renames',
 	'--diff-algorithm=myers',
 	'--indent-heuristic',
+	'--inter-hunk-context=0',
+	'--submodule=short',
 	'--src-prefix=a/',
 	'--dst-prefix=b/',
 	'--unified=3',
@@ -27,7 +38,7 @@ const DIFF_ARGS = [
 const { values } = parseArgs({
 	options: {
 		pr: { type: 'string' },
-		base: { type: 'string', default: 'main' },
+		base: { type: 'string' },
 		check: { type: 'boolean', default: false },
 	},
 });
@@ -35,67 +46,87 @@ const { values } = parseArgs({
 if (values.check) {
 	check();
 } else {
-	stamp(values.base, values.pr);
+	stamp(values.pr, values.base);
 }
 
-function stamp(baseBranch: string, pr: string | undefined) {
+function stamp(pr: string | undefined, baseOverride: string | undefined) {
 	if (git('status', '--porcelain', '--untracked-files=no')) {
 		fail('Commit your changes first: the stamp covers the committed diff only.');
 	}
 
+	const pullRequest = pr === undefined ? undefined : { id: pr, ...readPullRequest(pr) };
+
+	if (pullRequest && pullRequest.headRefOid !== git('rev-parse', 'HEAD')) {
+		fail(`Push first: your HEAD isn't the head of PR ${pullRequest.id}.`);
+	}
+
+	const baseBranch = baseOverride ?? pullRequest?.baseRefName ?? 'main';
 	const marker = `<!-- ds-review: patch=${patchId(findBase(baseBranch), 'HEAD')} head=${git('rev-parse', '--short', 'HEAD')} -->`;
 
-	if (!pr) {
+	if (!pullRequest) {
 		console.log(marker);
 		return;
 	}
 
-	const body = gh(['pr', 'view', pr, '-R', UPSTREAM_REPO, '--json', 'body', '-q', '.body']);
-	const nextBody = STAMP_PATTERN.test(body)
-		? body.replace(STAMP_PATTERN, marker)
-		: `${body.trimEnd()}\n\n${marker}\n`;
+	const nextBody = STAMP_PATTERN.test(pullRequest.body)
+		? pullRequest.body.replace(STAMP_PATTERN, marker)
+		: `${pullRequest.body.trimEnd()}\n\n${marker}\n`;
 
-	gh(['pr', 'edit', pr, '-R', UPSTREAM_REPO, '--body-file', '-'], nextBody);
-	console.log(`Stamped PR ${pr}: ${marker}`);
+	gh(['pr', 'edit', pullRequest.id, '-R', UPSTREAM_REPO, '--body-file', '-'], nextBody);
+	console.log(`Stamped PR ${pullRequest.id}: ${marker}`);
 }
 
 function check() {
-	const baseSha = requireEnv('BASE_SHA');
 	const headSha = requireEnv('HEAD_SHA');
 	const repo = requireEnv('GITHUB_REPOSITORY');
 	const prNumber = requireEnv('PR_NUMBER');
 	const [, stampedPatch, stampedHead = ''] = STAMP_PATTERN.exec(process.env.PR_BODY ?? '') ?? [];
 	const fixHint = `Run \`/pr-prep\` (or the \`ds-review\` subagent), fix its findings, push, then \`pnpm review:stamp --pr ${prNumber}\`.`;
 
+	// The workflow checks out the base branch tip, the same base the local stamp diffs against.
+	const isCurrent = stampedPatch === patchId(git('merge-base', 'HEAD', headSha), headSha);
+
 	let message: string;
 
 	if (!stampedPatch) {
-		message = `🔴 **No local review.** This PR has no \`ds-review\` stamp. ${fixHint}`;
-	} else if (stampedPatch === patchId(git('merge-base', baseSha, headSha), headSha)) {
-		message = `✅ **Reviewed locally.** \`ds-review\` ran on this exact diff (stamped at \`${stampedHead}\`).`;
+		message = `🔴 **No review stamp.** This PR has no local \`ds-review\` stamp. ${fixHint}`;
+	} else if (isCurrent) {
+		message = `✅ **Reviewed locally.** The review stamp matches this exact diff (stamped at \`${stampedHead}\`).`;
 	} else {
-		message = `🔴 **Review out of date.** \`ds-review\` ran at \`${stampedHead}\`, and the diff changed after that. ${fixHint}`;
+		message = `🔴 **Review out of date.** The review stamp is from \`${stampedHead}\`, and the diff changed after that. ${fixHint}`;
 	}
 
 	upsertComment(repo, prNumber, `${COMMENT_TAG}\n${message}`);
 	console.log(message);
+
+	if (!isCurrent) {
+		process.exitCode = 1;
+	}
 }
 
 function patchId(base: string, head: string) {
 	const diff = execFileSync('git', [...DIFF_ARGS, base, head], {
 		cwd: ROOT_DIR,
 		encoding: 'utf8',
+		env: PATCH_ENV,
 		maxBuffer: OUTPUT_MAX_BYTES,
 	});
 
 	const id = execFileSync('git', ['patch-id', '--stable'], {
 		cwd: ROOT_DIR,
 		encoding: 'utf8',
+		env: PATCH_ENV,
 		input: diff,
 		maxBuffer: OUTPUT_MAX_BYTES,
 	}).split(' ')[0];
 
 	return id || fail(`No changes between ${base} and ${head}.`);
+}
+
+function readPullRequest(pr: string) {
+	return JSON.parse(
+		gh(['pr', 'view', pr, '-R', UPSTREAM_REPO, '--json', 'body,baseRefName,headRefOid']),
+	) as PullRequest;
 }
 
 function upsertComment(repo: string, prNumber: string, body: string) {
