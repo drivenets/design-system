@@ -1,4 +1,4 @@
-import type { CommentMessage, CommentAuthor } from '../../../ds-comment-card';
+import type { CommentAction, CommentMessage, CommentAuthor } from '../../../ds-comment-card';
 
 export interface DsCommentThreadProps {
 	/**
@@ -16,9 +16,18 @@ export interface DsCommentThreadProps {
 	 */
 	currentUser?: CommentAuthor;
 	/**
-	 * Called when a message is edited. Receives the message id and the new content.
+	 * Id of the message whose inline editor is open; `null` closes it.
 	 */
-	onEditMessage?: (messageId: string, newContent: string) => void;
+	editingMessageId?: string | null;
+	/**
+	 * Called when a message's inline editor opens or closes. Receives the message id, or `null`.
+	 */
+	onEditingMessageIdChange?: (messageId: string | null) => void;
+	/**
+	 * Called when a message is edited. Receives the message id and the new content.
+	 * Return a promise to keep the editor open and locked until it settles.
+	 */
+	onEditMessage?: CommentAction<[messageId: string, newContent: string]>;
 	/**
 	 * Called when a message is deleted. Receives the message id.
 	 */
@@ -30,7 +39,11 @@ export interface DsCommentThreadProps {
 	/**
 	 * Called when a message is resolved. Receives the message id.
 	 */
-	onResolved?: (messageId: string) => void;
+	onResolved?: CommentAction<[messageId: string]>;
+	/**
+	 * Called when a resolved message is unresolved. Receives the message id.
+	 */
+	onUnresolved?: CommentAction<[messageId: string]>;
 	/**
 	 * Additional CSS class name applied to the thread root
 	 */

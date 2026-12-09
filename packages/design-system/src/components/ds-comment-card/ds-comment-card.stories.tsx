@@ -62,6 +62,8 @@ const meta: Meta<typeof DsCommentCard> = {
 	args: {
 		onClick: fn(),
 		onResolve: fn(),
+		onUnresolve: fn(),
+		onEdit: fn(),
 		onDelete: fn(),
 	},
 };
@@ -113,6 +115,57 @@ export const ActionRequired: Story = {
 			createdAt: new Date('2026-02-09T10:00:00Z'),
 			isResolved: false,
 			isActionRequired: true,
+			messages: [
+				{
+					id: 'msg-1',
+					author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+					content: 'We need to review the resource allocation for this project before the next sprint.',
+					createdAt: new Date('2026-02-09T10:00:00Z'),
+					isInitialMessage: true,
+				},
+			],
+		},
+	},
+};
+
+/**
+ * Resolved thread. The card is muted and its resolve button switches to unresolve,
+ * calling `onUnresolve`.
+ */
+export const Resolved: Story = {
+	args: {
+		comment: {
+			id: 'comment-1',
+			numericId: 63,
+			author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+			createdAt: new Date('2026-02-09T10:00:00Z'),
+			isResolved: true,
+			messages: [
+				{
+					id: 'msg-1',
+					author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+					content: 'We need to review the resource allocation for this project before the next sprint.',
+					createdAt: new Date('2026-02-09T10:00:00Z'),
+					isInitialMessage: true,
+				},
+			],
+		},
+	},
+};
+
+/**
+ * Selected card. Use `selected` to highlight the thread currently open elsewhere,
+ * e.g. in a comment bubble.
+ */
+export const Selected: Story = {
+	args: {
+		selected: true,
+		comment: {
+			id: 'comment-1',
+			numericId: 63,
+			author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+			createdAt: new Date('2026-02-09T10:00:00Z'),
+			isResolved: false,
 			messages: [
 				{
 					id: 'msg-1',
@@ -263,6 +316,18 @@ export const AllStates: Story = {
 					Disabled
 				</DsTypography>
 				<DsCommentCard comment={createMockComment()} disabled />
+			</DsStack>
+			<DsStack direction="column" gap="var(--xs)">
+				<DsTypography variant="body-sm-md" color="secondary">
+					Resolved
+				</DsTypography>
+				<DsCommentCard comment={createMockComment({ isResolved: true })} />
+			</DsStack>
+			<DsStack direction="column" gap="var(--xs)">
+				<DsTypography variant="body-sm-md" color="secondary">
+					Selected
+				</DsTypography>
+				<DsCommentCard comment={createMockComment()} selected />
 			</DsStack>
 			<DsStack direction="column" gap="var(--xs)">
 				<DsTypography variant="body-sm-md" color="secondary">

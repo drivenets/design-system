@@ -1,4 +1,4 @@
-import type { CommentAuthor } from '../../../ds-comment-card';
+import type { CommentAction, CommentAuthor } from '../../../ds-comment-card';
 
 export interface DsThreadItemProps {
 	/**
@@ -31,9 +31,25 @@ export interface DsThreadItemProps {
 	 */
 	canModify?: boolean;
 	/**
-	 * Called when the viewer saves an edit. Receives the message id and the new content.
+	 * Whether the message is resolved. Switches the resolve button to unresolve.
+	 * @default false
 	 */
-	onEdit?: (messageId: string, newContent: string) => void;
+	isResolved?: boolean;
+	/**
+	 * Whether the inline editor is open. Pass with `onEditingChange` to open or close it
+	 * programmatically. The editor opens only when `canModify` is true and `onEdit` is passed.
+	 */
+	editing?: boolean;
+	/**
+	 * Called when the inline editor opens or closes. Receives the new state.
+	 */
+	onEditingChange?: (editing: boolean) => void;
+	/**
+	 * Called when the viewer saves an edit. Receives the message id and the new content.
+	 * Return a promise to keep the editor open and locked until it settles; on rejection the
+	 * editor stays open with the edited text and shows an error.
+	 */
+	onEdit?: CommentAction<[messageId: string, newContent: string]>;
 	/**
 	 * Called when the viewer deletes the message. Receives the message id.
 	 */
@@ -44,8 +60,15 @@ export interface DsThreadItemProps {
 	onMarkUnread?: (messageId: string) => void;
 	/**
 	 * Called when the viewer resolves the message. Receives the message id.
+	 * Return a promise to show the button as pending until it settles.
+	 * When the message is resolved and `onUnresolved` is omitted, the button calls this instead.
 	 */
-	onResolved?: (messageId: string) => void;
+	onResolved?: CommentAction<[messageId: string]>;
+	/**
+	 * Called when the viewer unresolves a resolved message. Receives the message id.
+	 * Return a promise to show the button as pending until it settles.
+	 */
+	onUnresolved?: CommentAction<[messageId: string]>;
 	/**
 	 * Additional CSS class name applied to the item root
 	 */

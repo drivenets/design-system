@@ -7,14 +7,18 @@ import { DsIcon } from '../ds-icon';
 import { DsTag } from '../ds-tag';
 import { DsDropdownMenu } from '../ds-dropdown-menu';
 import { formatRelativeTime } from '../../utils/format-relative-time';
+import { CommentResolveButton } from '../comment-shared';
 
 export const DsCommentCard = ({
 	ref,
 	comment,
 	disabled = false,
+	selected = false,
 	overflow = 'hidden',
 	onClick,
 	onResolve,
+	onUnresolve,
+	onEdit,
 	onToggleActionRequired,
 	onForward,
 	onMarkUnread,
@@ -24,7 +28,7 @@ export const DsCommentCard = ({
 	className,
 	style,
 }: DsCommentCardProps) => {
-	const { numericId, author, createdAt, messages, referenceTag, isActionRequired } = comment;
+	const { numericId, author, createdAt, messages, referenceTag, isActionRequired, isResolved } = comment;
 
 	const initialMessage = messages.find((m) => m.isInitialMessage) || messages[0];
 	const replyCount = messages.length - 1;
@@ -56,23 +60,26 @@ export const DsCommentCard = ({
 		src: p.avatarSrc,
 	}));
 
-	const handleResolve = (e: React.MouseEvent) => {
-		e.stopPropagation();
-		onResolve?.();
-	};
-
-	const showMoreMenu = onToggleActionRequired || onForward || onMarkUnread || onCopyLink || onDelete;
+	const showMoreMenu =
+		onEdit || onToggleActionRequired || onForward || onMarkUnread || onCopyLink || onDelete;
 
 	return (
 		<button
 			ref={ref}
 			type="button"
-			className={classNames(styles.card, className)}
+			className={classNames(
+				styles.card,
+				{ [styles.resolved]: isResolved, [styles.selected]: selected },
+				className,
+			)}
 			style={style}
 			onClick={onClick}
 			disabled={disabled}
 			data-disabled={disabled ? '' : undefined}
-			aria-label={`Comment #${String(numericId)} by ${author.name}${isActionRequired ? ', action required' : ''}`}
+			data-resolved={isResolved ? '' : undefined}
+			data-selected={selected ? '' : undefined}
+			aria-current={selected || undefined}
+			aria-label={`Comment #${String(numericId)} by ${author.name}${isActionRequired ? ', action required' : ''}${isResolved ? ', resolved' : ''}`}
 		>
 			<div
 				className={classNames(styles.sideColor, {
@@ -106,6 +113,11 @@ export const DsCommentCard = ({
 										</DsButton>
 									</DsDropdownMenu.Trigger>
 									<DsDropdownMenu.Content className={styles.dropdownContent}>
+										{onEdit && (
+											<DsDropdownMenu.Item value="edit" onClick={() => onEdit()}>
+												Edit
+											</DsDropdownMenu.Item>
+										)}
 										{onToggleActionRequired && (
 											<DsDropdownMenu.Item value="toggle-action" onClick={() => onToggleActionRequired()}>
 												{isActionRequired ? 'Remove action requirement' : 'Require action'}
@@ -135,17 +147,13 @@ export const DsCommentCard = ({
 								</DsDropdownMenu.Root>
 							)}
 
-							{onResolve && (
-								<DsButton
-									design="v1.2"
-									buttonType="tertiary"
-									size="tiny"
-									onClick={handleResolve}
-									aria-label="Resolve comment"
-								>
-									<DsIcon icon="check_circle" size="tiny" />
-								</DsButton>
-							)}
+							<CommentResolveButton
+								resolved={isResolved}
+								onResolve={onResolve}
+								onUnresolve={onUnresolve}
+								resolveLabel="Resolve comment"
+								unresolveLabel="Unresolve comment"
+							/>
 						</div>
 					</div>
 				</div>

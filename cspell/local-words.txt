@@ -71,6 +71,8 @@ trufflesecurity
 TSESTree
 unhover
 unitless
+unresolve
+unresolves
 unrs
 unstub
 Versionable
