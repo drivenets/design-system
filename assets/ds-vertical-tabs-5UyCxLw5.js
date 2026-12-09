@@ -1,0 +1,16 @@
+import{a as e,n as t}from"./rolldown-runtime-Dxh6kD9_.js";import{n}from"./iframe-DvkjGMJ1.js";import{n as r,t as i}from"./classnames-CJSyFEpD.js";import{n as a,t as o}from"./tabs-COVBOrC4.js";var s,c,l;function u(){return(u=t((()=>{s=`_tabList_yvvzc_5`,c=`_tabItem_yvvzc_18`,l={tabList:s,tabItem:c}})))()}var d,f,p,m,h,g,_,v;function y(){return(y=t((()=>{d=r(),f=e(i(),1),o(),u(),p=n(),m=e=>{let t=(0,d.c)(8),{value:n,onValueChange:r,className:i,style:o,children:s}=e,c;t[0]===r?c=t[1]:(c=e=>{r?.(e.value)},t[0]=r,t[1]=c);let l=c,u;return t[2]!==s||t[3]!==i||t[4]!==l||t[5]!==o||t[6]!==n?(u=(0,p.jsx)(a.Root,{orientation:`vertical`,value:n,onValueChange:l,className:i,style:o,children:s}),t[2]=s,t[3]=i,t[4]=l,t[5]=o,t[6]=n,t[7]=u):u=t[7],u},h=e=>{let t=(0,d.c)(5),{className:n,children:r}=e,i;t[0]===n?i=t[1]:(i=(0,f.default)(l.tabList,n),t[0]=n,t[1]=i);let o;return t[2]!==r||t[3]!==i?(o=(0,p.jsx)(a.List,{className:i,children:r}),t[2]=r,t[3]=i,t[4]=o):o=t[4],o},g=e=>{let t=(0,d.c)(7),{value:n,disabled:r,className:i,children:o}=e,s;t[0]===i?s=t[1]:(s=(0,f.default)(l.tabItem,i),t[0]=i,t[1]=s);let c;return t[2]!==o||t[3]!==r||t[4]!==s||t[5]!==n?(c=(0,p.jsx)(a.Trigger,{value:n,disabled:r,className:s,children:o}),t[2]=o,t[3]=r,t[4]=s,t[5]=n,t[6]=c):c=t[6],c},_=e=>{let t=(0,d.c)(4),{value:n,className:r,children:i}=e,o;return t[0]!==i||t[1]!==r||t[2]!==n?(o=(0,p.jsx)(a.Content,{value:n,className:r,children:i}),t[0]=i,t[1]=r,t[2]=n,t[3]=o):o=t[3],o},h.displayName=`DsVerticalTabs.List`,g.displayName=`DsVerticalTabs.Tab`,_.displayName=`DsVerticalTabs.Content`,v=Object.assign(m,{displayName:`DsVerticalTabs`,List:h,Tab:g,Content:_}),m.__docgenInfo={description:`Design system vertical tabs component - compound component for flexible vertical navigation
+
+@example
+\`\`\`tsx
+<DsVerticalTabs value={selected} onValueChange={handleChange}>
+  <DsVerticalTabs.List>
+    <DsVerticalTabs.Tab value="status">
+      <span>Status</span>
+      <span className={styles.badge}>5</span>
+    </DsVerticalTabs.Tab>
+    <DsVerticalTabs.Tab value="date">Date</DsVerticalTabs.Tab>
+  </DsVerticalTabs.List>
+  <DsVerticalTabs.Content value="status">Status filters...</DsVerticalTabs.Content>
+  <DsVerticalTabs.Content value="date">Date filters...</DsVerticalTabs.Content>
+</DsVerticalTabs>
+\`\`\``,methods:[],displayName:`DsVerticalTabsRoot`,props:{value:{required:!1,tsType:{name:`string`},description:`Currently selected tab value`},onValueChange:{required:!1,tsType:{name:`signature`,type:`function`,raw:`(value: string | null) => void`,signature:{arguments:[{type:{name:`union`,raw:`string | null`,elements:[{name:`string`},{name:`null`}]},name:`value`}],return:{name:`void`}}},description:`Callback when selected tab changes`},className:{required:!1,tsType:{name:`string`},description:`Additional CSS class names`},style:{required:!1,tsType:{name:`CSSProperties`},description:`Optional inline styles`},children:{required:!0,tsType:{name:`ReactNode`},description:`Child components (DsVerticalTabs.List, etc.)`}}}})))()}export{y as n,v as t};

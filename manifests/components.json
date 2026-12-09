@@ -2285,6 +2285,102 @@
       ],
       "import": "import { DsCable, DsMapPin } from '@drivenets/design-system';"
     },
+    "components-canvascontrol": {
+      "id": "components-canvascontrol",
+      "name": "DsCanvasControl",
+      "path": "./src/components/ds-canvas-control/ds-canvas-control.stories.tsx",
+      "jsDocTags": {
+        "summary": [
+          "Vertical toolbar of icon-only actions that floats over a canvas, diagram or map Use it for the zoom, fit-to-screen and mode toggles of a canvas view. Pass icon-only tertiary small `DsButtonV3` children, each with an `aria-label`, and a horizontal `DsDivider` between groups. Show a toggle as on with the button's `selected` prop. ArrowUp, ArrowDown, Home and End move focus between the actions. The parent positions it, usually in a canvas corner."
+        ]
+      },
+      "description": "",
+      "summary": "Vertical toolbar of icon-only actions that floats over a canvas, diagram or map Use it for the zoom, fit-to-screen and mode toggles of a canvas view. Pass icon-only tertiary small `DsButtonV3` children, each with an `aria-label`, and a horizontal `DsDivider` between groups. Show a toggle as on with the button's `selected` prop. ArrowUp, ArrowDown, Home and End move focus between the actions. The parent positions it, usually in a canvas corner.",
+      "reactDocgen": {
+        "description": "@summary Vertical toolbar of icon-only actions that floats over a canvas, diagram or map\n\nUse it for the zoom, fit-to-screen and mode toggles of a canvas view. Pass\nicon-only tertiary small `DsButtonV3` children, each with an `aria-label`,\nand a horizontal `DsDivider` between groups. Show a toggle as on with the\nbutton's `selected` prop. ArrowUp, ArrowDown, Home and End move focus\nbetween the actions. The parent positions it, usually in a canvas corner.",
+        "methods": [],
+        "displayName": "DsCanvasControl",
+        "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-canvas-control/ds-canvas-control.tsx",
+        "actualName": "DsCanvasControl",
+        "exportName": "default",
+        "props": {
+          "ref": {
+            "required": false,
+            "tsType": {
+              "name": "Ref",
+              "elements": [
+                {
+                  "name": "HTMLDivElement"
+                }
+              ],
+              "raw": "Ref<HTMLDivElement>"
+            },
+            "description": ""
+          },
+          "className": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "style": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties"
+            },
+            "description": ""
+          },
+          "children": {
+            "required": false,
+            "tsType": {
+              "name": "ReactNode"
+            },
+            "description": "Icon-only `DsButtonV3` actions (`variant=\"tertiary\"`, `size=\"small\"`), stacked\ntop to bottom. Put a horizontal `DsDivider` between groups of actions."
+          },
+          "aria-label": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": "Names the toolbar for assistive technology, for example \"Canvas controls\"."
+          },
+          "aria-labelledby": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "components-canvascontrol--default",
+          "name": "Default",
+          "snippet": "const Default = () => <DsCanvasControl aria-label=\"Canvas controls\">\n    <DsButtonV3 variant=\"tertiary\" size=\"small\" icon=\"add\" aria-label=\"Zoom in\" />\n    <DsButtonV3 variant=\"tertiary\" size=\"small\" icon=\"remove\" aria-label=\"Zoom out\" />\n</DsCanvasControl>;"
+        },
+        {
+          "id": "components-canvascontrol--grouped",
+          "name": "Grouped",
+          "snippet": "const Grouped = () => <DsCanvasControl aria-label=\"Canvas controls\">\n    <DsButtonV3 variant=\"tertiary\" size=\"small\" icon=\"add\" aria-label=\"Zoom in\" />\n    <DsButtonV3 variant=\"tertiary\" size=\"small\" icon=\"remove\" aria-label=\"Zoom out\" />\n    <DsDivider />\n    <DsButtonV3\n        variant=\"tertiary\"\n        size=\"small\"\n        icon=\"fit_screen\"\n        aria-label=\"Fit to screen\" />\n    <DsButtonV3\n        variant=\"tertiary\"\n        size=\"small\"\n        icon=\"swap_vert\"\n        aria-label=\"Change direction\" />\n</DsCanvasControl>;",
+          "description": "Put a `DsDivider` between groups of related actions, such as zoom and fit.\nNever start or end the control with a divider."
+        },
+        {
+          "id": "components-canvascontrol--toggles",
+          "name": "Toggles",
+          "snippet": "const Toggles = function Render() {\n    const [labelsHidden, setLabelsHidden] = useState(false);\n    const [collapsed, setCollapsed] = useState(false);\n\n    return (\n        <DsCanvasControl aria-label=\"Canvas controls\">\n            <DsButtonV3\n                variant=\"tertiary\"\n                size=\"small\"\n                icon={labelsHidden ? 'visibility_off' : 'visibility'}\n                aria-label=\"Hide labels\"\n                selected={labelsHidden}\n                onClick={() => setLabelsHidden(!labelsHidden)}\n            />\n            <DsButtonV3\n                variant=\"tertiary\"\n                size=\"small\"\n                icon=\"collapse_all\"\n                aria-label=\"Collapse all\"\n                selected={collapsed}\n                onClick={() => setCollapsed(!collapsed)}\n            />\n        </DsCanvasControl>\n    );\n};",
+          "description": "For an action that switches a mode on and off, set the button's `selected`\nprop. It shows the on state and tells screen readers the button is pressed."
+        },
+        {
+          "id": "components-canvascontrol--disabled-action",
+          "name": "Disabled Action",
+          "snippet": "const DisabledAction = () => <DsCanvasControl aria-label=\"Canvas controls\">\n    <DsButtonV3 variant=\"tertiary\" size=\"small\" icon=\"add\" aria-label=\"Zoom in\" />\n    <DsButtonV3\n        variant=\"tertiary\"\n        size=\"small\"\n        icon=\"remove\"\n        aria-label=\"Zoom out\"\n        disabled />\n    <DsButtonV3\n        variant=\"tertiary\"\n        size=\"small\"\n        icon=\"fit_screen\"\n        aria-label=\"Fit to screen\" />\n</DsCanvasControl>;",
+          "description": "Disable an action that cannot run right now, such as zooming out at the\nlowest zoom level. Arrow keys skip it."
+        }
+      ],
+      "import": "import { DsButtonV3, DsCanvasControl, DsDivider } from '@drivenets/design-system';"
+    },
     "components-card": {
       "id": "components-card",
       "name": "DsCard.Root",
@@ -37950,6 +38046,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 3949
+    "durationMs": 5042
   }
 }
