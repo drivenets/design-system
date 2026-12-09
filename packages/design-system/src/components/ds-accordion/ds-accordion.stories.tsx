@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { DsButtonV3 } from '../ds-button-v3';
 import { DsIcon } from '../ds-icon';
 import { DsAccordion } from './index';
 import styles from './ds-accordion.stories.module.scss';
@@ -143,12 +144,17 @@ export const Controlled: Story = {
 		},
 	},
 	render: function Render() {
-		const [open, setOpen] = useState(true);
+		const [open, setOpen] = useState(false);
 
 		return (
-			<DsAccordion title={open ? 'Hide details' : 'Show details'} open={open} onOpenChange={setOpen}>
-				Allocates compute, memory and storage to the services that run on the cluster.
-			</DsAccordion>
+			<>
+				<DsButtonV3 variant="secondary" size="small" onClick={() => setOpen(true)}>
+					Show resource manager
+				</DsButtonV3>
+				<DsAccordion title="Resource manager" open={open} onOpenChange={setOpen}>
+					Allocates compute, memory and storage to the services that run on the cluster.
+				</DsAccordion>
+			</>
 		);
 	},
 };

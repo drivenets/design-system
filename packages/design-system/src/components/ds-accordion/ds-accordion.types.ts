@@ -9,9 +9,7 @@ export interface DsAccordionProps {
 	 */
 	title: string;
 	/**
-	 * Status or short meta shown before the chevron, such as a status dot, an
-	 * icon or a version label. It is part of the header button, so it must not
-	 * contain interactive elements.
+	 * Status or short meta shown before the chevron, such as an icon or a version label. Must not contain interactive elements.
 	 */
 	endAdornment?: ReactNode;
 	/**
