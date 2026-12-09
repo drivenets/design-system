@@ -2,7 +2,7 @@
 '@drivenets/design-system': minor
 ---
 
-Run `DsTable` on `@tanstack/react-table` v9 and export `dsTableFeatures` with `Ds*` types bound to it. Migration guide: `src/components/ds-table/table-v9-migration.md`.
+Run `DsTable` on `@tanstack/react-table` v9 and export `dsTableFeatures` with `Ds*` types bound to it. Upgrade notes: `skills/drivenets-design-system-upgrade/`.
 
 - `ColumnDef<T>` from `@tanstack/react-table` → `DsColumnDef<T>`; likewise `CellContext` → `DsCellContext`, `Row` → `DsRow`, `Table` → `DsTableInstance`, `Column` → `DsColumn`
 - `createColumnHelper<T>()` → `createDsColumnHelper<T>()`

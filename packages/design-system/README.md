@@ -77,6 +77,17 @@ npx skills add drivenets/design-system --skill drivenets-design-system
 
 That copy follows the repository's `main` branch, not your installed version.
 
+### Upgrading
+
+Releases with breaking changes ship upgrade notes in the package. After you bump `@drivenets/design-system`, paste this prompt into your agent from the app's root:
+
+```text
+Upgrade this repo to the installed @drivenets/design-system version.
+Read node_modules/@drivenets/design-system/skills/drivenets-design-system-upgrade/SKILL.md and follow it.
+```
+
+The agent follows [the upgrade skill](https://github.com/drivenets/design-system/blob/main/packages/design-system/skills/drivenets-design-system-upgrade/SKILL.md). It finds the version you upgraded from, applies the notes of every version up to the installed one, checks type check, lint and tests against a baseline, and leaves the changes uncommitted for review. You can also ask it to do the bump: "Upgrade @drivenets/design-system to the latest version". It then reads the skill again from the new version.
+
 ## Testing with JSDOM
 
 Components work in JSDOM-based test runners (Vitest or Jest with `jsdom`) once your test setup stubs a few browser APIs. See [Guidelines/Testing](https://drivenets.github.io/design-system/?path=/docs/guidelines-testing--docs) for the setup and known limitations.

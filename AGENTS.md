@@ -143,6 +143,11 @@ Applies to every package. Comments drift from the code and every future reader p
 | Scrollbars now auto-hide and only show on hover. At rest the thumb is subtle (10px); on hover it widens (12px) and darkens…                    | Auto-hide scrollbars until hover.                              |
 | Refactor card to use CSS modules and fix hover state selector specificity                                                                      | Fix `DsCard` hover state.                                      |
 
+**Upgrade notes** (`packages/design-system/skills/drivenets-design-system-upgrade/`)
+
+- A breaking change that consumers must migrate adds `versions/next/<changeset-name>.md` in the same PR, next to its changeset. The release moves `versions/next/` to `versions/<version>/`; the upgrade skill applies every version between the consumer's old and new one.
+- Write it for the consumer's coding agent: how to find affected code, steps with `before` → `after` code, behavior changes types do not catch, and leftovers to search. [`ds-table-tanstack-v9.md`](packages/design-system/skills/drivenets-design-system-upgrade/versions/next/ds-table-tanstack-v9.md) is the model.
+
 ## Git & PRs
 
 - **Branch:** include the Jira key and 2–4 lowercase kebab-case words, e.g. `fix/AR-1234-tooltip-overflow`. Cloud sessions and Routines keep their `claude/` prefix: `claude/AR-1234-tooltip-overflow`. A personal prefix such as `drivenets/<your-name>/` is fine.
