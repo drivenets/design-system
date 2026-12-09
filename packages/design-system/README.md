@@ -79,14 +79,18 @@ That copy follows the repository's `main` branch, not your installed version.
 
 ### Upgrading
 
-Releases with breaking changes ship upgrade notes in the package. After you bump `@drivenets/design-system`, paste this prompt into your agent from the app's root:
+Releases with breaking changes ship upgrade notes in the package. To upgrade, paste this prompt into your agent from the app's root:
 
 ```text
-Upgrade this repo to the installed @drivenets/design-system version.
-Read node_modules/@drivenets/design-system/skills/drivenets-design-system-upgrade/SKILL.md and follow it.
+Upgrade @drivenets/design-system to the latest version.
+Before you change anything, record the type check, lint and unit test results as a baseline.
+Then bump and install it with the repo's package manager, read skills/drivenets-design-system-upgrade/SKILL.md in the installed package and follow it.
+The package is in node_modules/@drivenets/design-system; in a monorepo, under a project that depends on it.
 ```
 
-The agent follows [the upgrade skill](https://github.com/drivenets/design-system/blob/main/packages/design-system/skills/drivenets-design-system-upgrade/SKILL.md). It finds the version you upgraded from, applies the notes of every version up to the installed one, checks type check, lint and tests against a baseline, and leaves the changes uncommitted for review. You can also ask it to do the bump: "Upgrade @drivenets/design-system to the latest version". It then reads the skill again from the new version.
+Replace "the latest version" with a version number to stop at that version. If you already bumped the package yourself, use only the last two lines.
+
+The agent follows [the upgrade skill](https://github.com/drivenets/design-system/blob/main/packages/design-system/skills/drivenets-design-system-upgrade/SKILL.md) from the installed version. It finds the version you upgraded from, applies the notes of every version up to the new one, compares the type check, lint and tests with the baseline, and leaves the changes uncommitted for review.
 
 ## Testing with JSDOM
 

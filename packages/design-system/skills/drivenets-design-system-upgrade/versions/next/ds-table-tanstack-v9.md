@@ -31,8 +31,8 @@ transformIgnorePatterns: [
 ],
 ```
 
-- Projects on `ts-jest` also need a transform for ES module JavaScript on those files, such as `@swc/jest` or `babel-jest`.
-- Projects that do not use the shared preset need the same changes in their own config, and may also need the preset's polyfills, such as `TextEncoder`.
+- Projects that use their own preset (`preset: 'ts-jest'`) do not get the shared one. Add the pattern there, plus a transform for ES module JavaScript on those files, such as `@swc/jest` or `babel-jest`, because a `.tsx?`-only transform does not touch them.
+- Loading the real package may need the shared preset's polyfills, such as `TextEncoder`, in those projects too.
 - Vitest needs no change.
 
 ### Node
@@ -109,7 +109,7 @@ const columns = columnHelper.columns([
 
 ### Rename `sortingFn` to `sortFn`
 
-Rename the column option everywhere, including tests, mocks and shared option objects spread into columns:
+Rename the column option everywhere in the repository, including tests that read `column.sortingFn` from plain column arrays, mocks, and shared option objects spread into columns:
 
 ```tsx
 // before
@@ -193,6 +193,8 @@ type MyTableApi<TData> = DsTableApi<TData>;
 type MyTableApi<TData extends { id: string }> = DsTableApi<TData>;
 ```
 
+`DsColumnDef` is strict about the row type too. If row actions or column arrays are typed with a wider row, such as `(row: { id: string }) => …`, `DsTable` infers that wider type as the row and the columns no longer fit. Type them with the real row type.
+
 ### The table instance (`onTableCreated`, and `table`, `column`, `row` in cell and header contexts)
 
 Read state from `table.store.state`, and pin columns to `start` and `end`:
@@ -214,6 +216,8 @@ table.getStartVisibleLeafColumns();
 ```
 
 `right` becomes `end` the same way. `DsTable`'s own `stickyColumns` prop does not change.
+
+`getState()` calls are easy to miss: they can hide behind a local type for the table (for example `type SortableTable = { getState(): … }`), and a plain search also finds every store with a `getState()`, such as zustand. Check each hit that reads table state, including code that receives the table from `onTableCreated`.
 
 The instance only has the APIs of the features `DsTable` registers: column sizing, resizing, visibility, pinning, ordering and filtering, and row sorting, expanding and selection. Pagination, row pinning, faceting, global filtering and grouping APIs no longer exist on it. Replace such calls with `DsTable` props or your own code.
 
@@ -251,4 +255,4 @@ Search for these, and fix or report each hit:
 
 ## Leftovers
 
-Search `DsTable` code for: `ColumnDef<`, `CellContext<`, `createColumnHelper`, `VisibilityState`, `sortingFn`, `getState()`, `pin('left'`, `pin('right'`, `getLeft`, `getRight`, and string `filterFn` / `sortFn` names outside the registered lists.
+Search `DsTable` code for: `ColumnDef<`, `CellContext<`, `createColumnHelper`, `VisibilityState`, `sortingFn`, `getState()` on a table, `pin('left'`, `pin('right'`, `getLeft`, `getRight`, and string `filterFn` / `sortFn` names outside the registered lists.
