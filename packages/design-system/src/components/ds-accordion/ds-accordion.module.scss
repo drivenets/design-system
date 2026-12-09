@@ -1,0 +1,89 @@
+@use '../../styles/typography';
+
+$header-height: 44px;
+$border-width: 1px;
+$focus-ring-width: 2px;
+$transition-duration: 0.2s;
+
+.root {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	background: var(--background);
+}
+
+.header {
+	display: flex;
+	align-items: center;
+	gap: var(--xs);
+	box-sizing: content-box;
+	width: 100%;
+	min-height: $header-height;
+	padding: 0;
+	border: 0;
+	border-top: $border-width solid var(--border-secondary);
+	background: transparent;
+	color: var(--font-main);
+	text-align: start;
+	cursor: pointer;
+	transition: background-color $transition-duration;
+
+	&:hover {
+		background: var(--background-secondary-hover);
+	}
+
+	&:focus-visible {
+		outline: $focus-ring-width solid var(--border-field-focus);
+		outline-offset: -$focus-ring-width;
+	}
+
+	&[data-disabled] {
+		background: transparent;
+		color: var(--font-disabled);
+		cursor: not-allowed;
+	}
+}
+
+.title {
+	@include typography.body-md-semi-bold;
+	@include typography.ellipsis;
+
+	flex: 1;
+	min-width: 0;
+}
+
+.endAdornment {
+	@include typography.body-md-reg;
+
+	display: flex;
+	align-items: center;
+	flex-shrink: 0;
+	gap: var(--xs);
+	margin-inline-end: var(--xs);
+	color: var(--font-secondary);
+}
+
+.chevron {
+	flex-shrink: 0;
+	color: var(--icon-action);
+	transition: transform $transition-duration;
+
+	.header[data-state='open'] & {
+		transform: rotate(90deg);
+	}
+
+	.header[data-disabled] & {
+		color: var(--icon-disabled);
+	}
+}
+
+.content {
+	@include typography.body-sm-reg;
+
+	padding-block: var(--xs);
+	color: var(--font-main);
+
+	.root {
+		margin-inline-start: var(--standard);
+	}
+}

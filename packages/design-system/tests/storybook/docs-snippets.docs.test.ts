@@ -9,6 +9,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 const packageRoot = path.resolve(dirname, '../../');
 
 const COMPONENTS = [
+	'accordion',
 	'alert-banner',
 	'autocomplete',
 	'avatar',
