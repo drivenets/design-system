@@ -2,7 +2,7 @@
 
 # Jira tickets
 
-How the Design System team fills sprint, estimate and parent fields on `AR` tickets. Follow it whenever you create or plan a ticket.
+How the Design System team fills sprint, estimate, parent and status on `AR` tickets. Follow it whenever you create, plan or work on a ticket.
 
 ## Sprint and estimate by issue type
 
@@ -27,20 +27,21 @@ Don't estimate a Bug when you create, triage or plan it, so the sprint's planned
 
 ## Status flow
 
-Move a ticket as its work moves. Pick the transition by name from `getTransitionsForJiraIssue`: IDs differ between workflows.
+Move a ticket as its work moves. From `getTransitionsForJiraIssue`, pick the transition whose target status (`to.name`) matches: transition names and IDs differ between workflows (the one into `In Review` is named `Review`).
 
-| When                          | Bug             | Story                                 |
-| ----------------------------- | --------------- | ------------------------------------- |
-| Work starts                   | `In Progress`   | `In Progress`                         |
-| PR opened                     | `In Review`     | `In Review`, when the workflow has it |
-| PR approved, all checks green | `Pending Merge` | —                                     |
-| PR merged                     | `Closed`        | `Dev-Done`                            |
+| When                                                    | Bug             | Story         |
+| ------------------------------------------------------- | --------------- | ------------- |
+| Work starts                                             | `In Progress`   | `In Progress` |
+| PR opened                                               | `In Review`     | `In Review`   |
+| PR approved by a person with write access, checks green | `Pending Merge` | stays         |
+| PR merged                                               | `Closed`        | `Dev-Done`    |
 
-- Each move to `In Progress` or `In Review` also puts the ticket in the current [sprint](#field-reference).
-- Bug `In Progress` requires Affects versions and Components; `Pending Merge` requires Affects versions, Fix versions and Story Points. When the ticket has none, pass the current [version](routines/request-triage.md#settings), the `Design System` component, and Story Points `1`.
+- Each move to `In Progress` or `In Review` also sets the ticket's Sprint (`customfield_10008`) to the current [sprint](routines/request-triage.md#settings): pass its ID with the transition. This is the one value you replace. No sprint or more than one matches → leave it and say so.
+- Bug `In Progress` requires Affects versions and Components; `Pending Merge` requires Affects versions, Fix versions and Story Points. When the ticket has none, pass the current [version](routines/request-triage.md#settings), the `Design System` component, and Story Points `1`. Look the version up again at each move: a PR can stay open for days.
 - Bug `Closed`: pass no resolution; the transition sets it. A Bug merged while still in `In Review` goes through `Pending Merge` first.
-- Story `Dev-Done` has no transition screen: set Story Points with an edit first.
-- Never replace values a ticket already has. Ticket already past this step, in another status, or the transition asks for fields you can't fill → leave the status and say so.
+- Story `Dev-Done` has no transition screen: set Story Points with an edit first. A Story with no Story Points → leave the status and say so.
+- PR closed without merging → leave the status and say so.
+- Never replace other values a ticket already has. Other issue types, a ticket already past this step or in another status, or a transition that asks for fields you can't fill → leave the status and say so.
 
 ## Bugs bucket
 
