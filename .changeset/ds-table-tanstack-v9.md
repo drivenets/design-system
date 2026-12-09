@@ -12,3 +12,7 @@ Run `DsTable` on `@tanstack/react-table` v9 and export `dsTableFeatures` with `D
 - `table.getState()` → `table.store.state`
 - `column.pin('left' | 'right')` → `column.pin('start' | 'end')`
 - `@tanstack/react-table` `^8` → `^9` in apps that depend on it directly
+- Jest: add `@tanstack/react-table` and `@tanstack/table-core` to the `transformIgnorePatterns` exceptions (any Jest project that imports `@drivenets/design-system`)
+- `require()` of the CommonJS build needs Node 20.19+ or 22.12+
+- `declare module '@tanstack/react-table' { interface ColumnMeta … }` → `interface MyColumnMeta extends DsColumnMeta`
+- `ColumnDef<T, any>[]` of `columnHelper.accessor(...)` columns → `columnHelper.columns([...])`

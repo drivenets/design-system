@@ -49,8 +49,7 @@ import type { DsColumnSizeMeta } from './utils/column-size-meta.types';
 
 const dsColumnDefFeature: TableFeature = Object.freeze({});
 
-export interface DsColumnMeta
-	extends DsColumnFilteringMeta, DsColumnGroupingMeta, DsColumnDisplayMeta, DsColumnSizeMeta {}
+export interface DsColumnMeta extends DsColumnFilteringMeta, DsColumnGroupingMeta, DsColumnDisplayMeta {}
 
 /**
  * TanStack Table features `DsTable` registers. The `Ds*` types such as `DsColumnDef`
@@ -70,7 +69,7 @@ export const dsTableFeatures = tableFeatures({
 	filteredRowModel: createFilteredRowModel(),
 	sortedRowModel: createSortedRowModel(),
 	expandedRowModel: createExpandedRowModel(),
-	// The names `'auto'` looks up, plus `basic`, which v8 accepted as a string.
+	// The names `'auto'` looks up, plus `basic` so string `sortFn: 'basic'` keeps working.
 	sortFns: {
 		alphanumeric: sortFn_alphanumeric,
 		text: sortFn_text,
@@ -85,7 +84,7 @@ export const dsTableFeatures = tableFeatures({
 		inDateRange: filterFn_inDateRange,
 		weakEquals: filterFn_weakEquals,
 	},
-	columnMeta: metaHelper<DsColumnMeta>(),
+	columnMeta: metaHelper<DsColumnMeta & DsColumnSizeMeta>(),
 });
 
 export type DsTableFeatures = typeof dsTableFeatures;
@@ -118,7 +117,7 @@ export type DsHeaderContext<TData extends RowData, TValue extends CellData = unk
 	TValue
 >;
 
-/** The TanStack table instance behind `DsTable`, as passed to `onTableCreated`. */
+/** The TanStack table instance behind `DsTable`, as passed to cell and header callbacks (`info.table`). */
 export type DsTableInstance<TData extends RowData> = Table<DsTableFeatures, TData>;
 
 /** State of a `DsTableInstance`, as read from `table.store.state`. */

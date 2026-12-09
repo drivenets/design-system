@@ -246,8 +246,7 @@ export const useColumnResize = <TData extends RowData>({
 		[setColumnSizing, notifyColumnSizingChange],
 	);
 
-	// Utility columns keep their own width. When it changes, give the difference to the
-	// other columns so they still fill the table. Keep above the seed effect: it overwrites the old width.
+	// Keep above the seed effect: it overwrites the previous utility width.
 	useLayoutEffect(() => {
 		const consumerLeafIds = requireTable()
 			.getVisibleLeafColumns()

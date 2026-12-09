@@ -18,6 +18,7 @@ updates:
     ignore:
       # Upgraded manually, since major versions need a `DsTable` migration.
       - dependency-name: '@tanstack/react-table'
+      - dependency-name: '@tanstack/table-core'
 
     groups:
       # Matching the pnpm catalog entries manually since Dependabot matches them under the production group.

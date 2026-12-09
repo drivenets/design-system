@@ -166,7 +166,7 @@ type MyTableApi<TData> = DsTableApi<TData>;
 type MyTableApi<TData extends { id: string }> = DsTableApi<TData>;
 ```
 
-## The table instance (`onTableCreated`)
+## The table instance (`info.table` in cell and header callbacks)
 
 ### Pin columns to `start` and `end`
 
