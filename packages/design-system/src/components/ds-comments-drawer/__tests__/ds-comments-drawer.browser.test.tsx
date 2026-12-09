@@ -210,6 +210,10 @@ const createMockComments = (): CommentData[] => [
 	},
 ];
 
+// At the default 414px viewport the drawer is too narrow and card avatars cover the card actions.
+const DESKTOP_WIDTH = 1280;
+const DESKTOP_HEIGHT = 720;
+
 describe('DsCommentsDrawer', () => {
 	it('should show comment count in header for unresolved comments', async () => {
 		await page.render(<DsCommentsDrawer open onOpenChange={vi.fn()} comments={createMockComments()} />);
@@ -334,6 +338,8 @@ describe('DsCommentsDrawer', () => {
 	});
 
 	it('should not render card menus or resolve buttons without callbacks', async () => {
+		await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT);
+
 		await page.render(<DsCommentsDrawer open onOpenChange={vi.fn()} comments={createMockComments()} />);
 
 		await expect.element(page.getByRole('button', { name: /comment #63/i })).toBeInTheDocument();
@@ -345,6 +351,8 @@ describe('DsCommentsDrawer', () => {
 	});
 
 	it('should call onEdit with the comment id from a card menu', async () => {
+		await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT);
+
 		const onEdit = vi.fn();
 
 		await page.render(
@@ -364,6 +372,8 @@ describe('DsCommentsDrawer', () => {
 	});
 
 	it('should call onUnresolveComment with the id of a resolved comment', async () => {
+		await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT);
+
 		const onUnresolveComment = vi.fn();
 		const comments = createMockComments();
 		const resolved = comments.find((comment) => comment.isResolved);
