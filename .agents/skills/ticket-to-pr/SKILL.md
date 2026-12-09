@@ -1,6 +1,6 @@
 ---
 name: ticket-to-pr
-description: Take one Jira ticket or markdown ticket all the way to an open pull request — clarify gaps up front, plan, build, verify, review and fix in a loop until green, then open the PR and watch CI. The single entry point for ticket work, so every PR goes through the same gates. Use when the user says "ticket to PR", "ship AR-1234", "take this ticket to a PR", or gives a Jira key or tasks/*.md and wants a PR at the end.
+description: Take one Jira ticket or markdown ticket all the way to an open pull request — clarify gaps up front, plan, build, verify, review and fix in a loop until green, then open the PR, handle CI and review comments, and move the Jira ticket along. The single entry point for ticket work, so every PR goes through the same gates. Use when the user says "ticket to PR", "ship AR-1234", "take this ticket to a PR", or gives a Jira key or tasks/*.md and wants a PR at the end.
 ---
 
 # Ticket to PR
@@ -11,13 +11,15 @@ One flow every developer runs the same way. It only chains existing skills — r
 
 A Jira key (`AR-1234`), a Jira URL, or a path to a markdown ticket. Nothing given → ask for it.
 
+**Jira status:** with a Jira key and the Atlassian MCP, move the ticket at each step below that names a status, per [Status flow](../../../docs/agents/jira.md#status-flow). No key or no MCP → skip those moves and say so in the report.
+
 ## Step 1 — Intake and clarify (the only interactive step)
 
 1. Load the ticket: a file → read it; a Jira key → fetch it with the Atlassian MCP (description, attachments, Figma links); no MCP → ask the user to paste it.
 2. Check it has: a goal, observable acceptance criteria, scope and out-of-scope, a design source for visual work, and a size (small fix or feature).
 3. Any gap or contradiction → [grill-me](../grill-me/SKILL.md) on the gaps only: one question at a time, each with your recommended answer. Answer from the codebase or the DS MCP instead of asking when you can.
 4. `implement` route only: write `tasks/<KEY>-<slug>.md` with [to-plan](../to-plan/SKILL.md). A file that already has **Steps** and **Skills per step** stays as it is. `tasks/` is gitignored; never commit it.
-5. Restate in one block: goal, acceptance criteria, route (below), branch name. Get one go-ahead — the last question of the run.
+5. Restate in one block: goal, acceptance criteria, route (below), branch name, Jira status moves. Get one go-ahead — the last question of the run.
 
 | Ticket                                       | Route                              |
 | -------------------------------------------- | ---------------------------------- |
@@ -27,6 +29,8 @@ A Jira key (`AR-1234`), a Jira URL, or a path to a markdown ticket. Nothing give
 ## Step 2 — Branch
 
 Branch off upstream `main` per [AGENTS.md#git--prs](../../../AGENTS.md#git--prs). On a branch for this key already → keep it. Unrelated uncommitted changes → stop and ask.
+
+Jira → `In Progress`.
 
 ## Step 3 — Build
 
@@ -51,18 +55,27 @@ Run [pr-prep](../pr-prep/SKILL.md): `pnpm agent:check --full`, the `ds-review` s
 
 [create-pr](../create-pr/SKILL.md): its gates are already green from Step 5; screenshots, template body ending with the review stamp, ready for review.
 
-## Step 7 — CI loop
+Jira → `In Review`. Then turn on your tool's PR watcher if it has one (Auto-fix in the Claude desktop app), so CI failures, review comments, the approval and the merge wake the session. Without one, re-run Steps 7–8 when they happen.
+
+## Step 7 — CI and review loop
 
 ```bash
 gh pr checks <pr-url> --watch
 gh run view <run-id> --log-failed   # on a red job
 ```
 
-Red → fix → commit → Step 5 → push → `pnpm review:stamp --pr <number>`. Same loop limits as Step 5. The Review Stamp check is green, with a ✅ comment, only when the stamp matches the pushed diff. Reviewer comments are out of scope; pick them up later with [get-pr-comments](../get-pr-comments/SKILL.md).
+- **Red check** → fix → commit.
+- **Review comment** → read it with [get-pr-comments](../get-pr-comments/SKILL.md). Fix what belongs in this PR → commit; reply on the thread with what changed, or why not. A request beyond the ticket → reply, and leave it for a follow-up.
+
+After each fix: Step 5 → push → `pnpm review:stamp --pr <number>`. Same loop limits as Step 5. The Review Stamp check is green, with a ✅ comment, only when the stamp matches the pushed diff.
+
+## Step 8 — Approval and merge
+
+Jira, when the session sees it (watcher wake-up, or the user asks): approved with all checks green → `Pending Merge` (Bugs); merged → `Closed` (Bugs) or `Dev-Done` (Stories). Never merge the PR yourself.
 
 ## Report
 
-PR URL · acceptance criterion → test · gate results · anything deferred or not verified (for example visual tests without the Playwright server).
+PR URL · Jira status · acceptance criterion → test · gate results · anything deferred or not verified (for example visual tests without the Playwright server, or a skipped Jira move).
 
 ## Done when
 
@@ -70,3 +83,4 @@ PR URL · acceptance criterion → test · gate results · anything deferred or 
 - [ ] `pr-prep` is all PASS, with `ds-review` findings fixed or deferred with a reason
 - [ ] PR is open with before/after screenshots when the diff changes what renders
 - [ ] CI is green, Review Stamp included, or the run stopped at a loop limit and said why
+- [ ] Jira ticket is `In Review`, or the report says why not

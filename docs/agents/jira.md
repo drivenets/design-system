@@ -25,6 +25,23 @@ Don't estimate a Bug when you create, triage or plan it, so the sprint's planned
 | Team                | `customfield_10200` | `DAP-Design-System` (`"0955dbd7-52ad-4809-a697-3bddddbeb1a3"`)                                                                                                                        |
 | Prod_Target_Version | `customfield_11797` | Required on Epics, e.g. `["v26.3"]`                                                                                                                                                   |
 
+## Status flow
+
+Move a ticket as its work moves. Pick the transition by name from `getTransitionsForJiraIssue`: IDs differ between workflows.
+
+| When                          | Bug             | Story                                 |
+| ----------------------------- | --------------- | ------------------------------------- |
+| Work starts                   | `In Progress`   | `In Progress`                         |
+| PR opened                     | `In Review`     | `In Review`, when the workflow has it |
+| PR approved, all checks green | `Pending Merge` | —                                     |
+| PR merged                     | `Closed`        | `Dev-Done`                            |
+
+- Each move to `In Progress` or `In Review` also puts the ticket in the current [sprint](#field-reference).
+- Bug `In Progress` requires Affects versions and Components; `Pending Merge` requires Affects versions, Fix versions and Story Points. When the ticket has none, pass the current [version](routines/request-triage.md#settings), the `Design System` component, and Story Points `1`.
+- Bug `Closed`: pass no resolution; the transition sets it. A Bug merged while still in `In Review` goes through `Pending Merge` first.
+- Story `Dev-Done` has no transition screen: set Story Points with an edit first.
+- Never replace values a ticket already has. Ticket already past this step, in another status, or the transition asks for fields you can't fill → leave the status and say so.
+
 ## Bugs bucket
 
 A new DS Bug goes under the current version's bugs bucket, the `AR` Epic named `DAP-Design-System v<version> - Bugs Bucket` (for example `DAP-Design-System v26.3 - Bugs Bucket`). A new bucket opens for each version and the old one moves to Dev-Done, so look it up when you file instead of reusing a key:
