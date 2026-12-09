@@ -62,6 +62,7 @@ scrollers
 scrollers
 subcomponent
 subcomponents
+textconv
 timelapse
 timelapse
 tmcp

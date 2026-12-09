@@ -15,7 +15,7 @@ Run `pnpm agent:check --full` ([AGENTS.md#code-quality-checkers](../../../AGENTS
 
 ### Step 2: Review the diff
 
-Apply [code-review](../code-review/SKILL.md) to the full diff: its file → skill table, checklist and comment check.
+Run the `ds-review` subagent on the full diff. It applies [code-review](../code-review/SKILL.md) in a fresh context, so the review doesn't share the author's assumptions. Don't apply `code-review` inline to your own diff. If `ds-review` already came back clean on the current `HEAD`, reuse that result.
 
 ### Step 3: Check the changeset wording
 

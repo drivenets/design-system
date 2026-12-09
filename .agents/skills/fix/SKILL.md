@@ -32,7 +32,10 @@ Smallest change that turns the test green. No refactoring past the bug, no drive
 
 ## Step 4 — Verify (do not skip)
 
-`ds-verifier` subagent (readonly) — lint, typecheck, tests on **changed paths only** per [AGENTS.md#code-quality-checkers](../../../AGENTS.md#code-quality-checkers). Never mark done while red.
+1. `ds-verifier` subagent (readonly) — lint, typecheck, tests on **changed paths only** per [AGENTS.md#code-quality-checkers](../../../AGENTS.md#code-quality-checkers). Never mark done while red.
+2. `ds-review` subagent (readonly) — reviews the branch diff per [code-review](../code-review/SKILL.md).
+
+Fix findings from both, then re-run.
 
 ## Step 5 — Wrap
 
@@ -45,4 +48,5 @@ Smallest change that turns the test green. No refactoring past the bug, no drive
 - [ ] A test fails before the fix and passes after (or style-only exception stated)
 - [ ] Fix is minimal and addresses root cause
 - [ ] `ds-verifier` is green on changed paths
+- [ ] `ds-review` findings are resolved (or consciously deferred)
 - [ ] Patch changeset added (or gap reported)
