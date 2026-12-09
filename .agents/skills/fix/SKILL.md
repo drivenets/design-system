@@ -32,14 +32,12 @@ Smallest change that turns the test green. No refactoring past the bug, no drive
 
 ## Step 4 — Verify (do not skip)
 
-1. `ds-verifier` subagent (readonly) — lint, typecheck, tests on **changed paths only** per [AGENTS.md#code-quality-checkers](../../../AGENTS.md#code-quality-checkers). Never mark done while red.
-2. `ds-review` subagent (readonly) — reviews the branch diff per [code-review](../code-review/SKILL.md).
-
-Fix findings from both, then re-run.
+`ds-verifier` subagent (readonly) — lint, typecheck, tests on **changed paths only** per [AGENTS.md#code-quality-checkers](../../../AGENTS.md#code-quality-checkers). Never mark done while red.
 
 ## Step 5 — Wrap
 
 - Changeset: patch-level, one user-facing sentence ("Fix X in Ds{Name}") — [AGENTS.md](../../../AGENTS.md#comments--changesets). Remind the user to run `pnpm changelog` if none exists.
+- [pr-prep](../pr-prep/SKILL.md) — full checks and the `ds-review` subagent (the one review step). Fix its findings and re-run it.
 - Leave changes uncommitted (per repo branch rules) unless the user asks to commit; open the PR with [create-pr](../create-pr/SKILL.md).
 - Report: bug → test → fix in one block, plus checker results.
 
@@ -48,5 +46,5 @@ Fix findings from both, then re-run.
 - [ ] A test fails before the fix and passes after (or style-only exception stated)
 - [ ] Fix is minimal and addresses root cause
 - [ ] `ds-verifier` is green on changed paths
-- [ ] `ds-review` findings are resolved (or consciously deferred)
+- [ ] `pr-prep` passes, with `ds-review` findings resolved or deferred with a reason
 - [ ] Patch changeset added (or gap reported)

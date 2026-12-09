@@ -15,7 +15,7 @@ Run `pnpm agent:check --full` ([AGENTS.md#code-quality-checkers](../../../AGENTS
 
 ### Step 2: Review the diff
 
-Run the `ds-review` subagent on the full diff. It applies [code-review](../code-review/SKILL.md) in a fresh context, so the review doesn't share the author's assumptions. Don't apply `code-review` inline to your own diff. Its diff leaves out untracked files, so commit first. If `ds-review` already came back clean and `pnpm review:stamp` still prints the same hash as when it ran, reuse that result.
+Run the `ds-review` subagent on the full diff. It applies [code-review](../code-review/SKILL.md) in a fresh context, so the review doesn't share the author's assumptions. Don't apply `code-review` inline to your own diff. This is the one review step; `implement`, `fix` and `ticket-to-pr` all reach it here.
 
 ### Step 3: Check the changeset wording
 

@@ -55,19 +55,15 @@ Behavioral coverage lives in `*.browser.test.tsx`. Delegate to the `ds-browser-t
 
 ## Step 4 — Verify (do not skip)
 
-1. `ds-verifier` subagent (readonly) — lint, typecheck, tests on **changed paths only** per [AGENTS.md#code-quality-checkers](../../../AGENTS.md#code-quality-checkers). Never mark done while red.
-2. `ds-review` subagent (readonly) — reviews the branch diff per [code-review](../code-review/SKILL.md). Returns ≤10 findings.
-
-Fix findings from both, then re-run. Do not proceed while either is red.
+`ds-verifier` subagent (readonly) — lint, typecheck, tests on **changed paths only** per [AGENTS.md#code-quality-checkers](../../../AGENTS.md#code-quality-checkers). Fix and re-run until green; never mark done while red.
 
 ## Step 5 — Wrap
 
-- [pr-prep](../pr-prep/SKILL.md) — full pre-submission checklist + changeset. Opening the PR: [create-pr](../create-pr/SKILL.md) when the user asks.
+- [pr-prep](../pr-prep/SKILL.md) — full checks, the `ds-review` subagent (the one review step) and the changeset. Fix its findings and re-run it. Opening the PR: [create-pr](../create-pr/SKILL.md) when the user asks.
 - Report: files changed, acceptance criteria → test mapping, checker results. Leave changes uncommitted (per repo branch rules) unless the user asks to commit.
 
 ## Done when
 
 - [ ] Every acceptance criterion is covered by a passing test
 - [ ] `ds-verifier` is green on changed paths
-- [ ] `ds-review` findings are resolved (or consciously deferred)
-- [ ] `pr-prep` checklist passes (or gaps are reported)
+- [ ] `pr-prep` passes, with `ds-review` findings resolved or deferred with a reason (or gaps are reported)

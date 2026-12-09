@@ -155,7 +155,7 @@ Applies to every package. Comments drift from the code and every future reader p
   git fetch -q "$upstream" main && base=$(git merge-base HEAD "$upstream/main")
   ```
 
-- **Review stamp:** every PR body ends with the line `pnpm review:stamp` prints, a hash of the committed diff that `ds-review` passed. The Review Stamp workflow compares it with the PR's diff: ✅ comment and green check when they match, 🔴 comment and red check when the stamp is missing or the code changed after it. Whitespace-only changes keep the hash. Stamp only when every `ds-review` finding is fixed, or deferred with its reason under "Notes for reviewers". After new commits, review again, push, then `pnpm review:stamp --pr <number>`; it reads the PR's base branch, so hotfix PRs need nothing extra.
+- **Review stamp:** every PR body ends with the line `pnpm review:stamp` prints, a hash of the committed diff that `ds-review` passed. The Review Stamp workflow compares it with the PR's diff: ✅ comment and green check when they match, 🔴 comment and red check when the stamp is missing or the code changed after it. The hash ignores whitespace, so formatting-only commits stay ✅ (so do whitespace edits inside strings or YAML indentation; re-review those). Stamp only when every `ds-review` finding is fixed, or deferred with its reason under "Notes for reviewers". After new commits: review again, push, then `pnpm review:stamp --pr <number>`, which reads the PR's base branch. The first stamp of a hotfix PR needs `--base release/<version>`.
 - **After review:** no force-push, squash, or amend — add commits.
 - **Scope:** one concern per PR; unrelated changes go in separate PRs.
 - **Opening a PR:** [`create-pr`](.agents/skills/create-pr/SKILL.md).

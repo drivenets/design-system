@@ -15,10 +15,17 @@ const STAMP_PATTERN = /<!-- ds-review: patch=([0-9a-f]{40}) head=([0-9a-f]{7,40}
 const COMMENT_TAG = '<!-- ds-review-check -->';
 const OUTPUT_MAX_BYTES = 256 * 1024 * 1024;
 
-// The hash must match between a developer's clone and CI, so user-level git config is ignored
-// and every diff setting that changes the output is pinned.
-const PATCH_ENV = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
+// Local and CI hashes must match, so no user, system, repo or env git config may shape the diff.
+const PATCH_ENV = {
+	...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_(CONFIG|DIFF_OPTS)/.test(key))),
+	GIT_CONFIG_GLOBAL: '/dev/null',
+	GIT_CONFIG_NOSYSTEM: '1',
+};
 const DIFF_ARGS = [
+	'-c',
+	'core.quotePath=true',
+	'-c',
+	'diff.renameLimit=1000',
 	'diff',
 	'--no-ext-diff',
 	'--no-color',
@@ -84,7 +91,8 @@ function check() {
 	const fixHint = `Run \`/pr-prep\` (or the \`ds-review\` subagent), fix its findings, push, then \`pnpm review:stamp --pr ${prNumber}\`.`;
 
 	// The workflow checks out the base branch tip, the same base the local stamp diffs against.
-	const isCurrent = stampedPatch === patchId(git('merge-base', 'HEAD', headSha), headSha);
+	const currentPatch = patchId(git('merge-base', 'HEAD', headSha), headSha);
+	const isCurrent = stampedPatch === currentPatch;
 
 	let message: string;
 
@@ -93,7 +101,7 @@ function check() {
 	} else if (isCurrent) {
 		message = `✅ **Reviewed locally.** The review stamp matches this exact diff (stamped at \`${stampedHead}\`).`;
 	} else {
-		message = `🔴 **Review out of date.** The review stamp is from \`${stampedHead}\`, and the diff changed after that. ${fixHint}`;
+		message = `🔴 **Review out of date.** The review stamp is from \`${stampedHead}\`, and the diff changed after that (CI hash \`${currentPatch}\`, ${git('--version')}). ${fixHint}`;
 	}
 
 	upsertComment(repo, prNumber, `${COMMENT_TAG}\n${message}`);
@@ -156,8 +164,8 @@ function findBase(baseBranch: string) {
 
 	try {
 		git('fetch', '-q', upstream, baseBranch);
-	} catch {
-		fail(`Can't fetch ${upstream}/${baseBranch}. Check the --base branch name.`);
+	} catch (error) {
+		fail(`Can't fetch ${upstream}/${baseBranch}:\n${error instanceof Error ? error.message : String(error)}`);
 	}
 
 	return git('merge-base', 'HEAD', `${upstream}/${baseBranch}`);

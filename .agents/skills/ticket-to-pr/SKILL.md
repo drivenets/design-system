@@ -30,11 +30,11 @@ Branch off upstream `main` per [AGENTS.md#git--prs](../../../AGENTS.md#git--prs)
 
 ## Step 3 — Build
 
-Run the route's skill up to, not including, its Verify step: `implement` Steps 0b–3, or `fix` Steps 1–3 (Step 1 already did `fix`'s restate). Step 5 below replaces their Verify and Wrap. Their "leave uncommitted" and "open the PR when asked" lines don't apply: this run is the ask.
+Run the route's skill up to, not including, its Verify step: `implement` Steps 0b–3, or `fix` Steps 0–3 (from Step 0 only the before screenshots; Step 1 here did the restate). Step 5 below replaces their Verify and Wrap. Their "leave uncommitted" and "open the PR when asked" lines don't apply: this run is the ask.
 
 ## Step 4 — Commit
 
-`type(scope): description [KEY]` per [AGENTS.md#git--prs](../../../AGENTS.md#git--prs). Commit before the gates so the review sees new files too. Every later fix is a new commit — no amend, squash or force-push.
+`type(scope): description [KEY]` per [AGENTS.md#git--prs](../../../AGENTS.md#git--prs). Commit before the gates so the stamp later covers exactly what was reviewed. Every later fix is a new commit — no amend, squash or force-push.
 
 ## Step 5 — Gates (identical for every PR)
 

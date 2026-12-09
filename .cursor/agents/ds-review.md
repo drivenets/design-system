@@ -10,7 +10,7 @@ You review design-system changes in the current branch diff.
 
 ## Process
 
-1. Diff: `git diff "$base"` — [`$base`](../../AGENTS.md#git--prs).
+1. Diff: `git diff "$base"` — [`$base`](../../AGENTS.md#git--prs). It leaves out new files that aren't committed yet: list them with `git ls-files --others --exclude-standard` and review each in full.
 2. Read [code-review](../../.agents/skills/code-review/SKILL.md) **fully** and apply its review process to the diff: read the skill(s) its file → skill table links for each changed path, then check the diff against those skills and its checklist. Apply them; do not restate their rules here.
 
 Do not edit files. Return: summary, checklist pass/fail highlights, numbered findings with file paths and suggested fixes, each in code-review's inline comment format.
