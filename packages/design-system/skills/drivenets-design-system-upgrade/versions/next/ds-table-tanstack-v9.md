@@ -195,7 +195,7 @@ type MyTableApi<TData extends { id: string }> = DsTableApi<TData>;
 
 `DsColumnDef` is strict about the row type too. If row actions or column arrays are typed with a wider row, such as `(row: { id: string }) => …`, `DsTable` infers that wider type as the row and the columns no longer fit. Type them with the real row type.
 
-### The table instance (`onTableCreated`, and `table`, `column`, `row` in cell and header contexts)
+### The table instance (`table`, `column` and `row` in cell and header callbacks)
 
 Read state from `table.store.state`, and pin columns to `start` and `end`:
 
@@ -217,7 +217,7 @@ table.getStartVisibleLeafColumns();
 
 `right` becomes `end` the same way. `DsTable`'s own `stickyColumns` prop does not change.
 
-`getState()` calls are easy to miss: they can hide behind a local type for the table (for example `type SortableTable = { getState(): … }`), and a plain search also finds every store with a `getState()`, such as zustand. Check each hit that reads table state, including code that receives the table from `onTableCreated`.
+`getState()` calls are easy to miss: they can hide behind a local type for the table (for example `type SortableTable = { getState(): … }`), and a plain search also finds every store with a `getState()`, such as zustand. Check each hit that reads table state, including helpers that receive `info.table` from a cell or header.
 
 The instance only has the APIs of the features `DsTable` registers: column sizing, resizing, visibility, pinning, ordering and filtering, and row sorting, expanding and selection. Pagination, row pinning, faceting, global filtering and grouping APIs no longer exist on it. Replace such calls with `DsTable` props or your own code.
 
