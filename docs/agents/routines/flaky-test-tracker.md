@@ -19,7 +19,7 @@ The Routine finds tests that fail and then pass without a code change, confirms 
 | Test jobs               | `Test`, `Storybook Docs Tests`, `Visual Tests`, `Build` (its `Run Tests With Build` step)                                                       |
 | JUnit artifacts         | `junit-<job id>-attempt-<n>` (`junit-test`, `junit-docs-tests`, `junit-visual-tests`, `junit-build`), kept 14 days                              |
 | Look-back window        | 7 days                                                                                                                                          |
-| Jira                    | Project `AR`, issue type **Bug**, parent epic [AR-58393](https://drivenets.atlassian.net/browse/AR-58393)                                       |
+| Jira                    | Project `AR`, issue type **Bug**, parent epic: the current [bugs bucket](../jira.md#bugs-bucket), looked up once at the start of the run        |
 | Jira component, label   | `Design System`, `flaky-test`                                                                                                                   |
 | Jira priority, assignee | `Low`, the Routine's owner: the Jira user the Atlassian connector runs as (get its account ID with `atlassianUserInfo` at the start of the run) |
 | Slack                   | `#design-system-ai-notifications`                                                                                                               |
@@ -48,14 +48,14 @@ Write down for each candidate: package, test file, test name, Vitest project (`u
 Search Jira before doing anything else for a candidate:
 
 ```
-project = AR AND parent = AR-58393 AND labels = flaky-test AND statusCategory != Done AND text ~ "<test file name>"
+project = AR AND labels = flaky-test AND statusCategory != Done AND text ~ "<test file name>"
 ```
 
 If an open ticket exists, add one comment with the new occurrences (run links, dates) and don't confirm or open anything new for it. Also skip candidates with an open PR in this repo that already fixes them.
 
 ## 3. Confirm
 
-Rank the remaining candidates (re-run signal first, then occurrence count) and confirm the top 5 in this cloud session. Run only the one test, 30 times:
+Rank the remaining candidates (re-run signal first, then occurrence count) and confirm the top 5 in this session. Run only the one test, 30 times:
 
 ```bash
 pnpm --filter @drivenets/design-system exec vitest run <test file> --project=<project> -t "<test name>" --repeats=29 --reporter=verbose
@@ -72,7 +72,7 @@ pnpm --filter @drivenets/design-system test:visual:server --detach
 pnpm --filter @drivenets/design-system test:visual <test file> --run -t "<test name>" --repeats=29 --reporter=verbose
 ```
 
-The VM stops background processes when it pauses, so start the server again after resuming. See [cloud-environment.md](../cloud-environment.md#storybook-and-visual-checks).
+The server needs Docker. When `docker info` fails, don't confirm `storybook-visual` candidates: list them in the summary as "not confirmed: Docker not running". In a cloud session, the VM stops background processes when it pauses, so start the server again after resuming, see [cloud-environment.md](../cloud-environment.md#storybook-and-visual-checks).
 
 Result per candidate:
 
@@ -87,7 +87,7 @@ One Bug per confirmed or filed test:
 | ---------------- | -------------------------------------------------------------------------------------------------------- |
 | Summary          | `DAP \| Design System \| Flaky test: <ComponentName> – <short test name>`                                |
 | Issue type       | Bug                                                                                                      |
-| Parent           | AR-58393                                                                                                 |
+| Parent           | The bugs bucket (see [Settings](#settings)). When none is open, leave it empty and say so in the summary |
 | Component        | Design System                                                                                            |
 | Labels           | `flaky-test`                                                                                             |
 | Priority         | Low                                                                                                      |

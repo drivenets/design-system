@@ -10,8 +10,8 @@ const meta: Meta<typeof DsDatePicker> = {
 		layout: 'centered',
 	},
 	decorators: [
-		(Story) => (
-			<div style={{ width: '320px' }}>
+		(Story, { parameters }) => (
+			<div style={{ width: (parameters.width as string | undefined) ?? '320px', margin: 'auto' }}>
 				<Story />
 			</div>
 		),
@@ -43,6 +43,18 @@ export const Default: Story = {
 	args: {
 		name: 'eventDate',
 	},
+};
+
+/**
+ * In a wide input the calendar keeps its own width, aligned to the start of the input.
+ */
+export const WideInput: Story = {
+	tags: ['visual', '!manifest', '!autodocs'],
+	args: {
+		open: true,
+		defaultValue: new Date('2024-12-25T00:00:00'),
+	},
+	parameters: { width: '720px' },
 };
 
 /**

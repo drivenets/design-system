@@ -10,6 +10,7 @@ interface FieldInfo {
 	large?: boolean;
 	readOnly?: boolean;
 	invalid?: boolean;
+	badge?: boolean;
 	data?: string;
 }
 
@@ -19,6 +20,7 @@ const textInfo: FieldInfo = {
 	size: true,
 	large: true,
 	readOnly: true,
+	badge: true,
 };
 
 const registry: Record<string, FieldInfo> = {
@@ -97,6 +99,18 @@ const inputType =
 
 const info = registry[inputType] ?? textInfo;
 
+const badgePart = instance.findInstance('Part_fieldBadge');
+const badgeType =
+	instance.getBoolean('category-badge') && badgePart.type === 'INSTANCE'
+		? badgePart.getEnum('type', { text: 'text', icon: 'icon' })
+		: undefined;
+const badgeAttr =
+	badgeType === 'icon'
+		? 'badge={{ label: "User", icon: "account_circle" }}'
+		: badgeType === 'text'
+			? 'badge={{ label: "LHS" }}'
+			: '';
+
 const disabled = state === 'disabled';
 const readOnly = state === 'readOnly';
 const error = state === 'error';
@@ -106,6 +120,7 @@ const sizeAttr =
 
 const attrs = [
 	sizeAttr,
+	info.badge ? badgeAttr : '',
 	info.data ?? '',
 	disabled ? 'disabled' : '',
 	info.readOnly && readOnly ? 'readOnly' : '',

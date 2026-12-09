@@ -266,3 +266,36 @@ export const DisabledAdornments: Story = {
 		},
 	},
 };
+
+/**
+ * Mark what the field holds with a short text `badge`, such as a side, unit or
+ * category code. The badge stays pinned to the start edge while the value scrolls.
+ */
+export const WithBadge: Story = {
+	args: {
+		placeholder: 'Enter value...',
+		badge: { label: 'LHS' },
+	},
+};
+
+/**
+ * Use an icon `badge` when a glyph identifies the category faster than text.
+ * The `label` is not shown; it names the icon for assistive technology.
+ */
+export const WithIconBadge: Story = {
+	args: {
+		placeholder: 'Enter user name...',
+		badge: { label: 'User', icon: 'account_circle' },
+	},
+};
+
+/**
+ * The badge mutes together with the field when the input is disabled.
+ */
+export const DisabledWithBadge: Story = {
+	args: {
+		value: 'Disabled value',
+		disabled: true,
+		badge: { label: 'LHS' },
+	},
+};
