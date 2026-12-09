@@ -22,7 +22,7 @@ Rules for the whole upgrade:
    - the user's request;
    - `@drivenets/design-system` in the `package.json` files or catalog (`pnpm-workspace.yaml`, `.yarnrc.yml`, …) at `HEAD`: `git show HEAD:<file>`. Use these, not the installed lockfile, which may already have the new version;
    - the version before the commit that bumped it (`git log -p` on those files).
-2. **Not bumped yet?** If the user asked for a newer version (or "the latest") and it is not installed, first record the baseline (section 3), then bump `@drivenets/design-system` in every `package.json` or catalog that pins it, and install. Then read this file again from `<package>/skills/drivenets-design-system-upgrade/SKILL.md`: the new version may have newer instructions.
+2. **Not bumped yet?** If the user asked for a newer version (or "the latest") and it is not installed, first record a baseline (section 3, steps 2 and 3) for every project that depends on `@drivenets/design-system`: the notes that narrow the scope come with the new version. Then bump `@drivenets/design-system` in every `package.json` or catalog that pins it, and install. Then read this file again from `<package>/skills/drivenets-design-system-upgrade/SKILL.md`: the new version may have newer instructions.
 3. **New version:** the `version` in `<package>/package.json`. In a monorepo, check each project that depends on the package; they should all have the same version.
 4. If you cannot find the previous version, ask the user. If both versions are the same, say there is nothing to upgrade and stop.
 

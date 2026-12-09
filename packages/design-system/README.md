@@ -84,7 +84,8 @@ Releases with breaking changes ship upgrade notes in the package. To upgrade, pa
 ```text
 Upgrade @drivenets/design-system to the latest version.
 Before you change anything, record the type check, lint and unit test results as a baseline.
-Then bump and install it with the repo's package manager, read skills/drivenets-design-system-upgrade/SKILL.md in the installed package and follow it.
+Then bump and install it with the repo's package manager.
+Read skills/drivenets-design-system-upgrade/SKILL.md in the installed @drivenets/design-system package and follow it.
 The package is in node_modules/@drivenets/design-system; in a monorepo, under a project that depends on it.
 ```
 
