@@ -1,0 +1,17 @@
+@use '../../styles/typography';
+
+.field {
+	@include typography.body-sm-reg;
+
+	box-sizing: border-box;
+	width: 320px;
+	padding: var(--xs) var(--sm);
+	border: 1px solid var(--border-field);
+	border-radius: var(--3xs);
+	background-color: var(--background);
+	color: var(--font-main);
+}
+
+.narrow {
+	width: 160px;
+}

@@ -22,6 +22,7 @@ const COMPONENTS = [
 	'card',
 	'catalog-layout',
 	'checkbox',
+	'code-chip',
 	'code-input',
 	'comment-bubble',
 	'comment-card',
