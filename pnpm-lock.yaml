@@ -8549,6 +8549,7 @@ snapshots:
     dependencies:
       '@emnapi/wasi-threads': 1.2.1
       tslib: 2.8.1
+    optional: true
 
   '@emnapi/core@2.0.0-beta.2':
     dependencies:
@@ -8574,6 +8575,7 @@ snapshots:
   '@emnapi/runtime@1.9.2':
     dependencies:
       tslib: 2.8.1
+    optional: true
 
   '@emnapi/runtime@2.0.0-beta.2':
     dependencies:
@@ -8896,6 +8898,7 @@ snapshots:
       '@emnapi/core': 1.9.2
       '@emnapi/runtime': 1.9.2
       '@tybys/wasm-util': 0.10.3
+    optional: true
 
   '@napi-rs/wasm-runtime@1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)':
     dependencies:
@@ -8974,7 +8977,8 @@ snapshots:
     dependencies:
       '@nolyfill/shared': 1.0.44
 
-  '@oxc-parser/binding-android-arm-eabi@0.127.0': {}
+  '@oxc-parser/binding-android-arm-eabi@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-android-arm-eabi@0.155.0':
     optional: true
@@ -8982,7 +8986,8 @@ snapshots:
   '@oxc-parser/binding-android-arm-eabi@0.160.0':
     optional: true
 
-  '@oxc-parser/binding-android-arm64@0.127.0': {}
+  '@oxc-parser/binding-android-arm64@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-android-arm64@0.155.0':
     optional: true
@@ -8990,7 +8995,8 @@ snapshots:
   '@oxc-parser/binding-android-arm64@0.160.0':
     optional: true
 
-  '@oxc-parser/binding-darwin-arm64@0.127.0': {}
+  '@oxc-parser/binding-darwin-arm64@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-darwin-arm64@0.155.0':
     optional: true
@@ -8998,7 +9004,8 @@ snapshots:
   '@oxc-parser/binding-darwin-arm64@0.160.0':
     optional: true
 
-  '@oxc-parser/binding-darwin-x64@0.127.0': {}
+  '@oxc-parser/binding-darwin-x64@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-darwin-x64@0.155.0':
     optional: true
@@ -9006,7 +9013,8 @@ snapshots:
   '@oxc-parser/binding-darwin-x64@0.160.0':
     optional: true
 
-  '@oxc-parser/binding-freebsd-x64@0.127.0': {}
+  '@oxc-parser/binding-freebsd-x64@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-freebsd-x64@0.155.0':
     optional: true
@@ -9014,7 +9022,8 @@ snapshots:
   '@oxc-parser/binding-freebsd-x64@0.160.0':
     optional: true
 
-  '@oxc-parser/binding-linux-arm-gnueabihf@0.127.0': {}
+  '@oxc-parser/binding-linux-arm-gnueabihf@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-linux-arm-gnueabihf@0.155.0':
     optional: true
@@ -9022,7 +9031,8 @@ snapshots:
   '@oxc-parser/binding-linux-arm-gnueabihf@0.160.0':
     optional: true
 
-  '@oxc-parser/binding-linux-arm-musleabihf@0.127.0': {}
+  '@oxc-parser/binding-linux-arm-musleabihf@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-linux-arm-musleabihf@0.155.0':
     optional: true
@@ -9030,7 +9040,8 @@ snapshots:
   '@oxc-parser/binding-linux-arm-musleabihf@0.160.0':
     optional: true
 
-  '@oxc-parser/binding-linux-arm64-gnu@0.127.0': {}
+  '@oxc-parser/binding-linux-arm64-gnu@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-linux-arm64-gnu@0.155.0':
     optional: true
@@ -9038,7 +9049,8 @@ snapshots:
   '@oxc-parser/binding-linux-arm64-gnu@0.160.0':
     optional: true
 
-  '@oxc-parser/binding-linux-arm64-musl@0.127.0': {}
+  '@oxc-parser/binding-linux-arm64-musl@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-linux-arm64-musl@0.155.0':
     optional: true
@@ -9046,7 +9058,8 @@ snapshots:
   '@oxc-parser/binding-linux-arm64-musl@0.160.0':
     optional: true
 
-  '@oxc-parser/binding-linux-ppc64-gnu@0.127.0': {}
+  '@oxc-parser/binding-linux-ppc64-gnu@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-linux-ppc64-gnu@0.155.0':
     optional: true
@@ -9054,7 +9067,8 @@ snapshots:
   '@oxc-parser/binding-linux-ppc64-gnu@0.160.0':
     optional: true
 
-  '@oxc-parser/binding-linux-riscv64-gnu@0.127.0': {}
+  '@oxc-parser/binding-linux-riscv64-gnu@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-linux-riscv64-gnu@0.155.0':
     optional: true
@@ -9062,7 +9076,8 @@ snapshots:
   '@oxc-parser/binding-linux-riscv64-gnu@0.160.0':
     optional: true
 
-  '@oxc-parser/binding-linux-riscv64-musl@0.127.0': {}
+  '@oxc-parser/binding-linux-riscv64-musl@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-linux-riscv64-musl@0.155.0':
     optional: true
@@ -9070,7 +9085,8 @@ snapshots:
   '@oxc-parser/binding-linux-riscv64-musl@0.160.0':
     optional: true
 
-  '@oxc-parser/binding-linux-s390x-gnu@0.127.0': {}
+  '@oxc-parser/binding-linux-s390x-gnu@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-linux-s390x-gnu@0.155.0':
     optional: true
@@ -9078,7 +9094,8 @@ snapshots:
   '@oxc-parser/binding-linux-s390x-gnu@0.160.0':
     optional: true
 
-  '@oxc-parser/binding-linux-x64-gnu@0.127.0': {}
+  '@oxc-parser/binding-linux-x64-gnu@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-linux-x64-gnu@0.155.0':
     optional: true
@@ -9086,7 +9103,8 @@ snapshots:
   '@oxc-parser/binding-linux-x64-gnu@0.160.0':
     optional: true
 
-  '@oxc-parser/binding-linux-x64-musl@0.127.0': {}
+  '@oxc-parser/binding-linux-x64-musl@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-linux-x64-musl@0.155.0':
     optional: true
@@ -9094,7 +9112,8 @@ snapshots:
   '@oxc-parser/binding-linux-x64-musl@0.160.0':
     optional: true
 
-  '@oxc-parser/binding-openharmony-arm64@0.127.0': {}
+  '@oxc-parser/binding-openharmony-arm64@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-openharmony-arm64@0.155.0':
     optional: true
@@ -9107,8 +9126,10 @@ snapshots:
       '@emnapi/core': 1.9.2
       '@emnapi/runtime': 1.9.2
       '@napi-rs/wasm-runtime': 1.2.6(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)
+    optional: true
 
-  '@oxc-parser/binding-win32-arm64-msvc@0.127.0': {}
+  '@oxc-parser/binding-win32-arm64-msvc@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-win32-arm64-msvc@0.155.0':
     optional: true
@@ -9116,7 +9137,8 @@ snapshots:
   '@oxc-parser/binding-win32-arm64-msvc@0.160.0':
     optional: true
 
-  '@oxc-parser/binding-win32-ia32-msvc@0.127.0': {}
+  '@oxc-parser/binding-win32-ia32-msvc@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-win32-ia32-msvc@0.155.0':
     optional: true
@@ -9124,7 +9146,8 @@ snapshots:
   '@oxc-parser/binding-win32-ia32-msvc@0.160.0':
     optional: true
 
-  '@oxc-parser/binding-win32-x64-msvc@0.127.0': {}
+  '@oxc-parser/binding-win32-x64-msvc@0.127.0':
+    optional: true
 
   '@oxc-parser/binding-win32-x64-msvc@0.155.0':
     optional: true
