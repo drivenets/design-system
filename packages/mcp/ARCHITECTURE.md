@@ -49,8 +49,9 @@
 │    ▼                                                                │
 │  src/manifests-source.ts → resolveManifestsSource():                │
 │    --manifests-dir, else --manifests-url, else the installed        │
-│    @drivenets/design-system manifests/ (walk up node_modules from   │
-│    --project-dir or cwd), else GitHub Pages; plus a source note     │
+│    @drivenets/design-system manifests/ (only if the nearest         │
+│    package.json lists it; node_modules up to the repo root), else   │
+│    GitHub Pages; plus a source note                                 │
 │    │                                                                │
 │    ▼                                                                │
 │  src/server.ts → createServer({ name, version, description,         │
@@ -157,7 +158,8 @@ Release (release.yml, build job)
     slims storybook-static/manifests/ (minified, no absolute paths, short docgen errors),
     validates it with @storybook/mcp's schemas and writes packages/design-system/manifests/
   → published in the @drivenets/design-system tarball
-  → the server finds node_modules/@drivenets/design-system/manifests/ from --project-dir or cwd
+  → the server reads node_modules/@drivenets/design-system/manifests/ when the project at --project-dir (or cwd)
+    lists the package, looking up to that project's repo root and no further
 
 Push to main (deploy-storybook.yml)
   → storybook-static/ (including manifests/) published to GitHub Pages

@@ -3,8 +3,15 @@
 // component=DsRadioGroup.Root
 import figma from 'figma';
 
+const instance = figma.selectedInstance;
+
+const orientationAttr = instance.getEnum('direction', {
+	horizontal: ' orientation="horizontal"',
+	vertical: '',
+});
+
 export default {
-	example: figma.code`<DsRadioGroup.Root>
+	example: figma.code`<DsRadioGroup.Root${orientationAttr}>
 	<DsRadioGroup.Item value="option-1" label="Option 1" />
 	<DsRadioGroup.Item value="option-2" label="Option 2" />
 </DsRadioGroup.Root>`,

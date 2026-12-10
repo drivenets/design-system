@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { Cell, Column, ColumnPinningState, Table } from '@tanstack/react-table';
+import type { ColumnPinningState, RowData } from '@tanstack/react-table';
 import type { DsTableStickyColumns, DsTableStickyUtilityColumns } from '../ds-table.types';
 import {
 	getBodyCellSizeStyle,
@@ -15,6 +15,7 @@ import {
 	ROW_ACTIONS_COLUMN_ID,
 	SELECT_COLUMN_ID,
 } from './constants';
+import type { DsCell, DsColumn, DsTableInstance } from '../ds-table-features';
 import { type ColumnDefNode, getColumnDefId, getColumnDefLeafIds, sortByColumnOrder } from './column-order';
 
 /** Visual order of the left utility columns (matches `getAugmentedColumns`). */
@@ -81,8 +82,8 @@ export const resolveColumnPinning = (
 	const pinRightUtilities = stickyUtilityColumns?.right !== false || right.length > 0;
 
 	return {
-		left: pinLeftUtilities ? [...LEFT_UTILITY_COLUMN_IDS, ...left] : left,
-		right: pinRightUtilities ? [...right, ...RIGHT_UTILITY_COLUMN_IDS] : right,
+		start: pinLeftUtilities ? [...LEFT_UTILITY_COLUMN_IDS, ...left] : left,
+		end: pinRightUtilities ? [...right, ...RIGHT_UTILITY_COLUMN_IDS] : right,
 	};
 };
 
@@ -111,14 +112,17 @@ export const toStickyColumns = (
 	previous: DsTableStickyColumns,
 	columnDefs: readonly ColumnDefNode[],
 ): Required<DsTableStickyColumns> => ({
-	left: toStickySide(columnPinning.left ?? [], previous.left ?? [], columnDefs),
-	right: toStickySide(columnPinning.right ?? [], previous.right ?? [], columnDefs),
+	left: toStickySide(columnPinning.start, previous.left ?? [], columnDefs),
+	right: toStickySide(columnPinning.end, previous.right ?? [], columnDefs),
 });
 
 const toCssLength = (value: string | number): string =>
 	typeof value === 'number' ? `${String(value)}px` : value;
 
-const sizeExpression = <TData>(columns: Column<TData>[], resizeSizingReady: boolean): string | number => {
+const sizeExpression = <TData extends RowData>(
+	columns: DsColumn<TData>[],
+	resizeSizingReady: boolean,
+): string | number => {
 	if (columns.length === 0) {
 		return 0;
 	}
@@ -143,9 +147,9 @@ export interface StickyCellProps {
  * The edge cell (last left / first right) carries `data-sticky-edge` for the
  * divider.
  */
-const computeStickyCellProps = <TData>(
-	leftColumns: Column<TData>[],
-	rightColumns: Column<TData>[],
+const computeStickyCellProps = <TData extends RowData>(
+	leftColumns: DsColumn<TData>[],
+	rightColumns: DsColumn<TData>[],
 	leafIds: readonly string[],
 	resizeSizingReady: boolean,
 ): StickyCellProps => {
@@ -200,18 +204,19 @@ interface StickyPropsCache {
 }
 
 // Offsets are identical for every row, so they are computed once per column
-// layout instead of once per cell per render.
+// layout instead of once per cell per render. Keyed by `store`, which every
+// per-render `useTable` wrapper shares with the instance.
 const stickyPropsCaches = new WeakMap<object, StickyPropsCache>();
 
-export const getStickyCellProps = <TData>(
-	table: Table<TData>,
+export const getStickyCellProps = <TData extends RowData>(
+	table: DsTableInstance<TData>,
 	leafIds: readonly string[],
 	resizeSizingReady: boolean,
 ): StickyCellProps => {
-	const leftColumns = table.getLeftVisibleLeafColumns();
-	const rightColumns = table.getRightVisibleLeafColumns();
-	const columnSizing = table.getState().columnSizing;
-	let cache = stickyPropsCaches.get(table);
+	const leftColumns = table.getStartVisibleLeafColumns();
+	const rightColumns = table.getEndVisibleLeafColumns();
+	const columnSizing = table.store.state.columnSizing;
+	let cache = stickyPropsCaches.get(table.store);
 
 	if (
 		!cache ||
@@ -221,7 +226,7 @@ export const getStickyCellProps = <TData>(
 		cache.resizeSizingReady !== resizeSizingReady
 	) {
 		cache = { leftColumns, rightColumns, columnSizing, resizeSizingReady, byLeafIds: new Map() };
-		stickyPropsCaches.set(table, cache);
+		stickyPropsCaches.set(table.store, cache);
 	}
 
 	const key = leafIds.join('\0');
@@ -257,14 +262,14 @@ const stickyFillCaches = new WeakMap<object, StickyFillCache>();
  * The last left sticky column, when no scrolling column can take the spare width.
  * No sticky offset depends on its width, so it fills the row instead of leaving a gap.
  */
-export const getStickyFillColumnId = <TData>(
-	table: Table<TData>,
+export const getStickyFillColumnId = <TData extends RowData>(
+	table: DsTableInstance<TData>,
 	resizeSizingReady: boolean,
 ): string | undefined => {
-	const leftColumns = table.getLeftVisibleLeafColumns();
+	const leftColumns = table.getStartVisibleLeafColumns();
 	const centerColumns = table.getCenterVisibleLeafColumns();
-	const columnSizing = table.getState().columnSizing;
-	const cached = stickyFillCaches.get(table);
+	const columnSizing = table.store.state.columnSizing;
+	const cached = stickyFillCaches.get(table.store);
 
 	if (
 		cached?.leftColumns === leftColumns &&
@@ -276,12 +281,18 @@ export const getStickyFillColumnId = <TData>(
 	}
 
 	const sizing = resizeSizingReady ? columnSizing : {};
-	const isFill = (column: Column<TData>) =>
+	const isFill = (column: DsColumn<TData>) =>
 		!BUILTIN_COLUMN_IDS.has(column.id) && !isExplicitColumnWidth(column, sizing);
 	const lastLeft = leftColumns.at(-1);
 	const columnId = lastLeft && isFill(lastLeft) && !centerColumns.some(isFill) ? lastLeft.id : undefined;
 
-	stickyFillCaches.set(table, { leftColumns, centerColumns, columnSizing, resizeSizingReady, columnId });
+	stickyFillCaches.set(table.store, {
+		leftColumns,
+		centerColumns,
+		columnSizing,
+		resizeSizingReady,
+		columnId,
+	});
 
 	return columnId;
 };
@@ -290,8 +301,8 @@ export const getStickyFillColumnId = <TData>(
  * Whether a sticky cell spanning `leafIds` takes a fixed width, which every sticky
  * cell does except the one holding the {@link getStickyFillColumnId} column.
  */
-export const hasFixedStickyWidth = <TData>(
-	table: Table<TData>,
+export const hasFixedStickyWidth = <TData extends RowData>(
+	table: DsTableInstance<TData>,
 	props: StickyCellProps,
 	leafIds: readonly string[],
 	resizeSizingReady: boolean,
@@ -314,8 +325,8 @@ export interface BodyCellLayoutProps {
  * Size and sticky props for a body cell. Sticky fill columns take a fixed
  * width so the offsets of the sticky cells after them stay correct.
  */
-export const getBodyCellLayoutProps = <TData>(
-	cell: Cell<TData, unknown>,
+export const getBodyCellLayoutProps = <TData extends RowData>(
+	cell: DsCell<TData>,
 	resizeSizingReady: boolean,
 ): BodyCellLayoutProps => {
 	const table = cell.getContext().table;
@@ -324,7 +335,7 @@ export const getBodyCellLayoutProps = <TData>(
 		[cell.column.id],
 		resizeSizingReady,
 	);
-	const columnSizing = resizeSizingReady ? table.getState().columnSizing : {};
+	const columnSizing = resizeSizingReady ? table.store.state.columnSizing : {};
 	const isExplicit =
 		isExplicitColumnWidth(cell.column, columnSizing) ||
 		hasFixedStickyWidth(table, stickyAttributes, [cell.column.id], resizeSizingReady);

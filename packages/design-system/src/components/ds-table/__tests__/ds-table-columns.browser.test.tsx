@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ColumnDef, VisibilityState } from '@tanstack/react-table';
+import type { ColumnVisibilityState } from '@tanstack/react-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { DsCheckbox } from '../../ds-checkbox';
@@ -8,6 +8,7 @@ import DsTable from '../ds-table';
 import type { DsDataTableProps } from '../ds-table.types';
 import { columns, defaultData, type Person } from '../stories/common/story-data';
 import { COLUMN_DISPLAY_COLUMN_ID, RESIZE_MIN_COLUMN_WIDTH } from '../utils/constants';
+import { createDsColumnHelper, type DsColumnDef } from '../ds-table-features';
 import { readZIndex, resetZIndexTiers, setZIndexTier } from '../../../../vitest/z-index-tiers';
 
 type SizedRow = { id: string; firstName: string; lastName: string };
@@ -37,9 +38,27 @@ describe('DsTable - Columns', () => {
 		await expect.element(page.getByText('single').first()).toBeVisible();
 	});
 
+	it('renders columns built with createDsColumnHelper', async () => {
+		const columnHelper = createDsColumnHelper<SizedRow>();
+		const helperColumns = columnHelper.columns([
+			columnHelper.accessor('firstName', { header: 'First name' }),
+			columnHelper.accessor('lastName', {
+				header: 'Last name',
+				cell: (info) => info.getValue().toUpperCase(),
+			}),
+		]);
+
+		await page.render(
+			<DsTable columns={helperColumns} data={[{ id: '1', firstName: 'Jane', lastName: 'Doe' }]} />,
+		);
+
+		expect(getHeaderCell('firstName')).toHaveTextContent('First name');
+		await expect.element(page.getByRole('cell', { name: 'DOE' })).toBeVisible();
+	});
+
 	it('should toggle column visibility', async () => {
 		function ColumnHidingWrapper() {
-			const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
+			const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({
 				age: true,
 				visits: true,
 				status: true,
@@ -103,7 +122,7 @@ describe('DsTable - Columns', () => {
 	});
 
 	it('keeps an authored 150px column fixed while an unsized sibling fills', async () => {
-		const sizedColumns: ColumnDef<SizedRow>[] = [
+		const sizedColumns: DsColumnDef<SizedRow>[] = [
 			{ accessorKey: 'firstName', header: 'First Name', size: 150 },
 			{ accessorKey: 'lastName', header: 'Last Name' },
 		];
@@ -137,7 +156,7 @@ describe('DsTable - Columns', () => {
 		};
 
 		it('fits unsized columns with long content into the container instead of scrolling', async () => {
-			const columns: ColumnDef<SizedRow>[] = [
+			const columns: DsColumnDef<SizedRow>[] = [
 				{ accessorKey: 'firstName', header: 'First Name' },
 				{ accessorKey: 'lastName', header: 'Last Name' },
 			];
@@ -154,7 +173,7 @@ describe('DsTable - Columns', () => {
 		});
 
 		it('fits unsized columns in a column group into the container', async () => {
-			const columns: ColumnDef<SizedRow>[] = [
+			const columns: DsColumnDef<SizedRow>[] = [
 				{
 					id: 'name',
 					header: 'Name',
@@ -178,7 +197,7 @@ describe('DsTable - Columns', () => {
 
 		it('keeps unsized columns at their minimum width next to sized columns wider than the container', async () => {
 			type MixedRow = SizedRow & { age: number };
-			const columns: ColumnDef<MixedRow>[] = [
+			const columns: DsColumnDef<MixedRow>[] = [
 				{ accessorKey: 'firstName', header: 'First Name', size: 400 },
 				{ accessorKey: 'age', header: 'Age' },
 				{ accessorKey: 'lastName', header: 'Last Name', size: 400, minSize: 120 },
@@ -197,7 +216,7 @@ describe('DsTable - Columns', () => {
 		});
 
 		it('keeps unsized columns at their minSize when it is wider than the default minimum', async () => {
-			const columns: ColumnDef<SizedRow>[] = [
+			const columns: DsColumnDef<SizedRow>[] = [
 				{ accessorKey: 'firstName', header: 'First Name', minSize: 200 },
 				{ accessorKey: 'lastName', header: 'Last Name', minSize: 200 },
 			];
@@ -213,7 +232,7 @@ describe('DsTable - Columns', () => {
 		});
 
 		it('scrolls horizontally when authored column sizes exceed the container', async () => {
-			const columns: ColumnDef<SizedRow>[] = [
+			const columns: DsColumnDef<SizedRow>[] = [
 				{ accessorKey: 'firstName', header: 'First Name', size: 400 },
 				{ accessorKey: 'lastName', header: 'Last Name', size: 400 },
 			];
@@ -231,7 +250,7 @@ describe('DsTable - Columns', () => {
 	});
 
 	describe('column display', () => {
-		const groupedColumns: ColumnDef<Person>[] = [
+		const groupedColumns: DsColumnDef<Person>[] = [
 			{
 				id: 'identity',
 				header: 'Identity',
@@ -326,7 +345,7 @@ describe('DsTable - Columns', () => {
 			const onColumnVisibilityChange = vi.fn();
 
 			function ControlledTable() {
-				const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+				const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({});
 
 				return (
 					<div style={{ padding: HARNESS_OFFSET_PX }}>
@@ -506,6 +525,32 @@ describe('DsTable - Columns', () => {
 			await expect.element(columnHeader('Last Name')).not.toBeInTheDocument();
 		});
 
+		it('leaves columns hidden by a collapsed group out of onColumnVisibilityChange', async () => {
+			const onColumnVisibilityChange = vi.fn();
+
+			await renderTable({
+				onColumnVisibilityChange,
+				columns: [
+					{
+						id: 'identity',
+						header: 'Identity',
+						meta: { group: { collapsible: true, defaultCollapsed: true } },
+						columns: [
+							{ accessorKey: 'firstName', header: 'First Name', meta: { keepVisibleWhenCollapsed: true } },
+							{ accessorKey: 'lastName', header: 'Last Name' },
+						],
+					},
+					{ accessorKey: 'visits', header: 'Visits' },
+				],
+			});
+
+			await openColumnDisplay();
+			await columnCheckbox('Visits').click();
+
+			await expect.element(columnHeader('Visits')).not.toBeInTheDocument();
+			expect(onColumnVisibilityChange).toHaveBeenLastCalledWith({ visits: false });
+		});
+
 		describe.each([
 			{ resizableColumns: false, virtualized: false },
 			{ resizableColumns: false, virtualized: true },
@@ -616,7 +661,7 @@ describe('DsTable - Columns', () => {
 		});
 
 		describe('search', () => {
-			const nestedColumns: ColumnDef<Person>[] = [
+			const nestedColumns: DsColumnDef<Person>[] = [
 				{
 					id: 'identity',
 					header: 'Identity',

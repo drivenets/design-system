@@ -1,6 +1,6 @@
 # Claude Code cloud environment
 
-How Claude Code on the web ([claude.ai/code](https://claude.ai/code)) and Routines get a working checkout of this repo. Ticket: [AR-100283](https://drivenets.atlassian.net/browse/AR-100283).
+How Claude Code on the web ([claude.ai/code](https://claude.ai/code)) gets a working checkout of this repo. Ticket: [AR-100283](https://drivenets.atlassian.net/browse/AR-100283). Cloud scheduled tasks are turned off for the org, so the team's [Routines](routines/README.md) run locally.
 
 All setup logic lives in one script, [`.claude/hooks/cloud-setup.sh`](../../.claude/hooks/cloud-setup.sh). It installs Node (per `.nvmrc`), pnpm (per `package.json#packageManager`), `node_modules` and Playwright Chromium, skipping whatever is already in place. It runs automatically as a `SessionStart` hook in every cloud session and does nothing locally.
 

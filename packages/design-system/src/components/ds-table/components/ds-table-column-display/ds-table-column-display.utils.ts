@@ -1,4 +1,4 @@
-import type { Column, VisibilityState } from '@tanstack/react-table';
+import type { ColumnVisibilityState, RowData } from '@tanstack/react-table';
 import type { DsTreeMoveDetails } from '../../../ds-tree';
 import { BUILTIN_COLUMN_IDS } from '../../utils/constants';
 import { sortByColumnOrder } from '../../utils/column-order';
@@ -8,8 +8,9 @@ import type {
 	ColumnDisplaySearchResult,
 	ColumnDisplayToggleTarget,
 } from './ds-table-column-display.types';
+import type { DsColumn } from '../../ds-table-features';
 
-const getColumnLabel = <TData>(column: Column<TData>): string => {
+const getColumnLabel = <TData extends RowData>(column: DsColumn<TData>): string => {
 	const { header, meta } = column.columnDef;
 
 	if (meta?.columnDisplayLabel) {
@@ -21,7 +22,7 @@ const getColumnLabel = <TData>(column: Column<TData>): string => {
 
 export const getCheckedState = (
 	leafIds: string[],
-	visibility: VisibilityState,
+	visibility: ColumnVisibilityState,
 ): ColumnDisplayCheckedState => {
 	const shownCount = leafIds.filter((id) => visibility[id] !== false).length;
 
@@ -50,8 +51,8 @@ export interface ColumnDisplayNodesOptions {
 	stickyFirst: boolean;
 }
 
-const buildNode = <TData>(
-	column: Column<TData>,
+const buildNode = <TData extends RowData>(
+	column: DsColumn<TData>,
 	{ columnOrder, stickyLeafIds }: Omit<ColumnDisplayNodesOptions, 'stickyFirst'>,
 ): ColumnDisplayNode => {
 	const leaves = column.getLeafColumns();
@@ -78,8 +79,8 @@ const buildNode = <TData>(
  * Builds the column display tree from the table's top-level columns, skipping
  * the table's own utility columns. Rows follow `columnOrder` at every depth.
  */
-export const getColumnDisplayNodes = <TData>(
-	columns: Column<TData>[],
+export const getColumnDisplayNodes = <TData extends RowData>(
+	columns: DsColumn<TData>[],
 	options: ColumnDisplayNodesOptions,
 ): ColumnDisplayNode[] =>
 	sortNodes(
@@ -124,7 +125,7 @@ export const getColumnOrderFromNodes = (nodes: ColumnDisplayNode[]): string[] =>
  */
 export const getColumnDisplayCheckedValue = (
 	nodes: ColumnDisplayNode[],
-	visibility: VisibilityState,
+	visibility: ColumnVisibilityState,
 ): string[] =>
 	getLeafNodes(nodes)
 		.filter((node) => visibility[node.id] !== false)
@@ -138,7 +139,7 @@ export const getCheckedVisibilityUpdate = (
 	nodes: ColumnDisplayNode[],
 	previousCheckedValue: readonly string[],
 	nextCheckedValue: readonly string[],
-): VisibilityState => {
+): ColumnVisibilityState => {
 	const previous = new Set(previousCheckedValue);
 	const next = new Set(nextCheckedValue);
 
@@ -154,7 +155,7 @@ export const getCheckedVisibilityUpdate = (
  */
 export const getAllColumnsTarget = (
 	nodes: ColumnDisplayNode[],
-	visibility: VisibilityState,
+	visibility: ColumnVisibilityState,
 ): ColumnDisplayToggleTarget => {
 	const leafIdsToToggle = nodes.flatMap((node) => node.leafIdsToToggle);
 
@@ -172,7 +173,7 @@ export const getAllColumnsTarget = (
 export const getToggleVisibilityUpdate = ({
 	leafIdsToToggle,
 	checked,
-}: ColumnDisplayToggleTarget): VisibilityState => {
+}: ColumnDisplayToggleTarget): ColumnVisibilityState => {
 	const visible = checked !== true;
 
 	return Object.fromEntries(leafIdsToToggle.map((id) => [id, visible]));

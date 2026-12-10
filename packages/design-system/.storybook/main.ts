@@ -1,4 +1,5 @@
 import type { StorybookConfig } from '@storybook/react-vite';
+import type { Plugin, PluginOption } from 'vite';
 import { vitePluginDesignSystem } from '@drivenets/vite-plugin-design-system';
 import remarkGfm from 'remark-gfm';
 
@@ -10,6 +11,33 @@ import { createChunkReloadNoticeHead } from './create-chunk-reload-notice-head.t
 
 // @ts-expect-error - See https://storybook.js.org/docs/faq#extensionless-imports-in-storybook-main-config
 import { createFontLinksHtml } from './create-font-links-html.ts';
+
+const DOCGEN_PLUGIN_NAME = 'storybook:react-docgen-plugin';
+
+function isDocgenPlugin(plugin: PluginOption | undefined): plugin is Plugin {
+	return (
+		typeof plugin === 'object' && plugin !== null && 'name' in plugin && plugin.name === DOCGEN_PLUGIN_NAME
+	);
+}
+
+// A react-docgen crash on one file would otherwise fail the whole Storybook build.
+function skipFilesDocgenCannotParse(plugin: Plugin) {
+	const { transform } = plugin;
+
+	if (typeof transform !== 'function') {
+		return;
+	}
+
+	plugin.transform = async function (code, id, options) {
+		try {
+			return await transform.call(this, code, id, options);
+		} catch (error) {
+			this.warn(`react-docgen skipped ${id}: ${String(error)}`);
+
+			return null;
+		}
+	};
+}
 
 const config: StorybookConfig = {
 	stories: ['../src/**/!(*.docs).mdx', '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
@@ -32,7 +60,7 @@ const config: StorybookConfig = {
 	framework: '@storybook/react-vite',
 	managerHead: (head = '') => `${head}\n${createFontLinksHtml()}\n${createChunkReloadNoticeHead()}`,
 	previewHead: (head = '') => `${head}\n${createChunkReloadNoticeHead()}`,
-	viteFinal: (viteConfig, { configType }) => {
+	viteFinal: async (viteConfig, { configType }) => {
 		if (!Array.isArray(viteConfig.plugins)) {
 			viteConfig.plugins = [];
 		}
@@ -42,7 +70,19 @@ const config: StorybookConfig = {
 			viteConfig.plugins.push(vitePluginDesignSystem());
 		}
 
-		viteConfig.plugins.unshift(reactCompilerRolldownPlugin()); // Must be first.
+		const docgenIndex = viteConfig.plugins.findIndex(isDocgenPlugin);
+		const docgenPlugin = viteConfig.plugins[docgenIndex];
+
+		if (isDocgenPlugin(docgenPlugin)) {
+			skipFilesDocgenCannotParse(docgenPlugin);
+		}
+
+		// react-docgen cannot read compiled components, so the compiler goes right after it.
+		viteConfig.plugins = [
+			...viteConfig.plugins.slice(0, docgenIndex + 1),
+			await reactCompilerRolldownPlugin(),
+			...viteConfig.plugins.slice(docgenIndex + 1),
+		];
 
 		// https://github.github.com/storybook-addon-performance-panel/docs/setup#react-profiling-in-production
 		if (configType === 'PRODUCTION') {

@@ -1,11 +1,12 @@
 import type { CSSProperties } from 'react';
-import {
-	type Column,
-	type ColumnDef,
-	type ColumnSizingState,
-	type VisibilityState,
+import type {
+	ColumnDefResolved,
+	ColumnSizingState,
+	ColumnVisibilityState,
+	RowData,
 } from '@tanstack/react-table';
 import { getFillColumnMinWidth, isExplicitColumnWidth } from '../../utils/column-size';
+import type { DsColumn, DsColumnDef, DsTableFeatures } from '../../ds-table-features';
 import { BUILTIN_COLUMN_IDS } from '../../utils/constants';
 
 // A fill leaf header grows from its inline padding (`.headerCell`), which the group cell, having none, must add back
@@ -24,8 +25,8 @@ const GROUP_BORDER = 'var(--ds-table-group-border-width)';
  * {@link getColumnSizeStyle} sizes leaf cells so both header rows distribute free
  * space identically.
  */
-export const getGroupColumnSizeStyle = <TData, TValue>(
-	leafColumns: Column<TData, TValue>[],
+export const getGroupColumnSizeStyle = <TData extends RowData, TValue>(
+	leafColumns: DsColumn<TData, TValue>[],
 	columnSizing: ColumnSizingState,
 	groupBoundaryIds: ReadonlySet<string>,
 ): CSSProperties => {
@@ -80,8 +81,8 @@ export const getGroupColumnSizeStyle = <TData, TValue>(
  * Ids of the visible data columns that start a new group, or follow one that just
  * ended, so a divider marks every place the column nesting changes.
  */
-export const getGroupBoundaryColumnIds = <TData, TValue>(
-	visibleLeafColumns: Column<TData, TValue>[],
+export const getGroupBoundaryColumnIds = <TData extends RowData, TValue>(
+	visibleLeafColumns: DsColumn<TData, TValue>[],
 ): Set<string> => {
 	const ids = new Set<string>();
 
@@ -103,8 +104,8 @@ export const getGroupBoundaryColumnIds = <TData, TValue>(
  * Whether a header or body cell starts at a group boundary, judged by its first
  * visible leaf column.
  */
-export const startsAtGroupBoundary = <TData, TValue>(
-	column: Column<TData, TValue>,
+export const startsAtGroupBoundary = <TData extends RowData, TValue>(
+	column: DsColumn<TData, TValue>,
 	groupBoundaryIds: ReadonlySet<string>,
 ): boolean => {
 	const firstLeaf = column.getLeafColumns().find((leaf) => leaf.getIsVisible());
@@ -112,54 +113,57 @@ export const startsAtGroupBoundary = <TData, TValue>(
 	return !!firstLeaf && groupBoundaryIds.has(firstLeaf.id);
 };
 
-type GroupColumnDef<TData, TValue> = ColumnDef<TData, TValue> & {
-	id?: string;
-	accessorKey?: string;
-	columns?: ColumnDef<TData, TValue>[];
-};
+type ResolvedColumnDef<TData extends RowData> = ColumnDefResolved<DsTableFeatures, TData>;
 
-const getLeafColumnId = <TData, TValue>(def: GroupColumnDef<TData, TValue>): string | undefined =>
-	def.id ?? def.accessorKey;
+// Group defs type their children as `ColumnDef<..., unknown>`, so walk every level as resolved defs.
+const resolveColumnDefs = <TData extends RowData, TValue>(
+	defs: ReadonlyArray<DsColumnDef<TData, TValue>> | undefined,
+): ReadonlyArray<ResolvedColumnDef<TData>> => (defs ?? []) as ReadonlyArray<ResolvedColumnDef<TData>>;
+
+const getLeafColumnId = <TData extends RowData>(def: ResolvedColumnDef<TData>): string | undefined =>
+	def.id ?? (def.accessorKey === undefined ? undefined : String(def.accessorKey));
 
 /**
  * Collects the ids of groups declared with `meta.group.defaultCollapsed`, used to
  * seed the uncontrolled collapse state.
  */
-export const getInitialCollapsedGroups = <TData, TValue>(columns: ColumnDef<TData, TValue>[]): string[] => {
+export const getInitialCollapsedGroups = <TData extends RowData, TValue>(
+	columns: DsColumnDef<TData, TValue>[],
+): string[] => {
 	const collapsed: string[] = [];
 
-	const visit = (defs: ColumnDef<TData, TValue>[]) => {
-		for (const def of defs as GroupColumnDef<TData, TValue>[]) {
+	const visit = (defs: ReadonlyArray<ResolvedColumnDef<TData>>) => {
+		for (const def of defs) {
 			if (def.columns) {
 				if (def.id && def.meta?.group?.defaultCollapsed) {
 					collapsed.push(def.id);
 				}
-				visit(def.columns);
+				visit(resolveColumnDefs(def.columns));
 			}
 		}
 	};
 
-	visit(columns);
+	visit(resolveColumnDefs(columns));
 
 	return collapsed;
 };
 
 /**
- * Maps collapsed groups to a {@link VisibilityState} that hides every leaf column
+ * Maps collapsed groups to a {@link ColumnVisibilityState} that hides every leaf column
  * inside a collapsed group except those flagged `meta.keepVisibleWhenCollapsed`.
  * Layered on top of the consumer's own visibility so collapse never mutates it.
  */
-export const getCollapsedColumnVisibility = <TData, TValue>(
-	columns: ColumnDef<TData, TValue>[],
+export const getCollapsedColumnVisibility = <TData extends RowData, TValue>(
+	columns: DsColumnDef<TData, TValue>[],
 	collapsedGroupIds: string[],
-): VisibilityState => {
-	const visibility: VisibilityState = {};
+): ColumnVisibilityState => {
+	const visibility: ColumnVisibilityState = {};
 
-	const visit = (defs: ColumnDef<TData, TValue>[], isInsideCollapsedGroup: boolean) => {
-		for (const def of defs as GroupColumnDef<TData, TValue>[]) {
+	const visit = (defs: ReadonlyArray<ResolvedColumnDef<TData>>, isInsideCollapsedGroup: boolean) => {
+		for (const def of defs) {
 			if (def.columns) {
 				const isGroupCollapsed = isInsideCollapsedGroup || (!!def.id && collapsedGroupIds.includes(def.id));
-				visit(def.columns, isGroupCollapsed);
+				visit(resolveColumnDefs(def.columns), isGroupCollapsed);
 				continue;
 			}
 
@@ -174,7 +178,7 @@ export const getCollapsedColumnVisibility = <TData, TValue>(
 		}
 	};
 
-	visit(columns, false);
+	visit(resolveColumnDefs(columns), false);
 
 	return visibility;
 };

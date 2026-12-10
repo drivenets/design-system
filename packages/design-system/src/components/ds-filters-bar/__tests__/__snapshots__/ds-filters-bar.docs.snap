@@ -319,7 +319,7 @@ const Default = function Render() {
         lastSeen
       }));
     }, []);
-    const columns = useMemo<Array<ColumnDef<Device>>>(() => {
+    const columns = useMemo<Array<DsColumnDef<Device>>>(() => {
       const labels: Record<string, string> = {
         active: 'Active',
         pending: 'Pending',
@@ -569,7 +569,7 @@ const WithTable = function Render() {
         }));
     }, []);
 
-    const columns = useMemo<Array<ColumnDef<Device>>>(() => {
+    const columns = useMemo<Array<DsColumnDef<Device>>>(() => {
         const labels: Record<string, string> = {
             active: 'Active',
             pending: 'Pending',

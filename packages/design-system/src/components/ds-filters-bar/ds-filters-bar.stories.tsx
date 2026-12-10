@@ -3,7 +3,7 @@ import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { DsButtonV3 } from '../ds-button-v3';
 import { DsStack } from '../ds-stack';
 import { DsStatusBadgeV2 } from '../ds-status-badge-v2';
-import { DsTable, type ColumnDef } from '../ds-table';
+import { DsTable, type DsColumnDef } from '../ds-table';
 import { DsTree, createDsTreeCollection, type DsTreeNode } from '../ds-tree';
 import { DsTypography } from '../ds-typography';
 import {
@@ -276,7 +276,7 @@ export const WithTable: Story = {
 			}));
 		}, []);
 
-		const columns = useMemo<Array<ColumnDef<Device>>>(() => {
+		const columns = useMemo<Array<DsColumnDef<Device>>>(() => {
 			const labels: Record<string, string> = {
 				active: 'Active',
 				pending: 'Pending',
