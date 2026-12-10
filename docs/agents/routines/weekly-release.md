@@ -8,7 +8,7 @@ enabled: true
 
 Instructions for the **Weekly release** Routine ([AR-100283](https://drivenets.atlassian.net/browse/AR-100283)). The Routine's stored prompt only points here, so edit this file (in a PR) to change what it does. Anyone can pause it by setting `enabled: false` above, see [Routine switch](README.md#routine-switch). Setup, owner and handover: [README.md](README.md).
 
-The Routine releases the Design System packages every Wednesday morning without a human step: it merges the **Release PR** once its required checks pass, waits for npm publish, posts the announcement and asks for the DAP bump. It is the one Routine allowed to merge, and only the Release PR.
+The Routine releases the Design System packages every Wednesday morning without a human step: it merges the **Release PR** once its required checks pass, waits for npm publish, posts the announcement and asks DAP and ACO for the consumer bump. It is the one Routine allowed to merge, and only the Release PR.
 
 ## Settings
 
@@ -69,5 +69,5 @@ Post exactly one message to `#design-system-ai-notifications` per run, unless th
 
 - Merge anything other than the Release PR, or merge it with a failing or pending required check.
 - Re-run CI, push commits, or edit the Release PR.
-- Post the release notes anywhere other than `#dap-ask-design-system`, or post the DAP bump request as a top-level message.
+- Post the release notes anywhere other than `#dap-ask-design-system`, or post the consumer bump request as a top-level message.
 - Change these instructions or the Routine itself from a run.
