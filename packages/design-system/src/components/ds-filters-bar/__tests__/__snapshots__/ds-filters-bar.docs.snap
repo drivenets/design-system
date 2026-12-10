@@ -1155,14 +1155,14 @@ const SearchAsYouType = () => {
     }
   ]}
   views={[
-    'builder'
+    'filters'
   ]}
 />
 
 ### MCP manifest
 const Views = () => <DsFiltersBar
     defaultExpanded
-    views={['builder']}
+    views={['filters']}
     fields={[
         {
             type: 'enum',

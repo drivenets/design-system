@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode, Ref } from 'react';
+import type { IconType } from '../../../ds-icon';
 import type { DsFilterFieldCondition, DsFilterResolvedOperator } from '../../ds-filters-bar.types';
 
 /**
@@ -35,6 +36,11 @@ export const defaultDsFiltersBarConditionChipsLocale: Required<DsFiltersBarCondi
 
 export interface ConditionChipsProps {
 	locale: Required<DsFiltersBarConditionChipsLocale>;
+	/**
+	 * Icon of the add button
+	 * @default 'add'
+	 */
+	addIcon?: IconType;
 	/**
 	 * The dialog that the add button and the field chips open
 	 */

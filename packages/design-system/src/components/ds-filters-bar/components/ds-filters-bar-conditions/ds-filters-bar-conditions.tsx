@@ -28,7 +28,7 @@ const EMPTY_DRAFT: DsFiltersBarFiltersDialogValue = Object.freeze([]);
  * close.
  */
 export const Conditions = ({ ref, className, style }: DsFiltersBarConditionsSlotProps) => {
-	const { fields, document, conditions, pins, locale, normalizeDraft, setConditions, setPins } =
+	const { fields, document, conditions, pins, views, locale, normalizeDraft, setConditions, setPins } =
 		useDsFiltersBarContext();
 
 	const [open, setOpen] = useState(false);
@@ -70,6 +70,8 @@ export const Conditions = ({ ref, className, style }: DsFiltersBarConditionsSlot
 		<ConditionChips
 			ref={ref}
 			locale={locale.chips}
+			// With no view switch, the filter icon tells what the add button adds.
+			addIcon={views.length > 1 ? 'add' : 'filter_alt'}
 			className={className}
 			style={style}
 			canEdit={(condition) => conditionDialogTab(condition, fields) !== undefined}
