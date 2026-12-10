@@ -1,0 +1,133 @@
+# DsCodeChip docs snippets
+
+## Default
+
+### Show code
+<DsCodeChip
+  type="variable"
+  value="{{order.id}}"
+/>
+
+### MCP manifest
+const Default = () => <DsCodeChip value="{{order.id}}" type="variable" />;
+
+## Literal
+
+### Show code
+<DsCodeChip
+  type="literal"
+  value="\{{vendor}}"
+/>
+
+### MCP manifest
+const Literal = () => <DsCodeChip type="literal" value="\{{vendor}}" />;
+
+## Type Toggle
+
+### Show code
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  render: function Render() {
+    const [value, setValue] = useState('{{order.id}}');
+    const type = value.startsWith('\\') ? 'literal' : 'variable';
+    return <DsCodeChip value={value} type={type} onTypeChange={nextType => setValue(nextType === 'literal' ? `\\${value}` : value.slice(1))} />;
+  }
+}
+
+### MCP manifest
+const TypeToggle = function Render() {
+    const [value, setValue] = useState('{{order.id}}');
+    const type = value.startsWith('\\') ? 'literal' : 'variable';
+
+    return (
+        <DsCodeChip
+            value={value}
+            type={type}
+            onTypeChange={(nextType) => setValue(nextType === 'literal' ? `\\${value}` : value.slice(1))}
+        />
+    );
+};
+
+## In Text
+
+### Show code
+<>
+  <DsCodeChip value="{{order.id}}" />
+  {' '}-{' '}
+  <DsCodeChip
+    type="literal"
+    value="\{{vendor}}"
+  />
+</>
+
+### MCP manifest
+const InText = () => <>
+    <DsCodeChip value="{{order.id}}" />
+    {' - '}
+    <DsCodeChip value="\{{vendor}}" type="literal" />
+</>;
+
+## Long Value
+
+### Show code
+<DsCodeChip value="{{order.shipping.address.postalCode}}" />
+
+### MCP manifest
+const LongValue = () => <DsCodeChip value="{{order.shipping.address.postalCode}}" />;
+
+## Localized
+
+### Show code
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  render: function Render() {
+    const [value, setValue] = useState('{{order.id}}');
+    const type = value.startsWith('\\') ? 'literal' : 'variable';
+    return <DsCodeChip value={value} type={type} locale={{
+      variableLabel: 'workflow variable',
+      literalLabel: 'task literal',
+      variableTooltip: 'Resolved by the workflow at runtime',
+      literalTooltip: 'Passed to the task unchanged',
+      variableOption: 'Resolve as workflow variable',
+      variableOptionDescription: 'Replaced with the workflow value at runtime',
+      literalOption: 'Pass to the task as-is',
+      literalOptionDescription: 'Passed to the task unchanged'
+    }} onTypeChange={nextType => setValue(nextType === 'literal' ? `\\${value}` : value.slice(1))} />;
+  }
+}
+
+### MCP manifest
+const Localized = function Render() {
+    const [value, setValue] = useState('{{order.id}}');
+    const type = value.startsWith('\\') ? 'literal' : 'variable';
+
+    return (
+        <DsCodeChip
+            value={value}
+            type={type}
+            locale={{
+                variableLabel: 'workflow variable',
+                literalLabel: 'task literal',
+                variableTooltip: 'Resolved by the workflow at runtime',
+                literalTooltip: 'Passed to the task unchanged',
+                variableOption: 'Resolve as workflow variable',
+                variableOptionDescription: 'Replaced with the workflow value at runtime',
+                literalOption: 'Pass to the task as-is',
+                literalOptionDescription: 'Passed to the task unchanged',
+            }}
+            onTypeChange={(nextType) => setValue(nextType === 'literal' ? `\\${value}` : value.slice(1))}
+        />
+    );
+};
