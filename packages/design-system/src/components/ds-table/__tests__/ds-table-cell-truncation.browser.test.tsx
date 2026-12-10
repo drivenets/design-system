@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
-import type { ColumnDef } from '@tanstack/react-table';
+import type { DsColumnDef } from '../ds-table-features';
 import DsTable from '../ds-table';
 import { DsIcon } from '../../ds-icon';
 import { DsTypography } from '../../ds-typography';
@@ -27,7 +27,7 @@ const DETAILS =
 	'Copies the running configuration of every core router to the backup server, verifies the checksum of each file, and alerts the on-call engineer when a router does not respond within five minutes';
 const COMMENT = 'Approved by the change board after the second review';
 
-const columns: ColumnDef<Row>[] = [
+const columns: DsColumnDef<Row>[] = [
 	{ accessorKey: 'description', header: 'Description', cell: (info) => info.getValue(), size: 200 },
 	{
 		accessorKey: 'label',
