@@ -290,6 +290,33 @@ export interface DsTableApi<TData extends RowData> {
 	 * ```
 	 */
 	getExpandedRowIds: () => string[];
+
+	/**
+	 * Sets the sort as if the user had clicked the column headers, e.g. to apply a saved sort to a
+	 * table that is already mounted. Pass an empty array to clear it. `onSortingChange` is called
+	 * with the new sort.
+	 *
+	 * @param sorting - The sort to apply, as a list of column ids and directions
+	 *
+	 * @example
+	 * ```tsx
+	 * tableRef.current?.setSorting([{ id: 'lastName', desc: true }]);
+	 * ```
+	 */
+	setSorting: (sorting: SortingState) => void;
+
+	/**
+	 * Returns the current sort. Pass it to `initialSorting` to restore it when the table mounts
+	 * again.
+	 *
+	 * @returns The current sort, empty when the table is not sorted
+	 *
+	 * @example
+	 * ```tsx
+	 * const sorting = tableRef.current?.getSorting();
+	 * ```
+	 */
+	getSorting: () => SortingState;
 }
 
 export type { InfiniteScrollConfig };
@@ -526,6 +553,18 @@ export interface DsDataTableProps<TData extends RowData, TValue> {
 	 * Function to handle selection change
 	 */
 	onSelectionChange?: (selectedRows: Record<string, boolean>) => void;
+
+	/**
+	 * Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table
+	 * mounts: later changes are ignored, and sorting stays in the table's own state. Use the
+	 * `setSorting` method of `ref` to change the sort of a mounted table.
+	 *
+	 * @example
+	 * ```tsx
+	 * <DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />
+	 * ```
+	 */
+	initialSorting?: SortingState;
 
 	/**
 	 * Function to handle sorting change
