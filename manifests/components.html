@@ -626,7 +626,7 @@
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.9s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>6.1s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -11083,7 +11083,7 @@ toggles in state. The matcher resolves the built-in `lastSeen` presets itself, c
         }));
     }, []);
 
-    const columns = useMemo&lt;Array&lt;ColumnDef&lt;Device&gt;&gt;&gt;(() =&gt; {
+    const columns = useMemo&lt;Array&lt;DsColumnDef&lt;Device&gt;&gt;&gt;(() =&gt; {
         const labels: Record&lt;string, string&gt; = {
             active: &#39;Active&#39;,
             pending: &#39;Pending&#39;,
@@ -22975,7 +22975,7 @@ columnOrder?: string[]
 /**
  * Columns of the table
  */
-columns: ColumnDef&lt;TData, TValue&gt;[]
+columns: DsColumnDef&lt;TData, TValue&gt;[]
 
 /**
  * Persisted column widths as a column id → width (px) map, e.g. a map saved
@@ -22994,7 +22994,7 @@ columnSizing?: Record&lt;string, number&gt;
  * itself and still calls `onColumnVisibilityChange`.
  * @example
  * ```tsx
- * const [columnVisibility, setColumnVisibility] = useState&lt;VisibilityState&gt;({
+ * const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({
  *   age: false, // hide age column
  *   status: true, // show status column
  * });
@@ -23005,7 +23005,7 @@ columnSizing?: Record&lt;string, number&gt;
  * /&gt;
  * ```
  */
-columnVisibility?: VisibilityState
+columnVisibility?: ColumnVisibilityState
 
 /**
  * Optional content rendered in a pinned controls bar above the table header
@@ -23133,7 +23133,7 @@ onColumnSizingChange?: (columnSizing: Record&lt;string, number&gt;) =&gt; void
 /**
  * Callback when column visibility changes
  */
-onColumnVisibilityChange?: (visibility: VisibilityState) =&gt; void
+onColumnVisibilityChange?: (visibility: ColumnVisibilityState) =&gt; void
 
 /**
  * Callback when the order of rows changes via drag &amp; drop
@@ -23182,7 +23182,7 @@ onSortingChange?: (sorting: SortingState) =&gt; void
 /**
  * Called with the next sticky columns when a column is made sticky or not
  * from the `columnDisplay` popup or through the TanStack column API (e.g.
- * `column.pin(&#39;left&#39;)` in a header renderer). Contains consumer column ids
+ * `column.pin(&#39;start&#39;)` in a header renderer). Contains consumer column ids
  * only, never utility column ids.
  */
 onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
@@ -23190,7 +23190,7 @@ onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
 /**
  * Function to handle table creation
  */
-onTableCreated?: (table: Table&lt;TData&gt;) =&gt; void
+onTableCreated?: (table: DsTableInstance&lt;TData&gt;) =&gt; void
 
 /**
  * Primary actions shown as icon buttons on each row, in a trailing column sized
@@ -23648,7 +23648,7 @@ columnOrder?: string[]
 /**
  * Columns of the table
  */
-columns: ColumnDef&lt;TData, TValue&gt;[]
+columns: DsColumnDef&lt;TData, TValue&gt;[]
 
 /**
  * Persisted column widths as a column id → width (px) map, e.g. a map saved
@@ -23667,7 +23667,7 @@ columnSizing?: Record&lt;string, number&gt;
  * itself and still calls `onColumnVisibilityChange`.
  * @example
  * ```tsx
- * const [columnVisibility, setColumnVisibility] = useState&lt;VisibilityState&gt;({
+ * const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({
  *   age: false, // hide age column
  *   status: true, // show status column
  * });
@@ -23678,7 +23678,7 @@ columnSizing?: Record&lt;string, number&gt;
  * /&gt;
  * ```
  */
-columnVisibility?: VisibilityState
+columnVisibility?: ColumnVisibilityState
 
 /**
  * Optional content rendered in a pinned controls bar above the table header
@@ -23806,7 +23806,7 @@ onColumnSizingChange?: (columnSizing: Record&lt;string, number&gt;) =&gt; void
 /**
  * Callback when column visibility changes
  */
-onColumnVisibilityChange?: (visibility: VisibilityState) =&gt; void
+onColumnVisibilityChange?: (visibility: ColumnVisibilityState) =&gt; void
 
 /**
  * Callback when the order of rows changes via drag &amp; drop
@@ -23855,7 +23855,7 @@ onSortingChange?: (sorting: SortingState) =&gt; void
 /**
  * Called with the next sticky columns when a column is made sticky or not
  * from the `columnDisplay` popup or through the TanStack column API (e.g.
- * `column.pin(&#39;left&#39;)` in a header renderer). Contains consumer column ids
+ * `column.pin(&#39;start&#39;)` in a header renderer). Contains consumer column ids
  * only, never utility column ids.
  */
 onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
@@ -23863,7 +23863,7 @@ onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
 /**
  * Function to handle table creation
  */
-onTableCreated?: (table: Table&lt;TData&gt;) =&gt; void
+onTableCreated?: (table: DsTableInstance&lt;TData&gt;) =&gt; void
 
 /**
  * Primary actions shown as icon buttons on each row, in a trailing column sized
@@ -24322,7 +24322,7 @@ columnOrder?: string[]
 /**
  * Columns of the table
  */
-columns: ColumnDef&lt;TData, TValue&gt;[]
+columns: DsColumnDef&lt;TData, TValue&gt;[]
 
 /**
  * Persisted column widths as a column id → width (px) map, e.g. a map saved
@@ -24341,7 +24341,7 @@ columnSizing?: Record&lt;string, number&gt;
  * itself and still calls `onColumnVisibilityChange`.
  * @example
  * ```tsx
- * const [columnVisibility, setColumnVisibility] = useState&lt;VisibilityState&gt;({
+ * const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({
  *   age: false, // hide age column
  *   status: true, // show status column
  * });
@@ -24352,7 +24352,7 @@ columnSizing?: Record&lt;string, number&gt;
  * /&gt;
  * ```
  */
-columnVisibility?: VisibilityState
+columnVisibility?: ColumnVisibilityState
 
 /**
  * Optional content rendered in a pinned controls bar above the table header
@@ -24480,7 +24480,7 @@ onColumnSizingChange?: (columnSizing: Record&lt;string, number&gt;) =&gt; void
 /**
  * Callback when column visibility changes
  */
-onColumnVisibilityChange?: (visibility: VisibilityState) =&gt; void
+onColumnVisibilityChange?: (visibility: ColumnVisibilityState) =&gt; void
 
 /**
  * Callback when the order of rows changes via drag &amp; drop
@@ -24529,7 +24529,7 @@ onSortingChange?: (sorting: SortingState) =&gt; void
 /**
  * Called with the next sticky columns when a column is made sticky or not
  * from the `columnDisplay` popup or through the TanStack column API (e.g.
- * `column.pin(&#39;left&#39;)` in a header renderer). Contains consumer column ids
+ * `column.pin(&#39;start&#39;)` in a header renderer). Contains consumer column ids
  * only, never utility column ids.
  */
 onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
@@ -24537,7 +24537,7 @@ onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
 /**
  * Function to handle table creation
  */
-onTableCreated?: (table: Table&lt;TData&gt;) =&gt; void
+onTableCreated?: (table: DsTableInstance&lt;TData&gt;) =&gt; void
 
 /**
  * Primary actions shown as icon buttons on each row, in a trailing column sized
@@ -24946,7 +24946,7 @@ columnOrder?: string[]
 /**
  * Columns of the table
  */
-columns: ColumnDef&lt;TData, TValue&gt;[]
+columns: DsColumnDef&lt;TData, TValue&gt;[]
 
 /**
  * Persisted column widths as a column id → width (px) map, e.g. a map saved
@@ -24965,7 +24965,7 @@ columnSizing?: Record&lt;string, number&gt;
  * itself and still calls `onColumnVisibilityChange`.
  * @example
  * ```tsx
- * const [columnVisibility, setColumnVisibility] = useState&lt;VisibilityState&gt;({
+ * const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({
  *   age: false, // hide age column
  *   status: true, // show status column
  * });
@@ -24976,7 +24976,7 @@ columnSizing?: Record&lt;string, number&gt;
  * /&gt;
  * ```
  */
-columnVisibility?: VisibilityState
+columnVisibility?: ColumnVisibilityState
 
 /**
  * Optional content rendered in a pinned controls bar above the table header
@@ -25104,7 +25104,7 @@ onColumnSizingChange?: (columnSizing: Record&lt;string, number&gt;) =&gt; void
 /**
  * Callback when column visibility changes
  */
-onColumnVisibilityChange?: (visibility: VisibilityState) =&gt; void
+onColumnVisibilityChange?: (visibility: ColumnVisibilityState) =&gt; void
 
 /**
  * Callback when the order of rows changes via drag &amp; drop
@@ -25153,7 +25153,7 @@ onSortingChange?: (sorting: SortingState) =&gt; void
 /**
  * Called with the next sticky columns when a column is made sticky or not
  * from the `columnDisplay` popup or through the TanStack column API (e.g.
- * `column.pin(&#39;left&#39;)` in a header renderer). Contains consumer column ids
+ * `column.pin(&#39;start&#39;)` in a header renderer). Contains consumer column ids
  * only, never utility column ids.
  */
 onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
@@ -25161,7 +25161,7 @@ onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
 /**
  * Function to handle table creation
  */
-onTableCreated?: (table: Table&lt;TData&gt;) =&gt; void
+onTableCreated?: (table: DsTableInstance&lt;TData&gt;) =&gt; void
 
 /**
  * Primary actions shown as icon buttons on each row, in a trailing column sized
@@ -25627,7 +25627,7 @@ columnOrder?: string[]
 /**
  * Columns of the table
  */
-columns: ColumnDef&lt;TData, TValue&gt;[]
+columns: DsColumnDef&lt;TData, TValue&gt;[]
 
 /**
  * Persisted column widths as a column id → width (px) map, e.g. a map saved
@@ -25646,7 +25646,7 @@ columnSizing?: Record&lt;string, number&gt;
  * itself and still calls `onColumnVisibilityChange`.
  * @example
  * ```tsx
- * const [columnVisibility, setColumnVisibility] = useState&lt;VisibilityState&gt;({
+ * const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({
  *   age: false, // hide age column
  *   status: true, // show status column
  * });
@@ -25657,7 +25657,7 @@ columnSizing?: Record&lt;string, number&gt;
  * /&gt;
  * ```
  */
-columnVisibility?: VisibilityState
+columnVisibility?: ColumnVisibilityState
 
 /**
  * Optional content rendered in a pinned controls bar above the table header
@@ -25785,7 +25785,7 @@ onColumnSizingChange?: (columnSizing: Record&lt;string, number&gt;) =&gt; void
 /**
  * Callback when column visibility changes
  */
-onColumnVisibilityChange?: (visibility: VisibilityState) =&gt; void
+onColumnVisibilityChange?: (visibility: ColumnVisibilityState) =&gt; void
 
 /**
  * Callback when the order of rows changes via drag &amp; drop
@@ -25834,7 +25834,7 @@ onSortingChange?: (sorting: SortingState) =&gt; void
 /**
  * Called with the next sticky columns when a column is made sticky or not
  * from the `columnDisplay` popup or through the TanStack column API (e.g.
- * `column.pin(&#39;left&#39;)` in a header renderer). Contains consumer column ids
+ * `column.pin(&#39;start&#39;)` in a header renderer). Contains consumer column ids
  * only, never utility column ids.
  */
 onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
@@ -25842,7 +25842,7 @@ onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
 /**
  * Function to handle table creation
  */
-onTableCreated?: (table: Table&lt;TData&gt;) =&gt; void
+onTableCreated?: (table: DsTableInstance&lt;TData&gt;) =&gt; void
 
 /**
  * Primary actions shown as icon buttons on each row, in a trailing column sized
@@ -26225,7 +26225,7 @@ responsive layouts. Toggle a checkbox to add or remove the matching column.</div
         { id: &#39;status&#39;, label: &#39;Status&#39; },
         { id: &#39;progress&#39;, label: &#39;Profile Progress&#39; },
     ];
-    const [columnVisibility, setColumnVisibility] = useState&lt;VisibilityState&gt;({
+    const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({
         age: true,
         visits: true,
         status: true,
@@ -26296,7 +26296,10 @@ columns&quot; checkbox that toggles every column at once.</div>
               <div class="hint">Control the visible columns from outside with `columnVisibility` and
 `onColumnVisibilityChange`, e.g. to persist the user&#39;s choice or reset it.</div>
               <pre><code>const ColumnDisplayControlled = () =&gt; {
-    const [columnVisibility, setColumnVisibility] = useState&lt;VisibilityState&gt;({ age: false, visits: false });
+    const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({
+        age: false,
+        visits: false,
+    });
 
     return (
         &lt;DsStack direction=&quot;column&quot; gap={16}&gt;
@@ -26340,7 +26343,7 @@ from it later stay inside their group, and an empty array restores the
     const [columnOrder, setColumnOrder] = useState&lt;string[]&gt;([]);
     const [stickyColumns, setStickyColumns] = useState&lt;DsTableStickyColumns&gt;({ left: [&#39;identity&#39;] });
 
-    const [reorderColumns] = useState&lt;ColumnDef&lt;Person&gt;[]&gt;(() =&gt; [
+    const [reorderColumns] = useState&lt;DsColumnDef&lt;Person&gt;[]&gt;(() =&gt; [
         {
             id: &#39;identity&#39;,
             header: &#39;Identity&#39;,
@@ -26556,7 +26559,7 @@ columnOrder?: string[]
 /**
  * Columns of the table
  */
-columns: ColumnDef&lt;TData, TValue&gt;[]
+columns: DsColumnDef&lt;TData, TValue&gt;[]
 
 /**
  * Persisted column widths as a column id → width (px) map, e.g. a map saved
@@ -26575,7 +26578,7 @@ columnSizing?: Record&lt;string, number&gt;
  * itself and still calls `onColumnVisibilityChange`.
  * @example
  * ```tsx
- * const [columnVisibility, setColumnVisibility] = useState&lt;VisibilityState&gt;({
+ * const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({
  *   age: false, // hide age column
  *   status: true, // show status column
  * });
@@ -26586,7 +26589,7 @@ columnSizing?: Record&lt;string, number&gt;
  * /&gt;
  * ```
  */
-columnVisibility?: VisibilityState
+columnVisibility?: ColumnVisibilityState
 
 /**
  * Optional content rendered in a pinned controls bar above the table header
@@ -26714,7 +26717,7 @@ onColumnSizingChange?: (columnSizing: Record&lt;string, number&gt;) =&gt; void
 /**
  * Callback when column visibility changes
  */
-onColumnVisibilityChange?: (visibility: VisibilityState) =&gt; void
+onColumnVisibilityChange?: (visibility: ColumnVisibilityState) =&gt; void
 
 /**
  * Callback when the order of rows changes via drag &amp; drop
@@ -26763,7 +26766,7 @@ onSortingChange?: (sorting: SortingState) =&gt; void
 /**
  * Called with the next sticky columns when a column is made sticky or not
  * from the `columnDisplay` popup or through the TanStack column API (e.g.
- * `column.pin(&#39;left&#39;)` in a header renderer). Contains consumer column ids
+ * `column.pin(&#39;start&#39;)` in a header renderer). Contains consumer column ids
  * only, never utility column ids.
  */
 onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
@@ -26771,7 +26774,7 @@ onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
 /**
  * Function to handle table creation
  */
-onTableCreated?: (table: Table&lt;TData&gt;) =&gt; void
+onTableCreated?: (table: DsTableInstance&lt;TData&gt;) =&gt; void
 
 /**
  * Primary actions shown as icon buttons on each row, in a trailing column sized
@@ -26990,7 +26993,7 @@ zebra?: boolean</code></pre>
 
     const progressPresets = [25, 50, 75, 100];
 
-    const ProgressEditor = ({ cellContext }: { cellContext: CellContext&lt;Person, number&gt; }) =&gt; {
+    const ProgressEditor = ({ cellContext }: { cellContext: DsCellContext&lt;Person, number&gt; }) =&gt; {
         const { value, setValue, error } = useCellEditor&lt;Person, number&gt;({ cellContext });
 
         return (
@@ -27017,7 +27020,7 @@ zebra?: boolean</code></pre>
         );
     };
 
-    const columns: ColumnDef&lt;Person&gt;[] = [
+    const columns: DsColumnDef&lt;Person&gt;[] = [
         {
             accessorKey: &#39;id&#39;,
             header: &#39;ID&#39;,
@@ -27028,7 +27031,7 @@ zebra?: boolean</code></pre>
             accessorKey: &#39;firstName&#39;,
             header: &#39;First Name&#39;,
             cell: (info) =&gt; info.getValue(),
-            editCell: (info: CellContext&lt;Person, string&gt;) =&gt; (
+            editCell: (info: DsCellContext&lt;Person, string&gt;) =&gt; (
                 &lt;DsTableEditCellText cellContext={info} placeholder=&quot;Enter first name&quot; /&gt;
             ),
         },
@@ -27036,7 +27039,7 @@ zebra?: boolean</code></pre>
             accessorKey: &#39;lastName&#39;,
             header: &#39;Last Name&#39;,
             cell: (info) =&gt; info.getValue(),
-            editCell: (info: CellContext&lt;Person, string&gt;) =&gt; (
+            editCell: (info: DsCellContext&lt;Person, string&gt;) =&gt; (
                 &lt;DsTableEditCellText cellContext={info} placeholder=&quot;Enter last name&quot; /&gt;
             ),
         },
@@ -27045,7 +27048,7 @@ zebra?: boolean</code></pre>
             header: &#39;Age&#39;,
             size: 100,
             cell: (info) =&gt; info.getValue(),
-            editCell: (info: CellContext&lt;Person, number&gt;) =&gt; (
+            editCell: (info: DsCellContext&lt;Person, number&gt;) =&gt; (
                 &lt;DsTableEditCellNumber cellContext={info} min={0} max={120} /&gt;
             ),
         },
@@ -27054,8 +27057,10 @@ zebra?: boolean</code></pre>
             header: &#39;Visits&#39;,
             size: 100,
             cell: (info) =&gt; info.getValue(),
-            editCell: (info: CellContext&lt;Person, number&gt;) =&gt; &lt;DsTableEditCellNumber cellContext={info} min={0} /&gt;,
-            editDisabled: (info: CellContext&lt;Person, number&gt;) =&gt; {
+            editCell: (info: DsCellContext&lt;Person, number&gt;) =&gt; (
+                &lt;DsTableEditCellNumber cellContext={info} min={0} /&gt;
+            ),
+            editDisabled: (info: DsCellContext&lt;Person, number&gt;) =&gt; {
                 if (info.row.original.status === &#39;complicated&#39;) {
                     return { reason: &#39;Visits are locked while the status is “Complicated”.&#39; };
                 }
@@ -27070,7 +27075,7 @@ zebra?: boolean</code></pre>
             header: &#39;Status&#39;,
             size: 160,
             cell: (info) =&gt; statusLabels[info.getValue() as Status],
-            editCell: (info: CellContext&lt;Person, string&gt;) =&gt; (
+            editCell: (info: DsCellContext&lt;Person, string&gt;) =&gt; (
                 &lt;DsTableEditCellSelect cellContext={info} options={statusOptions} /&gt;
             ),
         },
@@ -27078,7 +27083,7 @@ zebra?: boolean</code></pre>
             accessorKey: &#39;progress&#39;,
             header: &#39;Profile Progress&#39;,
             cell: (info) =&gt; &lt;span className={editableStyles.tagDisplay}&gt;{`${String(info.getValue())}%`}&lt;/span&gt;,
-            editCell: (info: CellContext&lt;Person, number&gt;) =&gt; &lt;ProgressEditor cellContext={info} /&gt;,
+            editCell: (info: DsCellContext&lt;Person, number&gt;) =&gt; &lt;ProgressEditor cellContext={info} /&gt;,
         },
     ];
 
@@ -27130,7 +27135,7 @@ Try clearing the first name to see the error appear as you type.</div>
         return result.success ? null : (result.error.issues[0]?.message ?? null);
     };
 
-    const columns: ColumnDef&lt;Person&gt;[] = [
+    const columns: DsColumnDef&lt;Person&gt;[] = [
         {
             accessorKey: &#39;id&#39;,
             header: &#39;ID&#39;,
@@ -27141,7 +27146,7 @@ Try clearing the first name to see the error appear as you type.</div>
             accessorKey: &#39;firstName&#39;,
             header: &#39;First Name&#39;,
             cell: (info) =&gt; info.getValue(),
-            editCell: (info: CellContext&lt;Person, string&gt;) =&gt; (
+            editCell: (info: DsCellContext&lt;Person, string&gt;) =&gt; (
                 &lt;DsTableEditCellText cellContext={info} placeholder=&quot;Enter first name&quot; /&gt;
             ),
         },
@@ -27149,7 +27154,7 @@ Try clearing the first name to see the error appear as you type.</div>
             accessorKey: &#39;lastName&#39;,
             header: &#39;Last Name&#39;,
             cell: (info) =&gt; info.getValue(),
-            editCell: (info: CellContext&lt;Person, string&gt;) =&gt; (
+            editCell: (info: DsCellContext&lt;Person, string&gt;) =&gt; (
                 &lt;DsTableEditCellText cellContext={info} placeholder=&quot;Enter last name&quot; /&gt;
             ),
         },
@@ -27205,7 +27210,7 @@ the cell open or `void`/`null` to commit. The editor locks while saving, and
             });
         });
 
-    const columns: ColumnDef&lt;Person&gt;[] = [
+    const columns: DsColumnDef&lt;Person&gt;[] = [
         {
             accessorKey: &#39;id&#39;,
             header: &#39;ID&#39;,
@@ -27216,7 +27221,7 @@ the cell open or `void`/`null` to commit. The editor locks while saving, and
             accessorKey: &#39;firstName&#39;,
             header: &#39;First Name&#39;,
             cell: (info) =&gt; info.getValue(),
-            editCell: (info: CellContext&lt;Person, string&gt;) =&gt; (
+            editCell: (info: DsCellContext&lt;Person, string&gt;) =&gt; (
                 &lt;DsTableEditCellText cellContext={info} placeholder=&quot;Enter first name&quot; /&gt;
             ),
         },
@@ -27258,20 +27263,20 @@ Double-click a cell to edit it.</div>
               <pre><code>const AutoRowHeight = function Render() {
     const [data, setData] = useState(() =&gt; generateChangeNotes(6));
 
-    const columns: ColumnDef&lt;ChangeNote&gt;[] = [
+    const columns: DsColumnDef&lt;ChangeNote&gt;[] = [
         { accessorKey: &#39;change&#39;, header: &#39;Change&#39;, cell: (info) =&gt; info.getValue(), size: 140 },
         {
             accessorKey: &#39;owner&#39;,
             header: &#39;Owner&#39;,
             cell: (info) =&gt; info.getValue(),
-            editCell: (info: CellContext&lt;ChangeNote, string&gt;) =&gt; &lt;DsTableEditCellText cellContext={info} /&gt;,
+            editCell: (info: DsCellContext&lt;ChangeNote, string&gt;) =&gt; &lt;DsTableEditCellText cellContext={info} /&gt;,
             size: 200,
         },
         {
             accessorKey: &#39;notes&#39;,
             header: &#39;Notes&#39;,
             cell: (info) =&gt; info.getValue(),
-            editCell: (info: CellContext&lt;ChangeNote, string&gt;) =&gt; &lt;DsTableEditCellText cellContext={info} /&gt;,
+            editCell: (info: DsCellContext&lt;ChangeNote, string&gt;) =&gt; &lt;DsTableEditCellText cellContext={info} /&gt;,
             size: 420,
         },
     ];
@@ -27435,7 +27440,7 @@ columnOrder?: string[]
 /**
  * Columns of the table
  */
-columns: ColumnDef&lt;TData, TValue&gt;[]
+columns: DsColumnDef&lt;TData, TValue&gt;[]
 
 /**
  * Persisted column widths as a column id → width (px) map, e.g. a map saved
@@ -27454,7 +27459,7 @@ columnSizing?: Record&lt;string, number&gt;
  * itself and still calls `onColumnVisibilityChange`.
  * @example
  * ```tsx
- * const [columnVisibility, setColumnVisibility] = useState&lt;VisibilityState&gt;({
+ * const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({
  *   age: false, // hide age column
  *   status: true, // show status column
  * });
@@ -27465,7 +27470,7 @@ columnSizing?: Record&lt;string, number&gt;
  * /&gt;
  * ```
  */
-columnVisibility?: VisibilityState
+columnVisibility?: ColumnVisibilityState
 
 /**
  * Optional content rendered in a pinned controls bar above the table header
@@ -27593,7 +27598,7 @@ onColumnSizingChange?: (columnSizing: Record&lt;string, number&gt;) =&gt; void
 /**
  * Callback when column visibility changes
  */
-onColumnVisibilityChange?: (visibility: VisibilityState) =&gt; void
+onColumnVisibilityChange?: (visibility: ColumnVisibilityState) =&gt; void
 
 /**
  * Callback when the order of rows changes via drag &amp; drop
@@ -27642,7 +27647,7 @@ onSortingChange?: (sorting: SortingState) =&gt; void
 /**
  * Called with the next sticky columns when a column is made sticky or not
  * from the `columnDisplay` popup or through the TanStack column API (e.g.
- * `column.pin(&#39;left&#39;)` in a header renderer). Contains consumer column ids
+ * `column.pin(&#39;start&#39;)` in a header renderer). Contains consumer column ids
  * only, never utility column ids.
  */
 onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
@@ -27650,7 +27655,7 @@ onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
 /**
  * Function to handle table creation
  */
-onTableCreated?: (table: Table&lt;TData&gt;) =&gt; void
+onTableCreated?: (table: DsTableInstance&lt;TData&gt;) =&gt; void
 
 /**
  * Primary actions shown as icon buttons on each row, in a trailing column sized
@@ -28193,7 +28198,7 @@ columnOrder?: string[]
 /**
  * Columns of the table
  */
-columns: ColumnDef&lt;TData, TValue&gt;[]
+columns: DsColumnDef&lt;TData, TValue&gt;[]
 
 /**
  * Persisted column widths as a column id → width (px) map, e.g. a map saved
@@ -28212,7 +28217,7 @@ columnSizing?: Record&lt;string, number&gt;
  * itself and still calls `onColumnVisibilityChange`.
  * @example
  * ```tsx
- * const [columnVisibility, setColumnVisibility] = useState&lt;VisibilityState&gt;({
+ * const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({
  *   age: false, // hide age column
  *   status: true, // show status column
  * });
@@ -28223,7 +28228,7 @@ columnSizing?: Record&lt;string, number&gt;
  * /&gt;
  * ```
  */
-columnVisibility?: VisibilityState
+columnVisibility?: ColumnVisibilityState
 
 /**
  * Optional content rendered in a pinned controls bar above the table header
@@ -28351,7 +28356,7 @@ onColumnSizingChange?: (columnSizing: Record&lt;string, number&gt;) =&gt; void
 /**
  * Callback when column visibility changes
  */
-onColumnVisibilityChange?: (visibility: VisibilityState) =&gt; void
+onColumnVisibilityChange?: (visibility: ColumnVisibilityState) =&gt; void
 
 /**
  * Callback when the order of rows changes via drag &amp; drop
@@ -28400,7 +28405,7 @@ onSortingChange?: (sorting: SortingState) =&gt; void
 /**
  * Called with the next sticky columns when a column is made sticky or not
  * from the `columnDisplay` popup or through the TanStack column API (e.g.
- * `column.pin(&#39;left&#39;)` in a header renderer). Contains consumer column ids
+ * `column.pin(&#39;start&#39;)` in a header renderer). Contains consumer column ids
  * only, never utility column ids.
  */
 onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
@@ -28408,7 +28413,7 @@ onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
 /**
  * Function to handle table creation
  */
-onTableCreated?: (table: Table&lt;TData&gt;) =&gt; void
+onTableCreated?: (table: DsTableInstance&lt;TData&gt;) =&gt; void
 
 /**
  * Primary actions shown as icon buttons on each row, in a trailing column sized
@@ -28778,7 +28783,7 @@ columnOrder?: string[]
 /**
  * Columns of the table
  */
-columns: ColumnDef&lt;TData, TValue&gt;[]
+columns: DsColumnDef&lt;TData, TValue&gt;[]
 
 /**
  * Persisted column widths as a column id → width (px) map, e.g. a map saved
@@ -28797,7 +28802,7 @@ columnSizing?: Record&lt;string, number&gt;
  * itself and still calls `onColumnVisibilityChange`.
  * @example
  * ```tsx
- * const [columnVisibility, setColumnVisibility] = useState&lt;VisibilityState&gt;({
+ * const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({
  *   age: false, // hide age column
  *   status: true, // show status column
  * });
@@ -28808,7 +28813,7 @@ columnSizing?: Record&lt;string, number&gt;
  * /&gt;
  * ```
  */
-columnVisibility?: VisibilityState
+columnVisibility?: ColumnVisibilityState
 
 /**
  * Optional content rendered in a pinned controls bar above the table header
@@ -28936,7 +28941,7 @@ onColumnSizingChange?: (columnSizing: Record&lt;string, number&gt;) =&gt; void
 /**
  * Callback when column visibility changes
  */
-onColumnVisibilityChange?: (visibility: VisibilityState) =&gt; void
+onColumnVisibilityChange?: (visibility: ColumnVisibilityState) =&gt; void
 
 /**
  * Callback when the order of rows changes via drag &amp; drop
@@ -28985,7 +28990,7 @@ onSortingChange?: (sorting: SortingState) =&gt; void
 /**
  * Called with the next sticky columns when a column is made sticky or not
  * from the `columnDisplay` popup or through the TanStack column API (e.g.
- * `column.pin(&#39;left&#39;)` in a header renderer). Contains consumer column ids
+ * `column.pin(&#39;start&#39;)` in a header renderer). Contains consumer column ids
  * only, never utility column ids.
  */
 onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
@@ -28993,7 +28998,7 @@ onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
 /**
  * Function to handle table creation
  */
-onTableCreated?: (table: Table&lt;TData&gt;) =&gt; void
+onTableCreated?: (table: DsTableInstance&lt;TData&gt;) =&gt; void
 
 /**
  * Primary actions shown as icon buttons on each row, in a trailing column sized
@@ -29569,7 +29574,7 @@ columnOrder?: string[]
 /**
  * Columns of the table
  */
-columns: ColumnDef&lt;TData, TValue&gt;[]
+columns: DsColumnDef&lt;TData, TValue&gt;[]
 
 /**
  * Persisted column widths as a column id → width (px) map, e.g. a map saved
@@ -29588,7 +29593,7 @@ columnSizing?: Record&lt;string, number&gt;
  * itself and still calls `onColumnVisibilityChange`.
  * @example
  * ```tsx
- * const [columnVisibility, setColumnVisibility] = useState&lt;VisibilityState&gt;({
+ * const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({
  *   age: false, // hide age column
  *   status: true, // show status column
  * });
@@ -29599,7 +29604,7 @@ columnSizing?: Record&lt;string, number&gt;
  * /&gt;
  * ```
  */
-columnVisibility?: VisibilityState
+columnVisibility?: ColumnVisibilityState
 
 /**
  * Optional content rendered in a pinned controls bar above the table header
@@ -29727,7 +29732,7 @@ onColumnSizingChange?: (columnSizing: Record&lt;string, number&gt;) =&gt; void
 /**
  * Callback when column visibility changes
  */
-onColumnVisibilityChange?: (visibility: VisibilityState) =&gt; void
+onColumnVisibilityChange?: (visibility: ColumnVisibilityState) =&gt; void
 
 /**
  * Callback when the order of rows changes via drag &amp; drop
@@ -29776,7 +29781,7 @@ onSortingChange?: (sorting: SortingState) =&gt; void
 /**
  * Called with the next sticky columns when a column is made sticky or not
  * from the `columnDisplay` popup or through the TanStack column API (e.g.
- * `column.pin(&#39;left&#39;)` in a header renderer). Contains consumer column ids
+ * `column.pin(&#39;start&#39;)` in a header renderer). Contains consumer column ids
  * only, never utility column ids.
  */
 onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
@@ -29784,7 +29789,7 @@ onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
 /**
  * Function to handle table creation
  */
-onTableCreated?: (table: Table&lt;TData&gt;) =&gt; void
+onTableCreated?: (table: DsTableInstance&lt;TData&gt;) =&gt; void
 
 /**
  * Primary actions shown as icon buttons on each row, in a trailing column sized
@@ -30595,7 +30600,7 @@ columnOrder?: string[]
 /**
  * Columns of the table
  */
-columns: ColumnDef&lt;TData, TValue&gt;[]
+columns: DsColumnDef&lt;TData, TValue&gt;[]
 
 /**
  * Persisted column widths as a column id → width (px) map, e.g. a map saved
@@ -30614,7 +30619,7 @@ columnSizing?: Record&lt;string, number&gt;
  * itself and still calls `onColumnVisibilityChange`.
  * @example
  * ```tsx
- * const [columnVisibility, setColumnVisibility] = useState&lt;VisibilityState&gt;({
+ * const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({
  *   age: false, // hide age column
  *   status: true, // show status column
  * });
@@ -30625,7 +30630,7 @@ columnSizing?: Record&lt;string, number&gt;
  * /&gt;
  * ```
  */
-columnVisibility?: VisibilityState
+columnVisibility?: ColumnVisibilityState
 
 /**
  * Optional content rendered in a pinned controls bar above the table header
@@ -30753,7 +30758,7 @@ onColumnSizingChange?: (columnSizing: Record&lt;string, number&gt;) =&gt; void
 /**
  * Callback when column visibility changes
  */
-onColumnVisibilityChange?: (visibility: VisibilityState) =&gt; void
+onColumnVisibilityChange?: (visibility: ColumnVisibilityState) =&gt; void
 
 /**
  * Callback when the order of rows changes via drag &amp; drop
@@ -30802,7 +30807,7 @@ onSortingChange?: (sorting: SortingState) =&gt; void
 /**
  * Called with the next sticky columns when a column is made sticky or not
  * from the `columnDisplay` popup or through the TanStack column API (e.g.
- * `column.pin(&#39;left&#39;)` in a header renderer). Contains consumer column ids
+ * `column.pin(&#39;start&#39;)` in a header renderer). Contains consumer column ids
  * only, never utility column ids.
  */
 onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
@@ -30810,7 +30815,7 @@ onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
 /**
  * Function to handle table creation
  */
-onTableCreated?: (table: Table&lt;TData&gt;) =&gt; void
+onTableCreated?: (table: DsTableInstance&lt;TData&gt;) =&gt; void
 
 /**
  * Primary actions shown as icon buttons on each row, in a trailing column sized
@@ -31080,7 +31085,7 @@ controlled via `columnFilters` / `onColumnFiltersChange`.</div>
         }
     };
 
-    const statusColumnDef: ColumnDef&lt;Person&gt; = {
+    const statusColumnDef: DsColumnDef&lt;Person&gt; = {
         accessorKey: &#39;status&#39;,
         header: &#39;Status&#39;,
         cell: (info) =&gt; {
@@ -31280,7 +31285,7 @@ columnOrder?: string[]
 /**
  * Columns of the table
  */
-columns: ColumnDef&lt;TData, TValue&gt;[]
+columns: DsColumnDef&lt;TData, TValue&gt;[]
 
 /**
  * Persisted column widths as a column id → width (px) map, e.g. a map saved
@@ -31299,7 +31304,7 @@ columnSizing?: Record&lt;string, number&gt;
  * itself and still calls `onColumnVisibilityChange`.
  * @example
  * ```tsx
- * const [columnVisibility, setColumnVisibility] = useState&lt;VisibilityState&gt;({
+ * const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({
  *   age: false, // hide age column
  *   status: true, // show status column
  * });
@@ -31310,7 +31315,7 @@ columnSizing?: Record&lt;string, number&gt;
  * /&gt;
  * ```
  */
-columnVisibility?: VisibilityState
+columnVisibility?: ColumnVisibilityState
 
 /**
  * Optional content rendered in a pinned controls bar above the table header
@@ -31438,7 +31443,7 @@ onColumnSizingChange?: (columnSizing: Record&lt;string, number&gt;) =&gt; void
 /**
  * Callback when column visibility changes
  */
-onColumnVisibilityChange?: (visibility: VisibilityState) =&gt; void
+onColumnVisibilityChange?: (visibility: ColumnVisibilityState) =&gt; void
 
 /**
  * Callback when the order of rows changes via drag &amp; drop
@@ -31487,7 +31492,7 @@ onSortingChange?: (sorting: SortingState) =&gt; void
 /**
  * Called with the next sticky columns when a column is made sticky or not
  * from the `columnDisplay` popup or through the TanStack column API (e.g.
- * `column.pin(&#39;left&#39;)` in a header renderer). Contains consumer column ids
+ * `column.pin(&#39;start&#39;)` in a header renderer). Contains consumer column ids
  * only, never utility column ids.
  */
 onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
@@ -31495,7 +31500,7 @@ onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
 /**
  * Function to handle table creation
  */
-onTableCreated?: (table: Table&lt;TData&gt;) =&gt; void
+onTableCreated?: (table: DsTableInstance&lt;TData&gt;) =&gt; void
 
 /**
  * Primary actions shown as icon buttons on each row, in a trailing column sized
@@ -31982,7 +31987,7 @@ columnOrder?: string[]
 /**
  * Columns of the table
  */
-columns: ColumnDef&lt;TData, TValue&gt;[]
+columns: DsColumnDef&lt;TData, TValue&gt;[]
 
 /**
  * Persisted column widths as a column id → width (px) map, e.g. a map saved
@@ -32001,7 +32006,7 @@ columnSizing?: Record&lt;string, number&gt;
  * itself and still calls `onColumnVisibilityChange`.
  * @example
  * ```tsx
- * const [columnVisibility, setColumnVisibility] = useState&lt;VisibilityState&gt;({
+ * const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({
  *   age: false, // hide age column
  *   status: true, // show status column
  * });
@@ -32012,7 +32017,7 @@ columnSizing?: Record&lt;string, number&gt;
  * /&gt;
  * ```
  */
-columnVisibility?: VisibilityState
+columnVisibility?: ColumnVisibilityState
 
 /**
  * Optional content rendered in a pinned controls bar above the table header
@@ -32140,7 +32145,7 @@ onColumnSizingChange?: (columnSizing: Record&lt;string, number&gt;) =&gt; void
 /**
  * Callback when column visibility changes
  */
-onColumnVisibilityChange?: (visibility: VisibilityState) =&gt; void
+onColumnVisibilityChange?: (visibility: ColumnVisibilityState) =&gt; void
 
 /**
  * Callback when the order of rows changes via drag &amp; drop
@@ -32189,7 +32194,7 @@ onSortingChange?: (sorting: SortingState) =&gt; void
 /**
  * Called with the next sticky columns when a column is made sticky or not
  * from the `columnDisplay` popup or through the TanStack column API (e.g.
- * `column.pin(&#39;left&#39;)` in a header renderer). Contains consumer column ids
+ * `column.pin(&#39;start&#39;)` in a header renderer). Contains consumer column ids
  * only, never utility column ids.
  */
 onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
@@ -32197,7 +32202,7 @@ onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
 /**
  * Function to handle table creation
  */
-onTableCreated?: (table: Table&lt;TData&gt;) =&gt; void
+onTableCreated?: (table: DsTableInstance&lt;TData&gt;) =&gt; void
 
 /**
  * Primary actions shown as icon buttons on each row, in a trailing column sized
@@ -32495,7 +32500,7 @@ and stays visible while the column is sticky. A hidden sticky column stays liste
 and persist the user&#39;s choice. Here First Name and Last Name start sticky,
 and Last Name starts hidden, so showing it again makes it sticky right away.</div>
               <pre><code>const ColumnDisplayWithSavedState = () =&gt; {
-    const [columnVisibility, setColumnVisibility] = useState&lt;VisibilityState&gt;({ lastName: false });
+    const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({ lastName: false });
     const [stickyColumns, setStickyColumns] = useState&lt;DsTableStickyColumns&gt;({
         left: [&#39;firstName&#39;, &#39;lastName&#39;],
     });
@@ -32541,7 +32546,7 @@ column) have a sticky toggle, because making any leaf sticky makes its whole
 top-level group sticky. Here the Identity group starts sticky and Visits
 starts hidden.</div>
               <pre><code>const ColumnDisplayWithColumnGroups = () =&gt; {
-    const [columnVisibility, setColumnVisibility] = useState&lt;VisibilityState&gt;({ visits: false });
+    const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({ visits: false });
     const [stickyColumns, setStickyColumns] = useState&lt;DsTableStickyColumns&gt;({ left: [&#39;identity&#39;] });
 
     return (
@@ -32987,7 +32992,7 @@ columnOrder?: string[]
 /**
  * Columns of the table
  */
-columns: ColumnDef&lt;TData, TValue&gt;[]
+columns: DsColumnDef&lt;TData, TValue&gt;[]
 
 /**
  * Persisted column widths as a column id → width (px) map, e.g. a map saved
@@ -33006,7 +33011,7 @@ columnSizing?: Record&lt;string, number&gt;
  * itself and still calls `onColumnVisibilityChange`.
  * @example
  * ```tsx
- * const [columnVisibility, setColumnVisibility] = useState&lt;VisibilityState&gt;({
+ * const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({
  *   age: false, // hide age column
  *   status: true, // show status column
  * });
@@ -33017,7 +33022,7 @@ columnSizing?: Record&lt;string, number&gt;
  * /&gt;
  * ```
  */
-columnVisibility?: VisibilityState
+columnVisibility?: ColumnVisibilityState
 
 /**
  * Optional content rendered in a pinned controls bar above the table header
@@ -33145,7 +33150,7 @@ onColumnSizingChange?: (columnSizing: Record&lt;string, number&gt;) =&gt; void
 /**
  * Callback when column visibility changes
  */
-onColumnVisibilityChange?: (visibility: VisibilityState) =&gt; void
+onColumnVisibilityChange?: (visibility: ColumnVisibilityState) =&gt; void
 
 /**
  * Callback when the order of rows changes via drag &amp; drop
@@ -33194,7 +33199,7 @@ onSortingChange?: (sorting: SortingState) =&gt; void
 /**
  * Called with the next sticky columns when a column is made sticky or not
  * from the `columnDisplay` popup or through the TanStack column API (e.g.
- * `column.pin(&#39;left&#39;)` in a header renderer). Contains consumer column ids
+ * `column.pin(&#39;start&#39;)` in a header renderer). Contains consumer column ids
  * only, never utility column ids.
  */
 onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
@@ -33202,7 +33207,7 @@ onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
 /**
  * Function to handle table creation
  */
-onTableCreated?: (table: Table&lt;TData&gt;) =&gt; void
+onTableCreated?: (table: DsTableInstance&lt;TData&gt;) =&gt; void
 
 /**
  * Primary actions shown as icon buttons on each row, in a trailing column sized

@@ -8001,7 +8001,7 @@
         {
           "id": "components-filtersbar--with-table",
           "name": "With Table",
-          "snippet": "const WithTable = function Render() {\n    interface Device {\n        id: string;\n        name: string;\n        status: string;\n        role: string;\n        hardware: { vendor: string; model: string };\n        ports: number;\n        lastSeen: string;\n    }\n\n    const fields = useMemo<DsFilterField[]>(\n        () => [\n            { type: 'text', id: 'name', label: 'Name' },\n            {\n                type: 'enum',\n                id: 'status',\n                label: 'Status',\n                options: [\n                    { value: 'active', label: 'Active' },\n                    { value: 'pending', label: 'Pending' },\n                    { value: 'inactive', label: 'Inactive' },\n                    { value: 'deprecated', label: 'Deprecated' },\n                ],\n            },\n            {\n                type: 'enum',\n                id: 'role',\n                label: 'Role',\n                operators: ['IN', 'NOT IN'],\n                options: [\n                    { value: 'core', label: 'Core' },\n                    { value: 'edge', label: 'Edge' },\n                    { value: 'access', label: 'Access' },\n                    { value: 'aggregation', label: 'Aggregation' },\n                ],\n            },\n            {\n                type: 'compound',\n                id: 'hardware',\n                label: 'Hardware',\n                subfields: [\n                    {\n                        type: 'enum',\n                        id: 'vendor',\n                        label: 'Vendor',\n                        options: [\n                            { value: 'atlas', label: 'Atlas' },\n                            { value: 'orion', label: 'Orion' },\n                            { value: 'vertex', label: 'Vertex' },\n                        ],\n                    },\n                    { type: 'text', id: 'model', label: 'Model', operators: ['~', '='] },\n                ],\n            },\n            { type: 'number', id: 'ports', label: 'Ports' },\n            { type: 'date', id: 'lastSeen', label: 'Last seen', presets: ['today', 'last7Days', 'last30Days'] },\n        ],\n        [],\n    );\n\n    const devices = useMemo(() => {\n        const tuples: Array<[string, string, string, string, string, number, string]> = [\n            ['core-router-01', 'active', 'core', 'atlas', 'AT-9000', 64, '2026-05-20'],\n            ['core-router-02', 'active', 'core', 'atlas', 'AT-9000', 64, '2026-05-19'],\n            ['core-router-03', 'pending', 'core', 'orion', 'OR-7400', 48, '2026-05-17'],\n            ['core-router-04', 'deprecated', 'core', 'vertex', 'VX-500', 32, '2026-04-05'],\n            ['edge-router-01', 'active', 'edge', 'orion', 'OR-2200', 24, '2026-05-20'],\n            ['edge-router-02', 'active', 'edge', 'orion', 'OR-2200', 24, '2026-05-18'],\n            ['edge-router-03', 'inactive', 'edge', 'vertex', 'VX-320', 16, '2026-05-08'],\n            ['edge-router-04', 'active', 'edge', 'atlas', 'AT-4100', 32, '2026-05-15'],\n            ['edge-router-05', 'pending', 'edge', 'atlas', 'AT-4100', 32, '2026-05-20'],\n            ['edge-router-06', 'deprecated', 'edge', 'vertex', 'VX-320', 16, '2026-02-19'],\n            ['access-switch-01', 'active', 'access', 'vertex', 'VX-120', 48, '2026-05-20'],\n            ['access-switch-02', 'active', 'access', 'vertex', 'VX-120', 48, '2026-05-19'],\n            ['access-switch-03', 'active', 'access', 'orion', 'OR-1000', 24, '2026-05-14'],\n            ['access-switch-04', 'inactive', 'access', 'orion', 'OR-1000', 24, '2026-04-30'],\n            ['access-switch-05', 'pending', 'access', 'atlas', 'AT-1200', 12, '2026-05-16'],\n            ['access-switch-06', 'active', 'access', 'atlas', 'AT-1200', 12, '2026-05-20'],\n            ['access-switch-07', 'deprecated', 'access', 'vertex', 'VX-100', 8, '2026-01-20'],\n            ['access-switch-08', 'active', 'access', 'orion', 'OR-1000', 24, '2026-05-11'],\n            ['agg-switch-01', 'active', 'aggregation', 'atlas', 'AT-6000', 96, '2026-05-20'],\n            ['agg-switch-02', 'active', 'aggregation', 'atlas', 'AT-6000', 96, '2026-05-18'],\n            ['agg-switch-03', 'pending', 'aggregation', 'orion', 'OR-5200', 72, '2026-05-13'],\n            ['agg-switch-04', 'inactive', 'aggregation', 'vertex', 'VX-700', 48, '2026-04-17'],\n            ['agg-switch-05', 'active', 'aggregation', 'orion', 'OR-5200', 72, '2026-05-19'],\n            ['lab-router-01', 'inactive', 'edge', 'atlas', 'AT-4100', 32, '2026-03-21'],\n            ['lab-router-02', 'pending', 'core', 'vertex', 'VX-500', 32, '2026-05-06'],\n            ['lab-switch-01', 'active', 'access', 'vertex', 'VX-120', 48, '2026-05-17'],\n            ['lab-switch-02', 'deprecated', 'aggregation', 'orion', 'OR-5200', 72, '2025-11-01'],\n            ['dc-gateway-01', 'active', 'edge', 'orion', 'OR-7400', 48, '2026-05-20'],\n            ['dc-gateway-02', 'active', 'edge', 'orion', 'OR-7400', 48, '2026-05-19'],\n            ['dc-gateway-03', 'pending', 'edge', 'atlas', 'AT-9000', 64, '2026-04-25'],\n        ];\n\n        return tuples.map(([name, status, role, vendor, model, ports, lastSeen], index): Device => ({\n            id: `device-${String(index + 1)}`,\n            name,\n            status,\n            role,\n            hardware: { vendor, model },\n            ports,\n            lastSeen,\n        }));\n    }, []);\n\n    const columns = useMemo<Array<ColumnDef<Device>>>(() => {\n        const labels: Record<string, string> = {\n            active: 'Active',\n            pending: 'Pending',\n            inactive: 'Inactive',\n            deprecated: 'Deprecated',\n            core: 'Core',\n            edge: 'Edge',\n            access: 'Access',\n            aggregation: 'Aggregation',\n            atlas: 'Atlas',\n            orion: 'Orion',\n            vertex: 'Vertex',\n        };\n\n        return [\n            { accessorKey: 'name', header: 'Name' },\n            { accessorKey: 'status', header: 'Status', cell: (info) => labels[info.row.original.status] },\n            { accessorKey: 'role', header: 'Role', cell: (info) => labels[info.row.original.role] },\n            {\n                id: 'vendor',\n                accessorFn: (row) => row.hardware.vendor,\n                header: 'Vendor',\n                cell: (info) => labels[info.row.original.hardware.vendor],\n            },\n            { id: 'model', accessorFn: (row) => row.hardware.model, header: 'Model' },\n            { accessorKey: 'ports', header: 'Ports' },\n            { accessorKey: 'lastSeen', header: 'Last seen' },\n        ];\n    }, []);\n\n    const now = useMemo(() => new Date('2026-05-20T12:00:00Z'), []);\n\n    const [value, setValue] = useState<DsFilterDocument>(emptyFilterDocument);\n    const [activeToggles, setActiveToggles] = useState<ReadonlyArray<DsFilterPin>>([]);\n    const [savedFilters, setSavedFilters] = useState<ReadonlyArray<DsFiltersBarSavedFilter>>([\n        {\n            id: 'saved-core',\n            name: 'Active core',\n            document: {\n                conditions: [\n                    { kind: 'field', field: 'status', operator: '=', value: ['active'] },\n                    { kind: 'field', field: 'role', operator: 'IN', value: ['core'] },\n                ],\n            },\n        },\n        {\n            id: 'saved-recent-edge',\n            name: 'Edge seen this week',\n            document: {\n                conditions: [\n                    { kind: 'field', field: 'role', operator: 'IN', value: ['edge'] },\n                    { kind: 'field', field: 'lastSeen', operator: '=', value: 'last7Days' },\n                ],\n            },\n        },\n        {\n            id: 'saved-attention',\n            name: 'Needs attention',\n            document: {\n                conditions: [\n                    { kind: 'field', field: 'status', operator: 'IN', value: ['inactive', 'pending'] },\n                    { kind: 'field', field: 'ports', operator: '>', value: 40 },\n                ],\n            },\n        },\n    ]);\n\n    const { rows, getPinCount } = useFilteredRows(devices, { fields, value, activeToggles, now });\n\n    return (\n        <DsStack direction=\"column\" gap=\"var(--standard)\">\n            <DsFiltersBar\n                fields={fields}\n                value={value}\n                activeToggles={activeToggles}\n                defaultPins={[\n                    { field: 'status', value: 'active' },\n                    { field: 'status', value: 'pending' },\n                    { field: 'role', value: 'core' },\n                    { field: 'role', value: 'edge' },\n                ]}\n                defaultExpanded\n                resultCount={rows.length}\n                getPinCount={getPinCount}\n                savedFilters={{\n                    items: savedFilters,\n                    onSaveAs: (name, document) => {\n                        const id = `saved-${String(Date.now())}`;\n\n                        setSavedFilters((items) => [...items, { id, name, document }]);\n\n                        return id;\n                    },\n                    onUpdate: (id, document) =>\n                        setSavedFilters((items) =>\n                            items.map((item) => (item.id === id ? { ...item, document } : item)),\n                        ),\n                    onRename: (id, name) =>\n                        setSavedFilters((items) => items.map((item) => (item.id === id ? { ...item, name } : item))),\n                    onDelete: (id) => setSavedFilters((items) => items.filter((item) => item.id !== id)),\n                }}\n                onValueChange={setValue}\n                onActiveTogglesChange={setActiveToggles}\n            />\n\n            <DsTable columns={columns} data={rows} stickyHeader bordered fullWidth />\n        </DsStack>\n    );\n};",
+          "snippet": "const WithTable = function Render() {\n    interface Device {\n        id: string;\n        name: string;\n        status: string;\n        role: string;\n        hardware: { vendor: string; model: string };\n        ports: number;\n        lastSeen: string;\n    }\n\n    const fields = useMemo<DsFilterField[]>(\n        () => [\n            { type: 'text', id: 'name', label: 'Name' },\n            {\n                type: 'enum',\n                id: 'status',\n                label: 'Status',\n                options: [\n                    { value: 'active', label: 'Active' },\n                    { value: 'pending', label: 'Pending' },\n                    { value: 'inactive', label: 'Inactive' },\n                    { value: 'deprecated', label: 'Deprecated' },\n                ],\n            },\n            {\n                type: 'enum',\n                id: 'role',\n                label: 'Role',\n                operators: ['IN', 'NOT IN'],\n                options: [\n                    { value: 'core', label: 'Core' },\n                    { value: 'edge', label: 'Edge' },\n                    { value: 'access', label: 'Access' },\n                    { value: 'aggregation', label: 'Aggregation' },\n                ],\n            },\n            {\n                type: 'compound',\n                id: 'hardware',\n                label: 'Hardware',\n                subfields: [\n                    {\n                        type: 'enum',\n                        id: 'vendor',\n                        label: 'Vendor',\n                        options: [\n                            { value: 'atlas', label: 'Atlas' },\n                            { value: 'orion', label: 'Orion' },\n                            { value: 'vertex', label: 'Vertex' },\n                        ],\n                    },\n                    { type: 'text', id: 'model', label: 'Model', operators: ['~', '='] },\n                ],\n            },\n            { type: 'number', id: 'ports', label: 'Ports' },\n            { type: 'date', id: 'lastSeen', label: 'Last seen', presets: ['today', 'last7Days', 'last30Days'] },\n        ],\n        [],\n    );\n\n    const devices = useMemo(() => {\n        const tuples: Array<[string, string, string, string, string, number, string]> = [\n            ['core-router-01', 'active', 'core', 'atlas', 'AT-9000', 64, '2026-05-20'],\n            ['core-router-02', 'active', 'core', 'atlas', 'AT-9000', 64, '2026-05-19'],\n            ['core-router-03', 'pending', 'core', 'orion', 'OR-7400', 48, '2026-05-17'],\n            ['core-router-04', 'deprecated', 'core', 'vertex', 'VX-500', 32, '2026-04-05'],\n            ['edge-router-01', 'active', 'edge', 'orion', 'OR-2200', 24, '2026-05-20'],\n            ['edge-router-02', 'active', 'edge', 'orion', 'OR-2200', 24, '2026-05-18'],\n            ['edge-router-03', 'inactive', 'edge', 'vertex', 'VX-320', 16, '2026-05-08'],\n            ['edge-router-04', 'active', 'edge', 'atlas', 'AT-4100', 32, '2026-05-15'],\n            ['edge-router-05', 'pending', 'edge', 'atlas', 'AT-4100', 32, '2026-05-20'],\n            ['edge-router-06', 'deprecated', 'edge', 'vertex', 'VX-320', 16, '2026-02-19'],\n            ['access-switch-01', 'active', 'access', 'vertex', 'VX-120', 48, '2026-05-20'],\n            ['access-switch-02', 'active', 'access', 'vertex', 'VX-120', 48, '2026-05-19'],\n            ['access-switch-03', 'active', 'access', 'orion', 'OR-1000', 24, '2026-05-14'],\n            ['access-switch-04', 'inactive', 'access', 'orion', 'OR-1000', 24, '2026-04-30'],\n            ['access-switch-05', 'pending', 'access', 'atlas', 'AT-1200', 12, '2026-05-16'],\n            ['access-switch-06', 'active', 'access', 'atlas', 'AT-1200', 12, '2026-05-20'],\n            ['access-switch-07', 'deprecated', 'access', 'vertex', 'VX-100', 8, '2026-01-20'],\n            ['access-switch-08', 'active', 'access', 'orion', 'OR-1000', 24, '2026-05-11'],\n            ['agg-switch-01', 'active', 'aggregation', 'atlas', 'AT-6000', 96, '2026-05-20'],\n            ['agg-switch-02', 'active', 'aggregation', 'atlas', 'AT-6000', 96, '2026-05-18'],\n            ['agg-switch-03', 'pending', 'aggregation', 'orion', 'OR-5200', 72, '2026-05-13'],\n            ['agg-switch-04', 'inactive', 'aggregation', 'vertex', 'VX-700', 48, '2026-04-17'],\n            ['agg-switch-05', 'active', 'aggregation', 'orion', 'OR-5200', 72, '2026-05-19'],\n            ['lab-router-01', 'inactive', 'edge', 'atlas', 'AT-4100', 32, '2026-03-21'],\n            ['lab-router-02', 'pending', 'core', 'vertex', 'VX-500', 32, '2026-05-06'],\n            ['lab-switch-01', 'active', 'access', 'vertex', 'VX-120', 48, '2026-05-17'],\n            ['lab-switch-02', 'deprecated', 'aggregation', 'orion', 'OR-5200', 72, '2025-11-01'],\n            ['dc-gateway-01', 'active', 'edge', 'orion', 'OR-7400', 48, '2026-05-20'],\n            ['dc-gateway-02', 'active', 'edge', 'orion', 'OR-7400', 48, '2026-05-19'],\n            ['dc-gateway-03', 'pending', 'edge', 'atlas', 'AT-9000', 64, '2026-04-25'],\n        ];\n\n        return tuples.map(([name, status, role, vendor, model, ports, lastSeen], index): Device => ({\n            id: `device-${String(index + 1)}`,\n            name,\n            status,\n            role,\n            hardware: { vendor, model },\n            ports,\n            lastSeen,\n        }));\n    }, []);\n\n    const columns = useMemo<Array<DsColumnDef<Device>>>(() => {\n        const labels: Record<string, string> = {\n            active: 'Active',\n            pending: 'Pending',\n            inactive: 'Inactive',\n            deprecated: 'Deprecated',\n            core: 'Core',\n            edge: 'Edge',\n            access: 'Access',\n            aggregation: 'Aggregation',\n            atlas: 'Atlas',\n            orion: 'Orion',\n            vertex: 'Vertex',\n        };\n\n        return [\n            { accessorKey: 'name', header: 'Name' },\n            { accessorKey: 'status', header: 'Status', cell: (info) => labels[info.row.original.status] },\n            { accessorKey: 'role', header: 'Role', cell: (info) => labels[info.row.original.role] },\n            {\n                id: 'vendor',\n                accessorFn: (row) => row.hardware.vendor,\n                header: 'Vendor',\n                cell: (info) => labels[info.row.original.hardware.vendor],\n            },\n            { id: 'model', accessorFn: (row) => row.hardware.model, header: 'Model' },\n            { accessorKey: 'ports', header: 'Ports' },\n            { accessorKey: 'lastSeen', header: 'Last seen' },\n        ];\n    }, []);\n\n    const now = useMemo(() => new Date('2026-05-20T12:00:00Z'), []);\n\n    const [value, setValue] = useState<DsFilterDocument>(emptyFilterDocument);\n    const [activeToggles, setActiveToggles] = useState<ReadonlyArray<DsFilterPin>>([]);\n    const [savedFilters, setSavedFilters] = useState<ReadonlyArray<DsFiltersBarSavedFilter>>([\n        {\n            id: 'saved-core',\n            name: 'Active core',\n            document: {\n                conditions: [\n                    { kind: 'field', field: 'status', operator: '=', value: ['active'] },\n                    { kind: 'field', field: 'role', operator: 'IN', value: ['core'] },\n                ],\n            },\n        },\n        {\n            id: 'saved-recent-edge',\n            name: 'Edge seen this week',\n            document: {\n                conditions: [\n                    { kind: 'field', field: 'role', operator: 'IN', value: ['edge'] },\n                    { kind: 'field', field: 'lastSeen', operator: '=', value: 'last7Days' },\n                ],\n            },\n        },\n        {\n            id: 'saved-attention',\n            name: 'Needs attention',\n            document: {\n                conditions: [\n                    { kind: 'field', field: 'status', operator: 'IN', value: ['inactive', 'pending'] },\n                    { kind: 'field', field: 'ports', operator: '>', value: 40 },\n                ],\n            },\n        },\n    ]);\n\n    const { rows, getPinCount } = useFilteredRows(devices, { fields, value, activeToggles, now });\n\n    return (\n        <DsStack direction=\"column\" gap=\"var(--standard)\">\n            <DsFiltersBar\n                fields={fields}\n                value={value}\n                activeToggles={activeToggles}\n                defaultPins={[\n                    { field: 'status', value: 'active' },\n                    { field: 'status', value: 'pending' },\n                    { field: 'role', value: 'core' },\n                    { field: 'role', value: 'edge' },\n                ]}\n                defaultExpanded\n                resultCount={rows.length}\n                getPinCount={getPinCount}\n                savedFilters={{\n                    items: savedFilters,\n                    onSaveAs: (name, document) => {\n                        const id = `saved-${String(Date.now())}`;\n\n                        setSavedFilters((items) => [...items, { id, name, document }]);\n\n                        return id;\n                    },\n                    onUpdate: (id, document) =>\n                        setSavedFilters((items) =>\n                            items.map((item) => (item.id === id ? { ...item, document } : item)),\n                        ),\n                    onRename: (id, name) =>\n                        setSavedFilters((items) => items.map((item) => (item.id === id ? { ...item, name } : item))),\n                    onDelete: (id) => setSavedFilters((items) => items.filter((item) => item.id !== id)),\n                }}\n                onValueChange={setValue}\n                onActiveTogglesChange={setActiveToggles}\n            />\n\n            <DsTable columns={columns} data={rows} stickyHeader bordered fullWidth />\n        </DsStack>\n    );\n};",
           "description": "The full loop, with the bar as a sibling above `DsTable`. The story controls the document and the\nactive toggles, and `useFilteredRows` turns them into the table's rows, the summary count and\neach pin's count. Every edit — a chip, a builder condition, a search, a loaded **Saved\nfilter**, a pinned toggle, Clear all — changes the table.\n\nKeep the matcher's inputs stable: `fields`, the rows and `now` are memoized, the document and\ntoggles in state. The matcher resolves the built-in `lastSeen` presets itself, counting from\n`now`, which is fixed here so the rows never change; omit it to count from the current time."
         },
         {
@@ -15544,152 +15544,7 @@
       "description": "Design system Table component",
       "reactDocgen": {
         "description": "Design system Table component",
-        "methods": [
-          {
-            "name": "selectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "deselectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "selectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "deselectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "selectRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getSelectedRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "collapseRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "expandAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "collapseAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getExpandedRowIds",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          }
-        ],
+        "methods": [],
         "displayName": "DsTable",
         "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-table/ds-table.tsx",
         "actualName": "DsTable",
@@ -15729,8 +15584,11 @@
               "name": "Array",
               "elements": [
                 {
-                  "name": "ColumnDef",
+                  "name": "TanStackColumnDef",
                   "elements": [
+                    {
+                      "name": "dsTableFeatures"
+                    },
                     {
                       "name": "TData"
                     },
@@ -15738,10 +15596,10 @@
                       "name": "TValue"
                     }
                   ],
-                  "raw": "ColumnDef<TData, TValue>"
+                  "raw": "TanStackColumnDef<\n\tDsTableFeatures,\n\tTData,\n\tTValue\n>"
                 }
               ],
-              "raw": "ColumnDef<TData, TValue>[]"
+              "raw": "DsColumnDef<TData, TValue>[]"
             },
             "description": "Columns of the table"
           },
@@ -16043,7 +15901,7 @@
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(table: Table<TData>) => void",
+              "raw": "(table: DsTableInstance<TData>) => void",
               "signature": {
                 "arguments": [
                   {
@@ -16051,10 +15909,13 @@
                       "name": "Table",
                       "elements": [
                         {
+                          "name": "dsTableFeatures"
+                        },
+                        {
                           "name": "TData"
                         }
                       ],
-                      "raw": "Table<TData>"
+                      "raw": "Table<DsTableFeatures, TData>"
                     },
                     "name": "table"
                   }
@@ -16223,7 +16084,7 @@
               "elements": [
                 {
                   "name": "union",
-                  "raw": "SecondaryRowActionLeaf<TData> | SecondaryRowActionBranch<TData>",
+                  "raw": "| SecondaryRowActionLeaf<TData>\n| SecondaryRowActionBranch<TData>",
                   "elements": [
                     {
                       "name": "intersection",
@@ -16581,21 +16442,21 @@
           "columnVisibility": {
             "required": false,
             "tsType": {
-              "name": "VisibilityState"
+              "name": "ColumnVisibilityState"
             },
-            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<VisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
+            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
           },
           "onColumnVisibilityChange": {
             "required": false,
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(visibility: VisibilityState) => void",
+              "raw": "(visibility: ColumnVisibilityState) => void",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "VisibilityState"
+                      "name": "ColumnVisibilityState"
                     },
                     "name": "visibility"
                   }
@@ -16675,7 +16536,7 @@
                 }
               }
             },
-            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('left')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
+            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('start')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
           },
           "stickyUtilityColumns": {
             "required": false,
@@ -16894,152 +16755,7 @@
       "description": "Design system Table component",
       "reactDocgen": {
         "description": "Design system Table component",
-        "methods": [
-          {
-            "name": "selectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "deselectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "selectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "deselectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "selectRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getSelectedRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "collapseRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "expandAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "collapseAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getExpandedRowIds",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          }
-        ],
+        "methods": [],
         "displayName": "DsTable",
         "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-table/ds-table.tsx",
         "actualName": "DsTable",
@@ -17079,8 +16795,11 @@
               "name": "Array",
               "elements": [
                 {
-                  "name": "ColumnDef",
+                  "name": "TanStackColumnDef",
                   "elements": [
+                    {
+                      "name": "dsTableFeatures"
+                    },
                     {
                       "name": "TData"
                     },
@@ -17088,10 +16807,10 @@
                       "name": "TValue"
                     }
                   ],
-                  "raw": "ColumnDef<TData, TValue>"
+                  "raw": "TanStackColumnDef<\n\tDsTableFeatures,\n\tTData,\n\tTValue\n>"
                 }
               ],
-              "raw": "ColumnDef<TData, TValue>[]"
+              "raw": "DsColumnDef<TData, TValue>[]"
             },
             "description": "Columns of the table"
           },
@@ -17393,7 +17112,7 @@
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(table: Table<TData>) => void",
+              "raw": "(table: DsTableInstance<TData>) => void",
               "signature": {
                 "arguments": [
                   {
@@ -17401,10 +17120,13 @@
                       "name": "Table",
                       "elements": [
                         {
+                          "name": "dsTableFeatures"
+                        },
+                        {
                           "name": "TData"
                         }
                       ],
-                      "raw": "Table<TData>"
+                      "raw": "Table<DsTableFeatures, TData>"
                     },
                     "name": "table"
                   }
@@ -17573,7 +17295,7 @@
               "elements": [
                 {
                   "name": "union",
-                  "raw": "SecondaryRowActionLeaf<TData> | SecondaryRowActionBranch<TData>",
+                  "raw": "| SecondaryRowActionLeaf<TData>\n| SecondaryRowActionBranch<TData>",
                   "elements": [
                     {
                       "name": "intersection",
@@ -17931,21 +17653,21 @@
           "columnVisibility": {
             "required": false,
             "tsType": {
-              "name": "VisibilityState"
+              "name": "ColumnVisibilityState"
             },
-            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<VisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
+            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
           },
           "onColumnVisibilityChange": {
             "required": false,
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(visibility: VisibilityState) => void",
+              "raw": "(visibility: ColumnVisibilityState) => void",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "VisibilityState"
+                      "name": "ColumnVisibilityState"
                     },
                     "name": "visibility"
                   }
@@ -18025,7 +17747,7 @@
                 }
               }
             },
-            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('left')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
+            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('start')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
           },
           "stickyUtilityColumns": {
             "required": false,
@@ -18230,152 +17952,7 @@
       "description": "Design system Table component",
       "reactDocgen": {
         "description": "Design system Table component",
-        "methods": [
-          {
-            "name": "selectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "deselectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "selectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "deselectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "selectRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getSelectedRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "collapseRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "expandAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "collapseAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getExpandedRowIds",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          }
-        ],
+        "methods": [],
         "displayName": "DsTable",
         "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-table/ds-table.tsx",
         "actualName": "DsTable",
@@ -18415,8 +17992,11 @@
               "name": "Array",
               "elements": [
                 {
-                  "name": "ColumnDef",
+                  "name": "TanStackColumnDef",
                   "elements": [
+                    {
+                      "name": "dsTableFeatures"
+                    },
                     {
                       "name": "TData"
                     },
@@ -18424,10 +18004,10 @@
                       "name": "TValue"
                     }
                   ],
-                  "raw": "ColumnDef<TData, TValue>"
+                  "raw": "TanStackColumnDef<\n\tDsTableFeatures,\n\tTData,\n\tTValue\n>"
                 }
               ],
-              "raw": "ColumnDef<TData, TValue>[]"
+              "raw": "DsColumnDef<TData, TValue>[]"
             },
             "description": "Columns of the table"
           },
@@ -18729,7 +18309,7 @@
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(table: Table<TData>) => void",
+              "raw": "(table: DsTableInstance<TData>) => void",
               "signature": {
                 "arguments": [
                   {
@@ -18737,10 +18317,13 @@
                       "name": "Table",
                       "elements": [
                         {
+                          "name": "dsTableFeatures"
+                        },
+                        {
                           "name": "TData"
                         }
                       ],
-                      "raw": "Table<TData>"
+                      "raw": "Table<DsTableFeatures, TData>"
                     },
                     "name": "table"
                   }
@@ -18909,7 +18492,7 @@
               "elements": [
                 {
                   "name": "union",
-                  "raw": "SecondaryRowActionLeaf<TData> | SecondaryRowActionBranch<TData>",
+                  "raw": "| SecondaryRowActionLeaf<TData>\n| SecondaryRowActionBranch<TData>",
                   "elements": [
                     {
                       "name": "intersection",
@@ -19267,21 +18850,21 @@
           "columnVisibility": {
             "required": false,
             "tsType": {
-              "name": "VisibilityState"
+              "name": "ColumnVisibilityState"
             },
-            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<VisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
+            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
           },
           "onColumnVisibilityChange": {
             "required": false,
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(visibility: VisibilityState) => void",
+              "raw": "(visibility: ColumnVisibilityState) => void",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "VisibilityState"
+                      "name": "ColumnVisibilityState"
                     },
                     "name": "visibility"
                   }
@@ -19361,7 +18944,7 @@
                 }
               }
             },
-            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('left')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
+            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('start')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
           },
           "stickyUtilityColumns": {
             "required": false,
@@ -19564,152 +19147,7 @@
       "description": "Design system Table component",
       "reactDocgen": {
         "description": "Design system Table component",
-        "methods": [
-          {
-            "name": "selectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "deselectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "selectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "deselectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "selectRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getSelectedRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "collapseRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "expandAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "collapseAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getExpandedRowIds",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          }
-        ],
+        "methods": [],
         "displayName": "DsTable",
         "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-table/ds-table.tsx",
         "actualName": "DsTable",
@@ -19749,8 +19187,11 @@
               "name": "Array",
               "elements": [
                 {
-                  "name": "ColumnDef",
+                  "name": "TanStackColumnDef",
                   "elements": [
+                    {
+                      "name": "dsTableFeatures"
+                    },
                     {
                       "name": "TData"
                     },
@@ -19758,10 +19199,10 @@
                       "name": "TValue"
                     }
                   ],
-                  "raw": "ColumnDef<TData, TValue>"
+                  "raw": "TanStackColumnDef<\n\tDsTableFeatures,\n\tTData,\n\tTValue\n>"
                 }
               ],
-              "raw": "ColumnDef<TData, TValue>[]"
+              "raw": "DsColumnDef<TData, TValue>[]"
             },
             "description": "Columns of the table"
           },
@@ -20063,7 +19504,7 @@
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(table: Table<TData>) => void",
+              "raw": "(table: DsTableInstance<TData>) => void",
               "signature": {
                 "arguments": [
                   {
@@ -20071,10 +19512,13 @@
                       "name": "Table",
                       "elements": [
                         {
+                          "name": "dsTableFeatures"
+                        },
+                        {
                           "name": "TData"
                         }
                       ],
-                      "raw": "Table<TData>"
+                      "raw": "Table<DsTableFeatures, TData>"
                     },
                     "name": "table"
                   }
@@ -20243,7 +19687,7 @@
               "elements": [
                 {
                   "name": "union",
-                  "raw": "SecondaryRowActionLeaf<TData> | SecondaryRowActionBranch<TData>",
+                  "raw": "| SecondaryRowActionLeaf<TData>\n| SecondaryRowActionBranch<TData>",
                   "elements": [
                     {
                       "name": "intersection",
@@ -20601,21 +20045,21 @@
           "columnVisibility": {
             "required": false,
             "tsType": {
-              "name": "VisibilityState"
+              "name": "ColumnVisibilityState"
             },
-            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<VisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
+            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
           },
           "onColumnVisibilityChange": {
             "required": false,
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(visibility: VisibilityState) => void",
+              "raw": "(visibility: ColumnVisibilityState) => void",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "VisibilityState"
+                      "name": "ColumnVisibilityState"
                     },
                     "name": "visibility"
                   }
@@ -20695,7 +20139,7 @@
                 }
               }
             },
-            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('left')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
+            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('start')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
           },
           "stickyUtilityColumns": {
             "required": false,
@@ -20919,152 +20363,7 @@
       "description": "Design system Table component",
       "reactDocgen": {
         "description": "Design system Table component",
-        "methods": [
-          {
-            "name": "selectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "deselectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "selectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "deselectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "selectRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getSelectedRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "collapseRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "expandAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "collapseAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getExpandedRowIds",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          }
-        ],
+        "methods": [],
         "displayName": "DsTable",
         "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-table/ds-table.tsx",
         "actualName": "DsTable",
@@ -21104,8 +20403,11 @@
               "name": "Array",
               "elements": [
                 {
-                  "name": "ColumnDef",
+                  "name": "TanStackColumnDef",
                   "elements": [
+                    {
+                      "name": "dsTableFeatures"
+                    },
                     {
                       "name": "TData"
                     },
@@ -21113,10 +20415,10 @@
                       "name": "TValue"
                     }
                   ],
-                  "raw": "ColumnDef<TData, TValue>"
+                  "raw": "TanStackColumnDef<\n\tDsTableFeatures,\n\tTData,\n\tTValue\n>"
                 }
               ],
-              "raw": "ColumnDef<TData, TValue>[]"
+              "raw": "DsColumnDef<TData, TValue>[]"
             },
             "description": "Columns of the table"
           },
@@ -21418,7 +20720,7 @@
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(table: Table<TData>) => void",
+              "raw": "(table: DsTableInstance<TData>) => void",
               "signature": {
                 "arguments": [
                   {
@@ -21426,10 +20728,13 @@
                       "name": "Table",
                       "elements": [
                         {
+                          "name": "dsTableFeatures"
+                        },
+                        {
                           "name": "TData"
                         }
                       ],
-                      "raw": "Table<TData>"
+                      "raw": "Table<DsTableFeatures, TData>"
                     },
                     "name": "table"
                   }
@@ -21598,7 +20903,7 @@
               "elements": [
                 {
                   "name": "union",
-                  "raw": "SecondaryRowActionLeaf<TData> | SecondaryRowActionBranch<TData>",
+                  "raw": "| SecondaryRowActionLeaf<TData>\n| SecondaryRowActionBranch<TData>",
                   "elements": [
                     {
                       "name": "intersection",
@@ -21956,21 +21261,21 @@
           "columnVisibility": {
             "required": false,
             "tsType": {
-              "name": "VisibilityState"
+              "name": "ColumnVisibilityState"
             },
-            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<VisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
+            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
           },
           "onColumnVisibilityChange": {
             "required": false,
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(visibility: VisibilityState) => void",
+              "raw": "(visibility: ColumnVisibilityState) => void",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "VisibilityState"
+                      "name": "ColumnVisibilityState"
                     },
                     "name": "visibility"
                   }
@@ -22050,7 +21355,7 @@
                 }
               }
             },
-            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('left')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
+            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('start')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
           },
           "stickyUtilityColumns": {
             "required": false,
@@ -22253,7 +21558,7 @@
         {
           "id": "components-table-columns--column-hiding",
           "name": "Column Hiding",
-          "snippet": "const ColumnHiding = () => {\n    const columnsToToggle = [\n        { id: 'age', label: 'Age' },\n        { id: 'visits', label: 'Visits' },\n        { id: 'status', label: 'Status' },\n        { id: 'progress', label: 'Profile Progress' },\n    ];\n    const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({\n        age: true,\n        visits: true,\n        status: true,\n        progress: true,\n    });\n\n    const toggleColumn = (columnId: string) => {\n        setColumnVisibility((prev) => ({\n            ...prev,\n            [columnId]: !prev[columnId],\n        }));\n    };\n\n    return (\n        <DsStack direction=\"column\" gap={16}>\n            <DsStack direction=\"row\" gap={16} flexWrap=\"wrap\">\n                {columnsToToggle.map((column) => (\n                    <DsCheckbox\n                        key={column.id}\n                        label={column.label}\n                        checked={columnVisibility[column.id]}\n                        onCheckedChange={() => toggleColumn(column.id)}\n                    />\n                ))}\n            </DsStack>\n\n            <DsTable\n                columns={columns}\n                data={defaultData}\n                stickyHeader\n                bordered\n                fullWidth\n                expandable={false}\n                onRowClick={fn()}\n                columnVisibility={columnVisibility}\n                onColumnVisibilityChange={setColumnVisibility} />\n        </DsStack>\n    );\n};",
+          "snippet": "const ColumnHiding = () => {\n    const columnsToToggle = [\n        { id: 'age', label: 'Age' },\n        { id: 'visits', label: 'Visits' },\n        { id: 'status', label: 'Status' },\n        { id: 'progress', label: 'Profile Progress' },\n    ];\n    const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({\n        age: true,\n        visits: true,\n        status: true,\n        progress: true,\n    });\n\n    const toggleColumn = (columnId: string) => {\n        setColumnVisibility((prev) => ({\n            ...prev,\n            [columnId]: !prev[columnId],\n        }));\n    };\n\n    return (\n        <DsStack direction=\"column\" gap={16}>\n            <DsStack direction=\"row\" gap={16} flexWrap=\"wrap\">\n                {columnsToToggle.map((column) => (\n                    <DsCheckbox\n                        key={column.id}\n                        label={column.label}\n                        checked={columnVisibility[column.id]}\n                        onCheckedChange={() => toggleColumn(column.id)}\n                    />\n                ))}\n            </DsStack>\n\n            <DsTable\n                columns={columns}\n                data={defaultData}\n                stickyHeader\n                bordered\n                fullWidth\n                expandable={false}\n                onRowClick={fn()}\n                columnVisibility={columnVisibility}\n                onColumnVisibilityChange={setColumnVisibility} />\n        </DsStack>\n    );\n};",
           "description": "Show or hide columns dynamically via the controlled `columnVisibility` /\n`onColumnVisibilityChange` props — useful for customizable table views or\nresponsive layouts. Toggle a checkbox to add or remove the matching column."
         },
         {
@@ -22265,13 +21570,13 @@
         {
           "id": "components-table-columns--column-display-controlled",
           "name": "Column Display Controlled",
-          "snippet": "const ColumnDisplayControlled = () => {\n    const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({ age: false, visits: false });\n\n    return (\n        <DsStack direction=\"column\" gap={16}>\n            <DsStack direction=\"row\">\n                <DsButtonV3 variant=\"secondary\" size=\"small\" onClick={() => setColumnVisibility({})}>Show all columns\n                                        </DsButtonV3>\n            </DsStack>\n\n            <DsTable\n                columns={columns}\n                data={defaultData}\n                stickyHeader\n                bordered\n                fullWidth\n                expandable={false}\n                onRowClick={fn()}\n                columnDisplay\n                columnVisibility={columnVisibility}\n                onColumnVisibilityChange={setColumnVisibility} />\n        </DsStack>\n    );\n};",
+          "snippet": "const ColumnDisplayControlled = () => {\n    const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({\n        age: false,\n        visits: false,\n    });\n\n    return (\n        <DsStack direction=\"column\" gap={16}>\n            <DsStack direction=\"row\">\n                <DsButtonV3 variant=\"secondary\" size=\"small\" onClick={() => setColumnVisibility({})}>Show all columns\n                                        </DsButtonV3>\n            </DsStack>\n\n            <DsTable\n                columns={columns}\n                data={defaultData}\n                stickyHeader\n                bordered\n                fullWidth\n                expandable={false}\n                onRowClick={fn()}\n                columnDisplay\n                columnVisibility={columnVisibility}\n                onColumnVisibilityChange={setColumnVisibility} />\n        </DsStack>\n    );\n};",
           "description": "Control the visible columns from outside with `columnVisibility` and\n`onColumnVisibilityChange`, e.g. to persist the user's choice or reset it."
         },
         {
           "id": "components-table-columns--column-reorder",
           "name": "Column Reorder",
-          "snippet": "const ColumnReorder = () => {\n    const [columnOrder, setColumnOrder] = useState<string[]>([]);\n    const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({ left: ['identity'] });\n\n    const [reorderColumns] = useState<ColumnDef<Person>[]>(() => [\n        {\n            id: 'identity',\n            header: 'Identity',\n            columns: [\n                { accessorKey: 'firstName', header: 'First Name', enableHiding: false },\n                { accessorKey: 'lastName', header: 'Last Name' },\n            ],\n        },\n        {\n            id: 'activity',\n            header: 'Activity',\n            columns: [\n                {\n                    id: 'engagement',\n                    header: 'Engagement',\n                    columns: [\n                        { accessorKey: 'visits', header: 'Visits' },\n                        { accessorKey: 'progress', header: 'Profile Progress' },\n                    ],\n                },\n                { accessorKey: 'status', header: 'Status' },\n            ],\n        },\n        { accessorKey: 'age', header: 'Age' },\n    ]);\n\n    return (\n        <DsStack direction=\"column\" gap={16}>\n            <DsStack direction=\"row\">\n                <DsButtonV3 variant=\"secondary\" size=\"small\" onClick={() => setColumnOrder([])}>Reset column order\n                                        </DsButtonV3>\n            </DsStack>\n\n            <DsTable\n                data={defaultData}\n                stickyHeader\n                bordered\n                fullWidth\n                expandable={false}\n                onRowClick={fn()}\n                columns={reorderColumns}\n                columnDisplay\n                reorderableColumns\n                columnOrder={columnOrder}\n                onColumnOrderChange={setColumnOrder}\n                stickyColumns={stickyColumns}\n                onStickyColumnsChange={setStickyColumns} />\n        </DsStack>\n    );\n};",
+          "snippet": "const ColumnReorder = () => {\n    const [columnOrder, setColumnOrder] = useState<string[]>([]);\n    const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({ left: ['identity'] });\n\n    const [reorderColumns] = useState<DsColumnDef<Person>[]>(() => [\n        {\n            id: 'identity',\n            header: 'Identity',\n            columns: [\n                { accessorKey: 'firstName', header: 'First Name', enableHiding: false },\n                { accessorKey: 'lastName', header: 'Last Name' },\n            ],\n        },\n        {\n            id: 'activity',\n            header: 'Activity',\n            columns: [\n                {\n                    id: 'engagement',\n                    header: 'Engagement',\n                    columns: [\n                        { accessorKey: 'visits', header: 'Visits' },\n                        { accessorKey: 'progress', header: 'Profile Progress' },\n                    ],\n                },\n                { accessorKey: 'status', header: 'Status' },\n            ],\n        },\n        { accessorKey: 'age', header: 'Age' },\n    ]);\n\n    return (\n        <DsStack direction=\"column\" gap={16}>\n            <DsStack direction=\"row\">\n                <DsButtonV3 variant=\"secondary\" size=\"small\" onClick={() => setColumnOrder([])}>Reset column order\n                                        </DsButtonV3>\n            </DsStack>\n\n            <DsTable\n                data={defaultData}\n                stickyHeader\n                bordered\n                fullWidth\n                expandable={false}\n                onRowClick={fn()}\n                columns={reorderColumns}\n                columnDisplay\n                reorderableColumns\n                columnOrder={columnOrder}\n                onColumnOrderChange={setColumnOrder}\n                stickyColumns={stickyColumns}\n                onStickyColumnsChange={setStickyColumns} />\n        </DsStack>\n    );\n};",
           "description": "Add `reorderableColumns` to let users drag columns by their handle in the\nColumns popup. Columns move within their own group, and groups (with all\ntheir columns) and top-level columns among themselves. Sticky columns are\nlisted first and reorder only among themselves; making a column sticky moves\nit to the end of that block, and right-sticky columns stay at the right edge.\nLocked columns (`enableHiding: false`) can still be reordered. Store\n`columnOrder` from `onColumnOrderChange` to persist the order; columns missing\nfrom it later stay inside their group, and an empty array restores the\n`columns` order."
         },
         {
@@ -22291,152 +21596,7 @@
       "description": "Design system Table component",
       "reactDocgen": {
         "description": "Design system Table component",
-        "methods": [
-          {
-            "name": "selectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "deselectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "selectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "deselectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "selectRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getSelectedRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "collapseRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "expandAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "collapseAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getExpandedRowIds",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          }
-        ],
+        "methods": [],
         "displayName": "DsTable",
         "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-table/ds-table.tsx",
         "actualName": "DsTable",
@@ -22476,8 +21636,11 @@
               "name": "Array",
               "elements": [
                 {
-                  "name": "ColumnDef",
+                  "name": "TanStackColumnDef",
                   "elements": [
+                    {
+                      "name": "dsTableFeatures"
+                    },
                     {
                       "name": "TData"
                     },
@@ -22485,10 +21648,10 @@
                       "name": "TValue"
                     }
                   ],
-                  "raw": "ColumnDef<TData, TValue>"
+                  "raw": "TanStackColumnDef<\n\tDsTableFeatures,\n\tTData,\n\tTValue\n>"
                 }
               ],
-              "raw": "ColumnDef<TData, TValue>[]"
+              "raw": "DsColumnDef<TData, TValue>[]"
             },
             "description": "Columns of the table"
           },
@@ -22790,7 +21953,7 @@
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(table: Table<TData>) => void",
+              "raw": "(table: DsTableInstance<TData>) => void",
               "signature": {
                 "arguments": [
                   {
@@ -22798,10 +21961,13 @@
                       "name": "Table",
                       "elements": [
                         {
+                          "name": "dsTableFeatures"
+                        },
+                        {
                           "name": "TData"
                         }
                       ],
-                      "raw": "Table<TData>"
+                      "raw": "Table<DsTableFeatures, TData>"
                     },
                     "name": "table"
                   }
@@ -22970,7 +22136,7 @@
               "elements": [
                 {
                   "name": "union",
-                  "raw": "SecondaryRowActionLeaf<TData> | SecondaryRowActionBranch<TData>",
+                  "raw": "| SecondaryRowActionLeaf<TData>\n| SecondaryRowActionBranch<TData>",
                   "elements": [
                     {
                       "name": "intersection",
@@ -23328,21 +22494,21 @@
           "columnVisibility": {
             "required": false,
             "tsType": {
-              "name": "VisibilityState"
+              "name": "ColumnVisibilityState"
             },
-            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<VisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
+            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
           },
           "onColumnVisibilityChange": {
             "required": false,
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(visibility: VisibilityState) => void",
+              "raw": "(visibility: ColumnVisibilityState) => void",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "VisibilityState"
+                      "name": "ColumnVisibilityState"
                     },
                     "name": "visibility"
                   }
@@ -23422,7 +22588,7 @@
                 }
               }
             },
-            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('left')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
+            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('start')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
           },
           "stickyUtilityColumns": {
             "required": false,
@@ -23607,24 +22773,24 @@
         {
           "id": "components-table-editable--editable",
           "name": "Editable",
-          "snippet": "const Editable = () => {\n    const [data, setData] = useState(defaultData);\n\n    const statusOptions = [\n        { label: 'Single', value: 'single' },\n        { label: 'Relationship', value: 'relationship' },\n        { label: 'Complicated', value: 'complicated' },\n    ];\n\n    const statusLabels: Record<Status, string> = {\n        single: 'Single',\n        relationship: 'Relationship',\n        complicated: 'Complicated',\n    };\n\n    const progressPresets = [25, 50, 75, 100];\n\n    const ProgressEditor = ({ cellContext }: { cellContext: CellContext<Person, number> }) => {\n        const { value, setValue, error } = useCellEditor<Person, number>({ cellContext });\n\n        return (\n            <DsFormControl\n                hideLabel\n                label=\"Profile Progress\"\n                className={editableStyles.progressEditor}\n                status={error ? 'error' : undefined}\n                message={error ?? undefined}\n                messageIcon=\"cancel\"\n            >\n                <div className={editableStyles.presetList}>\n                    {progressPresets.map((preset) => (\n                        <DsTag\n                            key={preset}\n                            size=\"small\"\n                            label={`${String(preset)}%`}\n                            onClick={() => setValue(preset)}\n                        />\n                    ))}\n                </div>\n                <DsFormControl.NumberInput value={value} min={0} max={100} onValueChange={setValue} />\n            </DsFormControl>\n        );\n    };\n\n    const columns: ColumnDef<Person>[] = [\n        {\n            accessorKey: 'id',\n            header: 'ID',\n            size: 60,\n            cell: (info) => <span className={editableStyles.readOnlyCell}>{info.getValue() as string}</span>,\n        },\n        {\n            accessorKey: 'firstName',\n            header: 'First Name',\n            cell: (info) => info.getValue(),\n            editCell: (info: CellContext<Person, string>) => (\n                <DsTableEditCellText cellContext={info} placeholder=\"Enter first name\" />\n            ),\n        },\n        {\n            accessorKey: 'lastName',\n            header: 'Last Name',\n            cell: (info) => info.getValue(),\n            editCell: (info: CellContext<Person, string>) => (\n                <DsTableEditCellText cellContext={info} placeholder=\"Enter last name\" />\n            ),\n        },\n        {\n            accessorKey: 'age',\n            header: 'Age',\n            size: 100,\n            cell: (info) => info.getValue(),\n            editCell: (info: CellContext<Person, number>) => (\n                <DsTableEditCellNumber cellContext={info} min={0} max={120} />\n            ),\n        },\n        {\n            accessorKey: 'visits',\n            header: 'Visits',\n            size: 100,\n            cell: (info) => info.getValue(),\n            editCell: (info: CellContext<Person, number>) => <DsTableEditCellNumber cellContext={info} min={0} />,\n            editDisabled: (info: CellContext<Person, number>) => {\n                if (info.row.original.status === 'complicated') {\n                    return { reason: 'Visits are locked while the status is “Complicated”.' };\n                }\n                if (info.row.original.age >= 40) {\n                    return true;\n                }\n                return false;\n            },\n        },\n        {\n            accessorKey: 'status',\n            header: 'Status',\n            size: 160,\n            cell: (info) => statusLabels[info.getValue() as Status],\n            editCell: (info: CellContext<Person, string>) => (\n                <DsTableEditCellSelect cellContext={info} options={statusOptions} />\n            ),\n        },\n        {\n            accessorKey: 'progress',\n            header: 'Profile Progress',\n            cell: (info) => <span className={editableStyles.tagDisplay}>{`${String(info.getValue())}%`}</span>,\n            editCell: (info: CellContext<Person, number>) => <ProgressEditor cellContext={info} />,\n        },\n    ];\n\n    return (\n        <DsTable\n            stickyHeader\n            bordered\n            fullWidth\n            data={data}\n            columns={columns}\n            selectable\n            onRowClick={fn()}\n            primaryRowActions={[{ icon: 'delete_outline', label: 'Delete', onClick: fn() }]}\n            secondaryRowActions={[{ icon: 'info', label: 'Details', onClick: fn() }]}\n            onCellEdit={(row, columnId, value) => {\n                setData((rows) =>\n                    rows.map((person) => (person.id === row.id ? { ...person, [columnId]: value } : person)),\n                );\n            }} />\n    );\n};"
+          "snippet": "const Editable = () => {\n    const [data, setData] = useState(defaultData);\n\n    const statusOptions = [\n        { label: 'Single', value: 'single' },\n        { label: 'Relationship', value: 'relationship' },\n        { label: 'Complicated', value: 'complicated' },\n    ];\n\n    const statusLabels: Record<Status, string> = {\n        single: 'Single',\n        relationship: 'Relationship',\n        complicated: 'Complicated',\n    };\n\n    const progressPresets = [25, 50, 75, 100];\n\n    const ProgressEditor = ({ cellContext }: { cellContext: DsCellContext<Person, number> }) => {\n        const { value, setValue, error } = useCellEditor<Person, number>({ cellContext });\n\n        return (\n            <DsFormControl\n                hideLabel\n                label=\"Profile Progress\"\n                className={editableStyles.progressEditor}\n                status={error ? 'error' : undefined}\n                message={error ?? undefined}\n                messageIcon=\"cancel\"\n            >\n                <div className={editableStyles.presetList}>\n                    {progressPresets.map((preset) => (\n                        <DsTag\n                            key={preset}\n                            size=\"small\"\n                            label={`${String(preset)}%`}\n                            onClick={() => setValue(preset)}\n                        />\n                    ))}\n                </div>\n                <DsFormControl.NumberInput value={value} min={0} max={100} onValueChange={setValue} />\n            </DsFormControl>\n        );\n    };\n\n    const columns: DsColumnDef<Person>[] = [\n        {\n            accessorKey: 'id',\n            header: 'ID',\n            size: 60,\n            cell: (info) => <span className={editableStyles.readOnlyCell}>{info.getValue() as string}</span>,\n        },\n        {\n            accessorKey: 'firstName',\n            header: 'First Name',\n            cell: (info) => info.getValue(),\n            editCell: (info: DsCellContext<Person, string>) => (\n                <DsTableEditCellText cellContext={info} placeholder=\"Enter first name\" />\n            ),\n        },\n        {\n            accessorKey: 'lastName',\n            header: 'Last Name',\n            cell: (info) => info.getValue(),\n            editCell: (info: DsCellContext<Person, string>) => (\n                <DsTableEditCellText cellContext={info} placeholder=\"Enter last name\" />\n            ),\n        },\n        {\n            accessorKey: 'age',\n            header: 'Age',\n            size: 100,\n            cell: (info) => info.getValue(),\n            editCell: (info: DsCellContext<Person, number>) => (\n                <DsTableEditCellNumber cellContext={info} min={0} max={120} />\n            ),\n        },\n        {\n            accessorKey: 'visits',\n            header: 'Visits',\n            size: 100,\n            cell: (info) => info.getValue(),\n            editCell: (info: DsCellContext<Person, number>) => (\n                <DsTableEditCellNumber cellContext={info} min={0} />\n            ),\n            editDisabled: (info: DsCellContext<Person, number>) => {\n                if (info.row.original.status === 'complicated') {\n                    return { reason: 'Visits are locked while the status is “Complicated”.' };\n                }\n                if (info.row.original.age >= 40) {\n                    return true;\n                }\n                return false;\n            },\n        },\n        {\n            accessorKey: 'status',\n            header: 'Status',\n            size: 160,\n            cell: (info) => statusLabels[info.getValue() as Status],\n            editCell: (info: DsCellContext<Person, string>) => (\n                <DsTableEditCellSelect cellContext={info} options={statusOptions} />\n            ),\n        },\n        {\n            accessorKey: 'progress',\n            header: 'Profile Progress',\n            cell: (info) => <span className={editableStyles.tagDisplay}>{`${String(info.getValue())}%`}</span>,\n            editCell: (info: DsCellContext<Person, number>) => <ProgressEditor cellContext={info} />,\n        },\n    ];\n\n    return (\n        <DsTable\n            stickyHeader\n            bordered\n            fullWidth\n            data={data}\n            columns={columns}\n            selectable\n            onRowClick={fn()}\n            primaryRowActions={[{ icon: 'delete_outline', label: 'Delete', onClick: fn() }]}\n            secondaryRowActions={[{ icon: 'info', label: 'Details', onClick: fn() }]}\n            onCellEdit={(row, columnId, value) => {\n                setData((rows) =>\n                    rows.map((person) => (person.id === row.id ? { ...person, [columnId]: value } : person)),\n                );\n            }} />\n    );\n};"
         },
         {
           "id": "components-table-editable--live-validation",
           "name": "Live Validation",
-          "snippet": "const LiveValidation = () => {\n    const [data, setData] = useState(defaultData);\n\n    const personSchema = z.object({\n        firstName: z.string().trim().min(1, 'First name is required').max(50, 'Max 50 characters'),\n        lastName: z.string().trim().min(1, 'Last name is required').max(50, 'Max 50 characters'),\n    });\n\n    const validateField = (columnId: string, value: unknown): string | null => {\n        const shape: Record<string, z.ZodTypeAny | undefined> = personSchema.shape;\n        const fieldSchema = shape[columnId];\n        if (!fieldSchema) {\n            return null;\n        }\n        const result = fieldSchema.safeParse(value);\n        return result.success ? null : (result.error.issues[0]?.message ?? null);\n    };\n\n    const columns: ColumnDef<Person>[] = [\n        {\n            accessorKey: 'id',\n            header: 'ID',\n            size: 60,\n            cell: (info) => <span className={editableStyles.readOnlyCell}>{info.getValue() as string}</span>,\n        },\n        {\n            accessorKey: 'firstName',\n            header: 'First Name',\n            cell: (info) => info.getValue(),\n            editCell: (info: CellContext<Person, string>) => (\n                <DsTableEditCellText cellContext={info} placeholder=\"Enter first name\" />\n            ),\n        },\n        {\n            accessorKey: 'lastName',\n            header: 'Last Name',\n            cell: (info) => info.getValue(),\n            editCell: (info: CellContext<Person, string>) => (\n                <DsTableEditCellText cellContext={info} placeholder=\"Enter last name\" />\n            ),\n        },\n    ];\n\n    return (\n        <DsTable\n            stickyHeader\n            bordered\n            fullWidth\n            data={data}\n            columns={columns}\n            onCellValidate={(_row, columnId, value) => validateField(columnId, value)}\n            onCellEdit={(row, columnId, value) => {\n                setData((rows) =>\n                    rows.map((person) => (person.id === row.id ? { ...person, [columnId]: value } : person)),\n                );\n            }} />\n    );\n};",
+          "snippet": "const LiveValidation = () => {\n    const [data, setData] = useState(defaultData);\n\n    const personSchema = z.object({\n        firstName: z.string().trim().min(1, 'First name is required').max(50, 'Max 50 characters'),\n        lastName: z.string().trim().min(1, 'Last name is required').max(50, 'Max 50 characters'),\n    });\n\n    const validateField = (columnId: string, value: unknown): string | null => {\n        const shape: Record<string, z.ZodTypeAny | undefined> = personSchema.shape;\n        const fieldSchema = shape[columnId];\n        if (!fieldSchema) {\n            return null;\n        }\n        const result = fieldSchema.safeParse(value);\n        return result.success ? null : (result.error.issues[0]?.message ?? null);\n    };\n\n    const columns: DsColumnDef<Person>[] = [\n        {\n            accessorKey: 'id',\n            header: 'ID',\n            size: 60,\n            cell: (info) => <span className={editableStyles.readOnlyCell}>{info.getValue() as string}</span>,\n        },\n        {\n            accessorKey: 'firstName',\n            header: 'First Name',\n            cell: (info) => info.getValue(),\n            editCell: (info: DsCellContext<Person, string>) => (\n                <DsTableEditCellText cellContext={info} placeholder=\"Enter first name\" />\n            ),\n        },\n        {\n            accessorKey: 'lastName',\n            header: 'Last Name',\n            cell: (info) => info.getValue(),\n            editCell: (info: DsCellContext<Person, string>) => (\n                <DsTableEditCellText cellContext={info} placeholder=\"Enter last name\" />\n            ),\n        },\n    ];\n\n    return (\n        <DsTable\n            stickyHeader\n            bordered\n            fullWidth\n            data={data}\n            columns={columns}\n            onCellValidate={(_row, columnId, value) => validateField(columnId, value)}\n            onCellEdit={(row, columnId, value) => {\n                setData((rows) =>\n                    rows.map((person) => (person.id === row.id ? { ...person, [columnId]: value } : person)),\n                );\n            }} />\n    );\n};",
           "description": "`onCellValidate` runs synchronously on every keystroke. It shows an inline error\nand disables the Confirm button until the value is valid.\n\nTry clearing the first name to see the error appear as you type."
         },
         {
           "id": "components-table-editable--validate-on-async-save",
           "name": "Validate on Async Save",
-          "snippet": "const ValidateOnAsyncSave = () => {\n    const [data, setData] = useState(defaultData);\n\n    const saveFirstName = (value: string, signal: AbortSignal): Promise<string | null> =>\n        new Promise((resolve, reject) => {\n            const timeout = setTimeout(() => {\n                const trimmed = value.trim();\n                if (trimmed.length === 0) {\n                    resolve('First name is required');\n                    return;\n                }\n                if (trimmed.toLowerCase() === 'taken') {\n                    resolve('This name is already taken');\n                    return;\n                }\n                resolve(null);\n            }, 900);\n\n            signal.addEventListener('abort', () => {\n                clearTimeout(timeout);\n                reject(new DOMException('Aborted', 'AbortError'));\n            });\n        });\n\n    const columns: ColumnDef<Person>[] = [\n        {\n            accessorKey: 'id',\n            header: 'ID',\n            size: 60,\n            cell: (info) => <span className={editableStyles.readOnlyCell}>{info.getValue() as string}</span>,\n        },\n        {\n            accessorKey: 'firstName',\n            header: 'First Name',\n            cell: (info) => info.getValue(),\n            editCell: (info: CellContext<Person, string>) => (\n                <DsTableEditCellText cellContext={info} placeholder=\"Enter first name\" />\n            ),\n        },\n        {\n            accessorKey: 'lastName',\n            header: 'Last Name',\n            cell: (info) => info.getValue(),\n        },\n    ];\n\n    return (\n        <DsTable\n            stickyHeader\n            bordered\n            fullWidth\n            data={data}\n            columns={columns}\n            onCellEdit={async (row, columnId, value, signal) => {\n                const error = await saveFirstName(value as string, signal);\n                if (error !== null) {\n                    return error;\n                }\n                setData((rows) =>\n                    rows.map((person) => (person.id === row.id ? { ...person, [columnId]: value } : person)),\n                );\n            }} />\n    );\n};",
+          "snippet": "const ValidateOnAsyncSave = () => {\n    const [data, setData] = useState(defaultData);\n\n    const saveFirstName = (value: string, signal: AbortSignal): Promise<string | null> =>\n        new Promise((resolve, reject) => {\n            const timeout = setTimeout(() => {\n                const trimmed = value.trim();\n                if (trimmed.length === 0) {\n                    resolve('First name is required');\n                    return;\n                }\n                if (trimmed.toLowerCase() === 'taken') {\n                    resolve('This name is already taken');\n                    return;\n                }\n                resolve(null);\n            }, 900);\n\n            signal.addEventListener('abort', () => {\n                clearTimeout(timeout);\n                reject(new DOMException('Aborted', 'AbortError'));\n            });\n        });\n\n    const columns: DsColumnDef<Person>[] = [\n        {\n            accessorKey: 'id',\n            header: 'ID',\n            size: 60,\n            cell: (info) => <span className={editableStyles.readOnlyCell}>{info.getValue() as string}</span>,\n        },\n        {\n            accessorKey: 'firstName',\n            header: 'First Name',\n            cell: (info) => info.getValue(),\n            editCell: (info: DsCellContext<Person, string>) => (\n                <DsTableEditCellText cellContext={info} placeholder=\"Enter first name\" />\n            ),\n        },\n        {\n            accessorKey: 'lastName',\n            header: 'Last Name',\n            cell: (info) => info.getValue(),\n        },\n    ];\n\n    return (\n        <DsTable\n            stickyHeader\n            bordered\n            fullWidth\n            data={data}\n            columns={columns}\n            onCellEdit={async (row, columnId, value, signal) => {\n                const error = await saveFirstName(value as string, signal);\n                if (error !== null) {\n                    return error;\n                }\n                setData((rows) =>\n                    rows.map((person) => (person.id === row.id ? { ...person, [columnId]: value } : person)),\n                );\n            }} />\n    );\n};",
           "description": "`onCellEdit` may be async: save inside it, resolve to an error `string` to keep\nthe cell open or `void`/`null` to commit. The editor locks while saving, and\n`signal` aborts if you Cancel/Escape. Try `taken` to see a server-side rejection."
         },
         {
           "id": "components-table-editable--auto-row-height",
           "name": "Auto Row Height",
-          "snippet": "const AutoRowHeight = function Render() {\n    const [data, setData] = useState(() => generateChangeNotes(6));\n\n    const columns: ColumnDef<ChangeNote>[] = [\n        { accessorKey: 'change', header: 'Change', cell: (info) => info.getValue(), size: 140 },\n        {\n            accessorKey: 'owner',\n            header: 'Owner',\n            cell: (info) => info.getValue(),\n            editCell: (info: CellContext<ChangeNote, string>) => <DsTableEditCellText cellContext={info} />,\n            size: 200,\n        },\n        {\n            accessorKey: 'notes',\n            header: 'Notes',\n            cell: (info) => info.getValue(),\n            editCell: (info: CellContext<ChangeNote, string>) => <DsTableEditCellText cellContext={info} />,\n            size: 420,\n        },\n    ];\n\n    return (\n        <DsTable\n            bordered\n            fullWidth\n            stickyHeader\n            rowSize=\"auto\"\n            data={data}\n            columns={columns}\n            onCellEdit={(row, columnId, value) => {\n                setData((rows) => rows.map((note) => (note.id === row.id ? { ...note, [columnId]: value } : note)));\n            }}\n        />\n    );\n};",
+          "snippet": "const AutoRowHeight = function Render() {\n    const [data, setData] = useState(() => generateChangeNotes(6));\n\n    const columns: DsColumnDef<ChangeNote>[] = [\n        { accessorKey: 'change', header: 'Change', cell: (info) => info.getValue(), size: 140 },\n        {\n            accessorKey: 'owner',\n            header: 'Owner',\n            cell: (info) => info.getValue(),\n            editCell: (info: DsCellContext<ChangeNote, string>) => <DsTableEditCellText cellContext={info} />,\n            size: 200,\n        },\n        {\n            accessorKey: 'notes',\n            header: 'Notes',\n            cell: (info) => info.getValue(),\n            editCell: (info: DsCellContext<ChangeNote, string>) => <DsTableEditCellText cellContext={info} />,\n            size: 420,\n        },\n    ];\n\n    return (\n        <DsTable\n            bordered\n            fullWidth\n            stickyHeader\n            rowSize=\"auto\"\n            data={data}\n            columns={columns}\n            onCellEdit={(row, columnId, value) => {\n                setData((rows) => rows.map((note) => (note.id === row.id ? { ...note, [columnId]: value } : note)));\n            }}\n        />\n    );\n};",
           "description": "Editable cells with `rowSize=\"auto\"`. Long values wrap and grow the row.\nDouble-click a cell to edit it."
         }
       ],
@@ -23638,152 +22804,7 @@
       "description": "Design system Table component",
       "reactDocgen": {
         "description": "Design system Table component",
-        "methods": [
-          {
-            "name": "selectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "deselectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "selectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "deselectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "selectRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getSelectedRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "collapseRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "expandAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "collapseAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getExpandedRowIds",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          }
-        ],
+        "methods": [],
         "displayName": "DsTable",
         "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-table/ds-table.tsx",
         "actualName": "DsTable",
@@ -23823,8 +22844,11 @@
               "name": "Array",
               "elements": [
                 {
-                  "name": "ColumnDef",
+                  "name": "TanStackColumnDef",
                   "elements": [
+                    {
+                      "name": "dsTableFeatures"
+                    },
                     {
                       "name": "TData"
                     },
@@ -23832,10 +22856,10 @@
                       "name": "TValue"
                     }
                   ],
-                  "raw": "ColumnDef<TData, TValue>"
+                  "raw": "TanStackColumnDef<\n\tDsTableFeatures,\n\tTData,\n\tTValue\n>"
                 }
               ],
-              "raw": "ColumnDef<TData, TValue>[]"
+              "raw": "DsColumnDef<TData, TValue>[]"
             },
             "description": "Columns of the table"
           },
@@ -24137,7 +23161,7 @@
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(table: Table<TData>) => void",
+              "raw": "(table: DsTableInstance<TData>) => void",
               "signature": {
                 "arguments": [
                   {
@@ -24145,10 +23169,13 @@
                       "name": "Table",
                       "elements": [
                         {
+                          "name": "dsTableFeatures"
+                        },
+                        {
                           "name": "TData"
                         }
                       ],
-                      "raw": "Table<TData>"
+                      "raw": "Table<DsTableFeatures, TData>"
                     },
                     "name": "table"
                   }
@@ -24317,7 +23344,7 @@
               "elements": [
                 {
                   "name": "union",
-                  "raw": "SecondaryRowActionLeaf<TData> | SecondaryRowActionBranch<TData>",
+                  "raw": "| SecondaryRowActionLeaf<TData>\n| SecondaryRowActionBranch<TData>",
                   "elements": [
                     {
                       "name": "intersection",
@@ -24675,21 +23702,21 @@
           "columnVisibility": {
             "required": false,
             "tsType": {
-              "name": "VisibilityState"
+              "name": "ColumnVisibilityState"
             },
-            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<VisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
+            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
           },
           "onColumnVisibilityChange": {
             "required": false,
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(visibility: VisibilityState) => void",
+              "raw": "(visibility: ColumnVisibilityState) => void",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "VisibilityState"
+                      "name": "ColumnVisibilityState"
                     },
                     "name": "visibility"
                   }
@@ -24769,7 +23796,7 @@
                 }
               }
             },
-            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('left')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
+            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('start')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
           },
           "stickyUtilityColumns": {
             "required": false,
@@ -24985,152 +24012,7 @@
       "description": "Design system Table component",
       "reactDocgen": {
         "description": "Design system Table component",
-        "methods": [
-          {
-            "name": "selectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "deselectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "selectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "deselectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "selectRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getSelectedRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "collapseRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "expandAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "collapseAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getExpandedRowIds",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          }
-        ],
+        "methods": [],
         "displayName": "DsTable",
         "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-table/ds-table.tsx",
         "actualName": "DsTable",
@@ -25170,8 +24052,11 @@
               "name": "Array",
               "elements": [
                 {
-                  "name": "ColumnDef",
+                  "name": "TanStackColumnDef",
                   "elements": [
+                    {
+                      "name": "dsTableFeatures"
+                    },
                     {
                       "name": "TData"
                     },
@@ -25179,10 +24064,10 @@
                       "name": "TValue"
                     }
                   ],
-                  "raw": "ColumnDef<TData, TValue>"
+                  "raw": "TanStackColumnDef<\n\tDsTableFeatures,\n\tTData,\n\tTValue\n>"
                 }
               ],
-              "raw": "ColumnDef<TData, TValue>[]"
+              "raw": "DsColumnDef<TData, TValue>[]"
             },
             "description": "Columns of the table"
           },
@@ -25484,7 +24369,7 @@
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(table: Table<TData>) => void",
+              "raw": "(table: DsTableInstance<TData>) => void",
               "signature": {
                 "arguments": [
                   {
@@ -25492,10 +24377,13 @@
                       "name": "Table",
                       "elements": [
                         {
+                          "name": "dsTableFeatures"
+                        },
+                        {
                           "name": "TData"
                         }
                       ],
-                      "raw": "Table<TData>"
+                      "raw": "Table<DsTableFeatures, TData>"
                     },
                     "name": "table"
                   }
@@ -25664,7 +24552,7 @@
               "elements": [
                 {
                   "name": "union",
-                  "raw": "SecondaryRowActionLeaf<TData> | SecondaryRowActionBranch<TData>",
+                  "raw": "| SecondaryRowActionLeaf<TData>\n| SecondaryRowActionBranch<TData>",
                   "elements": [
                     {
                       "name": "intersection",
@@ -26022,21 +24910,21 @@
           "columnVisibility": {
             "required": false,
             "tsType": {
-              "name": "VisibilityState"
+              "name": "ColumnVisibilityState"
             },
-            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<VisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
+            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
           },
           "onColumnVisibilityChange": {
             "required": false,
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(visibility: VisibilityState) => void",
+              "raw": "(visibility: ColumnVisibilityState) => void",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "VisibilityState"
+                      "name": "ColumnVisibilityState"
                     },
                     "name": "visibility"
                   }
@@ -26116,7 +25004,7 @@
                 }
               }
             },
-            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('left')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
+            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('start')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
           },
           "stickyUtilityColumns": {
             "required": false,
@@ -26321,152 +25209,7 @@
       "description": "Design system Table component",
       "reactDocgen": {
         "description": "Design system Table component",
-        "methods": [
-          {
-            "name": "selectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "deselectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "selectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "deselectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "selectRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getSelectedRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "collapseRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "expandAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "collapseAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getExpandedRowIds",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          }
-        ],
+        "methods": [],
         "displayName": "DsTable",
         "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-table/ds-table.tsx",
         "actualName": "DsTable",
@@ -26506,8 +25249,11 @@
               "name": "Array",
               "elements": [
                 {
-                  "name": "ColumnDef",
+                  "name": "TanStackColumnDef",
                   "elements": [
+                    {
+                      "name": "dsTableFeatures"
+                    },
                     {
                       "name": "TData"
                     },
@@ -26515,10 +25261,10 @@
                       "name": "TValue"
                     }
                   ],
-                  "raw": "ColumnDef<TData, TValue>"
+                  "raw": "TanStackColumnDef<\n\tDsTableFeatures,\n\tTData,\n\tTValue\n>"
                 }
               ],
-              "raw": "ColumnDef<TData, TValue>[]"
+              "raw": "DsColumnDef<TData, TValue>[]"
             },
             "description": "Columns of the table"
           },
@@ -26820,7 +25566,7 @@
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(table: Table<TData>) => void",
+              "raw": "(table: DsTableInstance<TData>) => void",
               "signature": {
                 "arguments": [
                   {
@@ -26828,10 +25574,13 @@
                       "name": "Table",
                       "elements": [
                         {
+                          "name": "dsTableFeatures"
+                        },
+                        {
                           "name": "TData"
                         }
                       ],
-                      "raw": "Table<TData>"
+                      "raw": "Table<DsTableFeatures, TData>"
                     },
                     "name": "table"
                   }
@@ -27000,7 +25749,7 @@
               "elements": [
                 {
                   "name": "union",
-                  "raw": "SecondaryRowActionLeaf<TData> | SecondaryRowActionBranch<TData>",
+                  "raw": "| SecondaryRowActionLeaf<TData>\n| SecondaryRowActionBranch<TData>",
                   "elements": [
                     {
                       "name": "intersection",
@@ -27358,21 +26107,21 @@
           "columnVisibility": {
             "required": false,
             "tsType": {
-              "name": "VisibilityState"
+              "name": "ColumnVisibilityState"
             },
-            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<VisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
+            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
           },
           "onColumnVisibilityChange": {
             "required": false,
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(visibility: VisibilityState) => void",
+              "raw": "(visibility: ColumnVisibilityState) => void",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "VisibilityState"
+                      "name": "ColumnVisibilityState"
                     },
                     "name": "visibility"
                   }
@@ -27452,7 +26201,7 @@
                 }
               }
             },
-            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('left')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
+            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('start')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
           },
           "stickyUtilityColumns": {
             "required": false,
@@ -27687,152 +26436,7 @@
       "description": "Design system Table component",
       "reactDocgen": {
         "description": "Design system Table component",
-        "methods": [
-          {
-            "name": "selectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "deselectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "selectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "deselectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "selectRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getSelectedRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "collapseRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "expandAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "collapseAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getExpandedRowIds",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          }
-        ],
+        "methods": [],
         "displayName": "DsTable",
         "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-table/ds-table.tsx",
         "actualName": "DsTable",
@@ -27872,8 +26476,11 @@
               "name": "Array",
               "elements": [
                 {
-                  "name": "ColumnDef",
+                  "name": "TanStackColumnDef",
                   "elements": [
+                    {
+                      "name": "dsTableFeatures"
+                    },
                     {
                       "name": "TData"
                     },
@@ -27881,10 +26488,10 @@
                       "name": "TValue"
                     }
                   ],
-                  "raw": "ColumnDef<TData, TValue>"
+                  "raw": "TanStackColumnDef<\n\tDsTableFeatures,\n\tTData,\n\tTValue\n>"
                 }
               ],
-              "raw": "ColumnDef<TData, TValue>[]"
+              "raw": "DsColumnDef<TData, TValue>[]"
             },
             "description": "Columns of the table"
           },
@@ -28186,7 +26793,7 @@
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(table: Table<TData>) => void",
+              "raw": "(table: DsTableInstance<TData>) => void",
               "signature": {
                 "arguments": [
                   {
@@ -28194,10 +26801,13 @@
                       "name": "Table",
                       "elements": [
                         {
+                          "name": "dsTableFeatures"
+                        },
+                        {
                           "name": "TData"
                         }
                       ],
-                      "raw": "Table<TData>"
+                      "raw": "Table<DsTableFeatures, TData>"
                     },
                     "name": "table"
                   }
@@ -28366,7 +26976,7 @@
               "elements": [
                 {
                   "name": "union",
-                  "raw": "SecondaryRowActionLeaf<TData> | SecondaryRowActionBranch<TData>",
+                  "raw": "| SecondaryRowActionLeaf<TData>\n| SecondaryRowActionBranch<TData>",
                   "elements": [
                     {
                       "name": "intersection",
@@ -28724,21 +27334,21 @@
           "columnVisibility": {
             "required": false,
             "tsType": {
-              "name": "VisibilityState"
+              "name": "ColumnVisibilityState"
             },
-            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<VisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
+            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
           },
           "onColumnVisibilityChange": {
             "required": false,
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(visibility: VisibilityState) => void",
+              "raw": "(visibility: ColumnVisibilityState) => void",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "VisibilityState"
+                      "name": "ColumnVisibilityState"
                     },
                     "name": "visibility"
                   }
@@ -28818,7 +27428,7 @@
                 }
               }
             },
-            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('left')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
+            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('start')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
           },
           "stickyUtilityColumns": {
             "required": false,
@@ -29071,152 +27681,7 @@
       "description": "Design system Table component",
       "reactDocgen": {
         "description": "Design system Table component",
-        "methods": [
-          {
-            "name": "selectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "deselectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "selectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "deselectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "selectRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getSelectedRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "collapseRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "expandAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "collapseAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getExpandedRowIds",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          }
-        ],
+        "methods": [],
         "displayName": "DsTable",
         "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-table/ds-table.tsx",
         "actualName": "DsTable",
@@ -29256,8 +27721,11 @@
               "name": "Array",
               "elements": [
                 {
-                  "name": "ColumnDef",
+                  "name": "TanStackColumnDef",
                   "elements": [
+                    {
+                      "name": "dsTableFeatures"
+                    },
                     {
                       "name": "TData"
                     },
@@ -29265,10 +27733,10 @@
                       "name": "TValue"
                     }
                   ],
-                  "raw": "ColumnDef<TData, TValue>"
+                  "raw": "TanStackColumnDef<\n\tDsTableFeatures,\n\tTData,\n\tTValue\n>"
                 }
               ],
-              "raw": "ColumnDef<TData, TValue>[]"
+              "raw": "DsColumnDef<TData, TValue>[]"
             },
             "description": "Columns of the table"
           },
@@ -29570,7 +28038,7 @@
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(table: Table<TData>) => void",
+              "raw": "(table: DsTableInstance<TData>) => void",
               "signature": {
                 "arguments": [
                   {
@@ -29578,10 +28046,13 @@
                       "name": "Table",
                       "elements": [
                         {
+                          "name": "dsTableFeatures"
+                        },
+                        {
                           "name": "TData"
                         }
                       ],
-                      "raw": "Table<TData>"
+                      "raw": "Table<DsTableFeatures, TData>"
                     },
                     "name": "table"
                   }
@@ -29750,7 +28221,7 @@
               "elements": [
                 {
                   "name": "union",
-                  "raw": "SecondaryRowActionLeaf<TData> | SecondaryRowActionBranch<TData>",
+                  "raw": "| SecondaryRowActionLeaf<TData>\n| SecondaryRowActionBranch<TData>",
                   "elements": [
                     {
                       "name": "intersection",
@@ -30108,21 +28579,21 @@
           "columnVisibility": {
             "required": false,
             "tsType": {
-              "name": "VisibilityState"
+              "name": "ColumnVisibilityState"
             },
-            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<VisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
+            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
           },
           "onColumnVisibilityChange": {
             "required": false,
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(visibility: VisibilityState) => void",
+              "raw": "(visibility: ColumnVisibilityState) => void",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "VisibilityState"
+                      "name": "ColumnVisibilityState"
                     },
                     "name": "visibility"
                   }
@@ -30202,7 +28673,7 @@
                 }
               }
             },
-            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('left')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
+            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('start')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
           },
           "stickyUtilityColumns": {
             "required": false,
@@ -30393,7 +28864,7 @@
         {
           "id": "components-table-search--tab-filters",
           "name": "Tabs — Status Filter",
-          "snippet": "const TabFilters = args => {\n    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);\n    const [activeTab, setActiveTab] = useState<Status | 'all'>('all');\n\n    const handleTabClick = (tabValue: string) => {\n        const typedValue = tabValue as Status | 'all';\n        setActiveTab(typedValue);\n        if (typedValue === 'all') {\n            setColumnFilters([]);\n        } else {\n            setColumnFilters([{ id: 'status', value: typedValue }]);\n        }\n    };\n\n    const getStatusIcon = (status: Status): IconType => {\n        switch (status) {\n            case 'relationship':\n                return 'favorite';\n            case 'complicated':\n                return 'psychology';\n            default:\n                return 'person';\n        }\n    };\n\n    const statusColumnDef: ColumnDef<Person> = {\n        accessorKey: 'status',\n        header: 'Status',\n        cell: (info) => {\n            const status = info.getValue() as Status;\n            const icon = getStatusIcon(status);\n            return <StatusItem icon={icon} label={status} />;\n        },\n    };\n\n    const tableColumns = args.columns.map((col) =>\n        (col as { accessorKey: string }).accessorKey === 'status' ? statusColumnDef : col,\n    );\n\n    return (\n        <DsStack direction=\"column\" gap={16} flex=\"1\">\n            <DsSmartTabs activeTab={activeTab} onTabClick={handleTabClick}>\n                <DsSmartTabs.Tab\n                    label=\"All People\"\n                    value=\"all\"\n                    icon=\"groups\"\n                    color=\"dark-blue\"\n                    content={defaultData.length} />\n                <DsSmartTabs.Tab\n                    label=\"In a Relationship\"\n                    value={'relationship'}\n                    icon=\"favorite\"\n                    color=\"green\"\n                    content={defaultData.filter((row) => row.status === 'relationship').length} />\n                <DsSmartTabs.Tab\n                    label=\"It's Complicated\"\n                    value={'complicated'}\n                    icon=\"psychology\"\n                    color=\"red\"\n                    content={defaultData.filter((row) => row.status === 'complicated').length} />\n                <DsSmartTabs.Tab\n                    label=\"Single\"\n                    value={'single'}\n                    icon=\"person\"\n                    color=\"gray\"\n                    content={defaultData.filter((row) => row.status === 'single').length} />\n            </DsSmartTabs>\n            <DsTable\n                data={defaultData}\n                stickyHeader\n                bordered\n                fullWidth\n                expandable={false}\n                onRowClick={fn()}\n                columns={tableColumns}\n                columnFilters={columnFilters}\n                onColumnFiltersChange={setColumnFilters} />\n        </DsStack>\n    );\n};",
+          "snippet": "const TabFilters = args => {\n    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);\n    const [activeTab, setActiveTab] = useState<Status | 'all'>('all');\n\n    const handleTabClick = (tabValue: string) => {\n        const typedValue = tabValue as Status | 'all';\n        setActiveTab(typedValue);\n        if (typedValue === 'all') {\n            setColumnFilters([]);\n        } else {\n            setColumnFilters([{ id: 'status', value: typedValue }]);\n        }\n    };\n\n    const getStatusIcon = (status: Status): IconType => {\n        switch (status) {\n            case 'relationship':\n                return 'favorite';\n            case 'complicated':\n                return 'psychology';\n            default:\n                return 'person';\n        }\n    };\n\n    const statusColumnDef: DsColumnDef<Person> = {\n        accessorKey: 'status',\n        header: 'Status',\n        cell: (info) => {\n            const status = info.getValue() as Status;\n            const icon = getStatusIcon(status);\n            return <StatusItem icon={icon} label={status} />;\n        },\n    };\n\n    const tableColumns = args.columns.map((col) =>\n        (col as { accessorKey: string }).accessorKey === 'status' ? statusColumnDef : col,\n    );\n\n    return (\n        <DsStack direction=\"column\" gap={16} flex=\"1\">\n            <DsSmartTabs activeTab={activeTab} onTabClick={handleTabClick}>\n                <DsSmartTabs.Tab\n                    label=\"All People\"\n                    value=\"all\"\n                    icon=\"groups\"\n                    color=\"dark-blue\"\n                    content={defaultData.length} />\n                <DsSmartTabs.Tab\n                    label=\"In a Relationship\"\n                    value={'relationship'}\n                    icon=\"favorite\"\n                    color=\"green\"\n                    content={defaultData.filter((row) => row.status === 'relationship').length} />\n                <DsSmartTabs.Tab\n                    label=\"It's Complicated\"\n                    value={'complicated'}\n                    icon=\"psychology\"\n                    color=\"red\"\n                    content={defaultData.filter((row) => row.status === 'complicated').length} />\n                <DsSmartTabs.Tab\n                    label=\"Single\"\n                    value={'single'}\n                    icon=\"person\"\n                    color=\"gray\"\n                    content={defaultData.filter((row) => row.status === 'single').length} />\n            </DsSmartTabs>\n            <DsTable\n                data={defaultData}\n                stickyHeader\n                bordered\n                fullWidth\n                expandable={false}\n                onRowClick={fn()}\n                columns={tableColumns}\n                columnFilters={columnFilters}\n                onColumnFiltersChange={setColumnFilters} />\n        </DsStack>\n    );\n};",
           "description": "Drive a column filter from a tab bar. `DsSmartTabs` owns the active tab; each\ntab maps to a `columnFilters` entry (or clears it for \"All\"). The table is\ncontrolled via `columnFilters` / `onColumnFiltersChange`."
         }
       ],
@@ -30407,152 +28878,7 @@
       "description": "Design system Table component",
       "reactDocgen": {
         "description": "Design system Table component",
-        "methods": [
-          {
-            "name": "selectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "deselectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "selectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "deselectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "selectRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getSelectedRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "collapseRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "expandAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "collapseAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getExpandedRowIds",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          }
-        ],
+        "methods": [],
         "displayName": "DsTable",
         "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-table/ds-table.tsx",
         "actualName": "DsTable",
@@ -30592,8 +28918,11 @@
               "name": "Array",
               "elements": [
                 {
-                  "name": "ColumnDef",
+                  "name": "TanStackColumnDef",
                   "elements": [
+                    {
+                      "name": "dsTableFeatures"
+                    },
                     {
                       "name": "TData"
                     },
@@ -30601,10 +28930,10 @@
                       "name": "TValue"
                     }
                   ],
-                  "raw": "ColumnDef<TData, TValue>"
+                  "raw": "TanStackColumnDef<\n\tDsTableFeatures,\n\tTData,\n\tTValue\n>"
                 }
               ],
-              "raw": "ColumnDef<TData, TValue>[]"
+              "raw": "DsColumnDef<TData, TValue>[]"
             },
             "description": "Columns of the table"
           },
@@ -30906,7 +29235,7 @@
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(table: Table<TData>) => void",
+              "raw": "(table: DsTableInstance<TData>) => void",
               "signature": {
                 "arguments": [
                   {
@@ -30914,10 +29243,13 @@
                       "name": "Table",
                       "elements": [
                         {
+                          "name": "dsTableFeatures"
+                        },
+                        {
                           "name": "TData"
                         }
                       ],
-                      "raw": "Table<TData>"
+                      "raw": "Table<DsTableFeatures, TData>"
                     },
                     "name": "table"
                   }
@@ -31086,7 +29418,7 @@
               "elements": [
                 {
                   "name": "union",
-                  "raw": "SecondaryRowActionLeaf<TData> | SecondaryRowActionBranch<TData>",
+                  "raw": "| SecondaryRowActionLeaf<TData>\n| SecondaryRowActionBranch<TData>",
                   "elements": [
                     {
                       "name": "intersection",
@@ -31444,21 +29776,21 @@
           "columnVisibility": {
             "required": false,
             "tsType": {
-              "name": "VisibilityState"
+              "name": "ColumnVisibilityState"
             },
-            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<VisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
+            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
           },
           "onColumnVisibilityChange": {
             "required": false,
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(visibility: VisibilityState) => void",
+              "raw": "(visibility: ColumnVisibilityState) => void",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "VisibilityState"
+                      "name": "ColumnVisibilityState"
                     },
                     "name": "visibility"
                   }
@@ -31538,7 +29870,7 @@
                 }
               }
             },
-            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('left')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
+            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('start')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
           },
           "stickyUtilityColumns": {
             "required": false,
@@ -31754,152 +30086,7 @@
       "description": "Design system Table component",
       "reactDocgen": {
         "description": "Design system Table component",
-        "methods": [
-          {
-            "name": "selectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "deselectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "selectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "deselectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "selectRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getSelectedRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "collapseRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "expandAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "collapseAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getExpandedRowIds",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          }
-        ],
+        "methods": [],
         "displayName": "DsTable",
         "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-table/ds-table.tsx",
         "actualName": "DsTable",
@@ -31939,8 +30126,11 @@
               "name": "Array",
               "elements": [
                 {
-                  "name": "ColumnDef",
+                  "name": "TanStackColumnDef",
                   "elements": [
+                    {
+                      "name": "dsTableFeatures"
+                    },
                     {
                       "name": "TData"
                     },
@@ -31948,10 +30138,10 @@
                       "name": "TValue"
                     }
                   ],
-                  "raw": "ColumnDef<TData, TValue>"
+                  "raw": "TanStackColumnDef<\n\tDsTableFeatures,\n\tTData,\n\tTValue\n>"
                 }
               ],
-              "raw": "ColumnDef<TData, TValue>[]"
+              "raw": "DsColumnDef<TData, TValue>[]"
             },
             "description": "Columns of the table"
           },
@@ -32253,7 +30443,7 @@
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(table: Table<TData>) => void",
+              "raw": "(table: DsTableInstance<TData>) => void",
               "signature": {
                 "arguments": [
                   {
@@ -32261,10 +30451,13 @@
                       "name": "Table",
                       "elements": [
                         {
+                          "name": "dsTableFeatures"
+                        },
+                        {
                           "name": "TData"
                         }
                       ],
-                      "raw": "Table<TData>"
+                      "raw": "Table<DsTableFeatures, TData>"
                     },
                     "name": "table"
                   }
@@ -32433,7 +30626,7 @@
               "elements": [
                 {
                   "name": "union",
-                  "raw": "SecondaryRowActionLeaf<TData> | SecondaryRowActionBranch<TData>",
+                  "raw": "| SecondaryRowActionLeaf<TData>\n| SecondaryRowActionBranch<TData>",
                   "elements": [
                     {
                       "name": "intersection",
@@ -32791,21 +30984,21 @@
           "columnVisibility": {
             "required": false,
             "tsType": {
-              "name": "VisibilityState"
+              "name": "ColumnVisibilityState"
             },
-            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<VisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
+            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
           },
           "onColumnVisibilityChange": {
             "required": false,
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(visibility: VisibilityState) => void",
+              "raw": "(visibility: ColumnVisibilityState) => void",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "VisibilityState"
+                      "name": "ColumnVisibilityState"
                     },
                     "name": "visibility"
                   }
@@ -32885,7 +31078,7 @@
                 }
               }
             },
-            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('left')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
+            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('start')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
           },
           "stickyUtilityColumns": {
             "required": false,
@@ -33088,13 +31281,13 @@
         {
           "id": "components-table-sticky-columns--column-display-with-saved-state",
           "name": "Column Display With Saved State",
-          "snippet": "const ColumnDisplayWithSavedState = () => {\n    const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({ lastName: false });\n    const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({\n        left: ['firstName', 'lastName'],\n    });\n\n    return (\n        <DsTable\n            columns={[\n                { accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },\n                { accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },\n                { accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },\n                { accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },\n                {\n                    accessorKey: 'progress',\n                    header: 'Profile Progress',\n                    cell: (info) => `${String(info.getValue())}%`,\n                    size: 200,\n                },\n                { accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },\n            ]}\n            data={defaultData}\n            onRowClick={fn()}\n            columnDisplay\n            primaryRowActions={[\n                { icon: 'edit', label: 'Edit', onClick: fn() },\n                { icon: 'download', label: 'Download', onClick: fn() },\n            ]}\n            columnVisibility={columnVisibility}\n            onColumnVisibilityChange={setColumnVisibility}\n            stickyColumns={stickyColumns}\n            onStickyColumnsChange={setStickyColumns} />\n    );\n};",
+          "snippet": "const ColumnDisplayWithSavedState = () => {\n    const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({ lastName: false });\n    const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({\n        left: ['firstName', 'lastName'],\n    });\n\n    return (\n        <DsTable\n            columns={[\n                { accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },\n                { accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },\n                { accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },\n                { accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },\n                {\n                    accessorKey: 'progress',\n                    header: 'Profile Progress',\n                    cell: (info) => `${String(info.getValue())}%`,\n                    size: 200,\n                },\n                { accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },\n            ]}\n            data={defaultData}\n            onRowClick={fn()}\n            columnDisplay\n            primaryRowActions={[\n                { icon: 'edit', label: 'Edit', onClick: fn() },\n                { icon: 'download', label: 'Download', onClick: fn() },\n            ]}\n            columnVisibility={columnVisibility}\n            onColumnVisibilityChange={setColumnVisibility}\n            stickyColumns={stickyColumns}\n            onStickyColumnsChange={setStickyColumns} />\n    );\n};",
           "description": "Pass `columnVisibility` and `stickyColumns` with their callbacks to restore\nand persist the user's choice. Here First Name and Last Name start sticky,\nand Last Name starts hidden, so showing it again makes it sticky right away."
         },
         {
           "id": "components-table-sticky-columns--column-display-with-column-groups",
           "name": "Column Display With Column Groups",
-          "snippet": "const ColumnDisplayWithColumnGroups = () => {\n    const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({ visits: false });\n    const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({ left: ['identity'] });\n\n    return (\n        <DsTable\n            columns={[\n                {\n                    id: 'identity',\n                    header: 'Identity',\n                    columns: [\n                        {\n                            accessorKey: 'firstName',\n                            header: 'First Name',\n                            cell: (info) => info.getValue<string>(),\n                            size: 160,\n                        },\n                        {\n                            accessorKey: 'lastName',\n                            header: 'Last Name',\n                            cell: (info) => info.getValue<string>(),\n                            size: 160,\n                        },\n                    ],\n                },\n                {\n                    id: 'activity',\n                    header: 'Activity',\n                    columns: [\n                        { accessorKey: 'age', header: 'Age', cell: (info) => info.getValue<number>(), size: 140 },\n                        { accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue<number>(), size: 160 },\n                        {\n                            accessorKey: 'progress',\n                            header: 'Profile Progress',\n                            cell: (info) => `${String(info.getValue<number>())}%`,\n                            size: 200,\n                        },\n                    ],\n                },\n                { accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },\n            ]}\n            data={defaultData}\n            onRowClick={fn()}\n            columnDisplay\n            columnVisibility={columnVisibility}\n            onColumnVisibilityChange={setColumnVisibility}\n            stickyColumns={stickyColumns}\n            onStickyColumnsChange={setStickyColumns} />\n    );\n};",
+          "snippet": "const ColumnDisplayWithColumnGroups = () => {\n    const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({ visits: false });\n    const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({ left: ['identity'] });\n\n    return (\n        <DsTable\n            columns={[\n                {\n                    id: 'identity',\n                    header: 'Identity',\n                    columns: [\n                        {\n                            accessorKey: 'firstName',\n                            header: 'First Name',\n                            cell: (info) => info.getValue<string>(),\n                            size: 160,\n                        },\n                        {\n                            accessorKey: 'lastName',\n                            header: 'Last Name',\n                            cell: (info) => info.getValue<string>(),\n                            size: 160,\n                        },\n                    ],\n                },\n                {\n                    id: 'activity',\n                    header: 'Activity',\n                    columns: [\n                        { accessorKey: 'age', header: 'Age', cell: (info) => info.getValue<number>(), size: 140 },\n                        { accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue<number>(), size: 160 },\n                        {\n                            accessorKey: 'progress',\n                            header: 'Profile Progress',\n                            cell: (info) => `${String(info.getValue<number>())}%`,\n                            size: 200,\n                        },\n                    ],\n                },\n                { accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },\n            ]}\n            data={defaultData}\n            onRowClick={fn()}\n            columnDisplay\n            columnVisibility={columnVisibility}\n            onColumnVisibilityChange={setColumnVisibility}\n            stickyColumns={stickyColumns}\n            onStickyColumnsChange={setStickyColumns} />\n    );\n};",
           "description": "With column groups, only the top-level rows (a group or an ungrouped\ncolumn) have a sticky toggle, because making any leaf sticky makes its whole\ntop-level group sticky. Here the Identity group starts sticky and Visits\nstarts hidden."
         },
         {
@@ -33144,152 +31337,7 @@
       "description": "Design system Table component",
       "reactDocgen": {
         "description": "Design system Table component",
-        "methods": [
-          {
-            "name": "selectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "deselectRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "selectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "deselectAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "selectRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getSelectedRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "collapseRow",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowId",
-                "optional": false,
-                "type": {
-                  "name": "string"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "expandAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "collapseAllRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          },
-          {
-            "name": "expandRows",
-            "docblock": null,
-            "modifiers": [],
-            "params": [
-              {
-                "name": "rowIds",
-                "optional": false,
-                "type": {
-                  "name": "Array",
-                  "elements": [
-                    {
-                      "name": "string"
-                    }
-                  ],
-                  "raw": "string[]"
-                }
-              }
-            ],
-            "returns": null
-          },
-          {
-            "name": "getExpandedRowIds",
-            "docblock": null,
-            "modifiers": [],
-            "params": [],
-            "returns": null
-          }
-        ],
+        "methods": [],
         "displayName": "DsTable",
         "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-table/ds-table.tsx",
         "actualName": "DsTable",
@@ -33329,8 +31377,11 @@
               "name": "Array",
               "elements": [
                 {
-                  "name": "ColumnDef",
+                  "name": "TanStackColumnDef",
                   "elements": [
+                    {
+                      "name": "dsTableFeatures"
+                    },
                     {
                       "name": "TData"
                     },
@@ -33338,10 +31389,10 @@
                       "name": "TValue"
                     }
                   ],
-                  "raw": "ColumnDef<TData, TValue>"
+                  "raw": "TanStackColumnDef<\n\tDsTableFeatures,\n\tTData,\n\tTValue\n>"
                 }
               ],
-              "raw": "ColumnDef<TData, TValue>[]"
+              "raw": "DsColumnDef<TData, TValue>[]"
             },
             "description": "Columns of the table"
           },
@@ -33643,7 +31694,7 @@
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(table: Table<TData>) => void",
+              "raw": "(table: DsTableInstance<TData>) => void",
               "signature": {
                 "arguments": [
                   {
@@ -33651,10 +31702,13 @@
                       "name": "Table",
                       "elements": [
                         {
+                          "name": "dsTableFeatures"
+                        },
+                        {
                           "name": "TData"
                         }
                       ],
-                      "raw": "Table<TData>"
+                      "raw": "Table<DsTableFeatures, TData>"
                     },
                     "name": "table"
                   }
@@ -33823,7 +31877,7 @@
               "elements": [
                 {
                   "name": "union",
-                  "raw": "SecondaryRowActionLeaf<TData> | SecondaryRowActionBranch<TData>",
+                  "raw": "| SecondaryRowActionLeaf<TData>\n| SecondaryRowActionBranch<TData>",
                   "elements": [
                     {
                       "name": "intersection",
@@ -34181,21 +32235,21 @@
           "columnVisibility": {
             "required": false,
             "tsType": {
-              "name": "VisibilityState"
+              "name": "ColumnVisibilityState"
             },
-            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<VisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
+            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
           },
           "onColumnVisibilityChange": {
             "required": false,
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(visibility: VisibilityState) => void",
+              "raw": "(visibility: ColumnVisibilityState) => void",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "VisibilityState"
+                      "name": "ColumnVisibilityState"
                     },
                     "name": "visibility"
                   }
@@ -34275,7 +32329,7 @@
                 }
               }
             },
-            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('left')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
+            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('start')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
           },
           "stickyUtilityColumns": {
             "required": false,
@@ -38046,6 +36100,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 4891
+    "durationMs": 6090
   }
 }
