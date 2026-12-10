@@ -1,5 +1,47 @@
 # @drivenets/design-system
 
+## 0.30.0
+
+### Minor Changes
+
+- 5ad53cf: Ship the Storybook docs manifests in `manifests/`, so AI agents read the docs for the version you installed.
+- 5ad53cf: Ship `docs/llms.txt` with a Markdown page per component and guideline, so AI agents without the MCP server can read the docs for the version you installed.
+- d710818: Ship a `drivenets-design-system` agent skill and setup guide, so app teams can set up their coding agents with one prompt from the README.
+- 30291d7: Add `--dap-icons-*` color tokens (`0`, `50`–`950`, `grey`) for DAP state and menu icons
+- 721ab4c: Add `DsCanvasControl`, a vertical toolbar for the icon-only actions of a canvas, diagram or map.
+- 8c93156: Add `DsDapHeaderLogo`, the white DAP mark and wordmark lockup for the top bar.
+- 491b782: Add `DsDapIcon`, the DAP brand mark in dark blue or white at 16 or 32 px.
+- 7998999: Add `renderOption` and `isOptionDisabled` to `DsFiltersBar` enum fields, and `normalizeDraft` to `DsFiltersBar`, to draw custom option rows and apply rules across fields while the filters dialog or query builder is open.
+- a7be0aa: Add a `group` field type to `DsFiltersBar`: one filter made of parts that always go together.
+- dc3b2a8: Load the options of a `DsFiltersBar` enum field from the server as the user types with the new `loadOptions`, and read each selected option's `label` and `data` from the condition's `options`.
+- 9209fbe: Add a `tree` field type to `DsFiltersBar`.
+- 89ab614: `DsFiltersBar` wrap-up:
+
+  - Add `slotProps.search.applyMode: 'change'` to apply the search as the user types, after `applyDelay`.
+  - Show the checked nodes of a tree field when its panel opens: their parent branches start expanded.
+  - Fix chips with an operator menu being taller than other chips, and match the operator menu button and the query builder part boxes to the design.
+
+- 9e78196: Add `DsListItemControl`, a list row with an icon, a title and a description, and `DsListItemControlGroup` to reorder rows by drag or keyboard.
+- 2ed4ddb: Add `DsNetGenLogo`, the NetGen AI companion's brand mark, in color and greyscale tones.
+- 20f285d: Lay out `DsRadioGroup` items in a row with `orientation="horizontal"`.
+- 9866ad4: Add a `badge` prop to `DsTextInput` that pins a short text or icon marker to the start edge of the field.
+- 13b3f76: Remove the advanced view and the Advanced query from `DsFiltersBar`.
+- 830045f: `DsFiltersBar` search now holds one applied search in its field instead of adding search chips, and `slotProps.search.scopes` lets users pick where the text is searched.
+- c7f6e63: Overriding a `--z-index-*` tier token now moves the overlays of `DsModal`, `DsDialog`, `DsDrawer`, `DsTooltip`, `DsChipGroup`, `DsSelect`, `DsDropdownMenu`, `DsDateInput`, `DsDatePicker`, `DsTimePicker`, `DsTable` and `DsTree` with it.
+
+### Patch Changes
+
+- c955b81: Fix the `DsDatePicker` calendar stretching to the width of a wide input.
+- 8fc0d7c: Match the `DsDrawer.CloseTrigger` hover and focus states to the design, and add a `locale.close` prop for its accessible name.
+- 8ff7fd1: Fix `DsFiltersBar` search scope rows not spanning the full width of their popover.
+- 8ff7fd1: Mark search matches in `DsFiltersBar` tree options with the same highlight as the `DsTable` column picker.
+- a2e8041: Show the props of `DsCard`, `DsSegmentGroup`, `DsStack`, `DsTabs` and `DsTree` in the DS MCP `docs-show` output.
+- 63f1023: Fix the `DsModal` header and footer dividers to span the full width in the `border` color, as in Figma.
+- 1a9193a: Match the `DsModal.CloseTrigger` and `DsModal.FullScreenTrigger` hover and focus states to the design, and add a `locale.close` prop for the close button's accessible name.
+- 77dc9bf: Fix small `DsSegmentGroup` being 2 px taller than the design.
+- bf13475: Fix `DsTag` medium and small sizes being 2 px taller than the design.
+- 1c685c6: Show the `DsTree.Sortable` drop line in the primary action color, matching Figma's only insertion indicator state.
+
 ## 0.29.0
 
 ### Minor Changes

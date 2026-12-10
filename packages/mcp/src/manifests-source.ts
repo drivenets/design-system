@@ -2,12 +2,24 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 const DESIGN_SYSTEM_PACKAGE = '@drivenets/design-system';
+const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
+// The repo root holds the lockfile; installs above it belong to other projects or to nobody.
+const REPO_ROOT_MARKERS = [
+	'.git',
+	'pnpm-lock.yaml',
+	'package-lock.json',
+	'npm-shrinkwrap.json',
+	'yarn.lock',
+	'bun.lock',
+	'bun.lockb',
+];
 
 export interface ManifestsSourceOptions {
 	manifestsDir?: string | undefined;
 	manifestsUrl?: string | undefined;
 	/**
-	 * Where to look for the installed design system. Its `node_modules` and those of every parent directory are searched.
+	 * Where to look for the installed design system. The nearest `package.json` must list it, and it is looked up in
+	 * `node_modules` from that project up to its repo root.
 	 */
 	projectDir: string;
 }
@@ -46,24 +58,54 @@ export function resolveManifestsSource(opts: ManifestsSourceOptions): ManifestsS
 	return { note: `Docs come from unreleased main on GitHub Pages; ${fallbackNote}` };
 }
 
-function findInstalledDesignSystem(projectDir: string) {
-	for (let dir = resolve(projectDir); ; dir = dirname(dir)) {
+function findInstalledDesignSystem(startDir: string) {
+	const projectDir = findUp(resolve(startDir), (dir) => existsSync(join(dir, 'package.json')));
+
+	if (!projectDir) {
+		return undefined;
+	}
+
+	const projectPackage = readPackageJson(join(projectDir, 'package.json'));
+
+	if (!DEPENDENCY_FIELDS.some((field) => DESIGN_SYSTEM_PACKAGE in Object(projectPackage?.[field]))) {
+		return undefined;
+	}
+
+	const repoRoot =
+		findUp(projectDir, (dir) => REPO_ROOT_MARKERS.some((marker) => existsSync(join(dir, marker)))) ??
+		projectDir;
+
+	for (let dir = projectDir; ; dir = dirname(dir)) {
 		const packageDir = join(dir, 'node_modules', DESIGN_SYSTEM_PACKAGE);
-		const packageJsonPath = join(packageDir, 'package.json');
+		const installed = readPackageJson(join(packageDir, 'package.json'));
 
-		if (existsSync(packageJsonPath)) {
-			try {
-				const { version } = JSON.parse(readFileSync(packageJsonPath, 'utf8')) as { version: string };
+		if (installed) {
+			return { version: String(installed.version), manifestsDir: join(packageDir, 'manifests') };
+		}
 
-				return { version, manifestsDir: join(packageDir, 'manifests') };
-			} catch {
-				// A broken install shouldn't stop the server from starting; the hosted docs still work.
-				return undefined;
-			}
+		if (dir === repoRoot) {
+			return undefined;
+		}
+	}
+}
+
+function findUp(startDir: string, matches: (dir: string) => boolean): string | undefined {
+	for (let dir = startDir; ; dir = dirname(dir)) {
+		if (matches(dir)) {
+			return dir;
 		}
 
 		if (dirname(dir) === dir) {
 			return undefined;
 		}
+	}
+}
+
+function readPackageJson(path: string): Record<string, unknown> | undefined {
+	try {
+		return JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>;
+	} catch {
+		// Missing or broken: a half-finished install shouldn't stop the server, since the hosted docs still work.
+		return undefined;
 	}
 }
