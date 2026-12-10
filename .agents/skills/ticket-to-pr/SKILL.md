@@ -30,7 +30,7 @@ A Jira key (`AR-1234`), a Jira URL, or a path to a markdown ticket. Nothing give
 
 Branch off upstream `main` per [AGENTS.md#git--prs](../../../AGENTS.md#git--prs). On a branch for this key already → keep it. Unrelated uncommitted changes → stop and ask.
 
-Jira → `In Progress`.
+Jira → `In Progress`, and the Story's Epic → `In Development`.
 
 ## Step 3 — Build
 
@@ -81,7 +81,7 @@ After each fix: Step 5 → push → `pnpm review:stamp --pr <number>`. Step 5's 
 
 ## Step 8 — Approval and merge
 
-At the next wake-up after an approval, at the merge, or when the user asks, move Jira per [Status flow](../../../docs/agents/jira.md#status-flow): approved → `Pending Merge` (Bugs); merged → `Closed` (Bugs) or `Dev-Done` (Stories); closed unmerged → leave it and say so. Never merge the PR yourself.
+At the next wake-up after an approval, at the merge, or when the user asks, move Jira per its approved and merged rows of [Status flow](../../../docs/agents/jira.md#status-flow), the Story's Epic included; closed unmerged → leave it and say so. Never merge the PR yourself.
 
 ## Report
 

@@ -40,9 +40,9 @@ Move a ticket as its work moves. From `getTransitionsForJiraIssue`, pick the tra
 | PR approved by a person with write access, checks green | `Pending Merge` | stays         | stays            |
 | PR merged                                               | `Closed`        | `Dev-Done`    | `Dev-Done`       |
 
-- Move the Story's parent Epic only when it is in the current [sprint](routines/request-triage.md#settings) and this Story is its only child. Never move a Bug's parent: Bugs sit in [bucket Epics](#bugs-bucket).
-- Maintenance Stories (`Maintenance | …`) are shared by every maintenance PR in the sprint: leave them and their Epic as they are.
+A Maintenance Story (summary contains `| Maintenance | DAP <year> S<number>`) is shared by every maintenance PR in its sprint: skip this table and the Sprint edit for it and its Epic, and say so.
 
+- Story's Epic: move it only when `parent = <epic>` returns this Story alone, and only after the Story's move in the same row succeeded. `In Development` only from `To Do`, and only when the Epic's Sprint (`customfield_10008`) includes the current [sprint](routines/request-triage.md#settings); `Dev-Done` only from `In Development`, passing no fields. Otherwise leave the Epic and say so. Never move a Bug's parent: Bugs sit in [bucket Epics](#bugs-bucket).
 - Each move to `In Progress` or `In Review` also sets the ticket's Sprint (`customfield_10008`) to the current [sprint](routines/request-triage.md#settings): set it with `editJiraIssue` right after the transition, since no transition screen has the field. This is the one value you replace. No sprint or more than one matches → leave it and say so.
 - Bug `In Progress` requires Affects versions and Components; `Pending Merge` requires Affects versions, Fix versions and Story Points. When the ticket has none, pass the current [version](routines/request-triage.md#settings), the `Design System` component, and Story Points `1`. Look the version up again at each move: a PR can stay open for days.
 - Bug `Closed`: pass no resolution; the transition sets it. A Bug merged while still in `In Review` goes through `Pending Merge` first.
