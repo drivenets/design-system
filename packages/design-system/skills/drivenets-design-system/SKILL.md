@@ -7,6 +7,8 @@ description: Build app UI with the DriveNets Design System (@drivenets/design-sy
 
 This skill ships inside `@drivenets/design-system`, so it matches the version the app has installed.
 
+To upgrade `@drivenets/design-system` itself, use the `drivenets-design-system-upgrade` skill next to this one.
+
 ## 1. Look it up, never guess
 
 Before you use a component, read its docs. Props, variants and compound parts change between versions.
