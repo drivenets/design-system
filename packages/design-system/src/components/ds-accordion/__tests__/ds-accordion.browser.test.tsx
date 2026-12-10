@@ -2,15 +2,36 @@ import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import DsAccordion from '../ds-accordion';
+import type { DsAccordionProps } from '../ds-accordion.types';
 
 const CONTENT = 'Allocates compute, memory and storage.';
 
+const Sections = (props: DsAccordionProps) => (
+	<DsAccordion {...props}>
+		<DsAccordion.Item value="resource-manager">
+			<DsAccordion.Trigger>Resource manager</DsAccordion.Trigger>
+			<DsAccordion.Content>First content</DsAccordion.Content>
+		</DsAccordion.Item>
+		<DsAccordion.Item value="scheduler">
+			<DsAccordion.Trigger>Scheduler</DsAccordion.Trigger>
+			<DsAccordion.Content>Second content</DsAccordion.Content>
+		</DsAccordion.Item>
+		<DsAccordion.Item value="telemetry">
+			<DsAccordion.Trigger>Telemetry collector</DsAccordion.Trigger>
+			<DsAccordion.Content>Third content</DsAccordion.Content>
+		</DsAccordion.Item>
+	</DsAccordion>
+);
+
 describe('DsAccordion', () => {
 	it('opens and closes when the header is clicked', async () => {
-		const onOpenChange = vi.fn();
+		const onValueChange = vi.fn();
 		await page.render(
-			<DsAccordion title="Resource manager" onOpenChange={onOpenChange}>
-				{CONTENT}
+			<DsAccordion onValueChange={onValueChange}>
+				<DsAccordion.Item value="resource-manager">
+					<DsAccordion.Trigger>Resource manager</DsAccordion.Trigger>
+					<DsAccordion.Content>{CONTENT}</DsAccordion.Content>
+				</DsAccordion.Item>
 			</DsAccordion>,
 		);
 
@@ -21,16 +42,16 @@ describe('DsAccordion', () => {
 		await header.click();
 		await expect.element(header).toHaveAttribute('aria-expanded', 'true');
 		await expect.element(page.getByText(CONTENT)).toBeVisible();
-		expect(onOpenChange).toHaveBeenLastCalledWith(true);
+		expect(onValueChange).toHaveBeenLastCalledWith(['resource-manager']);
 
 		await header.click();
 		await expect.element(header).toHaveAttribute('aria-expanded', 'false');
 		await expect.element(page.getByText(CONTENT)).not.toBeInTheDocument();
-		expect(onOpenChange).toHaveBeenLastCalledWith(false);
+		expect(onValueChange).toHaveBeenLastCalledWith([]);
 	});
 
 	it('toggles with Enter and Space', async () => {
-		await page.render(<DsAccordion title="Resource manager">{CONTENT}</DsAccordion>);
+		await page.render(<Sections />);
 
 		const header = page.getByRole('button', { name: 'Resource manager' });
 		await userEvent.tab();
@@ -43,54 +64,180 @@ describe('DsAccordion', () => {
 		await expect.element(header).toHaveAttribute('aria-expanded', 'false');
 	});
 
-	it('shows the content on first render with defaultOpen', async () => {
+	it('shows the content of the items in defaultValue on first render', async () => {
+		await page.render(<Sections defaultValue={['scheduler']} />);
+
+		await expect.element(page.getByText('Second content')).toBeVisible();
+		await expect.element(page.getByText('First content')).not.toBeInTheDocument();
+	});
+
+	it('labels the content region with the header, including the end adornment', async () => {
 		await page.render(
-			<DsAccordion title="Resource manager" defaultOpen>
-				{CONTENT}
+			<DsAccordion defaultValue={['resource-manager']}>
+				<DsAccordion.Item value="resource-manager">
+					<DsAccordion.Trigger endAdornment="1.0.4">Resource manager</DsAccordion.Trigger>
+					<DsAccordion.Content>{CONTENT}</DsAccordion.Content>
+				</DsAccordion.Item>
 			</DsAccordion>,
 		);
 
-		await expect.element(page.getByText(CONTENT)).toBeVisible();
+		await expect
+			.element(page.getByRole('region', { name: 'Resource manager 1.0.4' }))
+			.toHaveTextContent(CONTENT);
 	});
 
-	it('labels the content region with the title', async () => {
+	it('keeps other items open by default', async () => {
+		await page.render(<Sections defaultValue={['scheduler']} />);
+
+		await page.getByRole('button', { name: 'Resource manager' }).click();
+
+		await expect.element(page.getByText('First content')).toBeVisible();
+		await expect.element(page.getByText('Second content')).toBeVisible();
+	});
+
+	it('closes the open item when another one opens and multiple is false', async () => {
+		const onValueChange = vi.fn();
 		await page.render(
-			<DsAccordion title="Resource manager" defaultOpen>
-				{CONTENT}
+			<Sections multiple={false} defaultValue={['scheduler']} onValueChange={onValueChange} />,
+		);
+
+		await page.getByRole('button', { name: 'Resource manager' }).click();
+
+		await expect.element(page.getByText('First content')).toBeVisible();
+		await expect.element(page.getByText('Second content')).not.toBeInTheDocument();
+		expect(onValueChange).toHaveBeenLastCalledWith(['resource-manager']);
+
+		await page.getByRole('button', { name: 'Resource manager' }).click();
+		await expect.element(page.getByText('First content')).not.toBeInTheDocument();
+		expect(onValueChange).toHaveBeenLastCalledWith([]);
+	});
+
+	it('moves focus between headers with the arrow keys, Home and End', async () => {
+		await page.render(<Sections />);
+
+		const first = page.getByRole('button', { name: 'Resource manager' });
+		const second = page.getByRole('button', { name: 'Scheduler' });
+		const last = page.getByRole('button', { name: 'Telemetry collector' });
+
+		await userEvent.tab();
+		await expect.element(first).toHaveFocus();
+
+		await userEvent.keyboard('{ArrowDown}');
+		await expect.element(second).toHaveFocus();
+
+		await userEvent.keyboard('{ArrowUp}');
+		await expect.element(first).toHaveFocus();
+
+		await userEvent.keyboard('{End}');
+		await expect.element(last).toHaveFocus();
+
+		await userEvent.keyboard('{Home}');
+		await expect.element(first).toHaveFocus();
+	});
+
+	it('keeps arrow navigation inside the accordion that owns the focused header', async () => {
+		await page.render(
+			<DsAccordion defaultValue={['packages']}>
+				<DsAccordion.Item value="packages">
+					<DsAccordion.Trigger>Packages</DsAccordion.Trigger>
+					<DsAccordion.Content>
+						<DsAccordion>
+							<DsAccordion.Item value="resource-manager">
+								<DsAccordion.Trigger>Resource manager</DsAccordion.Trigger>
+								<DsAccordion.Content>First content</DsAccordion.Content>
+							</DsAccordion.Item>
+							<DsAccordion.Item value="scheduler">
+								<DsAccordion.Trigger>Scheduler</DsAccordion.Trigger>
+								<DsAccordion.Content>Second content</DsAccordion.Content>
+							</DsAccordion.Item>
+						</DsAccordion>
+					</DsAccordion.Content>
+				</DsAccordion.Item>
+				<DsAccordion.Item value="settings">
+					<DsAccordion.Trigger>Settings</DsAccordion.Trigger>
+					<DsAccordion.Content>Third content</DsAccordion.Content>
+				</DsAccordion.Item>
 			</DsAccordion>,
 		);
 
-		await expect.element(page.getByRole('region', { name: 'Resource manager' })).toHaveTextContent(CONTENT);
+		const packages = page.getByRole('button', { name: 'Packages' });
+		const settings = page.getByRole('button', { name: 'Settings' });
+		const resourceManager = page.getByRole('button', { name: 'Resource manager' });
+		const scheduler = page.getByRole('button', { name: 'Scheduler' });
+
+		await userEvent.tab();
+		await expect.element(packages).toHaveFocus();
+
+		await userEvent.keyboard('{ArrowDown}');
+		await expect.element(settings).toHaveFocus();
+
+		await userEvent.keyboard('{Home}');
+		await expect.element(packages).toHaveFocus();
+
+		await userEvent.tab();
+		await expect.element(resourceManager).toHaveFocus();
+
+		await userEvent.keyboard('{End}');
+		await expect.element(scheduler).toHaveFocus();
+
+		await userEvent.keyboard('{ArrowDown}');
+		await expect.element(resourceManager).toHaveFocus();
+
+		await userEvent.keyboard('{Enter}');
+		await expect.element(page.getByText('First content')).toBeVisible();
+		await expect.element(packages).toHaveAttribute('aria-expanded', 'true');
 	});
 
-	it('does not toggle while disabled', async () => {
-		const onOpenChange = vi.fn();
+	it('keeps a disabled header focusable but does not toggle it', async () => {
+		const onValueChange = vi.fn();
 		await page.render(
-			<DsAccordion title="Resource manager" disabled onOpenChange={onOpenChange}>
-				{CONTENT}
+			<DsAccordion onValueChange={onValueChange}>
+				<DsAccordion.Item value="resource-manager" disabled>
+					<DsAccordion.Trigger>Resource manager</DsAccordion.Trigger>
+					<DsAccordion.Content>{CONTENT}</DsAccordion.Content>
+				</DsAccordion.Item>
 			</DsAccordion>,
 		);
 
 		const header = page.getByRole('button', { name: 'Resource manager', disabled: true });
 		await expect.element(header).toHaveAttribute('aria-disabled', 'true');
+		await expect.element(header).not.toHaveAttribute('disabled');
 
+		await userEvent.tab();
+		await expect.element(header).toHaveFocus();
+
+		await userEvent.keyboard('{Enter}');
+		await userEvent.keyboard(' ');
 		await header.click({ force: true });
+
 		await expect.element(header).toHaveAttribute('aria-expanded', 'false');
-		expect(onOpenChange).not.toHaveBeenCalled();
+		await expect.element(page.getByText(CONTENT)).not.toBeInTheDocument();
+		expect(onValueChange).not.toHaveBeenCalled();
 	});
 
-	it('follows the open prop when controlled', async () => {
+	it('keeps the content of a disabled open item visible', async () => {
+		await page.render(<Sections disabled defaultValue={['resource-manager']} />);
+
+		const header = page.getByRole('button', { name: 'Resource manager', disabled: true });
+		await header.click({ force: true });
+
+		await expect.element(header).toHaveAttribute('aria-expanded', 'true');
+		await expect.element(page.getByText('First content')).toBeVisible();
+		await expect
+			.element(page.getByRole('button', { name: 'Scheduler' }))
+			.toHaveAttribute('aria-disabled', 'true');
+	});
+
+	it('follows the value prop when controlled', async () => {
 		const Controlled = () => {
-			const [open, setOpen] = useState(false);
+			const [value, setValue] = useState<string[]>([]);
 
 			return (
 				<>
-					<button type="button" onClick={() => setOpen(true)}>
+					<button type="button" onClick={() => setValue(['resource-manager'])}>
 						Open from outside
 					</button>
-					<DsAccordion title="Resource manager" open={open} onOpenChange={setOpen}>
-						{CONTENT}
-					</DsAccordion>
+					<Sections value={value} onValueChange={setValue} />
 				</>
 			);
 		};
@@ -98,39 +245,17 @@ describe('DsAccordion', () => {
 		await page.render(<Controlled />);
 
 		await page.getByRole('button', { name: 'Open from outside' }).click();
-		await expect.element(page.getByText(CONTENT)).toBeVisible();
+		await expect.element(page.getByText('First content')).toBeVisible();
 
 		await page.getByRole('button', { name: 'Resource manager' }).click();
-		await expect.element(page.getByText(CONTENT)).not.toBeInTheDocument();
+		await expect.element(page.getByText('First content')).not.toBeInTheDocument();
 	});
 
-	it('stays closed when the parent ignores onOpenChange', async () => {
-		await page.render(
-			<DsAccordion title="Resource manager" open={false}>
-				{CONTENT}
-			</DsAccordion>,
-		);
+	it('stays closed when the parent ignores onValueChange', async () => {
+		await page.render(<Sections value={[]} />);
 
 		const header = page.getByRole('button', { name: 'Resource manager' });
 		await header.click();
 		await expect.element(header).toHaveAttribute('aria-expanded', 'false');
-	});
-
-	it('includes the end adornment in the header and keeps accordions independent', async () => {
-		await page.render(
-			<>
-				<DsAccordion title="Resource manager" endAdornment="1.0.4">
-					First content
-				</DsAccordion>
-				<DsAccordion title="Scheduler" defaultOpen>
-					Second content
-				</DsAccordion>
-			</>,
-		);
-
-		await page.getByRole('button', { name: 'Resource manager 1.0.4' }).click();
-
-		await expect.element(page.getByText('First content')).toBeVisible();
-		await expect.element(page.getByText('Second content')).toBeVisible();
 	});
 });

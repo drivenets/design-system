@@ -20,10 +20,15 @@ const content = body.type === 'INSTANCE' ? body.getSlot('content slot') : undefi
 
 const icon = hasIcon ? figma.code`<DsIcon icon="deployed_code" size="small" />` : undefined;
 const endAdornment = icon || meta ? figma.code` endAdornment={<>${icon}${meta}</>}` : undefined;
-const defaultOpen = open ? ' defaultOpen' : '';
+const defaultValue = open ? " defaultValue={['item']}" : '';
 
 export default {
-	example: figma.code`<DsAccordion title="${title}"${endAdornment}${defaultOpen}>${content}</DsAccordion>`,
+	example: figma.code`<DsAccordion${defaultValue}>
+	<DsAccordion.Item value="item">
+		<DsAccordion.Trigger${endAdornment}>${title}</DsAccordion.Trigger>
+		<DsAccordion.Content>${content}</DsAccordion.Content>
+	</DsAccordion.Item>
+</DsAccordion>`,
 	imports: ["import { DsAccordion, DsIcon } from '@drivenets/design-system';"],
 	id: 'ds-accordion',
 	metadata: { nestable: true },

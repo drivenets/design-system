@@ -12,6 +12,12 @@ $transition-duration: 0.2s;
 	background: var(--background);
 }
 
+.item {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
 .header {
 	display: flex;
 	align-items: center;

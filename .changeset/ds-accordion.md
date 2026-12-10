@@ -2,4 +2,4 @@
 '@drivenets/design-system': minor
 ---
 
-Add `DsAccordion`, a header row that shows or hides the content below it.
+Add `DsAccordion`, a list of header rows that each show or hide the content below them.

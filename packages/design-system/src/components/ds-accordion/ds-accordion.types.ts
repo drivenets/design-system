@@ -5,34 +5,72 @@ export interface DsAccordionProps {
 	className?: string;
 	style?: CSSProperties;
 	/**
-	 * Header text, kept on one line and truncated with an ellipsis.
-	 */
-	title: string;
-	/**
-	 * Status or short meta shown before the chevron, such as an icon or a version label. Must not contain interactive elements.
-	 */
-	endAdornment?: ReactNode;
-	/**
-	 * Content shown under the header while the accordion is open. It is not
-	 * rendered while the accordion is closed.
+	 * `DsAccordion.Item` elements.
 	 */
 	children?: ReactNode;
 	/**
-	 * Whether the content is shown (controlled). Pair with `onOpenChange`.
+	 * Values of the open items (controlled). Pair with `onValueChange`.
 	 */
-	open?: boolean;
+	value?: string[];
 	/**
-	 * Whether the content is shown on first render (uncontrolled).
-	 * @default false
+	 * Values of the items that are open on first render (uncontrolled).
 	 */
-	defaultOpen?: boolean;
+	defaultValue?: string[];
 	/**
-	 * Keeps the accordion in its current state: the header cannot be toggled.
+	 * Lets several items be open at once. Set to `false` so that opening an item closes the one that was open.
+	 * @default true
+	 */
+	multiple?: boolean;
+	/**
+	 * Keeps every item in its current state: the headers cannot be toggled.
 	 * @default false
 	 */
 	disabled?: boolean;
 	/**
-	 * Called when the user opens or closes the accordion.
+	 * Called with the values of the open items when the user opens or closes an item.
 	 */
-	onOpenChange?: (open: boolean) => void;
+	onValueChange?: (value: string[]) => void;
+}
+
+export interface DsAccordionItemProps {
+	ref?: Ref<HTMLDivElement>;
+	className?: string;
+	style?: CSSProperties;
+	/**
+	 * A `DsAccordion.Trigger` followed by a `DsAccordion.Content`.
+	 */
+	children?: ReactNode;
+	/**
+	 * Identifies the item in `value` and `defaultValue` of `DsAccordion`. Must be unique within the accordion.
+	 */
+	value: string;
+	/**
+	 * Keeps the item in its current state: the header stays focusable but cannot be toggled.
+	 * When not set, the item follows `disabled` of `DsAccordion`.
+	 */
+	disabled?: boolean;
+}
+
+export interface DsAccordionTriggerProps {
+	ref?: Ref<HTMLButtonElement>;
+	className?: string;
+	style?: CSSProperties;
+	/**
+	 * Header content. Kept on one line and truncated with an ellipsis. Must not contain interactive elements.
+	 */
+	children?: ReactNode;
+	/**
+	 * Status or short meta shown before the chevron, such as an icon or a version label. Must not contain interactive elements.
+	 */
+	endAdornment?: ReactNode;
+}
+
+export interface DsAccordionContentProps {
+	ref?: Ref<HTMLDivElement>;
+	className?: string;
+	style?: CSSProperties;
+	/**
+	 * Content shown under the header while the item is open. It is not rendered while the item is closed.
+	 */
+	children?: ReactNode;
 }
