@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import classNames from 'classnames';
 import styles from './ds-code-chip.stories.module.scss';
+import { DsButtonV3 } from '../ds-button-v3';
+import { DsFormControl } from '../ds-form-control';
 import { codeChipTypes } from './ds-code-chip.types';
 import { DsCodeChip } from './index';
 
@@ -106,6 +108,50 @@ export const InText: Story = {
 	decorators: [
 		(Story) => (
 			<div className={styles.field}>
+				<Story />
+			</div>
+		),
+	],
+};
+
+/**
+ * To show a stored expression in a field, pass the chips to a read-only text input as
+ * `slots.startAdornment`, and give the user a button that opens the editor for it.
+ */
+export const InTextInput: Story = {
+	parameters: {
+		docs: {
+			source: { type: 'code' },
+		},
+	},
+	render: function Render() {
+		const expressionId = useId();
+
+		return (
+			<DsFormControl label="Correlation value">
+				<DsFormControl.TextInput
+					readOnly
+					badge={{ label: 'LHS' }}
+					slotProps={{ input: { 'aria-describedby': expressionId } }}
+					slots={{
+						startAdornment: (
+							<span id={expressionId}>
+								<DsCodeChip value="{{order.id}}" />
+								{' - '}
+								<DsCodeChip value="\{{vendor}}" type="literal" />
+							</span>
+						),
+						endAdornment: (
+							<DsButtonV3 variant="tertiary" size="small" icon="open_in_new" aria-label="Edit expression" />
+						),
+					}}
+				/>
+			</DsFormControl>
+		);
+	},
+	decorators: [
+		(Story) => (
+			<div className={styles.control}>
 				<Story />
 			</div>
 		),

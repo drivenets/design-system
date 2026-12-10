@@ -73,6 +73,68 @@ const InText = () => <>
     <DsCodeChip value="\{{vendor}}" type="literal" />
 </>;
 
+## In Text Input
+
+### Show code
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  render: function Render() {
+    const expressionId = useId();
+    return <DsFormControl label="Correlation value">
+                <DsFormControl.TextInput readOnly badge={{
+        label: 'LHS'
+      }} slotProps={{
+        input: {
+          'aria-describedby': expressionId
+        }
+      }} slots={{
+        startAdornment: <span id={expressionId}>
+                                <DsCodeChip value="{{order.id}}" />
+                                {' - '}
+                                <DsCodeChip value="\{{vendor}}" type="literal" />
+                            </span>,
+        endAdornment: <DsButtonV3 variant="tertiary" size="small" icon="open_in_new" aria-label="Edit expression" />
+      }} />
+            </DsFormControl>;
+  },
+  decorators: [Story => <div className={styles.control}>
+                <Story />
+            </div>]
+}
+
+### MCP manifest
+const InTextInput = function Render() {
+    const expressionId = useId();
+
+    return (
+        <DsFormControl label="Correlation value">
+            <DsFormControl.TextInput
+                readOnly
+                badge={{ label: 'LHS' }}
+                slotProps={{ input: { 'aria-describedby': expressionId } }}
+                slots={{
+                    startAdornment: (
+                        <span id={expressionId}>
+                            <DsCodeChip value="{{order.id}}" />
+                            {' - '}
+                            <DsCodeChip value="\{{vendor}}" type="literal" />
+                        </span>
+                    ),
+                    endAdornment: (
+                        <DsButtonV3 variant="tertiary" size="small" icon="open_in_new" aria-label="Edit expression" />
+                    ),
+                }}
+            />
+        </DsFormControl>
+    );
+};
+
 ## Long Value
 
 ### Show code
