@@ -2,7 +2,7 @@
 
 # Epic and Story values
 
-Sprint, Planned Sprints, estimate, Team and Prod_Target_Version ids are in [docs/agents/jira.md](../../../docs/agents/jira.md). This file adds the rest of what a DS Epic and its Story need.
+Sprint, Planned Sprints, estimate, Team and Prod_Target_Version ids are in [docs/agents/jira.md](../../../docs/agents/jira.md). This file adds the rest of what a DS Epic and its Stories need.
 
 ## Fields
 
@@ -40,6 +40,6 @@ project = AR AND issuetype = Epic AND component = "DS - Design System" AND "Prod
 project = AR AND issuetype = Epic AND component = "DS - Design System" AND statusCategory != Done AND summary ~ "<key words>"
 ```
 
-## Example pair
+## Example
 
-Epic [AR-122716](https://drivenets.atlassian.net/browse/AR-122716) (Dev Initial SPs 3, parent Initiative AR-122714) → Story [AR-74962](https://drivenets.atlassian.net/browse/AR-74962) (Story Points 3). Same summary, same sprint `DAP 2027 S18`.
+A one-slice feature: Epic [AR-122716](https://drivenets.atlassian.net/browse/AR-122716) (Dev Initial SPs 3, parent Initiative AR-122714) → Story [AR-74962](https://drivenets.atlassian.net/browse/AR-74962) (Story Points 3). Same summary, same sprint `DAP 2027 S18`. An Epic with Stories of 1, 2 and 2 Story Points gets Dev Initial SPs 5.
