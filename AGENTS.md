@@ -76,11 +76,10 @@ ds-{name}/
 - `*.stories.tsx` — [`storybook`](.agents/skills/storybook/SKILL.md)
 - `*.browser.test.tsx` — [`browser-tests`](.agents/skills/browser-tests/SKILL.md)
 - `*.docs.test.ts` (Show code snippets, manifest docgen) — [`docs-tests`](.agents/skills/docs-tests/SKILL.md)
-- Storybook `play` → tests — [`migrate-story-tests`](.agents/skills/migrate-story-tests/SKILL.md)
 - PR / review — [`code-review`](.agents/skills/code-review/SKILL.md), [`pr-prep`](.agents/skills/pr-prep/SKILL.md), [`create-pr`](.agents/skills/create-pr/SKILL.md)
 - Ticket / bug workflow — [`ticket-to-pr`](.agents/skills/ticket-to-pr/SKILL.md) (Jira key or `.md` ticket → open PR; the default), [`implement`](.agents/skills/implement/SKILL.md) (`.md` ticket → tested), [`fix`](.agents/skills/fix/SKILL.md) (small bug / adjustment)
 - Plan / debug / TDD — [`grill-me`](.agents/skills/grill-me/SKILL.md), [`to-plan`](.agents/skills/to-plan/SKILL.md), [`diagnose`](.agents/skills/diagnose/SKILL.md), [`tdd`](.agents/skills/tdd/SKILL.md)
-- Subagents — `ds-component-builder`, `ds-browser-test-writer`, `ds-review`, `ds-verifier` (see [Subagents](#subagents))
+- Subagent — `ds-review` (see [Subagents](#subagents))
 
 **Primitives:** Ark UI first → TanStack for data-heavy → custom last. Radix: existing only.
 
@@ -168,14 +167,16 @@ Applies to every package. Comments drift from the code and every future reader p
 ## Additional rules
 
 - **Domain glossary:** [CONTEXT.md](CONTEXT.md) · **ADRs:** [docs/adr/](docs/adr/)
-- **DS MCP:** [packages/mcp/README.md](packages/mcp/README.md) — Storybook docs for agents (`docs-list`, `docs-show`); local dev uses `pnpm start` + `--manifests-url http://localhost:6006`. Story edits: verify snippets via [`docs-tests`](.agents/skills/docs-tests/SKILL.md) and [storybook Snippet verification](.agents/skills/storybook/SKILL.md#snippet-verification-mandatory).
+- **DS MCP:** [packages/mcp/README.md](packages/mcp/README.md) — Storybook docs for agents (`docs-list`, `docs-show`); local dev uses `pnpm start` + `--manifests-url http://localhost:6006`. Story edits: verify snippets via [`docs-tests`](.agents/skills/docs-tests/SKILL.md) and [storybook Snippet verification](.agents/skills/storybook/SKILL.md#snippet-verification).
 - **Claude Code cloud environment:** [docs/agents/cloud-environment.md](docs/agents/cloud-environment.md)
 - **Routines (scheduled Claude sessions):** [docs/agents/routines/](docs/agents/routines/README.md)
 - **Jira tickets:** Epics get Planned Sprints + Sprint and an estimate in Dev Initial SPs; Stories and Bugs get Sprint only and Story Points. Each DS Epic, bugs buckets and Maintenance Epics aside, splits into Stories whose Story Points sum to its Dev Initial SPs. Field IDs and status flow: [docs/agents/jira.md](docs/agents/jira.md)
 
 ## Subagents
 
-`ds-verifier` (readonly; checkers on changed files after work is claimed done), `ds-component-builder`, `ds-browser-test-writer`, `ds-review` (readonly; PR review). They live in `.cursor/agents/`; `.claude/agents` links there. Invoke `/ds-verifier` etc. — see [docs/agents/subagents.md](docs/agents/subagents.md).
+`ds-review` (readonly) reviews the branch diff in a fresh context, so the review doesn't share the author's assumptions. [`pr-prep`](.agents/skills/pr-prep/SKILL.md) runs it once per PR. It lives in `.cursor/agents/`; `.claude/agents` links there — see [docs/agents/subagents.md](docs/agents/subagents.md).
+
+Run checks yourself with `pnpm agent:check`. Delegate other work only when it would fill your context (a large Figma read, a wide search), and split it by the context each part needs, not by role.
 
 ## Project skills
 

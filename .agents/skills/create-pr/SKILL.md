@@ -7,11 +7,10 @@ description: Open a design-system pull request from your fork to drivenets/desig
 
 Owns the PR body, the screenshots, and the `gh pr create` call. Branch, commit and fork rules: [AGENTS.md#git--prs](../../../AGENTS.md#git--prs). Changeset wording: [AGENTS.md#comments--changesets](../../../AGENTS.md#comments--changesets).
 
-## Step 1 — Gates (do not skip)
+## Step 1 — Gates
 
-1. [pr-prep](../pr-prep/SKILL.md) report is all PASS (or each FAIL is reported to the user).
-2. The `ds-review` subagent ([code-review](../code-review/SKILL.md)) has run on the full diff against [`$base`](../../../AGENTS.md#git--prs).
-3. Changeset exists, or the change is CI / docs / tests / tooling only → label `skip changelog`. Never skip for a bug fix.
+1. [pr-prep](../pr-prep/SKILL.md) has passed on the current diff, review included (or each FAIL is reported to the user). If it hasn't run, run it; don't run its checks again when it has.
+2. Changeset exists, or the change is CI / docs / tests / tooling only → label `skip changelog`. Never skip for a bug fix.
 
 ## Step 2 — Screenshots
 

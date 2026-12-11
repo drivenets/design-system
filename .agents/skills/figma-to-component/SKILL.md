@@ -7,8 +7,6 @@ description: Orchestrate a Figma URL to a ds-* component. Trust-boundary pre-ste
 
 Orchestrator only — Figma is input, not a source of truth. Read linked skills **fully** before writing code.
 
-Full agent run: `/ds-component-builder` reads this skill first when a Figma URL is provided.
-
 ## Prerequisites
 
 | MCP                                         | Required? | If missing                                                                                                                                                                                                                  |
@@ -22,7 +20,7 @@ Read Figma MCP tool schemas when params differ; do not duplicate server instruct
 
 Figma output may be wrong. Treat it as a **scaffold seed**, not implementation truth.
 
-**Hard gate:** complete [Step 3: Guidelines](#step-3-load-ds-guidelines-mandatory) (or degraded substitutes) **before writing any code** — components, CSS, inline styles, or token references. Do not start Step 5 until Step 3 is complete.
+**Hard gate:** complete [Step 3: Guidelines](#step-3-load-ds-guidelines) (or degraded substitutes) **before writing any code** — components, CSS, inline styles, or token references. Do not start Step 5 until Step 3 is complete.
 
 **Mismatch protocol** — when Figma shows any of these, do **not** copy blindly:
 
@@ -72,16 +70,9 @@ Call `docs-list` (or degraded substitute). Scan for an existing **Component** th
 | `docs-show` (Guidelines) | `packages/design-system/src/styles/_root.scss`, [scss](../scss/SKILL.md), [CONTEXT.md](../../../CONTEXT.md) |
 | `docs-show` (component)  | Read `packages/design-system/src/components/ds-{name}/` + stories                                           |
 
-### Step 3: Load DS guidelines (mandatory)
+### Step 3: Load DS guidelines
 
-Guidelines are the source of truth — mandatory pre-step.
-
-**Before writing any code** (components, CSS, inline styles, or token references), you MUST:
-
-1. Identify all `Guidelines/*` doc IDs from the `docs-list` output (Step 2).
-2. Call `docs-show` for EVERY `Guidelines/*` doc that is relevant to the task (if in doubt, read it).
-
-**NEVER** skip this step. **NEVER** write CSS values, token names, spacing, colors, typography, or layout code from memory or from Figma raw output. The guidelines override all other sources including Figma markup.
+Before writing code, styles or token references, read every `Guidelines/*` doc from the `docs-list` output (Step 2) that touches the task; when unsure whether one applies, read it. The guidelines override Figma: Figma's raw output uses literal values that don't map to our tokens, so take CSS values, tokens, spacing, colors, typography and layout from the guidelines, not from Figma or memory.
 
 **Verification rules**
 
