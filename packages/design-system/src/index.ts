@@ -59,6 +59,7 @@ export * from './components/ds-progress-task-bar';
 export * from './components/ds-radio-group';
 export * from './components/ds-segment-group';
 export * from './components/ds-select';
+export * from './components/ds-selection-summary';
 export * from './components/ds-site-node';
 export * from './components/ds-skeleton';
 export * from './components/ds-slider';
