@@ -15,7 +15,6 @@ cooldown
 cursoragents
 describedby
 descriptionless
-deslop
 domcontentloaded
 drivenets
 ellipsizes

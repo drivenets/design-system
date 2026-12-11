@@ -28,7 +28,7 @@ ds-{name}/
 
 Copy structure from `ds-button` or `ds-checkbox` when unsure.
 
-## Read order (mandatory)
+## Read order
 
 | Step | Action                          | Read fully                                                                                                                   |
 | ---- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |

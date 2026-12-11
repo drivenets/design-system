@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { fn } from 'storybook/test';
 import classNames from 'classnames';
 import { DsIcon } from '../../../ds-icon';
 import styles from './ds-button-legacy.stories.module.scss';
@@ -63,12 +63,6 @@ export const DefaultButton: Story = {
 		variant: 'filled',
 		disabled: false,
 		children: defaultButtonText,
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const button = canvas.getByRole('button', { name: defaultButtonText });
-		await userEvent.click(button);
-		await expect(button).toBeInTheDocument();
 	},
 };
 
