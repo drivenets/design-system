@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { DsButtonV3 } from '../../ds-button-v3';
 import { DsIcon } from '../../ds-icon';
@@ -50,6 +51,10 @@ const meta: Meta<typeof DsFormControl> = {
 		messageIcon: {
 			control: 'text',
 			description: 'Icon to display in the message',
+		},
+		reserveMessageSpace: {
+			control: 'boolean',
+			description: 'Keeps room for one line of message so the layout does not move',
 		},
 		className: { table: { disable: true } },
 		style: { table: { disable: true } },
@@ -193,5 +198,44 @@ export const Disabled: Story = {
 		label: 'Input label',
 		required: true,
 		children: <DsFormControl.TextInput placeholder="Disabled Input" disabled />,
+	},
+};
+
+/** Validates as you type. `reserveMessageSpace` keeps room for the error, so the fields and button below stay still. */
+export const ReserveMessageSpace: Story = {
+	parameters: { docs: { source: { type: 'code' } } },
+	render: function Render() {
+		const [name, setName] = useState('');
+		const [email, setEmail] = useState('');
+		const nameError = name.length > 0 && name.length < 3 ? 'Use at least 3 characters.' : undefined;
+		const emailError = email.length > 0 && !email.includes('@') ? 'Enter a valid email address.' : undefined;
+
+		return (
+			<DsStack gap="var(--xs)">
+				<DsFormControl
+					label="Name"
+					status={nameError ? 'error' : undefined}
+					message={nameError}
+					messageIcon="error"
+					reserveMessageSpace
+				>
+					<DsFormControl.TextInput
+						placeholder="Type 1 or 2 characters"
+						value={name}
+						onValueChange={setName}
+					/>
+				</DsFormControl>
+				<DsFormControl
+					label="Email"
+					status={emailError ? 'error' : undefined}
+					message={emailError}
+					messageIcon="error"
+					reserveMessageSpace
+				>
+					<DsFormControl.TextInput placeholder="name@example.com" value={email} onValueChange={setEmail} />
+				</DsFormControl>
+				<DsButtonV3>Save</DsButtonV3>
+			</DsStack>
+		);
 	},
 };

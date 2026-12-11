@@ -5,6 +5,9 @@ $form-control-description-line-height: 1.4;
 $form-control-description-max-height: calc(
 	$form-control-description-line-height * $form-control-description-max-lines * 1em
 );
+$form-control-message-padding-top: var(--4xs);
+// Matches the message's `DsIcon size="tiny"`.
+$form-control-message-icon-size: 16px;
 
 .container {
 	display: flex;
@@ -131,6 +134,14 @@ $form-control-description-max-height: calc(
 	position: absolute;
 }
 
+// Undoes the empty-state absolute positioning so the reserved line stays in the flow.
+.messageRegion.reserved {
+	position: static;
+	min-height: calc(
+		#{$form-control-message-padding-top} + max(var(--body-line-height-xs), #{$form-control-message-icon-size})
+	);
+}
+
 .visuallyHidden {
 	position: absolute;
 	width: 1px;
@@ -149,5 +160,5 @@ $form-control-description-max-height: calc(
 	display: flex;
 	align-items: center;
 	gap: 4px;
-	padding-top: 2px;
+	padding-top: $form-control-message-padding-top;
 }
