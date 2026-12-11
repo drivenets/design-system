@@ -1,4 +1,4 @@
-import type React from 'react';
+import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { DsIcon } from '../../ds-icon';
@@ -204,7 +204,7 @@ describe('DsFormControl with TextInput', () => {
 });
 
 describe('DsFormControl reserveMessageSpace', () => {
-	const controls: [string, React.ReactNode][] = [
+	const controls: [string, ReactNode][] = [
 		['text input', <DsFormControl.TextInput key="c" />],
 		['number input', <DsFormControl.NumberInput key="c" />],
 		['password input', <DsFormControl.PasswordInput key="c" />],
@@ -214,7 +214,7 @@ describe('DsFormControl reserveMessageSpace', () => {
 		['time picker', <DsFormControl.TimePicker key="c" />],
 	];
 
-	const renderField = (control: React.ReactNode, props: { message?: string; reserve?: boolean }) => (
+	const renderField = (control: ReactNode, props: { message?: string; reserve?: boolean }) => (
 		<div data-testid="form">
 			<DsFormControl
 				label="Field"

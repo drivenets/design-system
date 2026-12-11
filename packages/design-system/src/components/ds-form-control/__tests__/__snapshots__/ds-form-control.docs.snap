@@ -1587,7 +1587,11 @@ const ReserveMessageSpace = function Render() {
                 messageIcon="error"
                 reserveMessageSpace
             >
-                <DsFormControl.TextInput placeholder="Type 1 or 2 characters" value={name} onValueChange={setName} />
+                <DsFormControl.TextInput
+                    placeholder="Type 1 or 2 characters"
+                    value={name}
+                    onValueChange={setName}
+                />
             </DsFormControl>
             <DsFormControl
                 label="Email"
