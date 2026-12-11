@@ -171,7 +171,7 @@ Applies to every package. Comments drift from the code and every future reader p
 - **DS MCP:** [packages/mcp/README.md](packages/mcp/README.md) — Storybook docs for agents (`docs-list`, `docs-show`); local dev uses `pnpm start` + `--manifests-url http://localhost:6006`. Story edits: verify snippets via [`docs-tests`](.agents/skills/docs-tests/SKILL.md) and [storybook Snippet verification](.agents/skills/storybook/SKILL.md#snippet-verification-mandatory).
 - **Claude Code cloud environment:** [docs/agents/cloud-environment.md](docs/agents/cloud-environment.md)
 - **Routines (scheduled Claude sessions):** [docs/agents/routines/](docs/agents/routines/README.md)
-- **Jira tickets:** Epics get Planned Sprints + Sprint and an estimate in Dev Initial SPs; Stories and Bugs get Sprint only and Story Points. Each DS Epic, bugs buckets aside, splits into Stories whose Story Points sum to its Dev Initial SPs. Field IDs and status flow: [docs/agents/jira.md](docs/agents/jira.md)
+- **Jira tickets:** Epics get Planned Sprints + Sprint and an estimate in Dev Initial SPs; Stories and Bugs get Sprint only and Story Points. Each DS Epic, bugs buckets and Maintenance Epics aside, splits into Stories whose Story Points sum to its Dev Initial SPs. Field IDs and status flow: [docs/agents/jira.md](docs/agents/jira.md)
 
 ## Subagents
 
