@@ -1,5 +1,16 @@
 # @drivenets/design-system
 
+## 0.32.0
+
+### Minor Changes
+
+- 868e4ca: Add `getDisabledReason` to `DsFiltersBar` fields to disable a field's filters dialog tab with a tooltip saying why, and keep a disabled `DsVerticalTabs.Tab` wrapped in `DsTooltip` focusable so its tooltip can explain why.
+- efe52a0: Show a filter icon on the `DsFiltersBar` add button when the filters view is the only view
+
+### Patch Changes
+
+- 5108f21: Update dependencies
+
 ## 0.31.0
 
 ### Minor Changes
