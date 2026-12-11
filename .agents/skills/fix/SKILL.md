@@ -32,11 +32,10 @@ Smallest change that turns the test green. No refactoring past the bug, no drive
 
 ## Step 4 — Verify
 
-Run [pr-prep](../pr-prep/SKILL.md) once the fix is in: `pnpm agent:check --full`, the `ds-review` subagent and the changeset wording. While iterating, run single checks directly ([AGENTS.md#code-quality-checkers](../../../AGENTS.md#code-quality-checkers)). Fix its findings and re-run it; don't report done while it's red.
+Add a patch changeset first: one user-facing sentence ("Fix X in Ds{Name}") — [AGENTS.md](../../../AGENTS.md#comments--changesets). Then run [pr-prep](../pr-prep/SKILL.md): `pnpm agent:check --full`, the `ds-review` subagent and the changeset wording. While iterating, run single checks directly ([AGENTS.md#code-quality-checkers](../../../AGENTS.md#code-quality-checkers)). Fix its findings and re-run it; don't report done while it's red.
 
 ## Step 5 — Wrap
 
-- Changeset: patch-level, one user-facing sentence ("Fix X in Ds{Name}") — [AGENTS.md](../../../AGENTS.md#comments--changesets). Remind the user to run `pnpm changelog` if none exists.
 - Leave changes uncommitted (per repo branch rules) unless the user asks to commit; open the PR with [create-pr](../create-pr/SKILL.md).
 - Report: bug → test → fix in one block, plus checker results.
 

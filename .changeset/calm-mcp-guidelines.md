@@ -2,4 +2,4 @@
 '@drivenets/design-system-mcp': patch
 ---
 
-Shorten the MCP server's instructions on reading `Guidelines/*` docs before writing styles.
+Explain why agents should read the `Guidelines/*` docs before writing styles, in place of emphatic rules.

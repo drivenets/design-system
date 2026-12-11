@@ -7,7 +7,7 @@ For LLMs in this monorepo. Human onboarding: [README.md](../../README.md).
 | Doc                          | Purpose                                                     |
 | ---------------------------- | ----------------------------------------------------------- |
 | [skills.md](skills.md)       | Layers, typical flows                                       |
-| [subagents.md](subagents.md) | `ds-*` subagents, invoke                                    |
+| [subagents.md](subagents.md) | `ds-review` subagent, invoke                                |
 | [routines/](routines/)       | Scheduled Routines, owners, handover                        |
 | [jira.md](jira.md)           | Sprint and estimate fields, status flow, Epic and its Story |
 | [domain.md](domain.md)       | [CONTEXT.md](../../CONTEXT.md), [docs/adr/](../adr/)        |

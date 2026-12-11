@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { page } from 'vitest/browser';
 import { DsDateInput } from '../index';
 import { modalContainers } from '../../../../vitest/modal-containers';
 
@@ -53,8 +53,11 @@ describe.each(modalContainers)('DsDateInput inside $container', ({ Container }) 
 	});
 });
 
-const isSelected = (date: string) =>
-	document.querySelector(`[role="gridcell"][data-value="${date}"]`)?.getAttribute('aria-selected');
+const selectedCell = () => page.getByRole('gridcell', { selected: true });
+const selectedDates = () =>
+	selectedCell()
+		.elements()
+		.map((cell) => cell.getAttribute('data-value'));
 
 describe('DsDateInput', () => {
 	beforeEach(() => {
@@ -80,23 +83,25 @@ describe('DsDateInput', () => {
 
 	it('should show a date picked in the calendar and mark it as selected', async () => {
 		await page.render(<Single />);
-		const input = page.getByPlaceholder('MM/DD/YYYY');
 
 		await page.getByRole('button', { name: 'Open calendar' }).click();
 		await page.getByRole('button', { name: /Choose.*January 15, 2026/i }).click();
-		await expect.element(input).toHaveValue('01/15/2026');
+		await expect.element(page.getByPlaceholder('MM/DD/YYYY')).toHaveValue('01/15/2026');
 
 		await page.getByRole('button', { name: 'Open calendar' }).click();
-		await expect.poll(() => isSelected('2026-01-15')).toBe('true');
+		await expect.element(selectedCell()).toHaveAttribute('data-value', '2026-01-15');
 	});
 
-	it('should select a typed date in the open calendar, then accept a calendar pick', async () => {
+	it('should move the calendar selection to a typed date, then accept a calendar pick', async () => {
 		await page.render(<Single />);
 		const input = page.getByPlaceholder('MM/DD/YYYY');
 
 		await page.getByRole('button', { name: 'Open calendar' }).click();
+		await page.getByRole('button', { name: /Choose.*January 15, 2026/i }).click();
+		await page.getByRole('button', { name: 'Open calendar' }).click();
+
 		await input.fill('01/16/2026');
-		await expect.poll(() => isSelected('2026-01-16')).toBe('true');
+		await expect.element(selectedCell()).toHaveAttribute('data-value', '2026-01-16');
 
 		await page.getByRole('button', { name: /Choose.*January 17, 2026/i }).click();
 		await expect.element(input).toHaveValue('01/17/2026');
@@ -124,7 +129,7 @@ describe('DsDateInput', () => {
 		await expect.element(page.getByRole('button', { name: /clear date/i })).not.toBeInTheDocument();
 	});
 
-	it('should fill the range input from two calendar picks and mark both ends', async () => {
+	it('should fill the range input from two calendar picks and mark the range', async () => {
 		await page.render(<Range />);
 
 		await page.getByRole('button', { name: 'Open calendar' }).click();
@@ -134,29 +139,25 @@ describe('DsDateInput', () => {
 		await expect
 			.element(page.getByPlaceholder('MM/DD/YYYY - MM/DD/YYYY'))
 			.toHaveValue('01/15/2026 - 01/17/2026');
-		await expect.poll(() => isSelected('2026-01-15')).toBe('true');
-		await expect.poll(() => isSelected('2026-01-17')).toBe('true');
+		await expect.poll(selectedDates).toEqual(['2026-01-15', '2026-01-16', '2026-01-17']);
 	});
 
 	it('should mark a typed range in the calendar', async () => {
 		await page.render(<Range />);
-		const input = page.getByPlaceholder('MM/DD/YYYY - MM/DD/YYYY');
 
-		await input.fill('01/14/2026 - 01/18/2026');
-		await userEvent.keyboard('{Escape}');
-		await expect.element(input).toHaveValue('01/14/2026 - 01/18/2026');
-
+		await page.getByPlaceholder('MM/DD/YYYY - MM/DD/YYYY').fill('01/14/2026 - 01/18/2026');
 		await page.getByRole('button', { name: 'Open calendar' }).click();
-		await expect.poll(() => isSelected('2026-01-14')).toBe('true');
-		await expect.poll(() => isSelected('2026-01-18')).toBe('true');
+
+		await expect
+			.poll(selectedDates)
+			.toEqual(['2026-01-14', '2026-01-15', '2026-01-16', '2026-01-17', '2026-01-18']);
 	});
 
-	it('should clear a selected range', async () => {
+	it('should clear a typed range', async () => {
 		await page.render(<Range />);
 		const input = page.getByPlaceholder('MM/DD/YYYY - MM/DD/YYYY');
 
 		await input.fill('01/14/2026 - 01/18/2026');
-		await userEvent.keyboard('{Escape}');
 		await page.getByRole('button', { name: /clear date/i }).click();
 
 		await expect.element(input).toHaveValue('');

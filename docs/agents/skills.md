@@ -28,7 +28,7 @@ Each skill's `description` says when to use it. Entry points: **`/ticket-to-pr A
 
 ## Subagents
 
-Cursor subagents: [subagents.md](subagents.md) — `.cursor/agents/ds-*.md`. Index in [AGENTS.md](../../AGENTS.md#subagents).
+Subagent: [subagents.md](subagents.md) — `ds-review`. Index in [AGENTS.md](../../AGENTS.md#subagents).
 
 ## Agents
 
