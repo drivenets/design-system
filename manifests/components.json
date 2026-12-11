@@ -8037,8 +8037,8 @@
         {
           "id": "components-filtersbar--views",
           "name": "Views",
-          "snippet": "const Views = () => <DsFiltersBar\n    defaultExpanded\n    views={['builder']}\n    fields={[\n        {\n            type: 'enum',\n            id: 'status',\n            label: 'Status',\n            operators: ['='],\n            options: [\n                { value: 'active', label: 'Active' },\n                { value: 'pending', label: 'Pending' },\n            ],\n        },\n    ]}\n    defaultValue={{\n        conditions: [{ kind: 'field', field: 'status', operator: '=', value: ['active'] }],\n    }} />;",
-          "description": "`views` limits the view switch to the listed views. With one view, as here, the switch is hidden."
+          "snippet": "const Views = () => <DsFiltersBar\n    defaultExpanded\n    views={['filters']}\n    fields={[\n        {\n            type: 'enum',\n            id: 'status',\n            label: 'Status',\n            operators: ['='],\n            options: [\n                { value: 'active', label: 'Active' },\n                { value: 'pending', label: 'Pending' },\n            ],\n        },\n    ]}\n    defaultValue={{\n        conditions: [{ kind: 'field', field: 'status', operator: '=', value: ['active'] }],\n    }} />;",
+          "description": "`views` limits the view switch to the listed views. With one view, as here, the switch is hidden.\nWith only the filters view, the add button shows a filter icon."
         },
         {
           "id": "components-filtersbar--custom-option-rows",
@@ -36100,6 +36100,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 4504
+    "durationMs": 3813
   }
 }

@@ -626,7 +626,7 @@
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.5s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>3.8s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -11405,10 +11405,11 @@ Enter applies at once.</div>
                 <span class="badge ok">story ok</span>
               </div>
               
-              <div class="hint">`views` limits the view switch to the listed views. With one view, as here, the switch is hidden.</div>
+              <div class="hint">`views` limits the view switch to the listed views. With one view, as here, the switch is hidden.
+With only the filters view, the add button shows a filter icon.</div>
               <pre><code>const Views = () =&gt; &lt;DsFiltersBar
     defaultExpanded
-    views={[&#39;builder&#39;]}
+    views={[&#39;filters&#39;]}
     fields={[
         {
             type: &#39;enum&#39;,
