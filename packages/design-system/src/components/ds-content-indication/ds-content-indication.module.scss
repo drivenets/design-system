@@ -1,0 +1,23 @@
+.root {
+	display: inline-block;
+	flex-shrink: 0;
+	width: var(--xs);
+	height: var(--xs);
+	border-radius: 50%;
+}
+
+.empty {
+	background-color: var(--background-disable);
+}
+
+.success {
+	background-color: var(--background-success-strong);
+}
+
+.error {
+	background-color: var(--background-error);
+}
+
+.active {
+	background-color: var(--background-primary);
+}
