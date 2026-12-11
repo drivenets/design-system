@@ -167,8 +167,8 @@ export const CustomEmptyMessage: Story = {
 };
 
 /**
- * Fully controlled drawer opened from a trigger button, with live search, resolve,
- * and show-resolved state.
+ * Fully controlled drawer opened from a trigger button, with live search, selection,
+ * resolve and unresolve, and show-resolved state.
  */
 export const Interactive: Story = {
 	tags: ['!manifest'],
@@ -181,8 +181,10 @@ export const Interactive: Story = {
 		const [showResolved, setShowResolved] = useState(false);
 		const [comments, setComments] = useState(createSampleComments());
 
-		const handleResolve = (commentId: string) => {
-			setComments((prev) => prev.map((c) => (c.id === commentId ? { ...c, isResolved: true } : c)));
+		const [selectedCommentId, setSelectedCommentId] = useState<string | null>(null);
+
+		const setResolved = (commentId: string, isResolved: boolean) => {
+			setComments((prev) => prev.map((c) => (c.id === commentId ? { ...c, isResolved } : c)));
 		};
 
 		return (
@@ -196,8 +198,11 @@ export const Interactive: Story = {
 					onSearchChange={setSearchQuery}
 					showResolved={showResolved}
 					onShowResolvedChange={setShowResolved}
-					onCommentClick={fn()}
-					onResolveComment={handleResolve}
+					selectedCommentId={selectedCommentId}
+					onCommentClick={(comment) => setSelectedCommentId(comment.id)}
+					onResolveComment={(commentId) => setResolved(commentId, true)}
+					onUnresolveComment={(commentId) => setResolved(commentId, false)}
+					onEdit={fn()}
 					onToggleActionRequired={fn()}
 					onForward={fn()}
 					onMarkUnread={fn()}

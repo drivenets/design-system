@@ -231,4 +231,148 @@ describe('DsCommentBubble', () => {
 		await expect.element(page.getByText('Resource allocation', { exact: true })).toBeInTheDocument();
 		await expect.element(page.getByText('#63')).toBeInTheDocument();
 	});
+
+	it('should not render the header menu when no menu callback is passed', async () => {
+		await page.render(
+			<DsCommentBubble comment={createMockComment()} currentUser={currentUser} onClose={vi.fn()} />,
+		);
+
+		await expect.element(page.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+		await expect.element(page.getByRole('button', { name: 'More actions' }).first()).not.toBeInTheDocument();
+	});
+
+	it('should render only the header menu items whose callbacks are passed', async () => {
+		const onEdit = vi.fn();
+
+		await page.render(
+			<DsCommentBubble
+				comment={createMockComment()}
+				currentUser={currentUser}
+				onEdit={onEdit}
+				onCopyLink={vi.fn()}
+			/>,
+		);
+
+		await page.getByRole('button', { name: 'More actions' }).first().click();
+
+		await expect.element(page.getByRole('menuitem', { name: 'Copy link' })).toBeInTheDocument();
+		await expect.element(page.getByRole('menuitem', { name: 'Forward' })).not.toBeInTheDocument();
+		await expect.element(page.getByRole('menuitem', { name: 'Delete' })).not.toBeInTheDocument();
+		await expect.element(page.getByRole('menuitem', { name: /require action/i })).not.toBeInTheDocument();
+
+		await page.getByRole('menuitem', { name: 'Edit' }).click();
+
+		expect(onEdit).toHaveBeenCalledOnce();
+	});
+
+	it('should call onUnresolve from the resolve button of a resolved thread', async () => {
+		const onUnresolve = vi.fn();
+
+		await page.render(
+			<DsCommentBubble
+				comment={createMockComment({ isResolved: true })}
+				currentUser={currentUser}
+				onResolve={vi.fn()}
+				onUnresolve={onUnresolve}
+			/>,
+		);
+
+		await page.getByRole('button', { name: 'Unresolve' }).click();
+
+		expect(onUnresolve).toHaveBeenCalledOnce();
+	});
+
+	it('should open and close the message editor from editingMessageId', async () => {
+		const onEditingMessageIdChange = vi.fn();
+
+		const { rerender } = await page.render(
+			<DsCommentBubble
+				comment={createMockComment()}
+				currentUser={currentUser}
+				editingMessageId={null}
+				onEditingMessageIdChange={onEditingMessageIdChange}
+				onEditMessage={vi.fn()}
+			/>,
+		);
+
+		await expect.element(page.getByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+
+		await rerender(
+			<DsCommentBubble
+				comment={createMockComment()}
+				currentUser={currentUser}
+				editingMessageId="msg-2"
+				onEditingMessageIdChange={onEditingMessageIdChange}
+				onEditMessage={vi.fn()}
+			/>,
+		);
+
+		await expect.element(page.getByRole('textbox')).toHaveLength(2);
+		await expect
+			.element(page.getByRole('textbox').first())
+			.toHaveValue('I think we should consider adjusting the timeline.');
+
+		await page.getByRole('button', { name: 'Cancel' }).click();
+
+		expect(onEditingMessageIdChange).toHaveBeenCalledWith(null);
+	});
+
+	it('should keep the editor open with an error when onEditMessage rejects', async () => {
+		const onEditMessage = vi.fn(() => Promise.reject(new Error('Network')));
+
+		await page.render(
+			<DsCommentBubble
+				comment={createMockComment()}
+				currentUser={currentUser}
+				onEditMessage={onEditMessage}
+			/>,
+		);
+
+		await page.getByRole('button', { name: 'More actions' }).first().click();
+		await page.getByRole('menuitem', { name: 'Edit' }).click();
+
+		const editor = page.getByRole('textbox').nth(0);
+
+		await userEvent.fill(editor, 'Edited text');
+		await page.getByRole('button', { name: 'Save' }).click();
+
+		expect(onEditMessage).toHaveBeenCalledWith('msg-1', 'Edited text');
+		await expect
+			.element(page.getByText('Could not save your changes. Try again.'))
+			.toHaveAttribute('role', 'alert');
+		await expect.element(editor).toHaveValue('Edited text');
+	});
+
+	it('should keep a newly opened editor open when an earlier save settles', async () => {
+		let settle: () => void = () => undefined;
+		const onEditMessage = vi.fn(
+			() =>
+				new Promise<void>((resolve) => {
+					settle = resolve;
+				}),
+		);
+
+		await page.render(
+			<DsCommentBubble
+				comment={createMockComment()}
+				currentUser={currentUser}
+				onEditMessage={onEditMessage}
+			/>,
+		);
+
+		await page.getByRole('button', { name: 'More actions' }).first().click();
+		await page.getByRole('menuitem', { name: 'Edit' }).click();
+		await userEvent.fill(page.getByRole('textbox').first(), 'Edited first message');
+		await page.getByRole('button', { name: 'Save' }).click();
+
+		await page.getByRole('button', { name: 'More actions' }).first().click();
+		await page.getByRole('menuitem', { name: 'Edit' }).click();
+
+		settle();
+
+		await expect.element(page.getByRole('button', { name: 'Save' })).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('textbox').first())
+			.toHaveValue('I think we should consider adjusting the timeline.');
+	});
 });

@@ -344,4 +344,116 @@ Line 3: Final line with conclusion`,
 		await expect.element(page.getByText(UPDATED_CONTENT)).toBeInTheDocument();
 		await expect.element(page.getByText(INITIAL_CONTENT)).not.toBeInTheDocument();
 	});
+
+	it('should open the editor from the editing prop', async () => {
+		const onEditingChange = vi.fn();
+
+		await page.render(<DsThreadItem {...getDefaultArgs({ editing: true, onEditingChange })} />);
+
+		await expect
+			.element(page.getByRole('textbox'))
+			.toHaveValue('This is a sample message in the comment thread.');
+
+		await page.getByRole('button', { name: 'Cancel' }).click();
+
+		expect(onEditingChange).toHaveBeenCalledWith(false);
+	});
+
+	it('should not open the editor from the editing prop when the viewer cannot modify', async () => {
+		await page.render(<DsThreadItem {...getDefaultArgs({ editing: true, canModify: false })} />);
+
+		await expect.element(page.getByRole('textbox')).not.toBeInTheDocument();
+	});
+
+	it('should lock the editor until the promise from onEdit resolves, then close it', async () => {
+		let settle: () => void = () => undefined;
+		const onEdit = vi.fn(
+			() =>
+				new Promise<void>((resolve) => {
+					settle = resolve;
+				}),
+		);
+
+		await page.render(
+			<DsThreadItem
+				{...getDefaultArgs({
+					onEdit,
+					editing: true,
+					onEditingChange: undefined,
+				})}
+			/>,
+		);
+
+		const textarea = page.getByRole('textbox');
+
+		await userEvent.fill(textarea, 'Saved content');
+		await page.getByRole('button', { name: 'Save' }).click();
+
+		await expect.element(textarea).toBeDisabled();
+		await expect.element(page.getByRole('button', { name: 'Save' })).toBeDisabled();
+		await expect.element(page.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+
+		settle();
+
+		await expect.element(page.getByRole('textbox')).not.toBeInTheDocument();
+	});
+
+	it('should keep the edited text and show an error when onEdit rejects', async () => {
+		const onEdit = vi.fn(() => Promise.reject(new Error('Network')));
+
+		await page.render(<DsThreadItem {...getDefaultArgs({ onEdit })} />);
+
+		await userEvent.click(page.getByRole('button', { name: /more actions/i }));
+		await userEvent.click(page.getByRole('menuitem', { name: /edit/i }));
+
+		const textarea = page.getByRole('textbox');
+
+		await userEvent.fill(textarea, 'Unsaved content');
+		await page.getByRole('button', { name: 'Save' }).click();
+
+		await expect
+			.element(page.getByText('Could not save your changes. Try again.'))
+			.toHaveAttribute('role', 'alert');
+		await expect.element(textarea).toHaveValue('Unsaved content');
+		await expect.element(textarea).toBeEnabled();
+	});
+
+	it('should call onUnresolved from the resolve button of a resolved message', async () => {
+		const onResolved = vi.fn();
+		const onUnresolved = vi.fn();
+
+		await page.render(<DsThreadItem {...getDefaultArgs({ isResolved: true, onResolved, onUnresolved })} />);
+
+		await page.getByRole('button', { name: 'Mark message as unresolved' }).click();
+
+		expect(onUnresolved).toHaveBeenCalledWith('msg-1');
+		expect(onResolved).not.toHaveBeenCalled();
+	});
+
+	it('should offer mark as unread to a viewer who cannot modify the message', async () => {
+		const onMarkUnread = vi.fn();
+
+		await page.render(<DsThreadItem {...getDefaultArgs({ canModify: false, onMarkUnread })} />);
+
+		await userEvent.click(page.getByRole('button', { name: /more actions/i }));
+
+		await expect.element(page.getByRole('menuitem', { name: /edit/i })).not.toBeInTheDocument();
+		await expect.element(page.getByRole('menuitem', { name: /delete/i })).not.toBeInTheDocument();
+
+		await userEvent.click(page.getByRole('menuitem', { name: /mark as/i }));
+
+		expect(onMarkUnread).toHaveBeenCalledWith('msg-1');
+	});
+
+	it('should call onEditingChange when the editor opens without the editing prop', async () => {
+		const onEditingChange = vi.fn();
+
+		await page.render(<DsThreadItem {...getDefaultArgs({ onEditingChange })} />);
+
+		await userEvent.click(page.getByRole('button', { name: /more actions/i }));
+		await userEvent.click(page.getByRole('menuitem', { name: /edit/i }));
+
+		expect(onEditingChange).toHaveBeenCalledWith(true);
+		await expect.element(page.getByRole('textbox')).toBeInTheDocument();
+	});
 });
