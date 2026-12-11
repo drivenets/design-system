@@ -1,0 +1,59 @@
+name: Review Stamp
+
+# WARNING:
+#   Using `pull_request_target` here because we want to be able to comment on PRs from forks.
+#   `pull_request_target` can be UNSAFE because it runs in the TARGET repo context (not fork context).
+#
+#   DO NOT RUN CODE FROM THE PR IN THIS WORKFLOW
+#   It checks out the base branch and reads the PR's commits only as git data.
+#
+#   See: https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/
+on: # zizmor: ignore[dangerous-triggers] See above warning.
+  pull_request_target:
+    types: ['opened', 'edited', 'reopened', 'synchronize']
+
+permissions: {}
+
+# This allows a subsequently queued workflow run to interrupt previous runs
+concurrency:
+  group: '${{ github.workflow }} @ ${{ github.event.pull_request.number }}'
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pull-requests: write
+
+    # Skip release & dependabot PRs
+    if: |
+      ! (github.event.pull_request.title == 'chore(release): publish' && github.event.pull_request.user.login == 'github-actions[bot]') &&
+      ! (github.event.pull_request.user.login == 'dependabot[bot]')
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fetch PR commits
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: git fetch --no-tags origin "+refs/pull/${PR_NUMBER}/head"
+
+      - name: Install Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Check review stamp
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node .github/scripts/review-stamp.ts --check
