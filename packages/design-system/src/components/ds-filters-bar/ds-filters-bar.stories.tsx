@@ -590,11 +590,12 @@ export const SearchAsYouType: Story = {
 
 /**
  * `views` limits the view switch to the listed views. With one view, as here, the switch is hidden.
+ * With only the filters view, the add button shows a filter icon.
  */
 export const Views: Story = {
 	args: {
 		defaultExpanded: true,
-		views: ['builder'],
+		views: ['filters'],
 		fields: [
 			{
 				type: 'enum',
