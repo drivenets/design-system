@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import DsVerticalTabs from '../ds-vertical-tabs';
+import { DsTooltip } from '../../ds-tooltip';
 import { DsTypography } from '../../ds-typography';
 
 interface TabItem {
@@ -157,6 +158,77 @@ describe('DsVerticalTabs', () => {
 		expect(selected.borderRightWidth).toBe('2px');
 		expect(unselected.borderRightWidth).toBe(selected.borderRightWidth);
 		expect(unselected.borderRightColor).not.toBe(selected.borderRightColor);
+	});
+});
+
+const REASON = 'Not available while Type is Scheduled';
+
+const renderTabsWithReason = (onValueChange?: (value: string | null) => void) => (
+	<DsVerticalTabs onValueChange={onValueChange}>
+		<DsVerticalTabs.List>
+			<DsVerticalTabs.Tab value="type">Type</DsVerticalTabs.Tab>
+			<DsTooltip content={REASON}>
+				<DsVerticalTabs.Tab value="recurrence" disabled>
+					Recurrence
+				</DsVerticalTabs.Tab>
+			</DsTooltip>
+			<DsVerticalTabs.Tab value="owner">Owner</DsVerticalTabs.Tab>
+		</DsVerticalTabs.List>
+		<DsVerticalTabs.Content value="type">Selected tab content: type</DsVerticalTabs.Content>
+		<DsVerticalTabs.Content value="recurrence">Selected tab content: recurrence</DsVerticalTabs.Content>
+		<DsVerticalTabs.Content value="owner">Selected tab content: owner</DsVerticalTabs.Content>
+	</DsVerticalTabs>
+);
+
+describe('DsVerticalTabs disabled tab inside DsTooltip', () => {
+	it('shows the reason on hover and cannot be selected by click', async () => {
+		const onValueChange = vi.fn();
+		await page.render(renderTabsWithReason(onValueChange));
+
+		const recurrenceTab = page.getByRole('tab', { name: 'Recurrence', disabled: true });
+
+		await expect.element(recurrenceTab).toHaveAttribute('aria-disabled', 'true');
+		await expect.element(recurrenceTab).not.toHaveAttribute('disabled');
+		await expect.element(recurrenceTab).toHaveAccessibleDescription(REASON);
+
+		await recurrenceTab.hover();
+
+		await expect.element(page.getByRole('tooltip', { name: REASON })).toBeVisible();
+
+		await recurrenceTab.click({ force: true });
+
+		await expect.element(recurrenceTab).not.toHaveAttribute('data-selected');
+		await expect.element(page.getByText('Selected tab content: recurrence')).not.toBeVisible();
+		expect(onValueChange).not.toHaveBeenCalled();
+	});
+
+	it('is reached with the arrow keys, shows the reason, and moves on without being selected', async () => {
+		const onValueChange = vi.fn();
+		await page.render(renderTabsWithReason(onValueChange));
+
+		const typeTab = page.getByRole('tab', { name: 'Type' });
+		const recurrenceTab = page.getByRole('tab', { name: 'Recurrence', disabled: true });
+		const ownerTab = page.getByRole('tab', { name: 'Owner' });
+
+		await typeTab.click();
+		onValueChange.mockClear();
+
+		await userEvent.keyboard('{ArrowDown}');
+
+		await expect.element(recurrenceTab).toHaveFocus();
+		await expect.element(page.getByRole('tooltip', { name: REASON })).toBeVisible();
+		await expect.element(typeTab).toHaveAttribute('data-selected');
+		expect(onValueChange).not.toHaveBeenCalled();
+
+		await userEvent.keyboard('{Enter}');
+
+		await expect.element(typeTab).toHaveAttribute('data-selected');
+
+		await userEvent.keyboard('{ArrowDown}');
+
+		await expect.element(ownerTab).toHaveFocus();
+		await expect.element(ownerTab).toHaveAttribute('data-selected');
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith('owner');
 	});
 });
 

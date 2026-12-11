@@ -59,6 +59,21 @@ export const Conditions = ({ ref, className, style }: DsFiltersBarConditionsSlot
 		tab.schema.type === 'enum' &&
 		!!tab.schema.isOptionDisabled?.(option, draftWithoutField(draftDocument, tab.field, tab.subfield));
 
+	const getTabDisabledReason = (tab: DsFiltersBarFiltersDialogTab) => {
+		const parent = tab.subfield ? fields.find((field) => field.id === tab.field) : undefined;
+		const withoutParent = {
+			...draftDocument,
+			conditions: draftDocument.conditions.filter(
+				(condition) => condition.kind !== 'field' || condition.field !== tab.field,
+			),
+		};
+
+		return (
+			parent?.getDisabledReason?.(withoutParent) ??
+			tab.schema.getDisabledReason?.(draftWithoutField(draftDocument, tab.field, tab.subfield))
+		);
+	};
+
 	const handleSave = (value: DsFiltersBarFiltersDialogValue) => {
 		const next = fromFiltersDialogValue(fields, conditions, pins, value);
 
@@ -83,6 +98,7 @@ export const Conditions = ({ ref, className, style }: DsFiltersBarConditionsSlot
 				draft={open ? draftDocument : undefined}
 				initialTab={initialTab}
 				isOptionDisabled={isOptionDisabled}
+				getTabDisabledReason={getTabDisabledReason}
 				locale={locale.conditions}
 				onOpenChange={setOpen}
 				onChange={(_changed, value) => setDraft(normalize(value))}
