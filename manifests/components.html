@@ -626,7 +626,7 @@
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>3.9s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.5s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -11477,8 +11477,9 @@ option&#39;s `label`.</div>
               </div>
               
               <div class="hint">Rules across fields act while the filters dialog or query builder is open, before Save.
-`isOptionDisabled` disables Regular and Moved while Type is only Scheduled. `normalizeDraft`
-runs on open and after each change: checking Regular or Moved sets Type to Recurrent.</div>
+`getDisabledReason` disables the Recurrence tab while Type is only Scheduled, and its tooltip
+says why; `isOptionDisabled` disables single options the same way. `normalizeDraft` runs on open
+and after each change: checking Regular or Moved sets Type to Recurrent.</div>
               <pre><code>const CoupledFields = () =&gt; (
     &lt;DsFiltersBar
         defaultExpanded
@@ -11500,7 +11501,7 @@ runs on open and after each change: checking Regular or Moved sets Type to Recur
                     { value: &#39;regular&#39;, label: &#39;Regular&#39; },
                     { value: &#39;moved&#39;, label: &#39;Moved&#39; },
                 ],
-                isOptionDisabled: (_option, draft) =&gt;
+                getDisabledReason: (draft) =&gt;
                     draft.conditions.some(
                         (condition) =&gt;
                             condition.kind === &#39;field&#39; &amp;&amp;
@@ -11508,7 +11509,9 @@ runs on open and after each change: checking Regular or Moved sets Type to Recur
                             Array.isArray(condition.value) &amp;&amp;
                             condition.value.length === 1 &amp;&amp;
                             condition.value[0] === &#39;scheduled&#39;,
-                    ),
+                    )
+                        ? &#39;Not available while Type is Scheduled&#39;
+                        : undefined,
             },
         ]}
         normalizeDraft={(draft) =&gt; {
