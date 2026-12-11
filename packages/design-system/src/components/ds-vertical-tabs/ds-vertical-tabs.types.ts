@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import type { DsAsChildTriggerProps } from '../../utils/as-child-trigger-props';
 
 export interface DsVerticalTabsRootProps {
 	/**
@@ -34,13 +35,17 @@ export interface DsVerticalTabsListProps {
 	children: ReactNode;
 }
 
-export interface DsVerticalTabsTabProps {
+/**
+ * Besides its own props, the tab forwards `ref` and the props a wrapping `DsTooltip` injects
+ */
+export interface DsVerticalTabsTabProps extends DsAsChildTriggerProps<HTMLButtonElement> {
 	/**
 	 * Value that identifies this tab
 	 */
 	value: string;
 	/**
-	 * Whether the tab is disabled
+	 * Whether the tab is disabled. Wrapped in `DsTooltip`, a disabled tab stays focusable so the
+	 * tooltip can explain why, and still cannot be selected.
 	 */
 	disabled?: boolean;
 	/**

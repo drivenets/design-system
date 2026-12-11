@@ -590,11 +590,12 @@ export const SearchAsYouType: Story = {
 
 /**
  * `views` limits the view switch to the listed views. With one view, as here, the switch is hidden.
+ * With only the filters view, the add button shows a filter icon.
  */
 export const Views: Story = {
 	args: {
 		defaultExpanded: true,
-		views: ['builder'],
+		views: ['filters'],
 		fields: [
 			{
 				type: 'enum',
@@ -659,8 +660,9 @@ export const CustomOptionRows: Story = {
 
 /**
  * Rules across fields act while the filters dialog or query builder is open, before Save.
- * `isOptionDisabled` disables Regular and Moved while Type is only Scheduled. `normalizeDraft`
- * runs on open and after each change: checking Regular or Moved sets Type to Recurrent.
+ * `getDisabledReason` disables the Recurrence tab while Type is only Scheduled, and its tooltip
+ * says why; `isOptionDisabled` disables single options the same way. `normalizeDraft` runs on open
+ * and after each change: checking Regular or Moved sets Type to Recurrent.
  */
 export const CoupledFields: Story = {
 	parameters: {
@@ -687,7 +689,7 @@ export const CoupledFields: Story = {
 						{ value: 'regular', label: 'Regular' },
 						{ value: 'moved', label: 'Moved' },
 					],
-					isOptionDisabled: (_option, draft) =>
+					getDisabledReason: (draft) =>
 						draft.conditions.some(
 							(condition) =>
 								condition.kind === 'field' &&
@@ -695,7 +697,9 @@ export const CoupledFields: Story = {
 								Array.isArray(condition.value) &&
 								condition.value.length === 1 &&
 								condition.value[0] === 'scheduled',
-						),
+						)
+							? 'Not available while Type is Scheduled'
+							: undefined,
 				},
 			]}
 			normalizeDraft={(draft) => {

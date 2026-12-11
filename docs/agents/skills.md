@@ -18,7 +18,7 @@ All project skills live in **`.agents/skills/`**. Convention guidance is skill-o
 
 ## Typical flows
 
-Which skill to reach for, and how they chain: run **`/ask-matt`** (source: [ask-matt](../../.agents/skills/ask-matt/SKILL.md)). Entry points: **`/implement <ticket.md>`** for ticket work, **`/fix`** for a small bug or adjustment.
+Which skill to reach for, and how they chain: run **`/ask-matt`** (source: [ask-matt](../../.agents/skills/ask-matt/SKILL.md)). Entry points: **`/ticket-to-pr AR-XXXX`** for ticket work end to end, **`/implement <ticket.md>`** to stop before the PR, **`/fix`** for a small bug or adjustment.
 
 ## Avoid
 

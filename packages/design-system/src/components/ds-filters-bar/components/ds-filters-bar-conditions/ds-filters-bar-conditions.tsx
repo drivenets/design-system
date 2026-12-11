@@ -28,7 +28,7 @@ const EMPTY_DRAFT: DsFiltersBarFiltersDialogValue = Object.freeze([]);
  * close.
  */
 export const Conditions = ({ ref, className, style }: DsFiltersBarConditionsSlotProps) => {
-	const { fields, document, conditions, pins, locale, normalizeDraft, setConditions, setPins } =
+	const { fields, document, conditions, pins, views, locale, normalizeDraft, setConditions, setPins } =
 		useDsFiltersBarContext();
 
 	const [open, setOpen] = useState(false);
@@ -59,6 +59,21 @@ export const Conditions = ({ ref, className, style }: DsFiltersBarConditionsSlot
 		tab.schema.type === 'enum' &&
 		!!tab.schema.isOptionDisabled?.(option, draftWithoutField(draftDocument, tab.field, tab.subfield));
 
+	const getTabDisabledReason = (tab: DsFiltersBarFiltersDialogTab) => {
+		const parent = tab.subfield ? fields.find((field) => field.id === tab.field) : undefined;
+		const withoutParent = {
+			...draftDocument,
+			conditions: draftDocument.conditions.filter(
+				(condition) => condition.kind !== 'field' || condition.field !== tab.field,
+			),
+		};
+
+		return (
+			parent?.getDisabledReason?.(withoutParent) ??
+			tab.schema.getDisabledReason?.(draftWithoutField(draftDocument, tab.field, tab.subfield))
+		);
+	};
+
 	const handleSave = (value: DsFiltersBarFiltersDialogValue) => {
 		const next = fromFiltersDialogValue(fields, conditions, pins, value);
 
@@ -70,6 +85,8 @@ export const Conditions = ({ ref, className, style }: DsFiltersBarConditionsSlot
 		<ConditionChips
 			ref={ref}
 			locale={locale.chips}
+			// With no view switch, the filter icon tells what the add button adds.
+			addIcon={views.length > 1 ? 'add' : 'filter_alt'}
 			className={className}
 			style={style}
 			canEdit={(condition) => conditionDialogTab(condition, fields) !== undefined}
@@ -83,6 +100,7 @@ export const Conditions = ({ ref, className, style }: DsFiltersBarConditionsSlot
 				draft={open ? draftDocument : undefined}
 				initialTab={initialTab}
 				isOptionDisabled={isOptionDisabled}
+				getTabDisabledReason={getTabDisabledReason}
 				locale={locale.conditions}
 				onOpenChange={setOpen}
 				onChange={(_changed, value) => setDraft(normalize(value))}

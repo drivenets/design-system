@@ -191,6 +191,7 @@ const FieldChip = ({ condition, locale, onEdit }: FieldChipProps) => {
  */
 export const ConditionChips = ({
 	locale,
+	addIcon = 'add',
 	children,
 	ref,
 	className,
@@ -208,7 +209,7 @@ export const ConditionChips = ({
 					variant="secondary"
 					color="default"
 					size="small"
-					icon="add"
+					icon={addIcon}
 					aria-label={locale.addFilter}
 					onClick={onAdd}
 				/>

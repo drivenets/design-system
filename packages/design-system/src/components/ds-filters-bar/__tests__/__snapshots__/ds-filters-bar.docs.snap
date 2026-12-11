@@ -1155,14 +1155,14 @@ const SearchAsYouType = () => {
     }
   ]}
   views={[
-    'builder'
+    'filters'
   ]}
 />
 
 ### MCP manifest
 const Views = () => <DsFiltersBar
     defaultExpanded
-    views={['builder']}
+    views={['filters']}
     fields={[
         {
             type: 'enum',
@@ -1283,7 +1283,7 @@ const CustomOptionRows = () => (
       value: 'moved',
       label: 'Moved'
     }],
-    isOptionDisabled: (_option, draft) => draft.conditions.some(condition => condition.kind === 'field' && condition.field === 'type' && Array.isArray(condition.value) && condition.value.length === 1 && condition.value[0] === 'scheduled')
+    getDisabledReason: draft => draft.conditions.some(condition => condition.kind === 'field' && condition.field === 'type' && Array.isArray(condition.value) && condition.value.length === 1 && condition.value[0] === 'scheduled') ? 'Not available while Type is Scheduled' : undefined
   }]} normalizeDraft={draft => {
     const {
       conditions
@@ -1333,7 +1333,7 @@ const CoupledFields = () => (
                     { value: 'regular', label: 'Regular' },
                     { value: 'moved', label: 'Moved' },
                 ],
-                isOptionDisabled: (_option, draft) =>
+                getDisabledReason: (draft) =>
                     draft.conditions.some(
                         (condition) =>
                             condition.kind === 'field' &&
@@ -1341,7 +1341,9 @@ const CoupledFields = () => (
                             Array.isArray(condition.value) &&
                             condition.value.length === 1 &&
                             condition.value[0] === 'scheduled',
-                    ),
+                    )
+                        ? 'Not available while Type is Scheduled'
+                        : undefined,
             },
         ]}
         normalizeDraft={(draft) => {
