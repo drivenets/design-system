@@ -1,5 +1,12 @@
 # @drivenets/design-system-mcp
 
+## 0.2.1
+
+### Patch Changes
+
+- 99dc429: Explain why agents should read the `Guidelines/*` docs before writing styles, in place of emphatic rules.
+- 5108f21: Update dependencies
+
 ## 0.2.0
 
 ### Minor Changes
