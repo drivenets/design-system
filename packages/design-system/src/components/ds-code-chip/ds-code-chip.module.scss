@@ -1,0 +1,93 @@
+@use '../../styles/mixin' as mixins;
+@use '../../styles/typography';
+
+$height: 22px;
+$focus-border-width: 2px;
+$toggle-size: 18px;
+$toggle-offset-block: -8px;
+$transition-duration: 0.2s;
+
+.root {
+	// Figma's hover is a 5% tint over the type color; the opaque --background-secondary-hover would hide it.
+	--_hover-tint: rgba(0, 26, 71, 0.05);
+	--_toggle-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+
+	@include typography.code-sm-reg;
+
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	max-width: 100%;
+	height: $height;
+	margin-block: calc((var(--body-line-height-small) - $height) / 2);
+	padding-inline: var(--4xs);
+	background-color: var(--background-secondary);
+	color: var(--font-main);
+	white-space: nowrap;
+
+	&[data-type='literal'] {
+		background-color: var(--background-success);
+	}
+
+	&:hover,
+	&:has(:focus-visible),
+	&[data-menu-open] {
+		background-image: linear-gradient(var(--_hover-tint), var(--_hover-tint));
+	}
+
+	&:has(:focus-visible) {
+		outline: $focus-border-width solid var(--border-action-secondary);
+		outline-offset: -$focus-border-width;
+	}
+}
+
+.value {
+	@include typography.ellipsis;
+
+	min-width: 0;
+}
+
+.visuallyHidden {
+	@include mixins.visually-hidden;
+}
+
+.toggle {
+	position: absolute;
+	inset-block-start: $toggle-offset-block;
+	inset-inline-start: 100%;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: $toggle-size;
+	height: $toggle-size;
+	border: 1px solid var(--border);
+	border-radius: var(--4xs);
+	background-color: var(--background);
+	box-shadow: var(--_toggle-shadow);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity $transition-duration;
+}
+
+.root:hover .toggle,
+.root:focus-within .toggle,
+.root[data-menu-open] .toggle {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+@media (hover: none) {
+	.toggle {
+		opacity: 1;
+		pointer-events: auto;
+	}
+}
+
+.option {
+	display: flex;
+	flex-direction: column;
+	gap: var(--4xs);
+}
