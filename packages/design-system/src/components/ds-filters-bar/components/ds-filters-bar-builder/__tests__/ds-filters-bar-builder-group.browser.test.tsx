@@ -119,7 +119,7 @@ const Harness = (props: DsFiltersBarProps) => (
 
 const dialog = () => page.getByRole('dialog', { name: 'Query builder' });
 const button = (name: string) => page.getByRole('button', { name, exact: true });
-const chip = () => button('Embedded workflows');
+const chip = () => page.getByRole('button', { name: /^Embedded workflows / });
 const chipRemoveButtons = () => page.getByRole('button', { name: /^Remove filter: / });
 const partBox = (text: string) => dialog().getByRole('button', { name: text, exact: true });
 const confirmButton = () => button('Confirm');
@@ -184,7 +184,9 @@ describe('DsFiltersBar builder group step', () => {
 			),
 		);
 		await expect.element(dialog()).not.toBeInTheDocument();
-		await expect.element(chip().getByText('Direct, Children', { exact: true })).toBeVisible();
+		await expect
+			.element(chip())
+			.toHaveAccessibleName('Embedded workflows Depth = Direct, Relationship = Children');
 		expect(chipRemoveButtons().elements()).toHaveLength(1);
 	});
 
@@ -284,8 +286,10 @@ describe('DsFiltersBar builder group step', () => {
 		);
 		await expect.element(dialog()).not.toBeInTheDocument();
 		await expect
-			.element(chip().getByText('Direct, Parents, Security, Firewall audit', { exact: true }))
-			.toBeVisible();
+			.element(chip())
+			.toHaveAccessibleName(
+				'Embedded workflows Depth = Direct, Relationship = Parents, Category = Security, Workflow name = Firewall audit',
+			);
 		expect(chipRemoveButtons().elements()).toHaveLength(1);
 	});
 
@@ -356,7 +360,9 @@ describe('DsFiltersBar builder group step', () => {
 				}) as DsFilterFieldCondition,
 			),
 		);
-		await expect.element(chip().getByText('Direct, Children', { exact: true })).toBeVisible();
+		await expect
+			.element(chip())
+			.toHaveAccessibleName('Embedded workflows Depth = Direct, Relationship = Children');
 	});
 
 	it('edits a text part in a text input without the value search', async () => {
