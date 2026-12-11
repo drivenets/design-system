@@ -16,7 +16,7 @@ Don't estimate a Bug when you create, triage or plan it, so the sprint's planned
 
 ## Epic and its Stories
 
-Each DS Epic is split into child Stories that each ship on their own, in the Epic's Sprint. The Epic's Dev Initial SPs is the sum of its Stories' Story Points: when a Story is added, removed or scored again, update the Epic in the same step. Create the Stories with the Epic; a one-slice Epic has one Story with its title and description. Bucket Epics (the [bugs bucket](#bugs-bucket)) hold Bugs instead.
+Each DS Epic is split into child Stories that each ship on their own, in the Epic's Sprint. The Epic's Dev Initial SPs is the sum of its Stories' Story Points: whenever a Story is added or removed, or its Story Points change (the `Dev-Done` edit below included), update the Epic in the same step. Create the Stories with the Epic; a one-slice Epic has one Story with its title and description. Bucket Epics (the [bugs bucket](#bugs-bucket)) hold Bugs instead.
 
 ## Field reference
 
@@ -33,16 +33,16 @@ Each DS Epic is split into child Stories that each ship on their own, in the Epi
 
 Move a ticket as its work moves. From `getTransitionsForJiraIssue`, pick the transition whose target status (`to.name`) matches: transition names and IDs differ between workflows (the one into `In Review` is named `Review`).
 
-| When                                                    | Bug             | Story         | Story's Epic                             |
-| ------------------------------------------------------- | --------------- | ------------- | ---------------------------------------- |
-| Work starts                                             | `In Progress`   | `In Progress` | `In Development`                         |
-| PR opened                                               | `In Review`     | `In Review`   | stays                                    |
-| PR approved by a person with write access, checks green | `Pending Merge` | stays         | stays                                    |
-| PR merged                                               | `Closed`        | `Dev-Done`    | `Dev-Done` once all its Stories are Done |
+| When                                                    | Bug             | Story         | Story's Epic                           |
+| ------------------------------------------------------- | --------------- | ------------- | -------------------------------------- |
+| Work starts                                             | `In Progress`   | `In Progress` | `In Development`                       |
+| PR opened                                               | `In Review`     | `In Review`   | stays                                  |
+| PR approved by a person with write access, checks green | `Pending Merge` | stays         | stays                                  |
+| PR merged                                               | `Closed`        | `Dev-Done`    | `Dev-Done` once no child is still open |
 
 A Maintenance Story (summary contains `| Maintenance | DAP <year> S<number>`) is shared by every maintenance PR in its sprint: skip this table and the Sprint edit for it and its Epic, and say so.
 
-- Story's Epic: move it only when the Story is in that row's status (moved now or already there). `In Development` only from `To Do`, when the first of its Stories starts, and only when the Epic's Sprint (`customfield_10008`) includes the current [sprint](routines/request-triage.md#settings); `Dev-Done` only from `In Development`, when `parent = <epic> AND statusCategory != Done` returns nothing, passing no fields. Otherwise leave the Epic and say so. Never move a Bug's parent: Bugs sit in [bucket Epics](#bugs-bucket).
+- Story's Epic: move it only when the Story is in that row's status (moved now or already there). `In Development` only from `To Do`, when the first of its Stories starts, and only when the Epic's Sprint (`customfield_10008`) includes the current [sprint](routines/request-triage.md#settings); `Dev-Done` only from `In Development`, when `parent = <epic> AND statusCategory != Done` returns nothing, passing no fields. An Epic already in that status needs nothing. Otherwise leave the Epic and say so. Never move a Bug's parent: Bugs sit in [bucket Epics](#bugs-bucket).
 - Each move to `In Progress` or `In Review` also sets the ticket's Sprint (`customfield_10008`) to the current [sprint](routines/request-triage.md#settings): set it with `editJiraIssue` right after the transition, since no transition screen has the field. This is the one value you replace. No sprint or more than one matches → leave it and say so.
 - Bug `In Progress` requires Affects versions and Components; `Pending Merge` requires Affects versions, Fix versions and Story Points. When the ticket has none, pass the current [version](routines/request-triage.md#settings), the `Design System` component, and Story Points `1`. Look the version up again at each move: a PR can stay open for days.
 - Bug `Closed`: pass no resolution; the transition sets it. A Bug merged while still in `In Review` goes through `Pending Merge` first.
