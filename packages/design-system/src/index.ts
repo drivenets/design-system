@@ -42,7 +42,6 @@ export * from './components/ds-key-value-pair';
 export * from './components/ds-list-item-control';
 export * from './components/ds-loader';
 export * from './components/ds-main-menu';
-export * from './components/ds-map-panel-icon';
 export * from './components/ds-map-pin';
 export * from './components/ds-modal';
 export * from './components/ds-net-gen-logo';

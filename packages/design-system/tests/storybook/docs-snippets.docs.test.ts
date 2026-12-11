@@ -47,7 +47,6 @@ const COMPONENTS = [
 	'list-item-control',
 	'loader',
 	'main-menu',
-	'map-panel-icon',
 	'modal',
 	'net-gen-logo',
 	'number-input',
