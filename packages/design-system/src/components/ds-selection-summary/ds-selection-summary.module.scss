@@ -6,7 +6,7 @@ $items-radius: 8px;
 $items-border-width: 1px;
 $min-height: 36px;
 
-.layerControl {
+.selectionSummary {
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
@@ -97,10 +97,11 @@ $min-height: 36px;
 	display: flex;
 	min-width: 0;
 	max-width: 100%;
-}
 
-.tag {
-	max-width: 100%;
+	> * {
+		min-width: 0;
+		max-width: 100%;
+	}
 }
 
 .visuallyHidden {
