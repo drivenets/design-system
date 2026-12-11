@@ -16,7 +16,7 @@ Don't estimate a Bug when you create, triage or plan it, so the sprint's planned
 
 ## Epic and its Stories
 
-Each DS Epic, bugs buckets and Maintenance Epics aside, is split into child Stories that each ship on their own, in the Epic's Sprint. The Epic's Dev Initial SPs is the sum of its Stories' Story Points: whenever a Story is added or removed, or its Story Points change (the `Dev-Done` edit below included), update the Epic in the same step. Create the Stories with the Epic; a one-slice Epic has one Story with its title and description. Bucket Epics (the [bugs bucket](#bugs-bucket)) hold Bugs instead, and a Maintenance Epic has one Story that every maintenance PR of its sprint shares.
+Each DS Epic, bugs buckets and Maintenance Epics aside, is split into child Stories that each ship on their own, in the Epic's Sprint. The Epic's Dev Initial SPs is the sum of its Stories' Story Points: whenever a Story is added or removed, or its Story Points change, update the Epic in the same step. Create the Stories with the Epic; a one-slice Epic has one Story with its title and description. Bucket Epics (the [bugs bucket](#bugs-bucket)) hold Bugs instead, and a Maintenance Epic has one Story that every maintenance PR of its sprint shares.
 
 ## Field reference
 

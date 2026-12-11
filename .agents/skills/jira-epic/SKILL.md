@@ -10,15 +10,15 @@ disable-model-invocation: true
 
 In the DS team, **one feature request = one Epic**, split into **Stories that each ship on their own**. The Epic is what the roadmap and the sprint report track; its Stories are what people pick up and deliver, so several people can work on one Epic, and whoever starts an unassigned Story takes it. Field ids: [docs/agents/jira.md](../../../docs/agents/jira.md); DS values and lookup queries: [REFERENCE.md](REFERENCE.md).
 
-| Field       | Epic                                                      | Story                                                                       |
-| ----------- | --------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Summary     | `DAP \| Design System \| <feature>`                       | `DAP \| Design System \| <feature>: <slice>` (one-slice Epic: same as Epic) |
-| Description | problem, outcome, scope, optional technical notes         | the slice's goal, acceptance criteria, scope, its own technical notes       |
-| Sprint      | Sprint + Planned Sprints                                  | Sprint only, same as Epic                                                   |
-| Estimate    | Dev Initial SPs = sum of its Stories' Story Points        | Story Points from `dap-ticket-scorer`                                       |
-| Parent      | Initiative, if the feature has one                        | the Epic                                                                    |
-| Assignee    | only if the user names one                                | only if the user names one                                                  |
-| Other       | Team, component, Epic Type, Prod_Target_Version, priority | Team, component, Epic Type, priority                                        |
+| Field       | Epic                                                                   | Story                                                                       |
+| ----------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Summary     | `DAP \| Design System \| <feature>`                                    | `DAP \| Design System \| <feature>: <slice>` (one-slice Epic: same as Epic) |
+| Description | problem, outcome, scope, acceptance criteria, optional technical notes | the slice's goal, acceptance criteria, scope, its own technical notes       |
+| Sprint      | Sprint + Planned Sprints                                               | Sprint only, same as Epic                                                   |
+| Estimate    | Dev Initial SPs = sum of its Stories' Story Points                     | Story Points from `dap-ticket-scorer`                                       |
+| Parent      | Initiative, if the feature has one                                     | the Epic                                                                    |
+| Assignee    | only if the user names one                                             | only if the user names one                                                  |
+| Other       | Team, component, Epic Type, Prod_Target_Version, priority              | Team, component, Epic Type, priority                                        |
 
 Several Epics that ship one larger goal go under an **Initiative**. Epics can't parent Epics.
 
@@ -30,7 +30,7 @@ Ask only for what is missing:
 - Target sprint (default: the active DS sprint) or "backlog"
 - Optional: parent Initiative key, Figma link, Epics this one blocks or is blocked by
 - Acceptance criteria (drafted from the outcome when not given; the user confirms them in the preview)
-- Optional: assignee for the Epic or any Story (default: unassigned; don't assign the person running this skill unless they ask).
+- Optional: assignee for the Epic or any Story (default: unassigned; don't assign the person running this skill unless they ask)
 - Optional: technical notes (Figma nodes, affected `ds-*` components, props or variants, states, tokens, dependencies)
 
 ## Description
@@ -46,7 +46,7 @@ Leave out work-tracking detail: branch names, PRs, commits, file paths and fix n
 Split the Epic into the fewest Stories where each one:
 
 - delivers something a reviewer can see or test on its own, with its own acceptance criteria;
-- fits one pull request, and merges without waiting for the others where possible (when one must follow another, say "after <Story>" in its description);
+- fits one pull request, and merges without waiting for the others where possible (when one must follow another, name the earlier Story by its summary as "after <Story>" in its description, and link them with `Blocks` in step 10);
 - scores 5 or less.
 
 A feature that is one such slice gets one Story with the same summary and description as the Epic.
@@ -61,11 +61,11 @@ A feature that is one such slice gets one Story with the same summary and descri
 6. **Create the Stories** with `parent` = the new Epic key, each with its own summary and description, the Epic's Sprint, and no Planned Sprints.
 7. **Fix the Story assignees.** A Jira rule auto-assigns any Story created with the DS component. With `editJiraIssue`, set each Story to its named assignee, or clear it (`assignee: null`) if none was named.
 8. **Score each Story.** Run the `dap-product:dap-ticket-scorer` skill on every **Story key**. Don't score the Epic: the scorer rounds an Epic's total to the Fibonacci scale, but the Epic's estimate is the exact sum.
-   - `NOT_ENOUGH_DETAILS` → add the missing detail to that Story's description, show the user the change, and score it again. Still no score → ask the user for a value of 1, 2, 3 or 5.
+   - `NOT_ENOUGH_DETAILS` → add the missing detail to that Story's description, preview the added detail, edit the Story once the user approves, and score it again. Still no score → ask the user for a value of 1, 2, 3 or 5.
    - 8 or more → that Story is too big. Draft a split of it into smaller Stories, preview them, edit the oversized Story into the first slice, and create the rest under the same Epic (steps 6–7 for the new ones only). Score them all. Never create a second Epic.
    - Scorer not available → ask the user for each Story's value (1, 2, 3 or 5).
 9. **Write the estimates.** Each Story `customfield_10023` = its score; the Epic `customfield_12170` = the sum of its Stories' Story Points. Bare numbers. Offer to post each scorer explanation as a comment on its Story.
-10. **Links.** Add any `Blocks` links the user named (`createIssueLink`).
+10. **Links.** Add any `Blocks` links the user named, plus one from each earlier Story to the Story that must follow it (`createIssueLink`).
 11. **Read back** the Epic and its Stories and report: keys, links, sprint name, assignees, each Story's Story Points and the Epic's Dev Initial SPs. Flag any field that didn't stick, and clear an assignee that nobody asked for.
 
 ## Checklist
