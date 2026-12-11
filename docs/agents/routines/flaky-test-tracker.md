@@ -104,8 +104,8 @@ Add a line saying it was filed by the flaky test tracker Routine and link this f
 Open a fix PR (at most 2 per run) only when the cause is plainly in the test itself: a missing `await`, an assertion that doesn't wait (`expect` instead of `expect.element`/`vi.waitFor`), a fixed timeout, shared state between tests, a dependency on test order. Follow [`browser-tests`](../../../.agents/skills/browser-tests/SKILL.md) and the checkers in [AGENTS.md](../../../AGENTS.md#code-quality-checkers).
 
 - Branch `claude/flaky-<jira key>`, commit `test(<package>): fix flaky <short test name> [<jira key>]`.
-- Before pushing, run the same 30 repeats plus 3 file runs: all must pass.
-- PR body: the ticket link, the cause, failure rate before and after. Add the `skip changelog` label (test-only change). CODEOWNERS requests the reviewers.
+- Before pushing, run the same 30 repeats plus 3 file runs: all must pass. Then run [`pr-prep`](../../../.agents/skills/pr-prep/SKILL.md) and fix its `ds-review` findings.
+- PR body: the ticket link, the cause, failure rate before and after, and as the last line the output of `pnpm review:stamp` ([review stamp](../../../AGENTS.md#git--prs)). Add the `skip changelog` label (test-only change). CODEOWNERS requests the reviewers.
 - Comment the PR link on the Jira ticket.
 
 When the cause is in the component (a real race or timing bug), don't touch the test: describe the suspected cause in the ticket, which then goes through normal bug triage. When the cause is unclear, the ticket is the outcome.

@@ -17,3 +17,5 @@
 ## Notes for reviewers
 
 <!-- Only trade-offs, risks, or follow-ups. -->
+
+<!-- Last line: the output of `pnpm review:stamp`, once every ds-review finding is fixed or explained above. See AGENTS.md#git--prs. -->

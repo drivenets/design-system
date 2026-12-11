@@ -37,6 +37,7 @@ Smallest change that turns the test green. No refactoring past the bug, no drive
 ## Step 5 — Wrap
 
 - Changeset: patch-level, one user-facing sentence ("Fix X in Ds{Name}") — [AGENTS.md](../../../AGENTS.md#comments--changesets). Remind the user to run `pnpm changelog` if none exists.
+- [pr-prep](../pr-prep/SKILL.md) — full checks and the `ds-review` subagent (the one review step). Fix its findings and re-run it.
 - Leave changes uncommitted (per repo branch rules) unless the user asks to commit; open the PR with [create-pr](../create-pr/SKILL.md).
 - Report: bug → test → fix in one block, plus checker results.
 
@@ -45,4 +46,5 @@ Smallest change that turns the test green. No refactoring past the bug, no drive
 - [ ] A test fails before the fix and passes after (or style-only exception stated)
 - [ ] Fix is minimal and addresses root cause
 - [ ] `ds-verifier` is green on changed paths
+- [ ] `pr-prep` passes, with `ds-review` findings resolved or deferred with a reason
 - [ ] Patch changeset added (or gap reported)

@@ -78,7 +78,7 @@ ds-{name}/
 - `*.docs.test.ts` (Show code snippets, manifest docgen) — [`docs-tests`](.agents/skills/docs-tests/SKILL.md)
 - Storybook `play` → tests — [`migrate-story-tests`](.agents/skills/migrate-story-tests/SKILL.md)
 - PR / review — [`code-review`](.agents/skills/code-review/SKILL.md), [`pr-prep`](.agents/skills/pr-prep/SKILL.md), [`create-pr`](.agents/skills/create-pr/SKILL.md)
-- Ticket / bug workflow — [`implement`](.agents/skills/implement/SKILL.md) (`.md` ticket → tested), [`fix`](.agents/skills/fix/SKILL.md) (small bug / adjustment)
+- Ticket / bug workflow — [`ticket-to-pr`](.agents/skills/ticket-to-pr/SKILL.md) (Jira key or `.md` ticket → open PR; the default), [`implement`](.agents/skills/implement/SKILL.md) (`.md` ticket → tested), [`fix`](.agents/skills/fix/SKILL.md) (small bug / adjustment)
 - Plan / debug / TDD — [`grill-me`](.agents/skills/grill-me/SKILL.md), [`to-plan`](.agents/skills/to-plan/SKILL.md), [`diagnose`](.agents/skills/diagnose/SKILL.md), [`tdd`](.agents/skills/tdd/SKILL.md)
 - Subagents — `ds-component-builder`, `ds-browser-test-writer`, `ds-review`, `ds-verifier` (see [Subagents](#subagents))
 
@@ -160,6 +160,7 @@ Applies to every package. Comments drift from the code and every future reader p
   git fetch -q "$upstream" main && base=$(git merge-base HEAD "$upstream/main")
   ```
 
+- **Review stamp:** every PR body ends with the line `pnpm review:stamp` prints, a hash of the committed diff that `ds-review` passed. The Review Stamp workflow compares it with the PR's diff: ✅ comment and green check when they match, 🔴 comment and red check when the stamp is missing or the code changed after it. The hash ignores whitespace, so formatting-only commits stay ✅ (so do whitespace edits inside strings or YAML indentation; re-review those). Stamp only when every `ds-review` finding is fixed, or deferred with its reason under "Notes for reviewers". After new commits: review again, push, then `pnpm review:stamp --pr <number>`, which reads the PR's base branch. The first stamp of a hotfix PR needs `--base release/<version>`.
 - **After review:** no force-push, squash, or amend — add commits.
 - **Scope:** one concern per PR; unrelated changes go in separate PRs.
 - **Opening a PR:** [`create-pr`](.agents/skills/create-pr/SKILL.md).
@@ -170,7 +171,7 @@ Applies to every package. Comments drift from the code and every future reader p
 - **DS MCP:** [packages/mcp/README.md](packages/mcp/README.md) — Storybook docs for agents (`docs-list`, `docs-show`); local dev uses `pnpm start` + `--manifests-url http://localhost:6006`. Story edits: verify snippets via [`docs-tests`](.agents/skills/docs-tests/SKILL.md) and [storybook Snippet verification](.agents/skills/storybook/SKILL.md#snippet-verification-mandatory).
 - **Claude Code cloud environment:** [docs/agents/cloud-environment.md](docs/agents/cloud-environment.md)
 - **Routines (scheduled Claude sessions):** [docs/agents/routines/](docs/agents/routines/README.md)
-- **Jira tickets:** Epics get Planned Sprints + Sprint and an estimate in Dev Initial SPs; Stories and Bugs get Sprint only and Story Points. Field IDs: [docs/agents/jira.md](docs/agents/jira.md)
+- **Jira tickets:** Epics get Planned Sprints + Sprint and an estimate in Dev Initial SPs; Stories and Bugs get Sprint only and Story Points. Each DS Epic, bugs buckets aside, has one mirroring Story. Field IDs and status flow: [docs/agents/jira.md](docs/agents/jira.md)
 
 ## Subagents
 
