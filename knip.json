@@ -19,6 +19,7 @@
 		"type": true
 	},
 	"ignoreIssues": {
+		"packages/design-system/src/components/ds-accordion/ds-accordion.tsx": ["exports"],
 		"packages/design-system/src/components/ds-filters-bar/**/*.types.ts": ["exports"],
 		"packages/design-system/src/components/ds-card/ds-card.tsx": ["exports"],
 		"packages/design-system/src/components/ds-radio-group/ds-radio-group.tsx": ["exports"],

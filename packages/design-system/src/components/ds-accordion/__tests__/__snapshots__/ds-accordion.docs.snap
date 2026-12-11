@@ -1,0 +1,373 @@
+# DsAccordion docs snippets
+
+## Default
+
+### Show code
+<DsAccordion>
+  <DsAccordion.Item value="resource-manager">
+    <DsAccordion.Trigger>
+      Resource manager
+    </DsAccordion.Trigger>
+    <DsAccordion.Content>
+      Allocates compute, memory and storage to the services that run on the cluster.
+    </DsAccordion.Content>
+  </DsAccordion.Item>
+</DsAccordion>
+
+### MCP manifest
+const Default = () => <DsAccordion>
+    <DsAccordion.Item value="resource-manager">
+        <DsAccordion.Trigger>Resource manager</DsAccordion.Trigger>
+        <DsAccordion.Content>Allocates compute, memory and storage to the services that run on the cluster.
+                            </DsAccordion.Content>
+    </DsAccordion.Item>
+</DsAccordion>;
+
+## Default Open
+
+### Show code
+<DsAccordion
+  defaultValue={[
+    'resource-manager'
+  ]}
+>
+  <DsAccordion.Item value="resource-manager">
+    <DsAccordion.Trigger>
+      Resource manager
+    </DsAccordion.Trigger>
+    <DsAccordion.Content>
+      Allocates compute, memory and storage to the services that run on the cluster.
+    </DsAccordion.Content>
+  </DsAccordion.Item>
+</DsAccordion>
+
+### MCP manifest
+const DefaultOpen = () => <DsAccordion defaultValue={['resource-manager']}>
+    <DsAccordion.Item value="resource-manager">
+        <DsAccordion.Trigger>Resource manager</DsAccordion.Trigger>
+        <DsAccordion.Content>Allocates compute, memory and storage to the services that run on the cluster.
+                            </DsAccordion.Content>
+    </DsAccordion.Item>
+</DsAccordion>;
+
+## With End Adornment
+
+### Show code
+<DsAccordion>
+  <DsAccordion.Item value="resource-manager">
+    <DsAccordion.Trigger endAdornment={<><DsIcon icon="deployed_code" size="small"/>1.0.4</>}>
+      Resource manager
+    </DsAccordion.Trigger>
+    <DsAccordion.Content>
+      Allocates compute, memory and storage to the services that run on the cluster.
+    </DsAccordion.Content>
+  </DsAccordion.Item>
+</DsAccordion>
+
+### MCP manifest
+const WithEndAdornment = () => <DsAccordion>
+    <DsAccordion.Item value="resource-manager">
+        <DsAccordion.Trigger
+            endAdornment={
+                <>
+                    <DsIcon icon="deployed_code" size="small" />
+                    1.0.4
+                </>
+            }>Resource manager
+                            </DsAccordion.Trigger>
+        <DsAccordion.Content>Allocates compute, memory and storage to the services that run on the cluster.
+                            </DsAccordion.Content>
+    </DsAccordion.Item>
+</DsAccordion>;
+
+## Long Title
+
+### Show code
+<DsAccordion>
+  <DsAccordion.Item value="resource-manager">
+    <DsAccordion.Trigger endAdornment="1.0.4">
+      Resource manager for the services that run on the primary and the standby cluster
+    </DsAccordion.Trigger>
+    <DsAccordion.Content>
+      Allocates compute, memory and storage to the services that run on the cluster.
+    </DsAccordion.Content>
+  </DsAccordion.Item>
+</DsAccordion>
+
+### MCP manifest
+const LongTitle = () => <DsAccordion>
+    <DsAccordion.Item value="resource-manager">
+        <DsAccordion.Trigger endAdornment="1.0.4">Resource manager for the services that run on the primary and the standby cluster
+                            </DsAccordion.Trigger>
+        <DsAccordion.Content>Allocates compute, memory and storage to the services that run on the cluster.
+                            </DsAccordion.Content>
+    </DsAccordion.Item>
+</DsAccordion>;
+
+## Disabled
+
+### Show code
+<DsAccordion>
+  <DsAccordion.Item
+    disabled
+    value="resource-manager"
+  >
+    <DsAccordion.Trigger>
+      Resource manager
+    </DsAccordion.Trigger>
+    <DsAccordion.Content>
+      Allocates compute, memory and storage to the services that run on the cluster.
+    </DsAccordion.Content>
+  </DsAccordion.Item>
+</DsAccordion>
+
+### MCP manifest
+const Disabled = () => <DsAccordion>
+    <DsAccordion.Item value="resource-manager" disabled>
+        <DsAccordion.Trigger>Resource manager</DsAccordion.Trigger>
+        <DsAccordion.Content>Allocates compute, memory and storage to the services that run on the cluster.
+                            </DsAccordion.Content>
+    </DsAccordion.Item>
+</DsAccordion>;
+
+## Disabled Open
+
+### Show code
+<DsAccordion
+  defaultValue={[
+    'resource-manager'
+  ]}
+>
+  <DsAccordion.Item
+    disabled
+    value="resource-manager"
+  >
+    <DsAccordion.Trigger>
+      Resource manager
+    </DsAccordion.Trigger>
+    <DsAccordion.Content>
+      Allocates compute, memory and storage to the services that run on the cluster.
+    </DsAccordion.Content>
+  </DsAccordion.Item>
+</DsAccordion>
+
+### MCP manifest
+const DisabledOpen = () => <DsAccordion defaultValue={['resource-manager']}>
+    <DsAccordion.Item value="resource-manager" disabled>
+        <DsAccordion.Trigger>Resource manager</DsAccordion.Trigger>
+        <DsAccordion.Content>Allocates compute, memory and storage to the services that run on the cluster.
+                            </DsAccordion.Content>
+    </DsAccordion.Item>
+</DsAccordion>;
+
+## Controlled
+
+### Show code
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  render: function Render() {
+    const [value, setValue] = useState<string[]>([]);
+    return <>
+                <DsButtonV3 variant="secondary" size="small" onClick={() => setValue(['resource-manager'])}>
+                    Show resource manager
+                </DsButtonV3>
+                <DsAccordion value={value} onValueChange={setValue}>
+                    <DsAccordion.Item value="resource-manager">
+                        <DsAccordion.Trigger>Resource manager</DsAccordion.Trigger>
+                        <DsAccordion.Content>
+                            Allocates compute, memory and storage to the services that run on the cluster.
+                        </DsAccordion.Content>
+                    </DsAccordion.Item>
+                </DsAccordion>
+            </>;
+  }
+}
+
+### MCP manifest
+const Controlled = function Render() {
+    const [value, setValue] = useState<string[]>([]);
+
+    return (
+        <>
+            <DsButtonV3 variant="secondary" size="small" onClick={() => setValue(['resource-manager'])}>
+                Show resource manager
+            </DsButtonV3>
+            <DsAccordion value={value} onValueChange={setValue}>
+                <DsAccordion.Item value="resource-manager">
+                    <DsAccordion.Trigger>Resource manager</DsAccordion.Trigger>
+                    <DsAccordion.Content>
+                        Allocates compute, memory and storage to the services that run on the cluster.
+                    </DsAccordion.Content>
+                </DsAccordion.Item>
+            </DsAccordion>
+        </>
+    );
+};
+
+## Stacked
+
+### Show code
+<DsAccordion
+  defaultValue={[
+    'resource-manager'
+  ]}
+>
+  <DsAccordion.Item value="resource-manager">
+    <DsAccordion.Trigger endAdornment="1.0.4">
+      Resource manager
+    </DsAccordion.Trigger>
+    <DsAccordion.Content>
+      Allocates compute, memory and storage to the services that run on the cluster.
+    </DsAccordion.Content>
+  </DsAccordion.Item>
+  <DsAccordion.Item value="scheduler">
+    <DsAccordion.Trigger endAdornment="2.3.0">
+      Scheduler
+    </DsAccordion.Trigger>
+    <DsAccordion.Content>
+      Decides when and where each job runs.
+    </DsAccordion.Content>
+  </DsAccordion.Item>
+  <DsAccordion.Item value="telemetry-collector">
+    <DsAccordion.Trigger endAdornment="0.9.1">
+      Telemetry collector
+    </DsAccordion.Trigger>
+    <DsAccordion.Content>
+      Gathers metrics and logs from every node.
+    </DsAccordion.Content>
+  </DsAccordion.Item>
+</DsAccordion>
+
+### MCP manifest
+const Stacked = () => <DsAccordion defaultValue={['resource-manager']}>
+    <DsAccordion.Item value="resource-manager">
+        <DsAccordion.Trigger endAdornment="1.0.4">Resource manager</DsAccordion.Trigger>
+        <DsAccordion.Content>Allocates compute, memory and storage to the services that run on the cluster.
+                            </DsAccordion.Content>
+    </DsAccordion.Item>
+    <DsAccordion.Item value="scheduler">
+        <DsAccordion.Trigger endAdornment="2.3.0">Scheduler</DsAccordion.Trigger>
+        <DsAccordion.Content>Decides when and where each job runs.</DsAccordion.Content>
+    </DsAccordion.Item>
+    <DsAccordion.Item value="telemetry-collector">
+        <DsAccordion.Trigger endAdornment="0.9.1">Telemetry collector</DsAccordion.Trigger>
+        <DsAccordion.Content>Gathers metrics and logs from every node.</DsAccordion.Content>
+    </DsAccordion.Item>
+</DsAccordion>;
+
+## Single Open
+
+### Show code
+<DsAccordion
+  defaultValue={[
+    'resource-manager'
+  ]}
+  multiple={false}
+>
+  <DsAccordion.Item value="resource-manager">
+    <DsAccordion.Trigger endAdornment="1.0.4">
+      Resource manager
+    </DsAccordion.Trigger>
+    <DsAccordion.Content>
+      Allocates compute, memory and storage to the services that run on the cluster.
+    </DsAccordion.Content>
+  </DsAccordion.Item>
+  <DsAccordion.Item value="scheduler">
+    <DsAccordion.Trigger endAdornment="2.3.0">
+      Scheduler
+    </DsAccordion.Trigger>
+    <DsAccordion.Content>
+      Decides when and where each job runs.
+    </DsAccordion.Content>
+  </DsAccordion.Item>
+  <DsAccordion.Item value="telemetry-collector">
+    <DsAccordion.Trigger endAdornment="0.9.1">
+      Telemetry collector
+    </DsAccordion.Trigger>
+    <DsAccordion.Content>
+      Gathers metrics and logs from every node.
+    </DsAccordion.Content>
+  </DsAccordion.Item>
+</DsAccordion>
+
+### MCP manifest
+const SingleOpen = () => <DsAccordion multiple={false} defaultValue={['resource-manager']}>
+    <DsAccordion.Item value="resource-manager">
+        <DsAccordion.Trigger endAdornment="1.0.4">Resource manager</DsAccordion.Trigger>
+        <DsAccordion.Content>Allocates compute, memory and storage to the services that run on the cluster.
+                            </DsAccordion.Content>
+    </DsAccordion.Item>
+    <DsAccordion.Item value="scheduler">
+        <DsAccordion.Trigger endAdornment="2.3.0">Scheduler</DsAccordion.Trigger>
+        <DsAccordion.Content>Decides when and where each job runs.</DsAccordion.Content>
+    </DsAccordion.Item>
+    <DsAccordion.Item value="telemetry-collector">
+        <DsAccordion.Trigger endAdornment="0.9.1">Telemetry collector</DsAccordion.Trigger>
+        <DsAccordion.Content>Gathers metrics and logs from every node.</DsAccordion.Content>
+    </DsAccordion.Item>
+</DsAccordion>;
+
+## Nested
+
+### Show code
+<DsAccordion
+  defaultValue={[
+    'packages'
+  ]}
+>
+  <DsAccordion.Item value="packages">
+    <DsAccordion.Trigger>
+      Packages
+    </DsAccordion.Trigger>
+    <DsAccordion.Content>
+      <DsAccordion
+        defaultValue={[
+          'resource-manager'
+        ]}
+      >
+        <DsAccordion.Item value="resource-manager">
+          <DsAccordion.Trigger endAdornment="1.0.4">
+            Resource manager
+          </DsAccordion.Trigger>
+          <DsAccordion.Content>
+            Allocates compute, memory and storage to the services that run on the cluster.
+          </DsAccordion.Content>
+        </DsAccordion.Item>
+        <DsAccordion.Item value="scheduler">
+          <DsAccordion.Trigger endAdornment="2.3.0">
+            Scheduler
+          </DsAccordion.Trigger>
+          <DsAccordion.Content>
+            Decides when and where each job runs.
+          </DsAccordion.Content>
+        </DsAccordion.Item>
+      </DsAccordion>
+    </DsAccordion.Content>
+  </DsAccordion.Item>
+</DsAccordion>
+
+### MCP manifest
+const Nested = () => <DsAccordion defaultValue={['packages']}>
+    <DsAccordion.Item value="packages">
+        <DsAccordion.Trigger>Packages</DsAccordion.Trigger>
+        <DsAccordion.Content>
+            <DsAccordion defaultValue={['resource-manager']}>
+                <DsAccordion.Item value="resource-manager">
+                    <DsAccordion.Trigger endAdornment="1.0.4">Resource manager</DsAccordion.Trigger>
+                    <DsAccordion.Content>Allocates compute, memory and storage to the services that run on the cluster.
+                                                    </DsAccordion.Content>
+                </DsAccordion.Item>
+                <DsAccordion.Item value="scheduler">
+                    <DsAccordion.Trigger endAdornment="2.3.0">Scheduler</DsAccordion.Trigger>
+                    <DsAccordion.Content>Decides when and where each job runs.</DsAccordion.Content>
+                </DsAccordion.Item>
+            </DsAccordion>
+        </DsAccordion.Content>
+    </DsAccordion.Item>
+</DsAccordion>;

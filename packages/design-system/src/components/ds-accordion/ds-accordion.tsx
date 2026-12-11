@@ -1,0 +1,119 @@
+import { Accordion, useAccordionItemContext } from '@ark-ui/react/accordion';
+import classNames from 'classnames';
+
+import { DsIcon } from '../ds-icon';
+import styles from './ds-accordion.module.scss';
+import type {
+	DsAccordionContentProps,
+	DsAccordionItemProps,
+	DsAccordionProps,
+	DsAccordionTriggerProps,
+} from './ds-accordion.types';
+
+/**
+ * @summary A list of header rows that each show or hide the content below them
+ *
+ * Use it to reveal secondary content on demand, or to group related items
+ * under titled rows. Compose it from `DsAccordion.Item`, `DsAccordion.Trigger`
+ * and `DsAccordion.Content`. Items open independently unless `multiple` is
+ * `false`, and an accordion placed in the content of an item is nested under it.
+ */
+const DsAccordion = ({
+	ref,
+	className,
+	style,
+	children,
+	value,
+	defaultValue,
+	multiple = true,
+	disabled = false,
+	onValueChange,
+}: DsAccordionProps) => (
+	<Accordion.Root
+		ref={ref}
+		className={classNames(styles.root, className)}
+		style={style}
+		value={value}
+		defaultValue={defaultValue}
+		multiple={multiple}
+		disabled={disabled}
+		collapsible
+		lazyMount
+		unmountOnExit
+		onValueChange={(details) => onValueChange?.(details.value)}
+	>
+		{children}
+	</Accordion.Root>
+);
+
+// The parts are exported for Storybook's props tables: react-docgen skips components that aren't exported.
+/**
+ * One section of a `DsAccordion`: a header and the content it shows or hides.
+ */
+export const DsAccordionItem = ({
+	ref,
+	className,
+	style,
+	children,
+	value,
+	disabled,
+}: DsAccordionItemProps) => (
+	<Accordion.Item
+		ref={ref}
+		className={classNames(styles.item, className)}
+		style={style}
+		value={value}
+		disabled={disabled}
+	>
+		{children}
+	</Accordion.Item>
+);
+
+/**
+ * Header row of a `DsAccordion.Item`. Opens and closes the item's content.
+ */
+export const DsAccordionTrigger = ({
+	ref,
+	className,
+	style,
+	children,
+	endAdornment,
+}: DsAccordionTriggerProps) => {
+	const { disabled } = useAccordionItemContext();
+
+	return (
+		<Accordion.ItemTrigger
+			ref={ref}
+			className={classNames(styles.header, className)}
+			style={style}
+			// Ark sets native `disabled`, which takes the header out of the tab order.
+			disabled={false}
+			aria-disabled={disabled || undefined}
+			data-disabled={disabled ? '' : undefined}
+		>
+			<span className={styles.title}>{children}</span>
+			{endAdornment && <span className={styles.endAdornment}>{endAdornment}</span>}
+			<DsIcon className={styles.chevron} icon="keyboard_arrow_right" size="small" aria-hidden="true" />
+		</Accordion.ItemTrigger>
+	);
+};
+
+/**
+ * Content of a `DsAccordion.Item`, shown while the item is open.
+ */
+export const DsAccordionContent = ({ ref, className, style, children }: DsAccordionContentProps) => (
+	<Accordion.ItemContent ref={ref} className={classNames(styles.content, className)} style={style}>
+		{children}
+	</Accordion.ItemContent>
+);
+
+DsAccordion.displayName = 'DsAccordion';
+DsAccordionItem.displayName = 'DsAccordion.Item';
+DsAccordionTrigger.displayName = 'DsAccordion.Trigger';
+DsAccordionContent.displayName = 'DsAccordion.Content';
+
+DsAccordion.Item = DsAccordionItem;
+DsAccordion.Trigger = DsAccordionTrigger;
+DsAccordion.Content = DsAccordionContent;
+
+export default DsAccordion;
