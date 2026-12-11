@@ -1,3 +1,4 @@
+import type React from 'react';
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { DsIcon } from '../../ds-icon';
@@ -199,5 +200,67 @@ describe('DsFormControl with TextInput', () => {
 		const input = page.getByLabelText('Input label');
 		await expect.element(input).toBeDisabled();
 		await expect.element(input).toHaveValue('');
+	});
+});
+
+describe('DsFormControl reserveMessageSpace', () => {
+	const controls: [string, React.ReactNode][] = [
+		['text input', <DsFormControl.TextInput key="c" />],
+		['number input', <DsFormControl.NumberInput key="c" />],
+		['password input', <DsFormControl.PasswordInput key="c" />],
+		['textarea', <DsFormControl.Textarea key="c" />],
+		['select', <DsFormControl.Select key="c" value="" options={[{ label: 'One', value: 'one' }]} />],
+		['date picker', <DsFormControl.DatePicker key="c" />],
+		['time picker', <DsFormControl.TimePicker key="c" />],
+	];
+
+	const renderField = (control: React.ReactNode, props: { message?: string; reserve?: boolean }) => (
+		<div data-testid="form">
+			<DsFormControl
+				label="Field"
+				status={props.message ? 'error' : undefined}
+				message={props.message}
+				reserveMessageSpace={props.reserve}
+			>
+				{control}
+			</DsFormControl>
+			<button type="button">Below</button>
+		</div>
+	);
+
+	const buttonTop = () => page.getByRole('button', { name: 'Below' }).element().getBoundingClientRect().top;
+
+	it.each(controls)('keeps the layout still when a message shows and clears (%s)', async (_, control) => {
+		const { rerender } = await page.render(renderField(control, { reserve: true }));
+		const topWithout = buttonTop();
+
+		await rerender(renderField(control, { reserve: true, message: 'Required' }));
+		await expect.element(page.getByText('Required')).toBeVisible();
+		expect(buttonTop()).toBe(topWithout);
+
+		await rerender(renderField(control, { reserve: true }));
+		await expect.element(page.getByText('Required')).not.toBeInTheDocument();
+		expect(buttonTop()).toBe(topWithout);
+	});
+
+	it('moves the layout when a message shows by default', async () => {
+		const control = <DsFormControl.TextInput />;
+		const { rerender } = await page.render(renderField(control, {}));
+		const topWithout = buttonTop();
+
+		await rerender(renderField(control, { message: 'Required' }));
+		await expect.element(page.getByText('Required')).toBeVisible();
+		expect(buttonTop()).toBeGreaterThan(topWithout);
+	});
+
+	it('announces a message that appears in the reserved space', async () => {
+		const control = <DsFormControl.TextInput />;
+		const { rerender } = await page.render(renderField(control, { reserve: true }));
+		const regionsBefore = [...document.querySelectorAll('[aria-live="polite"]')];
+
+		await rerender(renderField(control, { reserve: true, message: 'Required' }));
+
+		const region = page.getByText('Required').element().closest('[aria-live="polite"]');
+		expect(regionsBefore).toContain(region);
 	});
 });

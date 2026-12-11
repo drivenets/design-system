@@ -5,6 +5,8 @@ $form-control-description-line-height: 1.4;
 $form-control-description-max-height: calc(
 	$form-control-description-line-height * $form-control-description-max-lines * 1em
 );
+$form-control-message-padding-top: 2px;
+$form-control-message-icon-size: 16px;
 
 .container {
 	display: flex;
@@ -131,6 +133,14 @@ $form-control-description-max-height: calc(
 	position: absolute;
 }
 
+// Holds one message line in the flow, message or not, so a one-line message doesn't move the layout.
+.messageRegion.reserved {
+	position: static;
+	min-height: calc(
+		#{$form-control-message-padding-top} + max(var(--body-line-height-xs), #{$form-control-message-icon-size})
+	);
+}
+
 .visuallyHidden {
 	position: absolute;
 	width: 1px;
@@ -149,5 +159,5 @@ $form-control-description-max-height: calc(
 	display: flex;
 	align-items: center;
 	gap: 4px;
-	padding-top: 2px;
+	padding-top: $form-control-message-padding-top;
 }
