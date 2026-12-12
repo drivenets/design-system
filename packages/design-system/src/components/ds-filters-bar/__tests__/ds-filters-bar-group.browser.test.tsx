@@ -194,10 +194,16 @@ const createServer = () => {
 	return { loadOptions, request };
 };
 
-const SAVED_CHIP_VALUE = 'Direct, Children, Security, Firewall audit';
+const SAVED_SEGMENTS = [
+	'Depth = Direct',
+	'Relationship = Children',
+	'Category = Security',
+	'Workflow name = Firewall audit',
+];
+const SAVED_CHIP_TEXT = `Embedded workflows ${SAVED_SEGMENTS.join(', ')}`;
 
 const button = (name: string) => page.getByRole('button', { name, exact: true });
-const chip = () => button('Embedded workflows');
+const chip = () => page.getByRole('button', { name: /^Embedded workflows / });
 const filtersDialog = () => page.getByRole('dialog', { name: 'Filters' });
 const fieldTab = (label: string) => page.getByRole('tab', { name: new RegExp(`^${label}(\\s|$)`) });
 const radio = (name: string) => filtersDialog().getByRole('radio', { name, exact: true });
@@ -218,7 +224,7 @@ const openFromChip = async () => {
 
 describe('DsFiltersBar group field', () => {
 	describe('chip', () => {
-		it('joins the filled parts into one chip and lists each part in a tooltip', async () => {
+		it('shows one segment per filled part and lists each part in a tooltip', async () => {
 			const names = vi.fn<DsFilterOptionsLoader>();
 			const versions = vi.fn<DsFilterOptionsLoader>();
 			await page.render(
@@ -229,22 +235,41 @@ describe('DsFiltersBar group field', () => {
 				/>,
 			);
 
-			const value = chip().getByText(SAVED_CHIP_VALUE, { exact: true });
+			await expect.element(button(SAVED_CHIP_TEXT)).toBeVisible();
+			await expect.element(chip().getByText('Embedded workflows', { exact: true })).toBeVisible();
 
-			await expect.element(value).toBeVisible();
-			await expect.element(chip()).not.toMatchTextContent('UUID');
+			for (const segment of SAVED_SEGMENTS) {
+				await expect.element(chip().getByText(segment, { exact: true })).toBeVisible();
+			}
 
-			await value.hover();
+			await expect.element(chip()).not.toMatchTextContent(/UUID|Version/);
+
+			await chip()
+				.getByText(SAVED_SEGMENTS[0] as string, { exact: true })
+				.hover();
 
 			const tooltip = page.getByRole('tooltip');
 
-			await expect.element(tooltip.getByText('Depth: Direct', { exact: true })).toBeVisible();
-			await expect.element(tooltip.getByText('Relationship: Children', { exact: true })).toBeVisible();
-			await expect.element(tooltip.getByText('Category: Security', { exact: true })).toBeVisible();
-			await expect.element(tooltip.getByText('Workflow name: Firewall audit', { exact: true })).toBeVisible();
+			for (const segment of SAVED_SEGMENTS) {
+				await expect.element(tooltip.getByText(segment, { exact: true })).toBeVisible();
+			}
+
 			await expect.element(tooltip).not.toMatchTextContent(/UUID|Version/);
 			expect(names).not.toHaveBeenCalled();
 			expect(versions).not.toHaveBeenCalled();
+		});
+
+		it('adds a segment for an optional part once it is filled', async () => {
+			await page.render(
+				<DsFiltersBar
+					defaultExpanded
+					fields={[workflowsField()]}
+					defaultValue={conditions(workflowsCondition({ ...SAVED_VALUE, uuid: 'wf-0042' }))}
+				/>,
+			);
+
+			await expect.element(chip().getByText('UUID = wf-0042', { exact: true })).toBeVisible();
+			await expect.element(chip()).toHaveAccessibleName(/, UUID = wf-0042, /);
 		});
 
 		it('opens the filters dialog on the group tab, with the parts stacked in schema order', async () => {
@@ -330,7 +355,7 @@ describe('DsFiltersBar group field', () => {
 				/>,
 			);
 
-			await button(`Remove filter: Embedded workflows ${SAVED_CHIP_VALUE}`).click();
+			await button(`Remove filter: ${SAVED_CHIP_TEXT}`).click();
 
 			expect(onValueChange).toHaveBeenCalledExactlyOnceWith(emptyFilterDocument);
 			await expect.element(chip()).not.toBeInTheDocument();
@@ -371,7 +396,9 @@ describe('DsFiltersBar group field', () => {
 					],
 				}),
 			);
-			await expect.element(chip().getByText('Direct, Children, wf-0042', { exact: true })).toBeVisible();
+			await expect
+				.element(chip())
+				.toHaveAccessibleName('Embedded workflows Depth = Direct, Relationship = Children, UUID = wf-0042');
 		});
 
 		it('names the empty required part next to the disabled Save, and enables Save again once the group is back to its defaults', async () => {
@@ -429,7 +456,9 @@ describe('DsFiltersBar group field', () => {
 			expect(lastDocument(onValueChange)?.conditions).toEqual([
 				expect.objectContaining({ value: { depth: 'direct', relationship: 'children' } }),
 			]);
-			await expect.element(chip().getByText('Direct, Children', { exact: true })).toBeVisible();
+			await expect
+				.element(chip())
+				.toHaveAccessibleName('Embedded workflows Depth = Direct, Relationship = Children');
 		});
 
 		it('passes a dependent part’s loader the draft without its own value, and loads again when its parent changes', async () => {
@@ -525,7 +554,11 @@ describe('DsFiltersBar group field', () => {
 					],
 				}),
 			]);
-			await expect.element(chip().getByText('Direct, Children, Security', { exact: true })).toBeVisible();
+			await expect
+				.element(chip())
+				.toHaveAccessibleName(
+					'Embedded workflows Depth = Direct, Relationship = Children, Category = Security',
+				);
 		});
 	});
 });

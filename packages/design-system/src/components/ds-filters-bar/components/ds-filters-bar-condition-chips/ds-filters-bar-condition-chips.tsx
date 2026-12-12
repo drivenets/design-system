@@ -12,7 +12,13 @@ import type {
 	DsFilterResolvedOperator,
 	DsFilterOperatorValue,
 } from '../../ds-filters-bar.types';
-import { conditionOperators, conditionText, describeCondition, isRange } from '../../ds-filters-bar.utils';
+import {
+	conditionOperators,
+	conditionText,
+	describeCondition,
+	isRange,
+	type DsFilterConditionDescription,
+} from '../../ds-filters-bar.utils';
 import type { ConditionChipsProps } from './ds-filters-bar-condition-chips.types';
 
 const FIELD_PATH_SEPARATOR = ' › ';
@@ -63,6 +69,23 @@ const OperatorMenu = ({ value, symbol, operators, label, locale, onValueChange }
 	);
 };
 
+type GroupPart = NonNullable<DsFilterConditionDescription['groupParts']>[number];
+
+// Every part matches by equals until parts get their own operators.
+const GROUP_PART_OPERATOR = '=';
+const GROUP_PART_SEPARATOR = ', ';
+
+const groupPartText = (part: GroupPart) => `${part.label} ${GROUP_PART_OPERATOR} ${part.value}`;
+
+/**
+ * One filled part of a group chip: part label, operator and value
+ */
+const GroupPartSegment = ({ part }: { part: GroupPart }) => (
+	<span className={styles.groupSegment}>
+		<span className={styles.groupPartLabel}>{part.label}</span> {GROUP_PART_OPERATOR} {part.value}
+	</span>
+);
+
 interface FieldChipProps {
 	condition: DsFilterFieldCondition;
 	locale: Locale;
@@ -76,23 +99,34 @@ const FieldChip = ({ condition, locale, onEdit }: FieldChipProps) => {
 	const { groupParts } = description;
 
 	if (groupParts) {
+		const groupLabel = description.fieldPath.join(FIELD_PATH_SEPARATOR);
+		const groupText = conditionText({
+			fieldPath: description.fieldPath,
+			value: groupParts.map(groupPartText).join(GROUP_PART_SEPARATOR),
+		});
+
 		return (
 			<DsTag
 				selected
 				variant="key-value"
-				label={description.fieldPath.join(FIELD_PATH_SEPARATOR)}
+				aria-label={groupText}
+				label={groupLabel}
 				value={
 					<DsTooltip
 						content={groupParts.map((part) => (
-							<span key={part.id} className={styles.groupPart}>
-								{part.label}: {part.value}
+							<span key={part.id} className={styles.groupTooltipLine}>
+								{groupPartText(part)}
 							</span>
 						))}
 					>
-						<span className={styles.groupValue}>{description.value}</span>
+						<span className={styles.groupValue}>
+							{groupParts.map((part) => (
+								<GroupPartSegment key={part.id} part={part} />
+							))}
+						</span>
 					</DsTooltip>
 				}
-				locale={{ deleteAriaLabel: locale.removeCondition(conditionText(description)) }}
+				locale={{ deleteAriaLabel: locale.removeCondition(groupText) }}
 				onClick={onEdit}
 				onDelete={() => removeCondition(condition.id)}
 			/>
