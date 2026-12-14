@@ -1,5 +1,26 @@
 # @drivenets/design-system
 
+## 0.31.0
+
+### Minor Changes
+
+- 7764688: Run `DsTable` on `@tanstack/react-table` v9 and export `dsTableFeatures` with `Ds*` types bound to it. Upgrade notes: `skills/drivenets-design-system-upgrade/`.
+
+  - `ColumnDef<T>` from `@tanstack/react-table` → `DsColumnDef<T>`; likewise `CellContext` → `DsCellContext`, `Row` → `DsRow`, `Table` → `DsTableInstance`, `Column` → `DsColumn`
+  - `createColumnHelper<T>()` → `createDsColumnHelper<T>()`
+  - `sortingFn` → `sortFn`
+  - `sortingFn: 'textCaseSensitive'` → `sortFn: sortFn_textCaseSensitive` for any name other than `alphanumeric`, `text`, `datetime`, `basic` (filters: other than `includesString`, `inNumberRange`, `equals`, `arrIncludes`, `inDateRange`, `weakEquals`)
+  - `VisibilityState` → `ColumnVisibilityState`
+  - `table.getState()` → `table.store.state`
+  - `column.pin('left' | 'right')` → `column.pin('start' | 'end')`
+  - `@tanstack/react-table` `^8` → `^9` in apps that depend on it directly
+  - Jest: add `@tanstack/react-table` and `@tanstack/table-core` to the `transformIgnorePatterns` exceptions (any Jest project that imports `@drivenets/design-system`)
+  - `require()` of the CommonJS build needs Node 20.19+ or 22.12+
+  - `declare module '@tanstack/react-table' { interface ColumnMeta … }` → `interface MyColumnMeta extends DsColumnMeta`
+  - `ColumnDef<T, any>[]` of `columnHelper.accessor(...)` columns → `columnHelper.columns([...])`
+
+- 7764688: Ship a `drivenets-design-system-upgrade` agent skill that applies the upgrade notes of every version between the one you upgraded from and the installed one.
+
 ## 0.30.0
 
 ### Minor Changes

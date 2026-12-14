@@ -1,6 +1,6 @@
 ---
 name: storybook
-description: Write and update Storybook stories for design-system components. Use when editing `*.stories.tsx`, adding story variants, decorators, or removing Storybook play functions.
+description: Write and update Storybook stories for design-system components. Use when editing `*.stories.tsx`, adding story variants or decorators.
 ---
 
 # Storybook Skill
@@ -13,7 +13,7 @@ Stories document UI and controls. **No `play` functions** — behavior lives in 
 - Controlled story (`useState` in `render`) when component supports it
 - Localized story when component has `locale` prop
 - Combined states (e.g. checked + disabled)
-- **Docs tests (mandatory)** — coverage lives in the global runner [`tests/storybook/docs-snippets.docs.test.ts`](../../../packages/design-system/tests/storybook/docs-snippets.docs.test.ts); opt a component in by adding its kebab folder suffix (without the `ds-` prefix) to the `COMPONENTS` allowlist. Every non-`!manifest` / non-`sourceState: 'none'` story is snapshotted automatically. Run `pnpm test:storybook-docs -- tests/storybook/docs-snippets.docs.test.ts --run` before marking story work done — see [docs-tests](../docs-tests/SKILL.md)
+- **Docs tests** — coverage lives in the global runner [`tests/storybook/docs-snippets.docs.test.ts`](../../../packages/design-system/tests/storybook/docs-snippets.docs.test.ts); opt a component in by adding its kebab folder suffix (without the `ds-` prefix) to the `COMPONENTS` allowlist. Every non-`!manifest` / non-`sourceState: 'none'` story is snapshotted automatically. Run `pnpm test:storybook-docs -- tests/storybook/docs-snippets.docs.test.ts --run` before marking story work done — see [docs-tests](../docs-tests/SKILL.md)
 - Args flow to a component — don't hardcode in `render` what belongs in `args`
 - Prefer args-driven one-concept stories over `render` — args-only stories produce clean, copy-paste snippets via dynamic source. Exception: **compound components** with multiple sub-components (`DsX.Title`, `DsX.Body`, …) — put sub-components in `render`, not `args.children` with a Fragment;
 - Keep `args` self-contained — inline object/array literals per story rather than referencing shared module-level consts; consts appear unexpanded in MCP/Docs snippets and break copy-paste. Duplication across stories is the accepted tradeoff.
@@ -46,7 +46,7 @@ type Story = StoryObj<typeof Ds{Name}>;
 
 When no `index.ts` barrel exists, import the default export from `./ds-{name}` instead. **Never** point `meta.component` at a base file when a `withResponsiveProps` wrapper in `index.ts` is the public API — Show code uses `meta.component` for args-only stories and needs the wrapped export's `displayName`.
 
-## Component displayName (mandatory)
+## Component displayName
 
 Every public `Ds*` React export used in stories must set `displayName` to its consumer-facing name. Required for correct **Show code** in production Storybook (React Compiler mangles runtime names → `<P` instead of `<DsX`), HOC-wrapped exports, and compound sub-members in `render`.
 
@@ -99,7 +99,7 @@ Storybook's default `source.type` is `auto`. Args-only stories (no `render`) alw
 - **`render` that goes straight to `return`** (compound sub-components, no hooks/handlers): rely on `auto`/`dynamic`; do **not** add `type: 'code'`.
 - **Showcase matrices**: hide the panel with `docs.canvas.sourceState: 'none'` (see below).
 
-## Snippet verification (mandatory)
+## Snippet verification
 
 **Every story refactor or new story set must ship docs snippet coverage** — not optional. Ensure the component is in the `COMPONENTS` allowlist of the global [`docs-snippets.docs.test.ts`](../../../packages/design-system/tests/storybook/docs-snippets.docs.test.ts) and refresh its colocated `<folder>.docs.snap` golden. Docs tests are the regression gate for Autodocs Show code and MCP manifest snippets; browser tests alone are not enough.
 

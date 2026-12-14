@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ColumnDef } from '@tanstack/react-table';
+import type { DsColumnDef } from '../ds-table-features';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import DsTable from '../ds-table';
@@ -18,7 +18,7 @@ type TableProps = Partial<DsDataTableProps<Person, unknown>>;
 // The Vitest UI's pane splitter overlaps the left edge of the test iframe.
 const HARNESS_OFFSET_PX = 16;
 
-const groupedColumns: ColumnDef<Person>[] = [
+const groupedColumns: DsColumnDef<Person>[] = [
 	{
 		id: 'identity',
 		header: 'Identity',
@@ -685,7 +685,7 @@ describe('DsTable - column reorder', () => {
 
 		it('renders a column added to a group after the order was saved inside that group', async () => {
 			const savedOrder = ['age', 'lastName', 'firstName', 'status', 'visits', 'progress'];
-			const withMiddleName: ColumnDef<Person>[] = [
+			const withMiddleName: DsColumnDef<Person>[] = [
 				{
 					id: 'identity',
 					header: 'Identity',
@@ -1020,7 +1020,7 @@ describe('DsTable - column reorder', () => {
 			async ({ via }) => {
 				const onColumnOrderChange = vi.fn();
 				const pinThroughLeaf = via.includes('API');
-				const columnsWithLeafPin: ColumnDef<Person>[] = groupedColumns.map((column) =>
+				const columnsWithLeafPin: DsColumnDef<Person>[] = groupedColumns.map((column) =>
 					column.id === 'activity' && 'columns' in column
 						? {
 								...column,
@@ -1033,7 +1033,7 @@ describe('DsTable - column reorder', () => {
 												type="button"
 												onClick={(event) => {
 													event.stopPropagation();
-													statusColumn.pin('left');
+													statusColumn.pin('start');
 												}}
 											>
 												Pin status
@@ -1123,7 +1123,7 @@ describe('DsTable - column reorder', () => {
 	});
 
 	describe('visibility', () => {
-		const lockedColumns: ColumnDef<Person>[] = [
+		const lockedColumns: DsColumnDef<Person>[] = [
 			{
 				id: 'identity',
 				header: 'Identity',

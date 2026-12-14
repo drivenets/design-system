@@ -13,7 +13,7 @@ Schedules are in Europe/Warsaw time, the owner's computer time zone.
 | Routine                                     | Schedule                             | What it does                                                                                                                        | Owner            | Status |
 | ------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------ |
 | [Flaky test tracker](flaky-test-tracker.md) | Mondays 07:58                        | Finds flaky tests in `PR Checks`, files Bugs under the current bugs bucket, fixes clear cases, posts to Slack                       | `@iromanchuk-dn` | on     |
-| [Weekly release](weekly-release.md)         | Wednesdays 08:57                     | Merges the Release PR, waits for npm publish, posts the announcement and the DAP bump request                                       | `@iromanchuk-dn` | on     |
+| [Weekly release](weekly-release.md)         | Wednesdays 08:57                     | Merges the Release PR, waits for npm publish, posts the announcement and the consumer bump request                                  | `@iromanchuk-dn` | on     |
 | [Request triage](request-triage.md)         | Hourly 07–18 (08–19 Israel), Sun–Fri | Triages DS Bug tickets, asks reporters for missing info, opens fix and feature PRs, follows them until merged and closes the ticket | `@iromanchuk-dn` | on     |
 
 Status mirrors each instructions file's [Routine switch](#routine-switch).

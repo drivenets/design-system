@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { ColumnDef, ColumnOrderState, ColumnPinningState, Updater } from '@tanstack/react-table';
+import type { ColumnOrderState, ColumnPinningState, RowData, Updater } from '@tanstack/react-table';
+import type { DsColumnDef } from '../ds-table-features';
 import type { DsTableStickyColumns, DsTableStickyUtilityColumns } from '../ds-table.types';
 import { resolveColumnPinning, toStickyColumns } from '../utils/sticky-columns';
 import {
@@ -17,8 +18,7 @@ interface PendingPin {
 	baseOrderKey: string;
 }
 
-const getStickyLeafIds = ({ left = [] }: ColumnPinningState) =>
-	left.filter((id) => !BUILTIN_COLUMN_IDS.has(id));
+const getStickyLeafIds = ({ start }: ColumnPinningState) => start.filter((id) => !BUILTIN_COLUMN_IDS.has(id));
 
 const isSameIdSet = (a: readonly string[], b: readonly string[]) =>
 	a.length === b.length && a.every((id) => b.includes(id));
@@ -29,10 +29,10 @@ const isSameOrder = (a: readonly string[], b: readonly string[]) =>
 const resolveUpdater = <T>(updater: Updater<T>, current: T): T =>
 	typeof updater === 'function' ? (updater as (old: T) => T)(current) : updater;
 
-export interface UseColumnOrderOptions<TData, TValue> {
-	columnDefs: ColumnDef<TData, TValue>[];
+export interface UseColumnOrderOptions<TData extends RowData, TValue> {
+	columnDefs: DsColumnDef<TData, TValue>[];
 	/** The column defs the table renders, utility columns included */
-	tableColumnDefs: ColumnDef<TData, TValue>[];
+	tableColumnDefs: DsColumnDef<TData, TValue>[];
 	columnOrder?: string[];
 	onColumnOrderChange?: (columnOrder: string[]) => void;
 	stickyColumns?: DsTableStickyColumns;
@@ -42,7 +42,7 @@ export interface UseColumnOrderOptions<TData, TValue> {
 	reorderEnabled: boolean;
 }
 
-export const useColumnOrder = <TData, TValue>({
+export const useColumnOrder = <TData extends RowData, TValue>({
 	columnDefs,
 	tableColumnDefs,
 	columnOrder: externalColumnOrder,

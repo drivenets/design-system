@@ -1,8 +1,8 @@
-import type { ColumnDef } from '@tanstack/react-table';
 import { describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import DsTable from '../ds-table';
 import { columns, defaultData } from '../stories/common/story-data';
+import { type DsColumnDef } from '../ds-table-features';
 
 const getDataRows = () => page.getByRole('row').all().slice(1);
 
@@ -12,7 +12,7 @@ type Release = {
 	releasedAt: Date;
 };
 
-const releaseColumns: ColumnDef<Release>[] = [
+const releaseColumns: DsColumnDef<Release>[] = [
 	{
 		accessorKey: 'name',
 		header: 'Name',
@@ -93,6 +93,22 @@ describe('DsTable', () => {
 		await expect.element(page.getByRole('row').nth(1)).toMatchTextContent('Alpha');
 	});
 
+	it('should sort with the basic sort function when a column names it', async () => {
+		const basicColumns: DsColumnDef<Release>[] = [{ accessorKey: 'name', header: 'Name', sortFn: 'basic' }];
+		const data: Release[] = [
+			{ id: '1', name: 'beta', releasedAt: new Date('2024-03-15') },
+			{ id: '2', name: 'Gamma', releasedAt: new Date('2023-11-02') },
+			{ id: '3', name: 'Alpha', releasedAt: new Date('2025-06-20') },
+		];
+
+		await page.render(<DsTable columns={basicColumns} data={data} />);
+
+		await page.getByText('Name').click();
+
+		await expect.element(page.getByRole('row').nth(1)).toMatchTextContent('Alpha');
+		await expect.element(page.getByRole('row').nth(3)).toMatchTextContent('beta');
+	});
+
 	it('should call onSortingChange with the sorting state on each header click', async () => {
 		const onSortingChange = vi.fn();
 
@@ -108,6 +124,21 @@ describe('DsTable', () => {
 
 		expect(onSortingChange).toHaveBeenLastCalledWith([{ id: 'firstName', desc: true }]);
 		expect(onSortingChange).toHaveBeenCalledTimes(2);
+	});
+
+	it('should call the latest onSortingChange after it changes between renders', async () => {
+		const initialOnSortingChange = vi.fn();
+		const nextOnSortingChange = vi.fn();
+
+		const { rerender } = await page.render(
+			<DsTable columns={columns} data={defaultData} onSortingChange={initialOnSortingChange} />,
+		);
+		await rerender(<DsTable columns={columns} data={defaultData} onSortingChange={nextOnSortingChange} />);
+
+		await page.getByText('First Name').click();
+
+		expect(nextOnSortingChange).toHaveBeenCalledExactlyOnceWith([{ id: 'firstName', desc: false }]);
+		expect(initialOnSortingChange).not.toHaveBeenCalled();
 	});
 
 	it('should show empty state when no data is provided', async () => {
