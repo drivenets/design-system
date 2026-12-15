@@ -4945,6 +4945,111 @@
       ],
       "import": "import { DsButton, DsConfirmation } from '@drivenets/design-system';"
     },
+    "components-contentindication": {
+      "id": "components-contentindication",
+      "name": "DsContentIndication",
+      "path": "./src/components/ds-content-indication/ds-content-indication.stories.tsx",
+      "jsDocTags": {
+        "summary": [
+          "Status dot that marks whether a content area is empty, valid or has an error Decorative (hidden from assistive tech): put the status in text on the parent. For a labelled status use `DsStatusBadge`."
+        ]
+      },
+      "description": "",
+      "summary": "Status dot that marks whether a content area is empty, valid or has an error Decorative (hidden from assistive tech): put the status in text on the parent. For a labelled status use `DsStatusBadge`.",
+      "reactDocgen": {
+        "description": "@summary Status dot that marks whether a content area is empty, valid or has an error\n\nDecorative (hidden from assistive tech): put the status in text on the parent. For a labelled status use `DsStatusBadge`.",
+        "methods": [],
+        "displayName": "DsContentIndication",
+        "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-content-indication/ds-content-indication.tsx",
+        "actualName": "DsContentIndication",
+        "exportName": "default",
+        "props": {
+          "ref": {
+            "required": false,
+            "tsType": {
+              "name": "Ref",
+              "elements": [
+                {
+                  "name": "HTMLSpanElement"
+                }
+              ],
+              "raw": "Ref<HTMLSpanElement>"
+            },
+            "description": ""
+          },
+          "className": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "style": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties"
+            },
+            "description": ""
+          },
+          "status": {
+            "required": false,
+            "tsType": {
+              "name": "unknown[number]",
+              "raw": "(typeof contentIndicationStatuses)[number]"
+            },
+            "description": "State of the content area the dot marks: `empty` has no content yet,\n`success` has valid content, `error` has invalid or incomplete content,\n`active` is highlighted.\n@default 'empty'",
+            "defaultValue": {
+              "value": "'empty'",
+              "computed": false
+            }
+          },
+          "pulse": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Animates a ring that pulses out of the dot, to draw attention to something\nthat is happening right now. The ring does not move when the user prefers reduced motion.\n@default false",
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            }
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "components-contentindication--default",
+          "name": "Default",
+          "snippet": "const Default = () => <DsContentIndication status=\"empty\" />;",
+          "description": "The neutral dot marks a content area that has no content yet. Showing it is\noptional: either every sibling item shows a dot from the start, or none does\nuntil it has content."
+        },
+        {
+          "id": "components-contentindication--success",
+          "name": "Success",
+          "snippet": "const Success = () => <DsContentIndication status=\"success\" />;",
+          "description": "The content area has content and the content is valid."
+        },
+        {
+          "id": "components-contentindication--error",
+          "name": "Error",
+          "snippet": "const Error = () => <DsContentIndication status=\"error\" />;",
+          "description": "The content area has content that is invalid or incomplete and needs attention."
+        },
+        {
+          "id": "components-contentindication--active",
+          "name": "Active",
+          "snippet": "const Active = () => <DsContentIndication status=\"active\" />;",
+          "description": "The content area is highlighted."
+        },
+        {
+          "id": "components-contentindication--pulse",
+          "name": "Pulse",
+          "snippet": "const Pulse = () => <DsContentIndication status=\"success\" pulse />;",
+          "description": "Set `pulse` to draw attention to something that is happening right now, such\nas a section that is receiving live updates. It works with every status."
+        }
+      ],
+      "import": "import { DsContentIndication, DsTypography } from '@drivenets/design-system';"
+    },
     "components-dapheaderlogo": {
       "id": "components-dapheaderlogo",
       "name": "DsDapHeaderLogo",
@@ -37587,6 +37692,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 4916
+    "durationMs": 5771
   }
 }
