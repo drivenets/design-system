@@ -14,7 +14,7 @@ In the DS team, **one feature request = one Epic**, split into **Stories that ea
 | ----------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Summary     | `DAP \| Design System \| <feature>`                                    | `DAP \| Design System \| <feature>: <slice>` (one-slice Epic: same as Epic) |
 | Description | problem, outcome, scope, acceptance criteria, optional technical notes | the slice's goal, acceptance criteria, scope, its own technical notes       |
-| Sprint      | Sprint + Planned Sprints                                               | Sprint only, same as Epic                                                   |
+| Sprint      | Sprint; Planned Sprints (edit after create; Targeted Sprint follows)   | Sprint only, same as Epic                                                   |
 | Estimate    | Dev Initial SPs = sum of its Stories' Story Points                     | Story Points from `dap-ticket-scorer`                                       |
 | Parent      | Initiative, if the feature has one                                     | the Epic                                                                    |
 | Assignee    | only if the user names one                                             | only if the user names one                                                  |
@@ -57,7 +57,7 @@ A feature that is one such slice gets one Story with the same summary and descri
 2. **Check for duplicates.** Search AR for open DS Epics with a similar summary. If one exists, show it and stop unless the user says to continue.
 3. **Draft.** Write the Epic description, then split it into Stories as above.
 4. **Preview.** Show the Epic and its Stories as one table (summary, type, parent, sprint, assignee, every custom field) plus each description. Story Points and Dev Initial SPs show as "scored after creation". Create nothing until the user approves.
-5. **Create the Epic** with `createJiraIssue` (`issueTypeName: "Epic"`, `contentFormat: "markdown"`). Set Sprint with `assignToSprint`, plus every other Epic field in the table above. Pass `parent` only for an Initiative. Planned Sprints is not on the create screen, so Jira drops it there: right after create, set it with `editJiraIssue` (`[{"value": "Sprint <number>"}]`, the sprint's number). A Jira automation then copies it into Targeted Sprint.
+5. **Create the Epic** with `createJiraIssue` (`issueTypeName: "Epic"`, `contentFormat: "markdown"`). Set Sprint with `assignToSprint`, plus every other Epic field in the table above except Planned Sprints. Pass `parent` only for an Initiative. Planned Sprints is not on the create screen, so Jira drops it there: right after create, set it with `editJiraIssue` (`customfield_18695: [{"value": "Sprint <number>"}]`, the sprint's number). A Jira automation then copies it into Targeted Sprint within about 30 s.
 6. **Create the Stories** with `parent` = the new Epic key, each with its own summary and description, the Epic's Sprint, and no Planned Sprints.
 7. **Fix the Story assignees.** A Jira rule auto-assigns any Story created with the DS component. With `editJiraIssue`, set each Story to its named assignee, or clear it (`assignee: null`) if none was named.
 8. **Score each Story.** Run the `dap-product:dap-ticket-scorer` skill on every **Story key**. Don't score the Epic: the scorer rounds an Epic's total to the Fibonacci scale, but the Epic's estimate is the exact sum.
@@ -75,7 +75,7 @@ A feature that is one such slice gets one Story with the same summary and descri
 - [ ] Every Story ships on its own and scores 5 or less
 - [ ] Every Story has Story Points from the scorer (or from the user, and the report says so)
 - [ ] Dev Initial SPs on the Epic equals the sum of its Stories' Story Points
-- [ ] The Epic has Planned Sprints, Targeted Sprint and `Prod_Target_Version`; Stories have none of them, and share the Epic's Sprint
+- [ ] The Epic has `Prod_Target_Version`, plus Planned Sprints and Targeted Sprint when it has a Sprint; Stories have none of them, and share the Epic's Sprint
 - [ ] Assignees are the named people, or nobody (not the auto-assigned one)
 - [ ] Parent: Story → Epic; Epic → Initiative only when there is one
 - [ ] Nothing was created before the user approved the preview
