@@ -151,12 +151,12 @@ Applies to every package. Comments drift from the code and every future reader p
 
 - **Branch:** include the Jira key and 2–4 lowercase kebab-case words, e.g. `fix/AR-1234-tooltip-overflow`. Cloud sessions and Routines keep their `claude/` prefix: `claude/AR-1234-tooltip-overflow`. A personal prefix such as `drivenets/<your-name>/` is fine.
 - **Commits:** `type(scope): description [AR-XXXX]` — Conventional Commits with the Jira key, enforced by [commitlint](commitlint.config.ts). Use `!` only for breaking changes.
-- **Forks:** push to your fork; open PRs against `drivenets/design-system` `main` (hotfix PRs: `release/**`). Start cloud sessions on your fork. Never push to a `dependabot/*` branch — take it over in your own branch and close the original.
-- **Diff base:** your fork's `main` is usually stale, so diff against the merge base with upstream (`pnpm agent:check` finds it for you):
+- **Remote:** no personal forks. Push branches to `drivenets/design-system` (your `origin`) and open PRs there against `main` (hotfix PRs: `release/**`). Cloud sessions start on `drivenets/design-system`. Never push to a `dependabot/*` branch — take it over in your own branch and close the original.
+- **Diff base:** the merge base with `drivenets/design-system` `main` (`pnpm agent:check` finds it for you):
 
   ```bash
-  upstream=$(git remote -v | awk '/[:\/]drivenets\/design-system(\.git)? \(fetch\)/ {print $1; exit}')
-  git fetch -q "$upstream" main && base=$(git merge-base HEAD "$upstream/main")
+  remote=$(git remote -v | awk '/[:\/]drivenets\/design-system(\.git)? \(fetch\)/ {print $1; exit}')
+  git fetch -q "$remote" main && base=$(git merge-base HEAD "$remote/main")
   ```
 
 - **Review stamp:** every PR body ends with the line `pnpm review:stamp` prints, a hash of the committed diff that `ds-review` passed. The Review Stamp workflow compares it with the PR's diff: ✅ comment and green check when they match, 🔴 comment and red check when the stamp is missing or the code changed after it. The hash ignores whitespace, so formatting-only commits stay ✅ (so do whitespace edits inside strings or YAML indentation; re-review those). Stamp only when every `ds-review` finding is fixed, or deferred with its reason under "Notes for reviewers". After new commits: review again, push, then `pnpm review:stamp --pr <number>`, which reads the PR's base branch. The first stamp of a hotfix PR needs `--base release/<version>`.

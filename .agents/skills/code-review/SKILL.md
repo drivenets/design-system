@@ -9,7 +9,7 @@ This skill holds the review checks that need judgement. Lint, typecheck, tests, 
 
 ## Git & PR Workflow
 
-Branch, commit, fork and force-push rules: [AGENTS.md#git--prs](../../../AGENTS.md#git--prs). PR title, body, screenshots and labels: [create-pr](../create-pr/SKILL.md). Changeset wording: [AGENTS.md#comments--changesets](../../../AGENTS.md#comments--changesets).
+Branch, commit, remote and force-push rules: [AGENTS.md#git--prs](../../../AGENTS.md#git--prs). PR title, body, screenshots and labels: [create-pr](../create-pr/SKILL.md). Changeset wording: [AGENTS.md#comments--changesets](../../../AGENTS.md#comments--changesets).
 
 | Requirement                 | Details                                                                    |
 | --------------------------- | -------------------------------------------------------------------------- |
