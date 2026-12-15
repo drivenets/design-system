@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useId, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import classNames from 'classnames';
 import styles from './ds-code-chip.stories.module.scss';
-import { DsButtonV3 } from '../ds-button-v3';
 import { DsFormControl } from '../ds-form-control';
 import { codeChipTypes } from './ds-code-chip.types';
 import { DsCodeChip } from './index';
@@ -114,39 +113,87 @@ export const InText: Story = {
 	],
 };
 
+const EXPRESSION_PATTERN = /\\?\{\{[^{}]+\}\}/g;
+
+const ExpressionContext = createContext('');
+
+const toChips = (expression: string) => {
+	const parts: ReactNode[] = [];
+	let textStart = 0;
+
+	for (const match of expression.matchAll(EXPRESSION_PATTERN)) {
+		const [value] = match;
+
+		parts.push(
+			expression.slice(textStart, match.index),
+			<DsCodeChip
+				key={match.index}
+				className={styles.expressionChip}
+				value={value}
+				type={value.startsWith('\\') ? 'literal' : 'variable'}
+			/>,
+		);
+		textStart = match.index + value.length;
+	}
+
+	parts.push(expression.slice(textStart));
+
+	return parts;
+};
+
+const ExpressionChips = ({ children }: { children: ReactNode }) => {
+	const expression = useContext(ExpressionContext);
+	const rootRef = useRef<HTMLSpanElement>(null);
+	const chipsRef = useRef<HTMLSpanElement>(null);
+
+	const syncScroll = () => {
+		const input = rootRef.current?.querySelector('input');
+
+		if (input && chipsRef.current) {
+			chipsRef.current.scrollLeft = input.scrollLeft;
+		}
+	};
+
+	useEffect(syncScroll, [expression]);
+
+	return (
+		<span ref={rootRef} className={styles.expression} onScrollCapture={syncScroll}>
+			<span ref={chipsRef} className={styles.expressionChips} aria-hidden="true">
+				{toChips(expression)}
+			</span>
+			{children}
+		</span>
+	);
+};
+
 /**
- * To show a stored expression in a field, pass the chips to a read-only text input as
- * `slots.startAdornment`, and give the user a button that opens the editor for it.
+ * A text input can show chips while the user types. The input keeps the whole
+ * expression as plain text, so editing, selection and screen readers work as in
+ * any field. A layer under it draws the same text and turns every `{{name}}` into
+ * a variable chip and every `\{{name}}` into a literal chip, so a chip appears
+ * when its closing braces are typed and goes away when the pattern is broken.
+ * The layer is passed to the input as `slots.inputWrapper`; see the story source
+ * for the styles that keep the two aligned.
  */
 export const InTextInput: Story = {
+	tags: ['!manifest'],
 	parameters: {
-		docs: {
-			source: { type: 'code' },
-		},
+		docs: { canvas: { sourceState: 'none' } },
 	},
 	render: function Render() {
-		const expressionId = useId();
+		const [expression, setExpression] = useState('{{order.id}} - \\{{vendor}}');
 
 		return (
-			<DsFormControl label="Correlation value">
-				<DsFormControl.TextInput
-					readOnly
-					badge={{ label: 'LHS' }}
-					slotProps={{ input: { 'aria-describedby': expressionId } }}
-					slots={{
-						startAdornment: (
-							<span id={expressionId}>
-								<DsCodeChip value="{{order.id}}" />
-								{' - '}
-								<DsCodeChip value="\{{vendor}}" type="literal" />
-							</span>
-						),
-						endAdornment: (
-							<DsButtonV3 variant="tertiary" size="small" icon="open_in_new" aria-label="Edit expression" />
-						),
-					}}
-				/>
-			</DsFormControl>
+			<ExpressionContext value={expression}>
+				<DsFormControl label="Correlation value">
+					<DsFormControl.TextInput
+						value={expression}
+						badge={{ label: 'LHS' }}
+						slots={{ inputWrapper: ExpressionChips }}
+						onValueChange={setExpression}
+					/>
+				</DsFormControl>
+			</ExpressionContext>
 		);
 	},
 	decorators: [

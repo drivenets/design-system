@@ -19,3 +19,41 @@
 .narrow {
 	width: 160px;
 }
+
+.expression {
+	position: relative;
+	display: flex;
+	flex: 1;
+	min-width: 0;
+
+	input {
+		@include typography.code-sm-reg;
+
+		position: relative;
+		min-width: 0;
+		padding: 0;
+		color: transparent;
+		caret-color: var(--font-main);
+		// The selection is drawn over the chips, so it has to let them show through.
+		--form-control-selection-color: color-mix(in srgb, var(--border-action-primary) 20%, transparent);
+	}
+}
+
+.expressionChips {
+	@include typography.code-sm-reg;
+
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	overflow: hidden;
+	color: var(--font-main);
+	white-space: pre;
+}
+
+.expressionChip {
+	flex-shrink: 0;
+	max-width: none;
+	// The chip keeps the width of its text, so the caret stays under the character it belongs to.
+	margin-inline: calc(-1 * var(--4xs));
+}
