@@ -21,6 +21,7 @@ export * from './components/ds-comment-card';
 export * from './components/ds-comment-indicator';
 export * from './components/ds-comments-drawer';
 export * from './components/ds-confirmation';
+export * from './components/ds-content-indication';
 export * from './components/ds-dap-header-logo';
 export * from './components/ds-dap-icon';
 export * from './components/ds-date-input';
