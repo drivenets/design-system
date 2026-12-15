@@ -1,0 +1,32 @@
+@use '../../styles/mixins/visually-hidden' as *;
+
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--xs);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.item {
+	display: flex;
+	gap: var(--xs);
+	align-items: center;
+}
+
+.statusText {
+	@include visually-hidden;
+}
+
+.matrix {
+	display: flex;
+	gap: var(--lg);
+}
+
+.matrixItem {
+	display: flex;
+	flex-direction: column;
+	gap: var(--2xs);
+	align-items: center;
+}
