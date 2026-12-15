@@ -63,6 +63,7 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 		selectable,
 		showSelectAllCheckbox,
 		onSelectionChange,
+		initialSorting,
 		onSortingChange,
 		onScroll,
 		actions,
@@ -228,6 +229,10 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 		autoResetExpanded: false,
 		getRowCanExpand: typeof expandable === 'function' ? (row) => expandable(row.original) : () => expandable,
 		...resize.tableOptions,
+		initialState: {
+			...resize.tableOptions.initialState,
+			...(initialSorting ? { sorting: initialSorting } : {}),
+		},
 		state: {
 			columnFilters,
 			columnVisibility,
