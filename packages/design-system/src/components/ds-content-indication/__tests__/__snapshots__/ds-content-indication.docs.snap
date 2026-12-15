@@ -31,3 +31,14 @@ const Error = () => <DsContentIndication status="error" />;
 
 ### MCP manifest
 const Active = () => <DsContentIndication status="active" />;
+
+## Pulse
+
+### Show code
+<DsContentIndication
+  pulse
+  status="success"
+/>
+
+### MCP manifest
+const Pulse = () => <DsContentIndication status="success" pulse />;
