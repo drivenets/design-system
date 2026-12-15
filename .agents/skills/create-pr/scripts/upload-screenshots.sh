@@ -21,8 +21,9 @@ fi
 
 ticket=$1
 shift
+origin_url=$(git remote get-url origin)
 # Same host and auth as origin (SSH, HTTPS or the cloud git proxy), also when origin is a fork.
-remote=$(sed -E "s#[^/:]+/[^/]+\$#${slug}#" <<<"$(git remote get-url origin)")
+remote=$(sed -E "s#[^/:]+/[^/]+/?\$#${slug}#" <<<"$origin_url")
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

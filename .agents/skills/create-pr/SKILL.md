@@ -40,6 +40,8 @@ gh pr create -R drivenets/design-system --base main \
   --title "{title}" --body-file {body.md} [--label "skip changelog"]
 ```
 
+- `origin` must be `drivenets/design-system`. Still a fork → point it at the main repo as the [README](../../../README.md#development-workflow) says, then push.
+
 - Ready for review, not draft, unless the user asks.
 - Other labels come from `labeler.yml` — don't add them by hand. Reviewers come from `CODEOWNERS`.
 - PR already open for this branch → push and update the body; don't open a second one. New commits change the diff: run [pr-prep](../pr-prep/SKILL.md) again, fix, push, then `pnpm review:stamp --pr <number>`.
