@@ -170,8 +170,8 @@ const ExpressionChips = ({ children }: { children: ReactNode }) => {
  * A text input can show chips while the user types. The input keeps the whole
  * expression as plain text, so editing, selection and screen readers work as in
  * any field. A layer under it draws the same text and turns every `{{name}}` into
- * a variable chip and every `\{{name}}` into a literal chip, so a chip appears
- * when its closing braces are typed and goes away when the pattern is broken.
+ * a variable chip, or into a literal chip when a backslash comes before it. A chip
+ * appears when its closing braces are typed and goes away when the pattern is broken.
  * The layer is passed to the input as `slots.inputWrapper`; see the story source
  * for the styles that keep the two aligned.
  */
