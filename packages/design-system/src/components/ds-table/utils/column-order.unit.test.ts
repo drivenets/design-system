@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ColumnDef } from '@tanstack/react-table';
+import type { DsColumnDef } from '../ds-table-features';
 import {
 	getColumnDefLeafIds,
 	getPinnedColumnOrder,
@@ -13,7 +13,7 @@ type Row = { id: string; firstName: string; lastName: string; age: number; statu
 
 describe('getColumnDefLeafIds', () => {
 	it('lists leaf ids depth-first, deriving them like TanStack', () => {
-		const columns: ColumnDef<Row>[] = [
+		const columns: DsColumnDef<Row>[] = [
 			{ id: SELECT_COLUMN_ID },
 			{
 				id: 'identity',
@@ -41,13 +41,13 @@ describe('sortByColumnOrder', () => {
 });
 
 describe('resolveColumnOrder', () => {
-	const flat: ColumnDef<Row>[] = [
+	const flat: DsColumnDef<Row>[] = [
 		{ accessorKey: 'firstName' },
 		{ accessorKey: 'lastName' },
 		{ accessorKey: 'age' },
 		{ accessorKey: 'status' },
 	];
-	const grouped: ColumnDef<Row>[] = [
+	const grouped: DsColumnDef<Row>[] = [
 		{ id: 'identity', columns: [{ accessorKey: 'firstName' }, { accessorKey: 'lastName' }] },
 		{ accessorKey: 'age' },
 		{ accessorKey: 'status' },

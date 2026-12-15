@@ -73,6 +73,7 @@ This app's UI uses `@drivenets/design-system`. Before writing or changing UI cod
 - Use Ds* components. Never use native `<button>`, `<input>`, `<select>`, `<textarea>` or `<table>` elements, or MUI.
 - Look up components and Guidelines with the `drivenets-ds` MCP server (`docs-list`, `docs-show`) instead of guessing props.
 - Run ESLint after UI changes. `@drivenets/eslint-plugin-design-system` flags native elements and deprecated components.
+- After upgrading `@drivenets/design-system`, read `node_modules/@drivenets/design-system/skills/drivenets-design-system-upgrade/SKILL.md` and follow it. It applies the upgrade notes of every version in between.
 
 <!-- END:drivenets-design-system -->
 ```

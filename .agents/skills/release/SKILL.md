@@ -1,10 +1,10 @@
 ---
 name: release
-description: Run the Design System package release end-to-end — find the "chore(release): publish" PR, close and reopen it to trigger CI, approve and merge once checks pass, wait for npm publish, then post the release-summary announcement to Slack and ask for the DAP bump in its thread. Runs only when typed as `/release` or from the Weekly release Routine.
+description: Run the Design System package release end-to-end — find the "chore(release): publish" PR, close and reopen it to trigger CI, approve and merge once checks pass, wait for npm publish, then post the release-summary announcement to Slack and ask DAP and ACO for the consumer bump in its thread. Runs only when typed as `/release` or from the Weekly release Routine.
 disable-model-invocation: true
 ---
 
-<!-- cspell:ignore JRKXGB -->
+<!-- cspell:ignore JRKXGB CCEHVP TBHC -->
 
 # Release
 
@@ -28,7 +28,7 @@ Copy this checklist and tick it off as you go:
 - [ ] 5. Approve and merge
 - [ ] 6. Wait for publish
 - [ ] 7. Compose and post the announcement
-- [ ] 8. Ask for the DAP bump
+- [ ] 8. Ask for the consumer bump
 ```
 
 1. **Prerequisites.** Run the checks in [SETUP.md](SETUP.md). If GitHub fails, stop and walk the user through its fix. If only Slack fails, tell the user and continue — steps 7 and 8 fall back to returning the text for manual posting.
@@ -78,19 +78,21 @@ Copy this checklist and tick it off as you go:
 
 7. **Compose and post.** Follow [release-summary](../release-summary/SKILL.md) for the versions from step 2, then send the text as composed to `C08T4JRKXGB` with the Slack MCP send-message tool — this step is the request to post it, no review. Keep the message link and `ts` for step 8. Without Slack, return the text in a fenced block for manual posting.
 
-8. **Ask for the DAP bump.** Take the versions from step 2 of `@drivenets/design-system`, `@drivenets/vite-plugin-design-system` and `@drivenets/eslint-plugin-design-system`. If none of them was released, or step 7 produced no announcement, skip this step. Otherwise reply in the announcement's thread (`thread_ts` = the `ts` of the message from step 7, without also sending to the channel), tagging the DAP bump owner from [SETUP.md](SETUP.md#contacts):
+8. **Ask for the consumer bump.** Take the versions from step 2 of `@drivenets/design-system`, `@drivenets/vite-plugin-design-system` and `@drivenets/eslint-plugin-design-system`. If none of them was released, or step 7 produced no announcement, skip this step. Otherwise reply in the announcement's thread (`thread_ts` = the `ts` of the message from step 7, without also sending to the channel), tagging the bump owners from [SETUP.md](SETUP.md#contacts):
 
    ```
-   <@U031P2M3KK9> could you please bump the Design System in DAP to the new version?
+   Could you please bump the Design System to the new version?
+   <@U031P2M3KK9> <@U0CCEHVP0LX> in DAP
+   <@U0BJT3TBHC4> in ACO
    • @drivenets/design-system@0.21.0
    • @drivenets/eslint-plugin-design-system@0.8.2
    ```
 
-   List only the released packages of the three, one bullet each. If the thread reply fails, send the same text as a DM to `U031P2M3KK9` — never as a top-level channel message. Without Slack, return it as a second fenced block, labelled as a thread reply to the announcement.
+   List only the released packages of the three, one bullet each. If the thread reply fails, send the same text as a group DM to `U031P2M3KK9`, `U0CCEHVP0LX` and `U0BJT3TBHC4` — never as a top-level channel message. Without Slack, return it as a second fenced block, labelled as a thread reply to the announcement.
 
 ## Done when
 
 - [ ] Release PR is merged and the `Release` run succeeded
 - [ ] A GitHub Release exists for every package version in the PR
 - [ ] Announcement is posted (link returned) or handed to the user to post
-- [ ] DAP bump request is in the announcement's thread (or a DM, or handed to the user) when one of those three packages was released
+- [ ] Consumer bump request is in the announcement's thread (or a DM, or handed to the user) when one of those three packages was released

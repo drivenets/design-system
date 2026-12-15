@@ -1,26 +1,16 @@
-# Cursor subagents (design-system)
+# Subagents (design-system)
 
-Specialized agents in **`.cursor/agents/`** — separate context from the main chat. Skills teach workflows; subagents run them in isolation or in parallel.
-
-**When to use each subagent:** see bullets in [AGENTS.md#subagents](../../AGENTS.md#subagents).
+One project subagent lives in **`.cursor/agents/`**: `ds-review`. It runs [`code-review`](../../.agents/skills/code-review/SKILL.md), plus the skills for each changed file type, on the branch diff in a fresh context, so the review doesn't share the author's assumptions. [`pr-prep`](../../.agents/skills/pr-prep/SKILL.md) runs it once per PR; `ticket-to-pr`, `implement` and `fix` all reach it there.
 
 ## Invoke
 
-- **Explicit:** `/ds-verifier`, `/ds-component-builder`, `/ds-browser-test-writer`, `/ds-review`
+- **Explicit:** `/ds-review`
 - **Natural:** “Use the ds-review subagent on this diff”
-- **Automatic:** parent agent delegates when `description` matches the task
 
-## vs skills
+## Why only one
 
-| Subagent                 | Primary skills                                                                                  |
-| ------------------------ | ----------------------------------------------------------------------------------------------- |
-| `ds-component-builder`   | `component-scaffold` (+ api, react, ark, scss, ts-standards, storybook, browser-tests per file) |
-| `ds-browser-test-writer` | `browser-tests`, `migrate-story-tests`, `react-patterns`                                        |
-| `ds-review`              | `code-review` + skills by changed file type                                                     |
-| `ds-verifier`            | [AGENTS.md#code-quality-checkers](../../AGENTS.md#code-quality-checkers)                        |
-
-Built-in Cursor subagents (`explore`, `bash`, `browser`) still apply for search, shell, and MCP browser work.
+Building, testing and checking run in the main session with the skills: the agent that wrote the code already has the context, and a specialist subagent would re-read it. Delegate a piece only when it would fill the main context (a large Figma read, a wide search), and split by the context each piece needs, not by role. Built-in subagents (`explore`, `bash`, `browser` in Cursor; `Explore` in Claude Code) cover that.
 
 ## Claude Code
 
-`.claude/agents` is a symlink to `.cursor/agents`, so Claude Code uses the same files. Claude Code ignores `readonly`; read-only agents also set `disallowedTools: Write, Edit`.
+`.claude/agents` is a symlink to `.cursor/agents`, so Claude Code uses the same file. Claude Code ignores `readonly`; `ds-review` also sets `disallowedTools: Write, Edit`.

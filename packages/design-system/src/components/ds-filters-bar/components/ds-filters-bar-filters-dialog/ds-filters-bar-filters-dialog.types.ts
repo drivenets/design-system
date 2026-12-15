@@ -296,6 +296,10 @@ export interface DsFiltersBarFiltersDialogProps {
 	 * Disables an option of an enum tab
 	 */
 	isOptionDisabled?: (tab: DsFiltersBarFiltersDialogTab, option: DsFilterOption) => boolean;
+	/**
+	 * Disables a tab while it returns a reason, shown in a tooltip on the tab
+	 */
+	getTabDisabledReason?: (tab: DsFiltersBarFiltersDialogTab) => string | undefined;
 	locale?: DsFiltersBarFiltersDialogLocale;
 	className?: string;
 	style?: CSSProperties;

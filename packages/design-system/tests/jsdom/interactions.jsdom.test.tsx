@@ -1,6 +1,5 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ColumnDef } from '@tanstack/react-table';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -19,11 +18,12 @@ import {
 	DsTimePicker,
 	DsToggle,
 	DsTooltip,
+	type DsColumnDef,
 } from '../../src';
 
 type Device = { id: string; name: string; status: string };
 
-const deviceColumns: ColumnDef<Device>[] = [
+const deviceColumns: DsColumnDef<Device>[] = [
 	{ accessorKey: 'name', header: 'Name' },
 	{ accessorKey: 'status', header: 'Status' },
 ];

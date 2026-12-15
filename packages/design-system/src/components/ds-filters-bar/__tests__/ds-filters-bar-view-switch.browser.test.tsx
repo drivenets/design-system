@@ -99,4 +99,25 @@ describe('DsFiltersBar views', () => {
 		await expect.element(filtersDialog()).toBeVisible();
 		await expect.element(builderDialog()).not.toBeInTheDocument();
 	});
+
+	it('shows a filter icon on the add button when filters is the only view, and opens the filters dialog', async () => {
+		await page.render(<SwitchBar views={['filters']} />);
+
+		await expect.element(addFilterButton()).toBeVisible();
+		expect(addFilterButton().element().textContent).toBe('filter_alt');
+
+		await addFilterButton().click();
+
+		await expect.element(filtersDialog()).toBeVisible();
+	});
+
+	it.each([
+		{ name: 'both views', views: ['filters', 'builder'] as const },
+		{ name: 'only the builder view', views: ['builder'] as const },
+	])('keeps the add icon with $name', async ({ views }) => {
+		await page.render(<SwitchBar views={views} />);
+
+		await expect.element(addFilterButton()).toBeVisible();
+		expect(addFilterButton().element().textContent).toBe('add');
+	});
 });
