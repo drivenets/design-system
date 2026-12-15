@@ -14016,6 +14016,185 @@
       ],
       "import": "import { DsSelect, DsStack, DsStatusBadge, DsTag } from '@drivenets/design-system';"
     },
+    "components-selectionsummary": {
+      "id": "components-selectionsummary",
+      "name": "DsSelectionSummary",
+      "path": "./src/components/ds-selection-summary/ds-selection-summary.stories.tsx",
+      "jsDocTags": {
+        "summary": [
+          "Row that sums up one selection: a label, how many values are selected, a button that opens the full list of values, and the selected values as tags. Stack one per group of values, e.g. one per filter or per layer of a map. The row fills the width of its container and grows when the tags wrap. It holds no state: opening the list of values and changing the selection are up to the consumer. To pick the values themselves use a checkbox list, and for a single choice use `DsSelect`."
+        ]
+      },
+      "description": "",
+      "summary": "Row that sums up one selection: a label, how many values are selected, a button that opens the full list of values, and the selected values as tags. Stack one per group of values, e.g. one per filter or per layer of a map. The row fills the width of its container and grows when the tags wrap. It holds no state: opening the list of values and changing the selection are up to the consumer. To pick the values themselves use a checkbox list, and for a single choice use `DsSelect`.",
+      "reactDocgen": {
+        "description": "@summary Row that sums up one selection: a label, how many values are selected, a button that opens the full list of values, and the selected values as tags.\n\nStack one per group of values, e.g. one per filter or per layer of a map. The row fills the width of\nits container and grows when the tags wrap. It holds no state: opening the list of values and changing\nthe selection are up to the consumer. To pick the values themselves use a checkbox list, and for a\nsingle choice use `DsSelect`.",
+        "methods": [],
+        "displayName": "DsSelectionSummary",
+        "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-selection-summary/ds-selection-summary.tsx",
+        "actualName": "DsSelectionSummary",
+        "exportName": "default",
+        "props": {
+          "ref": {
+            "required": false,
+            "tsType": {
+              "name": "Ref",
+              "elements": [
+                {
+                  "name": "HTMLDivElement"
+                }
+              ],
+              "raw": "Ref<HTMLDivElement>"
+            },
+            "description": ""
+          },
+          "label": {
+            "required": true,
+            "tsType": {
+              "name": "string"
+            },
+            "description": "Name of what is being selected, on one line. A longer name is cut with an ellipsis."
+          },
+          "count": {
+            "required": false,
+            "tsType": {
+              "name": "number"
+            },
+            "description": "Number of selected values, shown next to the label. Without it no count is shown."
+          },
+          "disabled": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Greys out the header, hides the count and blocks opening. The header stays focusable, so screen\nreader users still reach it. It does not reach the tags: pass `disabled` to each of them too.\n@default false",
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            }
+          },
+          "locale": {
+            "required": false,
+            "tsType": {
+              "name": "SelectionSummaryLocale"
+            },
+            "description": ""
+          },
+          "className": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "style": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties"
+            },
+            "description": ""
+          },
+          "children": {
+            "required": false,
+            "tsType": {
+              "name": "ReactNode"
+            },
+            "description": "Selected values, one `DsTag` each, shown in a box under the header. Every direct child becomes\none list item; with no children only the header is shown. Give a tag `onDelete` to let the user\nremove its value."
+          },
+          "onOpen": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(event: MouseEvent<HTMLButtonElement>) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "MouseEvent",
+                      "elements": [
+                        {
+                          "name": "HTMLButtonElement"
+                        }
+                      ],
+                      "raw": "MouseEvent<HTMLButtonElement>"
+                    },
+                    "name": "event"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Called when the header is activated. Show the full list of values in response;\nthe component does not navigate on its own."
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "components-selectionsummary--default",
+          "name": "Default",
+          "snippet": "const Default = function Render() {\n    const [selected, setSelected] = useState(['IOF', 'TIE']);\n\n    return (\n        <DsSelectionSummary\n            label=\"Cables\"\n            count={selected.length}\n            onOpen={() => {\n                console.log('Open the list of cables');\n            }}\n        >\n            {selected.map((value) => (\n                <DsTag\n                    key={value}\n                    label={value}\n                    locale={{ deleteAriaLabel: `Remove ${value}` }}\n                    onDelete={() => {\n                        setSelected((current) => current.filter((item) => item !== value));\n                    }}\n                />\n            ))}\n        </DsSelectionSummary>\n    );\n};",
+          "description": "Keep the selected values in state, render one `DsTag` per value and pass their number as `count`.\nThe header opens the full list of values; a tag with `onDelete` removes its value."
+        },
+        {
+          "id": "components-selectionsummary--empty",
+          "name": "Empty",
+          "snippet": "const Empty = () => <DsSelectionSummary label=\"Markets\" count={0} onOpen={fn()} />;",
+          "description": "With nothing selected only the header is shown, so a stack of rows stays compact."
+        },
+        {
+          "id": "components-selectionsummary--with-icons",
+          "name": "With Icons",
+          "snippet": "const WithIcons = function Render() {\n    const [selected, setSelected] = useState<TechnologyType[]>(['och', 'odu', 'oms']);\n\n    return (\n        <DsSelectionSummary\n            label=\"Technology\"\n            count={selected.length}\n            onOpen={() => {\n                console.log('Open the list of technologies');\n            }}\n        >\n            {selected.map((type) => (\n                <DsTag\n                    key={type}\n                    label={type.toUpperCase()}\n                    slots={{ icon: <DsTechnology type={type} className={styles.tagIcon} /> }}\n                    locale={{ deleteAriaLabel: `Remove ${type.toUpperCase()}` }}\n                    onDelete={() => {\n                        setSelected((current) => current.filter((item) => item !== type));\n                    }}\n                />\n            ))}\n        </DsSelectionSummary>\n    );\n};",
+          "description": "Lead a tag with an icon through its `slots.icon`, e.g. a `DsTechnology` sample that matches how the value is drawn."
+        },
+        {
+          "id": "components-selectionsummary--many-tags",
+          "name": "Many Tags",
+          "snippet": "const ManyTags = function Render() {\n    const [selected, setSelected] = useState([\n        'OCH',\n        'ODU',\n        'OMS',\n        'OTS',\n        'FBB GPON',\n        'Carrier Ethernet customer network to network interface',\n    ]);\n\n    return (\n        <DsSelectionSummary\n            label=\"Technology\"\n            count={selected.length}\n            onOpen={() => {\n                console.log('Open the list of technologies');\n            }}\n        >\n            {selected.map((value) => (\n                <DsTooltip key={value} content={value}>\n                    <DsTag\n                        label={value}\n                        locale={{ deleteAriaLabel: `Remove ${value}` }}\n                        onDelete={() => {\n                            setSelected((current) => current.filter((item) => item !== value));\n                        }}\n                    />\n                </DsTooltip>\n            ))}\n        </DsSelectionSummary>\n    );\n};",
+          "description": "Tags wrap onto more lines and the row grows. A tag wider than the row is cut with an ellipsis;\nwrap it in a `DsTooltip` so the full value can still be read."
+        },
+        {
+          "id": "components-selectionsummary--without-count",
+          "name": "Without Count",
+          "snippet": "const WithoutCount = () => <DsSelectionSummary label=\"Planning status\" onOpen={fn()}><DsTag label=\"Planned\" /></DsSelectionSummary>;",
+          "description": "Leave `count` out when the number adds nothing, e.g. when one value at most can be selected."
+        },
+        {
+          "id": "components-selectionsummary--read-only-tags",
+          "name": "Read Only Tags",
+          "snippet": "const ReadOnlyTags = () => <DsSelectionSummary label=\"Markets\" count={1} onOpen={fn()}><DsTag label=\"Kansas\" /></DsSelectionSummary>;",
+          "description": "Tags without `onDelete` are read-only; the selection then changes only in the full list of values."
+        },
+        {
+          "id": "components-selectionsummary--disabled",
+          "name": "Disabled",
+          "snippet": "const Disabled = () => <DsSelectionSummary label=\"Sites\" count={0} disabled onOpen={fn()} />;",
+          "description": "A selection that cannot be changed right now: the header cannot be activated and the count is hidden."
+        },
+        {
+          "id": "components-selectionsummary--disabled-with-tags",
+          "name": "Disabled With Tags",
+          "snippet": "const DisabledWithTags = () => <DsSelectionSummary label=\"Sites\" count={1} disabled onOpen={fn()}><DsTag label=\"Tier-1\" disabled /></DsSelectionSummary>;",
+          "description": "A disabled row keeps showing what is selected. Disable the tags as well."
+        },
+        {
+          "id": "components-selectionsummary--localized",
+          "name": "Localized",
+          "snippet": "const Localized = () => <DsSelectionSummary\n    label=\"Sites\"\n    count={1}\n    locale={{\n        openLabel: (label) => `Show ${label} values`,\n        selectedCount: (count) => `${String(count)} chosen`,\n    }}\n    onOpen={fn()}><DsTag label=\"Tier-1\" /></DsSelectionSummary>;",
+          "description": "Pass `locale` functions to translate or reword what assistive technology announces for the header."
+        },
+        {
+          "id": "components-selectionsummary--layers-panel",
+          "name": "Layers Panel",
+          "snippet": "const LayersPanel = function Render() {\n    const layers = [\n        { id: 'planning-status', label: 'Planning status', values: ['Planned', 'Deployed'] },\n        { id: 'markets', label: 'Markets', values: ['Kansas', 'Texas', 'Ohio'] },\n        { id: 'sites', label: 'Sites', values: ['Tier-1', 'Tier-2', 'FST', 'SFU'] },\n        { id: 'cables', label: 'Cables', values: ['IOF', 'TIE', 'Drop'] },\n        { id: 'technology', label: 'Technology', values: ['OCH', 'ODU'] },\n    ];\n\n    const [selected, setSelected] = useState<Record<string, string[]>>({\n        'planning-status': ['Planned'],\n        markets: ['Kansas'],\n        sites: ['Tier-1', 'Tier-2', 'FST', 'SFU'],\n        cables: ['IOF', 'TIE'],\n    });\n    const [openLayerId, setOpenLayerId] = useState<string>();\n\n    const selectedValues = (layerId: string) => selected[layerId] ?? [];\n\n    const toggle = (layerId: string, value: string, checked: boolean) => {\n        setSelected((current) => {\n            const others = (current[layerId] ?? []).filter((item) => item !== value);\n\n            return { ...current, [layerId]: checked ? [...others, value] : others };\n        });\n    };\n\n    const openLayer = layers.find((layer) => layer.id === openLayerId);\n\n    if (openLayer) {\n        return (\n            <>\n                <DsButtonV3\n                    className={styles.back}\n                    variant=\"tertiary\"\n                    size=\"small\"\n                    onClick={() => {\n                        setOpenLayerId(undefined);\n                    }}\n                >\n                    Back to layers\n                </DsButtonV3>\n                {openLayer.values.map((value) => (\n                    <DsCheckbox\n                        key={value}\n                        label={value}\n                        checked={selectedValues(openLayer.id).includes(value)}\n                        onCheckedChange={(checked) => {\n                            toggle(openLayer.id, value, checked === true);\n                        }}\n                    />\n                ))}\n            </>\n        );\n    }\n\n    return (\n        <>\n            {layers.map((layer) => (\n                <DsSelectionSummary\n                    key={layer.id}\n                    label={layer.label}\n                    count={selectedValues(layer.id).length}\n                    onOpen={() => {\n                        setOpenLayerId(layer.id);\n                    }}\n                >\n                    {layer.values\n                        .filter((value) => selectedValues(layer.id).includes(value))\n                        .map((value) => (\n                            <DsTag\n                                key={value}\n                                label={value}\n                                locale={{ deleteAriaLabel: `Remove ${value}` }}\n                                onDelete={() => {\n                                    toggle(layer.id, value, false);\n                                }}\n                            />\n                        ))}\n                </DsSelectionSummary>\n            ))}\n        </>\n    );\n};",
+          "description": "A map layers panel with the list of values behind each row. The header opens the layer's values,\nwhere the selection is made; the row then shows what is selected. Render one row per group from\na config and keep the selection of all groups in one state."
+        }
+      ],
+      "import": "import { DsButtonV3, DsCheckbox, DsSelectionSummary, DsTag, DsTechnology, DsTooltip } from '@drivenets/design-system';\nimport { fn } from 'storybook/test';\nimport { DsTag } from '../ds-tag';"
+    },
     "components-sitenode": {
       "id": "components-sitenode",
       "name": "DsSiteNode",
@@ -37408,6 +37587,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 3630
+    "durationMs": 4916
   }
 }
