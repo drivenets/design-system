@@ -4,7 +4,7 @@ export type ColumnDefNode = {
 	id?: string;
 	accessorKey?: unknown;
 	header?: unknown;
-	columns?: ColumnDefNode[];
+	columns?: readonly ColumnDefNode[];
 };
 
 /** Same id TanStack derives for a column def: `id`, then `accessorKey` (dots → `_`), then a string header. */

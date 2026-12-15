@@ -68,7 +68,7 @@ Jira labels are a list: always read the current labels, then send the full new l
 
 The Routine looks after every PR it opened until a person merges or closes it; the ticket is then closed in [step 10](#10-close-the-ticket-after-the-merge). Auto-fix is on for these PRs, so the session that opened one may already have handled a comment or a failure: always read the PR's latest state and pull its branch before changing anything.
 
-Every run, before the queues, take each open PR in `drivenets/design-system` that has the `ds-bot` label and a `claude/ar-*` branch, oldest first (people stop the follow-up by removing the label). For each PR, in this order:
+Every run, before the queues, take each open PR in `drivenets/design-system` that has the `ds-bot` label and a `claude/ar-*` branch, oldest first (people stop the follow-up by removing the label). After every push below, run [`pr-prep`](../../../.agents/skills/pr-prep/SKILL.md) on the new state, then `pnpm review:stamp --pr <number>` ([review stamp](../../../AGENTS.md#git--prs)). For each PR, in this order:
 
 1. **Out of date:** when GitHub reports the branch as behind `main` or conflicting, merge `main` into it. Resolve conflicts by keeping both sides' intent, run the checkers from [step 7](#7-verify) for the files the PR changes, then push. If a conflict has no clear resolution, push nothing and post one PR comment describing it. Never rebase or force-push: teammates may have pushed to the branch.
 2. **Failing checks:** fix a failure the PR causes, following [step 7](#7-verify) and the [Never](#never) list. A failure unrelated to the PR (a network error, a known flaky test): post one PR comment saying so, and don't re-run CI. When a draft PR's checks turn green, mark it ready for review.
@@ -181,6 +181,8 @@ Always try, and open a PR with your best solution; reviewers decide. Follow the 
 
 Run the checkers for the changed files from [AGENTS.md](../../../AGENTS.md#code-quality-checkers) (lint, typecheck, tests, `figma:lint` when a `*.figma.ts` changed, docs tests when stories changed, visual tests when the component has `visual` stories; for `.scss` files run `pnpm exec oxfmt --check <file>`, since ESLint ignores them). The new tests must pass and must have failed before the change. Update visual baselines (`-u`) only for the visual change this ticket asks for, and list every changed PNG in the PR.
 
+Then commit and run [`pr-prep`](../../../.agents/skills/pr-prep/SKILL.md): its `ds-review` subagent is the review every PR gets. Fix its findings within the same attempts.
+
 Red after 2 attempts to fix it: still open the PR, as a **draft**, and list what fails and why.
 
 ## 8. Open the PR
@@ -194,6 +196,7 @@ Run the [hands-off check](#2-hands-off-check) again, then push and open the PR:
   3. **Changes:** the root cause (bugs) or what was added (enhancements), as short bullets.
   4. **Screenshots:** the before/after table, see [Screenshots](#screenshots).
   5. **Notes for reviewers:** one line naming the test that pins the change, any existing test changed (see [Never](#never)), and for drafts what is failing and why.
+  6. **Last line:** the review stamp, as `create-pr` step 3 says.
 - **Label:** `ds-bot`. **Reviewers:** from [Settings](#settings). Ready for review, or draft per step 7. If GitHub fails to add the reviewers or labels, retry once.
 - **Auto-fix:** turn it on for the PR (see [Local runs](README.md#local-runs)), so the session keeps handling CI failures and review comments. If the session offers to turn it on, accept. [Step 0](#0-follow-up-on-open-prs) covers what Auto-fix misses, on later runs.
 

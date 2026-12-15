@@ -116,6 +116,14 @@ export type DsFilterDatePresetValue = (typeof dateFilterPresets)[number];
 interface DsFilterFieldBase {
 	id: string;
 	label: string;
+	/**
+	 * Disables the field's tab in the filters dialog while it returns a reason, shown in a tooltip
+	 * on the tab, such as `Not available while Type is Scheduled`. `draft` is the document Save
+	 * would produce now, without the conditions on this field, as for `isOptionDisabled`. A
+	 * compound field's reason covers all its subfields. The tab keeps its value: clear it in
+	 * `normalizeDraft`.
+	 */
+	getDisabledReason?: (draft: DsFilterDocument) => string | undefined;
 }
 
 /**

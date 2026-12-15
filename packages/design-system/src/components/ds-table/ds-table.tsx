@@ -1,16 +1,13 @@
+/* eslint-disable react-hooks/preserve-manual-memoization -- `ds-table/` is excluded from the React Compiler build. */
 import * as React from 'react';
 import { useImperativeHandle, useMemo } from 'react';
 import {
 	type RowSelectionState,
 	type ColumnFiltersState,
-	getCoreRowModel,
-	getExpandedRowModel,
-	getFilteredRowModel,
-	getSortedRowModel,
-	type SortingState,
-	type Table as TanstackTable,
-	useReactTable,
-	type VisibilityState,
+	useTable,
+	type ColumnVisibilityState,
+	functionalUpdate,
+	type Updater,
 } from '@tanstack/react-table';
 import classnames from 'classnames';
 import { Table, TableBody, TableCell, TableRow } from './components/core-table';
@@ -20,6 +17,7 @@ import { DsTableResizeOverlay } from './components/ds-table-resize-overlay';
 import styles from './ds-table.module.scss';
 import type { DsDataTableProps, DsTableRowSize } from './ds-table.types';
 import { applyDsTableDefaults } from './ds-table-defaults';
+import { dsTableFeatures, type DsColumnDef, type DsTableInstance } from './ds-table-features';
 import { DsTableRow } from './components/ds-table-row';
 import { useDragAndDrop } from './hooks/use-drag-and-drop';
 import { useColumnResize } from './hooks/use-column-resize';
@@ -50,7 +48,7 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 	const tableProps = applyDsTableDefaults(props);
 	const {
 		ref,
-		columns: columnsProp,
+		columns: rawColumns,
 		data: tableData,
 		controls,
 		virtualized,
@@ -93,11 +91,12 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 		onStickyColumnsChange,
 		stickyUtilityColumns,
 	} = tableProps;
+	// Column defs are invariant in `TValue`; widen like TanStack's `columnHelper.columns`.
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	const columnsProp: DsColumnDef<TData, any>[] = rawColumns;
 	const [data, setData] = React.useState(tableData);
-	const [sorting, setSorting] = React.useState<SortingState>([]);
 	const [internalColumnFilters, setInternalColumnFilters] = React.useState<ColumnFiltersState>([]);
-	const [internalColumnVisibility, setInternalColumnVisibility] = React.useState<VisibilityState>({});
-	const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
+	const [internalColumnVisibility, setInternalColumnVisibility] = React.useState<ColumnVisibilityState>({});
 
 	const { DragWrapper, SortableWrapper } = useDragAndDrop<TData>({
 		isDragEnabled: reorderable && !virtualized,
@@ -109,23 +108,20 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 	});
 
 	const columnFilters = externalColumnFilters ?? internalColumnFilters;
-	const handleColumnFiltersChange = (
-		updaterOrValue: ColumnFiltersState | ((old: ColumnFiltersState) => ColumnFiltersState),
-	) => {
-		const newFilters = typeof updaterOrValue === 'function' ? updaterOrValue(columnFilters) : updaterOrValue;
-		if (onColumnFiltersChange) {
-			onColumnFiltersChange(newFilters);
-		} else {
+	const handleColumnFiltersChange = (updater: Updater<ColumnFiltersState>) => {
+		const newFilters = functionalUpdate(updater, columnFilters);
+
+		if (externalColumnFilters === undefined) {
 			setInternalColumnFilters(newFilters);
 		}
+
+		onColumnFiltersChange?.(newFilters);
 	};
 
 	const baseColumnVisibility = externalColumnVisibility ?? internalColumnVisibility;
-	const handleColumnVisibilityChange = (
-		updaterOrValue: VisibilityState | ((old: VisibilityState) => VisibilityState),
-	) => {
-		const newVisibility =
-			typeof updaterOrValue === 'function' ? updaterOrValue(baseColumnVisibility) : updaterOrValue;
+	// Applied to the consumer's visibility only, so collapsed groups never leak into it.
+	const handleColumnVisibilityChange = (updater: Updater<ColumnVisibilityState>) => {
+		const newVisibility = functionalUpdate(updater, baseColumnVisibility);
 
 		if (externalColumnVisibility === undefined) {
 			setInternalColumnVisibility(newVisibility);
@@ -144,21 +140,6 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 		() => ({ ...baseColumnVisibility, ...collapsedVisibility }),
 		[baseColumnVisibility, collapsedVisibility],
 	);
-
-	const handleSortingChange = (updaterOrValue: SortingState | ((old: SortingState) => SortingState)) => {
-		const newSorting = typeof updaterOrValue === 'function' ? updaterOrValue(sorting) : updaterOrValue;
-		setSorting(newSorting);
-		onSortingChange?.(newSorting);
-	};
-
-	const handleRowSelectionChange = (
-		updaterOrValue: RowSelectionState | ((old: RowSelectionState) => RowSelectionState),
-	) => {
-		const newRowSelection =
-			typeof updaterOrValue === 'function' ? updaterOrValue(rowSelection) : updaterOrValue;
-		setRowSelection(newRowSelection);
-		onSelectionChange?.(newRowSelection);
-	};
 
 	// Boolean flags only — an inline `selectable` / `expandable` callback must
 	// not rebuild column defs (and remount cells) on every parent render.
@@ -225,7 +206,7 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 	);
 	const resolvedEmptyState = emptyState ?? inferredEmptyState;
 
-	const resize = useColumnResize({
+	const resize = useColumnResize<TData>({
 		enabled: resizableColumns,
 		columnSizing,
 		onColumnSizingChange,
@@ -234,46 +215,63 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 		utilityColumnSizing,
 	});
 
-	const table = useReactTable({
+	const table = useTable({
+		features: dsTableFeatures,
 		data: loading ? skeletonData : reorderable ? data : tableData,
 		columns: loading ? skeletonColumns : columns,
-		getCoreRowModel: getCoreRowModel(),
-		onSortingChange: handleSortingChange,
-		getSortedRowModel: getSortedRowModel(),
-		onColumnFiltersChange: handleColumnFiltersChange, // TODO: looks like this is not used, since filters are handled from the outside
-		getFilteredRowModel: getFilteredRowModel(),
+		onColumnFiltersChange: handleColumnFiltersChange,
 		onColumnVisibilityChange: handleColumnVisibilityChange,
 		onColumnPinningChange: handleColumnPinningChange,
 		onColumnOrderChange: handleColumnOrderChange,
-		onRowSelectionChange: handleRowSelectionChange,
 		getRowId: (row) => row.id,
-		getExpandedRowModel: getExpandedRowModel(),
+		// TanStack resets expansion whenever `data` changes identity; keep it across re-renders.
+		autoResetExpanded: false,
 		getRowCanExpand: typeof expandable === 'function' ? (row) => expandable(row.original) : () => expandable,
 		...resize.tableOptions,
 		state: {
-			sorting,
 			columnFilters,
 			columnVisibility,
 			columnPinning,
 			columnOrder: tableColumnOrder,
-			rowSelection,
-			...resize.state,
 		},
 		enableRowSelection: typeof selectable === 'function' ? (row) => selectable(row.original) : selectable,
 	});
+
+	const onSortingChangeRef = React.useRef(onSortingChange);
+	onSortingChangeRef.current = onSortingChange;
+
+	React.useEffect(() => {
+		const { unsubscribe } = table.atoms.sorting.subscribe((nextSorting) =>
+			onSortingChangeRef.current?.(nextSorting),
+		);
+		return unsubscribe;
+	}, [table.atoms.sorting]);
+
+	const onSelectionChangeRef = React.useRef(onSelectionChange);
+	onSelectionChangeRef.current = onSelectionChange;
+
+	React.useEffect(() => {
+		const { unsubscribe } = table.atoms.rowSelection.subscribe((nextRowSelection) =>
+			onSelectionChangeRef.current?.(nextRowSelection),
+		);
+		return unsubscribe;
+	}, [table.atoms.rowSelection]);
+
+	const { rowSelection } = table.state;
 
 	const { columnSizeVars, activeResize, context: resizeContext } = resize.bind(table);
 
 	useTableVisibleWidth(resizeContext.scrollContainerRef);
 	useStickyScrollState(resizeContext.scrollContainerRef);
 
-	useImperativeHandle(ref, () => createTableApi(table), [table]);
+	// `useTable` returns a new wrapper each render; the API only calls methods bound to the instance.
+	const [tableApi] = React.useState(() => createTableApi(table));
+	useImperativeHandle(ref, () => tableApi, [tableApi]);
 
 	const { rowsById } = table.getRowModel();
 
-	const selectedRows = Object.entries(rowSelection)
-		.filter(([, selected]) => selected)
-		.map(([key]) => rowsById[key]?.original)
+	const selectedRows = Object.keys(rowSelection)
+		.map((key) => rowsById[key]?.original)
 		.filter((v) => !!v);
 
 	const isBulkActionsVisible = selectable && actions.length > 0 && selectedRows.length > 0;
@@ -357,7 +355,7 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 };
 
 interface DsTableRowsBodyProps<TData extends { id: string }> {
-	table: TanstackTable<TData>;
+	table: DsTableInstance<TData>;
 	rowSelection: RowSelectionState;
 	emptyState?: React.ReactNode;
 	SortableWrapper: React.ComponentType<React.PropsWithChildren>;
