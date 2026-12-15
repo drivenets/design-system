@@ -62,6 +62,7 @@ const COMPONENTS = [
 	'radio-group',
 	'segment-group',
 	'select',
+	'selection-summary',
 	'skeleton',
 	'slider',
 	'smart-tabs',
