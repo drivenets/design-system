@@ -1,11 +1,11 @@
 ---
 name: create-pr
-description: Open a design-system pull request from your fork to drivenets/design-system — gates, title, short body, before/after screenshots, labels. Use when the user says "create a PR", "open a PR", "push and open a PR", or after pr-prep passes.
+description: Open a design-system pull request from a branch in drivenets/design-system — gates, title, short body, before/after screenshots, labels. Use when the user says "create a PR", "open a PR", "push and open a PR", or after pr-prep passes.
 ---
 
 # Create PR
 
-Owns the PR body, the screenshots, and the `gh pr create` call. Branch, commit and fork rules: [AGENTS.md#git--prs](../../../AGENTS.md#git--prs). Changeset wording: [AGENTS.md#comments--changesets](../../../AGENTS.md#comments--changesets).
+Owns the PR body, the screenshots, and the `gh pr create` call. Branch, commit and remote rules: [AGENTS.md#git--prs](../../../AGENTS.md#git--prs). Changeset wording: [AGENTS.md#comments--changesets](../../../AGENTS.md#comments--changesets).
 
 ## Step 1 — Gates
 
@@ -37,9 +37,10 @@ Last line: the review stamp ([AGENTS.md#git--prs](../../../AGENTS.md#git--prs)).
 ```bash
 git push -u origin HEAD
 gh pr create -R drivenets/design-system --base main \
-  --head "$(gh repo view "$(git remote get-url origin)" --json owner -q .owner.login):$(git branch --show-current)" \
   --title "{title}" --body-file {body.md} [--label "skip changelog"]
 ```
+
+- `origin` must be `drivenets/design-system`. Still a fork → point it at the main repo as the [README](../../../README.md#development-workflow) says, then push.
 
 - Ready for review, not draft, unless the user asks.
 - Other labels come from `labeler.yml` — don't add them by hand. Reviewers come from `CODEOWNERS`.
