@@ -50,6 +50,20 @@ describe('DsAccordion', () => {
 		expect(onValueChange).toHaveBeenLastCalledWith([]);
 	});
 
+	it('animates the content when it opens after the first render', async () => {
+		await page.render(<Sections defaultValue={['scheduler']} />);
+
+		const animationOf = (name: string) =>
+			getComputedStyle(page.getByRole('region', { name }).element()).animationName;
+
+		expect(animationOf('Scheduler')).toBe('none');
+
+		await page.getByRole('button', { name: 'Resource manager' }).click();
+		await expect.element(page.getByText('First content')).toBeVisible();
+
+		expect(animationOf('Resource manager')).not.toBe('none');
+	});
+
 	it('toggles with Enter and Space', async () => {
 		await page.render(<Sections />);
 
