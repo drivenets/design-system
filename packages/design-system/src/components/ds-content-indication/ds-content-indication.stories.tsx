@@ -15,6 +15,9 @@ const meta: Meta<typeof DsContentIndication> = {
 			control: 'select',
 			options: contentIndicationStatuses,
 		},
+		pulse: {
+			control: 'boolean',
+		},
 		className: {
 			table: { disable: true },
 			control: false,
@@ -62,6 +65,17 @@ export const Error: Story = {
 export const Active: Story = {
 	args: {
 		status: 'active',
+	},
+};
+
+/**
+ * Set `pulse` to draw attention to something that is happening right now, such
+ * as a section that is receiving live updates. It works with every status.
+ */
+export const Pulse: Story = {
+	args: {
+		status: 'success',
+		pulse: true,
 	},
 };
 

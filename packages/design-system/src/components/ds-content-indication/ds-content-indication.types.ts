@@ -15,4 +15,10 @@ export interface DsContentIndicationProps {
 	 * @default 'empty'
 	 */
 	status?: ContentIndicationStatus;
+	/**
+	 * Animates a ring that pulses out of the dot, to draw attention to something
+	 * that is happening right now. The ring does not move when the user prefers reduced motion.
+	 * @default false
+	 */
+	pulse?: boolean;
 }

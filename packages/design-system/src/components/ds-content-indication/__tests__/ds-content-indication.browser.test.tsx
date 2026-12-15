@@ -76,6 +76,25 @@ describe('DsContentIndication', () => {
 		expect(getComputedStyle(dot).borderRadius).toBe('50%');
 	});
 
+	it('does not pulse by default', async () => {
+		const { container } = await page.render(<DsContentIndication status="success" />);
+
+		expect(getComputedStyle(getDot(container), '::after').content).toBe('none');
+	});
+
+	it('pulses a ring in the color of its status without changing its size', async () => {
+		const { container } = await page.render(<DsContentIndication status="error" pulse />);
+
+		const dot = getDot(container);
+		const ring = getComputedStyle(dot, '::after');
+		const { width, height } = dot.getBoundingClientRect();
+
+		expect(ring.animationName).not.toBe('none');
+		expect(ring.animationIterationCount).toBe('infinite');
+		expect(ring.backgroundColor).toBe(resolveColor(statusTokens.error));
+		expect({ width, height }).toEqual({ width: 8, height: 8 });
+	});
+
 	it('is hidden from assistive technology', async () => {
 		const { container } = await page.render(<DsContentIndication status="error" />);
 

@@ -1,9 +1,31 @@
+$pulse-duration: 1.5s;
+$pulse-scale: 2.5;
+$pulse-opacity: 0.6;
+
 .root {
 	display: inline-block;
 	flex-shrink: 0;
 	width: var(--xs);
 	height: var(--xs);
 	border-radius: 50%;
+}
+
+.pulse {
+	position: relative;
+
+	&::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background-color: inherit;
+		opacity: 0;
+		animation: pulse $pulse-duration ease-out infinite;
+
+		@media (prefers-reduced-motion: reduce) {
+			animation: none;
+		}
+	}
 }
 
 .empty {
@@ -20,4 +42,16 @@
 
 .active {
 	background-color: var(--background-primary);
+}
+
+@keyframes pulse {
+	from {
+		opacity: $pulse-opacity;
+		transform: scale(1);
+	}
+
+	to {
+		opacity: 0;
+		transform: scale($pulse-scale);
+	}
 }

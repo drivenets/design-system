@@ -8,10 +8,16 @@ import type { DsContentIndicationProps } from './ds-content-indication.types';
  *
  * Decorative (hidden from assistive tech): put the status in text on the parent. For a labelled status use `DsStatusBadge`.
  */
-const DsContentIndication = ({ ref, className, style, status = 'empty' }: DsContentIndicationProps) => (
+const DsContentIndication = ({
+	ref,
+	className,
+	style,
+	status = 'empty',
+	pulse = false,
+}: DsContentIndicationProps) => (
 	<span
 		ref={ref}
-		className={classNames(styles.root, styles[status], className)}
+		className={classNames(styles.root, styles[status], { [styles.pulse]: pulse }, className)}
 		style={style}
 		aria-hidden="true"
 	/>
