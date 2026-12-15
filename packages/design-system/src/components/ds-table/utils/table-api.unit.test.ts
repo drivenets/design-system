@@ -100,4 +100,19 @@ describe('createTableApi', () => {
 
 		expect(createTableApi(table).getExpandedRowIds()).toEqual(['a', 'd']);
 	});
+
+	it('maps sorting methods onto the table instance', () => {
+		const sorting = [{ id: 'name', desc: true }];
+		const setSorting = vi.fn();
+		const table = {
+			setSorting,
+			atoms: { sorting: { get: () => sorting } },
+		} as unknown as DsTableInstance<Person>;
+		const api = createTableApi(table);
+
+		api.setSorting(sorting);
+
+		expect(setSorting).toHaveBeenCalledWith(sorting);
+		expect(api.getSorting()).toEqual(sorting);
+	});
 });
