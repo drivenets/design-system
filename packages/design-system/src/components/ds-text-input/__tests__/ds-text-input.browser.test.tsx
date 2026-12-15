@@ -127,4 +127,42 @@ describe('DsTextInput', () => {
 		await clearButton.click();
 		await expect.element(input).toHaveValue('');
 	});
+
+	it('shows a text badge without changing how the input is found or typed into', async () => {
+		await page.render(<DsTextInput placeholder="Enter value..." badge={{ label: 'LHS' }} />);
+
+		await expect.element(page.getByText('LHS')).toBeVisible();
+
+		const input = page.getByRole('textbox', { name: 'Enter value...' });
+		await input.fill('42');
+		await expect.element(input).toHaveValue('42');
+	});
+
+	it('names an icon badge by its label instead of showing the label', async () => {
+		await page.render(
+			<DsTextInput placeholder="Enter user name..." badge={{ label: 'User', icon: 'account_circle' }} />,
+		);
+
+		await expect.element(page.getByRole('img', { name: 'User' })).toBeVisible();
+		await expect.element(page.getByText('User', { exact: true })).not.toBeInTheDocument();
+	});
+
+	it('pins the badge to the start edge at the full height of the field', async () => {
+		await page.render(
+			<DsTextInput
+				placeholder="Search..."
+				badge={{ label: 'LHS' }}
+				slots={{ startAdornment: <DsIcon icon="search" size="tiny" /> }}
+			/>,
+		);
+
+		const badge = page.getByText('LHS').element().getBoundingClientRect();
+		const field = (page.getByText('LHS').element().parentElement as HTMLElement).getBoundingClientRect();
+		const adornment = page.getByText('search').element().getBoundingClientRect();
+		const borderWidth = 1;
+
+		expect(badge.left).toBe(field.left + borderWidth);
+		expect(badge.height).toBe(field.height - 2 * borderWidth);
+		expect(badge.right).toBeLessThan(adornment.left);
+	});
 });

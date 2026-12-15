@@ -267,3 +267,46 @@ const DisabledAdornments = () => <DsTextInput
             />
         ),
     }} />;
+
+## With Badge
+
+### Show code
+<DsTextInput
+  badge={{
+    label: 'LHS'
+  }}
+  placeholder="Enter value..."
+/>
+
+### MCP manifest
+const WithBadge = () => <DsTextInput placeholder="Enter value..." badge={{ label: 'LHS' }} />;
+
+## With Icon Badge
+
+### Show code
+<DsTextInput
+  badge={{
+    icon: 'account_circle',
+    label: 'User'
+  }}
+  placeholder="Enter user name..."
+/>
+
+### MCP manifest
+const WithIconBadge = () => <DsTextInput
+    placeholder="Enter user name..."
+    badge={{ label: 'User', icon: 'account_circle' }} />;
+
+## Disabled With Badge
+
+### Show code
+<DsTextInput
+  badge={{
+    label: 'LHS'
+  }}
+  disabled
+  value="Disabled value"
+/>
+
+### MCP manifest
+const DisabledWithBadge = () => <DsTextInput value="Disabled value" disabled badge={{ label: 'LHS' }} />;

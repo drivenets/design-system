@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { DsFiltersBar } from '../index';
 import type {
 	DsFilterCondition,
@@ -264,6 +264,88 @@ describe('DsFiltersBar isOptionDisabled', () => {
 		await expect.element(choice('Regular')).not.toHaveAttribute('aria-pressed', 'true');
 		await expect.element(saveQueryButton()).toBeDisabled();
 		expect(onValueChange).not.toHaveBeenCalled();
+	});
+});
+
+const RECURRENCE_REASON = 'Not available while Type is Scheduled';
+
+const COUPLED_TAB_FIELDS: ReadonlyArray<DsFilterField> = FIELDS.map((field) =>
+	field.id === 'recurrence' && field.type === 'enum'
+		? {
+				...field,
+				isOptionDisabled: undefined,
+				getDisabledReason: (draft) => (isOnlyScheduled(draft) ? RECURRENCE_REASON : undefined),
+			}
+		: field,
+);
+
+describe('DsFiltersBar getDisabledReason', () => {
+	it('disables the tab from the unsaved draft and enables it again', async () => {
+		const onValueChange = vi.fn();
+
+		await page.render(<FiltersBar fields={COUPLED_TAB_FIELDS} onValueChange={onValueChange} />);
+
+		await addFilterButton().click();
+
+		await expect.element(fieldTab('Recurrence')).not.toHaveAttribute('aria-disabled', 'true');
+
+		await optionCheckbox('Scheduled').click();
+
+		await expect.element(fieldTab('Recurrence')).toHaveAttribute('aria-disabled', 'true');
+		await expect.element(fieldTab('Recurrence')).toHaveAccessibleDescription(RECURRENCE_REASON);
+		await expect.element(fieldTab('Type')).not.toHaveAttribute('aria-disabled', 'true');
+		expect(onValueChange).not.toHaveBeenCalled();
+
+		await fieldTab('Recurrence').click({ force: true });
+
+		await expect.element(optionCheckbox('Scheduled')).toBeVisible();
+		await expect.element(optionCheckbox('Regular')).not.toBeInTheDocument();
+
+		await optionCheckbox('Scheduled').click();
+
+		await expect.element(fieldTab('Recurrence')).not.toHaveAttribute('aria-disabled', 'true');
+
+		await fieldTab('Recurrence').click();
+
+		await expect.element(optionCheckbox('Regular')).toBeEnabled();
+	});
+
+	it('shows the reason on hover and on keyboard focus', async () => {
+		await page.render(<FiltersBar fields={COUPLED_TAB_FIELDS} defaultValue={conditions(SCHEDULED)} />);
+
+		await addFilterButton().click();
+		await fieldTab('Recurrence').hover();
+
+		await expect.element(page.getByRole('tooltip', { name: RECURRENCE_REASON })).toBeVisible();
+
+		await fieldTab('Type').click();
+		await userEvent.keyboard('{ArrowDown}');
+
+		await expect.element(fieldTab('Recurrence')).toHaveFocus();
+		await expect.element(page.getByRole('tooltip', { name: RECURRENCE_REASON })).toBeVisible();
+		await expect.element(fieldTab('Type')).toHaveAttribute('aria-selected', 'true');
+	});
+
+	it("disables every subfield tab with a compound field's reason", async () => {
+		const compound: DsFilterField = {
+			type: 'compound',
+			id: 'input',
+			label: 'Input',
+			subfields: [
+				{ type: 'text', id: 'name', label: 'Name' },
+				{ type: 'text', id: 'vendor', label: 'Vendor' },
+			],
+			getDisabledReason: (draft) => (isOnlyScheduled(draft) ? RECURRENCE_REASON : undefined),
+		};
+
+		await page.render(
+			<FiltersBar fields={[...FIELDS.slice(0, 1), compound]} defaultValue={conditions(SCHEDULED)} />,
+		);
+
+		await addFilterButton().click();
+
+		await expect.element(fieldTab('Input › Name')).toHaveAccessibleDescription(RECURRENCE_REASON);
+		await expect.element(fieldTab('Input › Vendor')).toHaveAccessibleDescription(RECURRENCE_REASON);
 	});
 });
 

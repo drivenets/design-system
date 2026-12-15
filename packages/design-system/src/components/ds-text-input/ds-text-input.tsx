@@ -2,6 +2,7 @@ import { type ChangeEvent, type FC, Fragment } from 'react';
 import classNames from 'classnames';
 import styles from './ds-text-input.module.scss';
 import type { DsTextInputProps } from './ds-text-input.types';
+import { DsIcon } from '../ds-icon';
 
 const DsTextInput: FC<DsTextInputProps> = ({
 	id,
@@ -26,6 +27,7 @@ const DsTextInput: FC<DsTextInputProps> = ({
 	disabled = false,
 	readOnly = false,
 	tabIndex,
+	badge,
 	slots,
 	slotProps,
 }) => {
@@ -49,6 +51,12 @@ const DsTextInput: FC<DsTextInputProps> = ({
 
 	return (
 		<div className={containerClass} style={style}>
+			{badge?.icon && (
+				<span className={classNames(styles.badge, styles.iconBadge)} role="img" aria-label={badge.label}>
+					<DsIcon icon={badge.icon} size="tiny" />
+				</span>
+			)}
+			{badge && !badge.icon && <span className={styles.badge}>{badge.label}</span>}
 			{slots?.startAdornment && <div className={styles.adornment}>{slots.startAdornment}</div>}
 			<InputWrapper>
 				<input

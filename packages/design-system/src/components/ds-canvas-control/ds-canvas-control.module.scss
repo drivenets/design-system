@@ -1,0 +1,10 @@
+.root {
+	box-sizing: border-box;
+	display: inline-flex;
+	flex-direction: column;
+	gap: var(--3xs);
+	padding: var(--3xs);
+	border: 1px solid var(--border);
+	border-radius: var(--xs);
+	background-color: var(--background);
+}

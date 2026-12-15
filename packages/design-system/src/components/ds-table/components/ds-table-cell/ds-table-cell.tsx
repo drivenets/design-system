@@ -1,4 +1,4 @@
-import { type Cell, flexRender } from '@tanstack/react-table';
+import { FlexRender, type RowData } from '@tanstack/react-table';
 import { useDsTableContext } from '../../context/ds-table-context';
 import { ROW_ACTIONS_COLUMN_ID } from '../../utils/constants';
 import { DsTableRowActionsCell } from '../ds-table-row-actions-cell';
@@ -6,8 +6,12 @@ import { DsTableEditableCell } from '../edit/ds-table-editable-cell';
 import { DsTableEditingCell } from '../edit/ds-table-editing-cell';
 import styles from './ds-table-cell.module.scss';
 import type { DsTableCellProps } from './ds-table-cell.types';
+import type { DsCell } from '../../ds-table-features';
 
-export const DsTableCell = <TData, TValue>({ row, cell }: DsTableCellProps<TData, TValue>) => {
+export const DsTableCell = <TData extends RowData, TValue>({
+	row,
+	cell,
+}: DsTableCellProps<TData, TValue>) => {
 	const { editing, loading, rowSize } = useDsTableContext<TData, TValue>();
 	const isCellBeingEdited =
 		editing !== null && editing.cell.row.id === row.id && editing.cell.column.id === cell.column.id;
@@ -26,13 +30,13 @@ export const DsTableCell = <TData, TValue>({ row, cell }: DsTableCellProps<TData
 	);
 };
 
-interface CellContentProps<TData, TValue> {
-	cell: Cell<TData, TValue>;
+interface CellContentProps<TData extends RowData, TValue> {
+	cell: DsCell<TData, TValue>;
 	isCellBeingEdited: boolean;
 	contentClassName: string | undefined;
 }
 
-const CellContent = <TData, TValue>({
+const CellContent = <TData extends RowData, TValue>({
 	cell,
 	isCellBeingEdited,
 	contentClassName,
@@ -47,10 +51,16 @@ const CellContent = <TData, TValue>({
 	if (isEditable) {
 		return (
 			<DsTableEditableCell cell={cell}>
-				<div className={contentClassName}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
+				<div className={contentClassName}>
+					<FlexRender cell={cell} />
+				</div>
 			</DsTableEditableCell>
 		);
 	}
 
-	return <div className={contentClassName}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>;
+	return (
+		<div className={contentClassName}>
+			<FlexRender cell={cell} />
+		</div>
+	);
 };

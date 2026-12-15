@@ -1,8 +1,20 @@
 import type { ComponentType } from 'react';
 import type React from 'react';
+import type { IconType } from '../ds-icon';
 
 export const textInputSizes = ['small', 'default', 'large'] as const;
 export type TextInputSize = (typeof textInputSizes)[number];
+
+export interface DsTextInputBadge {
+	/**
+	 * Text shown in the badge. With `icon`, it is the icon's accessible name instead.
+	 */
+	label: string;
+	/**
+	 * Shows this icon in place of the text.
+	 */
+	icon?: IconType;
+}
 
 export interface DsTextInputProps {
 	/**
@@ -98,6 +110,10 @@ export interface DsTextInputProps {
 	 * The tabIndex of the input
 	 */
 	tabIndex?: number;
+	/**
+	 * Short category marker pinned to the start edge of the field, before the start adornment.
+	 */
+	badge?: DsTextInputBadge;
 
 	/**
 	 * Optional render slots for customizing parts of the input.

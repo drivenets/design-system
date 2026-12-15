@@ -23,3 +23,6 @@ coverage/
 
 # Vitest JUnit reports (CI)
 test-results/
+
+# Agent ticket files (to-plan → implement); local only
+/tasks/

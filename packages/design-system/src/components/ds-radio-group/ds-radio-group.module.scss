@@ -8,6 +8,11 @@ $radio-dot-size: 8px;
 	display: flex;
 	flex-direction: column;
 	gap: var(--standard);
+
+	&[data-orientation='horizontal'] {
+		flex-flow: row wrap;
+		align-items: flex-start;
+	}
 }
 
 .radioItemContainer {
@@ -24,6 +29,16 @@ $radio-dot-size: 8px;
 		.radioLabel {
 			padding-bottom: var(--4xs);
 			padding-right: var(--4xs);
+		}
+	}
+
+	// A wrapping flex row is sized as if the info text sat next to the label.
+	[data-orientation='horizontal'] &:has(.labelInfo) {
+		display: grid;
+		grid-template-columns: auto 1fr;
+
+		.labelInfo {
+			grid-column: 1 / -1;
 		}
 	}
 

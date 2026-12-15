@@ -12,7 +12,12 @@ import type {
 /**
  * Root component - provides radio group context
  */
-const Root: React.FC<DsRadioGroupRootProps> = ({ className, children, onValueChange, ...props }) => (
+export const DsRadioGroupRoot: React.FC<DsRadioGroupRootProps> = ({
+	className,
+	children,
+	onValueChange,
+	...props
+}) => (
 	<RadioGroup.Root
 		className={classNames(styles.radioGroupRoot, className)}
 		onValueChange={(details) => onValueChange?.(details.value)}
@@ -119,7 +124,7 @@ export const DsRadioGroupLegacy: React.FC<DsRadioGroupLegacyProps> = ({
  * </DsRadioGroup.Root>
  */
 export const DsRadioGroup = {
-	Root,
+	Root: DsRadioGroupRoot,
 	Item,
 };
 DsRadioGroup.Root.displayName = 'DsRadioGroup.Root';

@@ -187,6 +187,28 @@ describe('DsDatePicker', () => {
 
 		await expect.element(input).toHaveValue('03/20/2026');
 	});
+
+	it('should keep the calendar at its own width, aligned to the start of a wide input', async () => {
+		await page.viewport(1280, 720);
+		await page.render(
+			<div style={{ width: '800px', margin: '40px' }}>
+				<DsDatePicker />
+			</div>,
+		);
+
+		await page.getByRole('button', { name: /open calendar/i }).click();
+		const calendar = await findElement('[data-scope="date-picker"][data-part="content"]');
+		await expect.element(page.elementLocator(calendar)).toBeVisible();
+
+		const control = await findElement('[data-scope="date-picker"][data-part="control"]');
+		const controlRect = control.getBoundingClientRect();
+		const calendarRect = calendar.getBoundingClientRect();
+
+		expect(calendarRect.width).toBeLessThan(controlRect.width / 2);
+		expect(calendarRect.left).toBeCloseTo(controlRect.left, 0);
+
+		await userEvent.keyboard('{Escape}');
+	});
 });
 
 // A modal aria-hides content already portalled to <body> when it opens, so it must mount after.

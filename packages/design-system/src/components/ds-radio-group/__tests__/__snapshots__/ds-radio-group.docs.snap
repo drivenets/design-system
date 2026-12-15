@@ -45,6 +45,26 @@ const WithDisabledItems = () => (
     </DsRadioGroup.Root>
 );
 
+## Horizontal
+
+### Show code
+{
+  render: () => <DsRadioGroup.Root defaultValue="option2" orientation="horizontal">
+            <DsRadioGroup.Item value="option1" label="Option 1" labelInfo="Info text for option 1" />
+            <DsRadioGroup.Item value="option2" label="Option 2" labelInfo="Info text for option 2" />
+            <DsRadioGroup.Item value="option3" label="Option 3" labelInfo="Info text for option 3" />
+        </DsRadioGroup.Root>
+}
+
+### MCP manifest
+const Horizontal = () => (
+    <DsRadioGroup.Root defaultValue="option2" orientation="horizontal">
+        <DsRadioGroup.Item value="option1" label="Option 1" labelInfo="Info text for option 1" />
+        <DsRadioGroup.Item value="option2" label="Option 2" labelInfo="Info text for option 2" />
+        <DsRadioGroup.Item value="option3" label="Option 3" labelInfo="Info text for option 3" />
+    </DsRadioGroup.Root>
+);
+
 ## Controlled
 
 ### Show code
