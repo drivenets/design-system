@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">114 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">66/114 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/114 without API description</a><span class="filter-pill ok" aria-disabled="true">723 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/723 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">115 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">66/115 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/115 without API description</a><span class="filter-pill ok" aria-disabled="true">726 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/726 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.2s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>3.6s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -22856,7 +22856,7 @@ status: (typeof systemStatuses)[number]</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-82-components-table-props" class="badge ok as-toggle">53 prop types</label>
+        <label for="c-82-components-table-props" class="badge ok as-toggle">54 prop types</label>
         
         <label for="c-82-components-table-stories" class="badge ok as-toggle">5 stories</label>
         
@@ -22885,7 +22885,7 @@ status: (typeof systemStatuses)[number]</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">53 prop types</span>
+              <span class="badge ok">54 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -23070,6 +23070,18 @@ fullWidth?: boolean
  * ```
  */
 infiniteScroll?: InfiniteScrollConfig
+
+/**
+ * Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table
+ * mounts: later changes are ignored, and sorting stays in the table&#39;s own state. Use the
+ * `setSorting` method of `ref` to change the sort of a mounted table.
+ * 
+ * @example
+ * ```tsx
+ * &lt;DsTable initialSorting={[{ id: &#39;lastName&#39;, desc: true }]} onSortingChange={saveSorting} /&gt;
+ * ```
+ */
+initialSorting?: SortingState
 
 /**
  * When `true`, renders placeholder skeleton rows instead of the data. Column
@@ -23529,7 +23541,7 @@ buttons on the right. The controls bar stays fixed while the table scrolls.</div
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-83-components-table-active-row-props" class="badge ok as-toggle">53 prop types</label>
+        <label for="c-83-components-table-active-row-props" class="badge ok as-toggle">54 prop types</label>
         
         <label for="c-83-components-table-active-row-stories" class="badge ok as-toggle">2 stories</label>
         
@@ -23558,7 +23570,7 @@ buttons on the right. The controls bar stays fixed while the table scrolls.</div
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">53 prop types</span>
+              <span class="badge ok">54 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -23743,6 +23755,18 @@ fullWidth?: boolean
  * ```
  */
 infiniteScroll?: InfiniteScrollConfig
+
+/**
+ * Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table
+ * mounts: later changes are ignored, and sorting stays in the table&#39;s own state. Use the
+ * `setSorting` method of `ref` to change the sort of a mounted table.
+ * 
+ * @example
+ * ```tsx
+ * &lt;DsTable initialSorting={[{ id: &#39;lastName&#39;, desc: true }]} onSortingChange={saveSorting} /&gt;
+ * ```
+ */
+initialSorting?: SortingState
 
 /**
  * When `true`, renders placeholder skeleton rows instead of the data. Column
@@ -24203,7 +24227,7 @@ the drawer closes. Clicking the active row again toggles the drawer shut.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-84-components-table-filters-props" class="badge ok as-toggle">53 prop types</label>
+        <label for="c-84-components-table-filters-props" class="badge ok as-toggle">54 prop types</label>
         
         <label for="c-84-components-table-filters-stories" class="badge ok as-toggle">2 stories</label>
         
@@ -24232,7 +24256,7 @@ the drawer closes. Clicking the active row again toggles the drawer shut.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">53 prop types</span>
+              <span class="badge ok">54 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -24417,6 +24441,18 @@ fullWidth?: boolean
  * ```
  */
 infiniteScroll?: InfiniteScrollConfig
+
+/**
+ * Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table
+ * mounts: later changes are ignored, and sorting stays in the table&#39;s own state. Use the
+ * `setSorting` method of `ref` to change the sort of a mounted table.
+ * 
+ * @example
+ * ```tsx
+ * &lt;DsTable initialSorting={[{ id: &#39;lastName&#39;, desc: true }]} onSortingChange={saveSorting} /&gt;
+ * ```
+ */
+initialSorting?: SortingState
 
 /**
  * When `true`, renders placeholder skeleton rows instead of the data. Column
@@ -24827,7 +24863,7 @@ zebra?: boolean</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-85-components-table-column-groups-props" class="badge ok as-toggle">53 prop types</label>
+        <label for="c-85-components-table-column-groups-props" class="badge ok as-toggle">54 prop types</label>
         
         <label for="c-85-components-table-column-groups-stories" class="badge ok as-toggle">5 stories · 4 incomplete</label>
         
@@ -24856,7 +24892,7 @@ zebra?: boolean</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">53 prop types</span>
+              <span class="badge ok">54 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -25041,6 +25077,18 @@ fullWidth?: boolean
  * ```
  */
 infiniteScroll?: InfiniteScrollConfig
+
+/**
+ * Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table
+ * mounts: later changes are ignored, and sorting stays in the table&#39;s own state. Use the
+ * `setSorting` method of `ref` to change the sort of a mounted table.
+ * 
+ * @example
+ * ```tsx
+ * &lt;DsTable initialSorting={[{ id: &#39;lastName&#39;, desc: true }]} onSortingChange={saveSorting} /&gt;
+ * ```
+ */
+initialSorting?: SortingState
 
 /**
  * When `true`, renders placeholder skeleton rows instead of the data. Column
@@ -25508,7 +25556,7 @@ only some are visible. Columns with `enableHiding: false` are listed as locked.<
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-86-components-table-columns-props" class="badge ok as-toggle">53 prop types</label>
+        <label for="c-86-components-table-columns-props" class="badge ok as-toggle">54 prop types</label>
         
         <label for="c-86-components-table-columns-stories" class="badge ok as-toggle">8 stories · 1 incomplete</label>
         
@@ -25537,7 +25585,7 @@ only some are visible. Columns with `enableHiding: false` are listed as locked.<
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">53 prop types</span>
+              <span class="badge ok">54 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -25722,6 +25770,18 @@ fullWidth?: boolean
  * ```
  */
 infiniteScroll?: InfiniteScrollConfig
+
+/**
+ * Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table
+ * mounts: later changes are ignored, and sorting stays in the table&#39;s own state. Use the
+ * `setSorting` method of `ref` to change the sort of a mounted table.
+ * 
+ * @example
+ * ```tsx
+ * &lt;DsTable initialSorting={[{ id: &#39;lastName&#39;, desc: true }]} onSortingChange={saveSorting} /&gt;
+ * ```
+ */
+initialSorting?: SortingState
 
 /**
  * When `true`, renders placeholder skeleton rows instead of the data. Column
@@ -26440,7 +26500,7 @@ a drag handle to each of its rows.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-87-components-table-editable-props" class="badge ok as-toggle">53 prop types</label>
+        <label for="c-87-components-table-editable-props" class="badge ok as-toggle">54 prop types</label>
         
         <label for="c-87-components-table-editable-stories" class="badge ok as-toggle">4 stories</label>
         
@@ -26469,7 +26529,7 @@ a drag handle to each of its rows.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">53 prop types</span>
+              <span class="badge ok">54 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -26654,6 +26714,18 @@ fullWidth?: boolean
  * ```
  */
 infiniteScroll?: InfiniteScrollConfig
+
+/**
+ * Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table
+ * mounts: later changes are ignored, and sorting stays in the table&#39;s own state. Use the
+ * `setSorting` method of `ref` to change the sort of a mounted table.
+ * 
+ * @example
+ * ```tsx
+ * &lt;DsTable initialSorting={[{ id: &#39;lastName&#39;, desc: true }]} onSortingChange={saveSorting} /&gt;
+ * ```
+ */
+initialSorting?: SortingState
 
 /**
  * When `true`, renders placeholder skeleton rows instead of the data. Column
@@ -27321,7 +27393,7 @@ Double-click a cell to edit it.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-88-components-table-expansion-props" class="badge ok as-toggle">53 prop types</label>
+        <label for="c-88-components-table-expansion-props" class="badge ok as-toggle">54 prop types</label>
         
         <label for="c-88-components-table-expansion-stories" class="badge ok as-toggle">4 stories</label>
         
@@ -27350,7 +27422,7 @@ Double-click a cell to edit it.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">53 prop types</span>
+              <span class="badge ok">54 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -27535,6 +27607,18 @@ fullWidth?: boolean
  * ```
  */
 infiniteScroll?: InfiniteScrollConfig
+
+/**
+ * Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table
+ * mounts: later changes are ignored, and sorting stays in the table&#39;s own state. Use the
+ * `setSorting` method of `ref` to change the sort of a mounted table.
+ * 
+ * @example
+ * ```tsx
+ * &lt;DsTable initialSorting={[{ id: &#39;lastName&#39;, desc: true }]} onSortingChange={saveSorting} /&gt;
+ * ```
+ */
+initialSorting?: SortingState
 
 /**
  * When `true`, renders placeholder skeleton rows instead of the data. Column
@@ -28079,7 +28163,7 @@ after the table remounts.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-89-components-table-loading-props" class="badge ok as-toggle">53 prop types</label>
+        <label for="c-89-components-table-loading-props" class="badge ok as-toggle">54 prop types</label>
         
         <label for="c-89-components-table-loading-stories" class="badge ok as-toggle">2 stories</label>
         
@@ -28108,7 +28192,7 @@ after the table remounts.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">53 prop types</span>
+              <span class="badge ok">54 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -28293,6 +28377,18 @@ fullWidth?: boolean
  * ```
  */
 infiniteScroll?: InfiniteScrollConfig
+
+/**
+ * Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table
+ * mounts: later changes are ignored, and sorting stays in the table&#39;s own state. Use the
+ * `setSorting` method of `ref` to change the sort of a mounted table.
+ * 
+ * @example
+ * ```tsx
+ * &lt;DsTable initialSorting={[{ id: &#39;lastName&#39;, desc: true }]} onSortingChange={saveSorting} /&gt;
+ * ```
+ */
+initialSorting?: SortingState
 
 /**
  * When `true`, renders placeholder skeleton rows instead of the data. Column
@@ -28664,7 +28760,7 @@ of the default bar.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-90-components-table-resizable-columns-props" class="badge ok as-toggle">53 prop types</label>
+        <label for="c-90-components-table-resizable-columns-props" class="badge ok as-toggle">54 prop types</label>
         
         <label for="c-90-components-table-resizable-columns-stories" class="badge ok as-toggle">7 stories</label>
         
@@ -28693,7 +28789,7 @@ of the default bar.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">53 prop types</span>
+              <span class="badge ok">54 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -28878,6 +28974,18 @@ fullWidth?: boolean
  * ```
  */
 infiniteScroll?: InfiniteScrollConfig
+
+/**
+ * Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table
+ * mounts: later changes are ignored, and sorting stays in the table&#39;s own state. Use the
+ * `setSorting` method of `ref` to change the sort of a mounted table.
+ * 
+ * @example
+ * ```tsx
+ * &lt;DsTable initialSorting={[{ id: &#39;lastName&#39;, desc: true }]} onSortingChange={saveSorting} /&gt;
+ * ```
+ */
+initialSorting?: SortingState
 
 /**
  * When `true`, renders placeholder skeleton rows instead of the data. Column
@@ -29455,7 +29563,7 @@ wraps onto more lines, growing the rows; widen it and the rows shrink back.</div
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-91-components-table-row-actions-props" class="badge ok as-toggle">53 prop types</label>
+        <label for="c-91-components-table-row-actions-props" class="badge ok as-toggle">54 prop types</label>
         
         <label for="c-91-components-table-row-actions-stories" class="badge ok as-toggle">11 stories · 1 incomplete</label>
         
@@ -29484,7 +29592,7 @@ wraps onto more lines, growing the rows; widen it and the rows shrink back.</div
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">53 prop types</span>
+              <span class="badge ok">54 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -29669,6 +29777,18 @@ fullWidth?: boolean
  * ```
  */
 infiniteScroll?: InfiniteScrollConfig
+
+/**
+ * Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table
+ * mounts: later changes are ignored, and sorting stays in the table&#39;s own state. Use the
+ * `setSorting` method of `ref` to change the sort of a mounted table.
+ * 
+ * @example
+ * ```tsx
+ * &lt;DsTable initialSorting={[{ id: &#39;lastName&#39;, desc: true }]} onSortingChange={saveSorting} /&gt;
+ * ```
+ */
+initialSorting?: SortingState
 
 /**
  * When `true`, renders placeholder skeleton rows instead of the data. Column
@@ -30481,7 +30601,7 @@ drag-handle column needs more (or less) room. It is not user-resizable.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-92-components-table-search-props" class="badge ok as-toggle">53 prop types</label>
+        <label for="c-92-components-table-search-props" class="badge ok as-toggle">54 prop types</label>
         
         <label for="c-92-components-table-search-stories" class="badge ok as-toggle">2 stories</label>
         
@@ -30510,7 +30630,7 @@ drag-handle column needs more (or less) room. It is not user-resizable.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">53 prop types</span>
+              <span class="badge ok">54 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -30695,6 +30815,18 @@ fullWidth?: boolean
  * ```
  */
 infiniteScroll?: InfiniteScrollConfig
+
+/**
+ * Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table
+ * mounts: later changes are ignored, and sorting stays in the table&#39;s own state. Use the
+ * `setSorting` method of `ref` to change the sort of a mounted table.
+ * 
+ * @example
+ * ```tsx
+ * &lt;DsTable initialSorting={[{ id: &#39;lastName&#39;, desc: true }]} onSortingChange={saveSorting} /&gt;
+ * ```
+ */
+initialSorting?: SortingState
 
 /**
  * When `true`, renders placeholder skeleton rows instead of the data. Column
@@ -31166,7 +31298,7 @@ controlled via `columnFilters` / `onColumnFiltersChange`.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-93-components-table-selection-props" class="badge ok as-toggle">53 prop types</label>
+        <label for="c-93-components-table-selection-props" class="badge ok as-toggle">54 prop types</label>
         
         <label for="c-93-components-table-selection-stories" class="badge ok as-toggle">4 stories</label>
         
@@ -31195,7 +31327,7 @@ controlled via `columnFilters` / `onColumnFiltersChange`.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">53 prop types</span>
+              <span class="badge ok">54 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -31380,6 +31512,18 @@ fullWidth?: boolean
  * ```
  */
 infiniteScroll?: InfiniteScrollConfig
+
+/**
+ * Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table
+ * mounts: later changes are ignored, and sorting stays in the table&#39;s own state. Use the
+ * `setSorting` method of `ref` to change the sort of a mounted table.
+ * 
+ * @example
+ * ```tsx
+ * &lt;DsTable initialSorting={[{ id: &#39;lastName&#39;, desc: true }]} onSortingChange={saveSorting} /&gt;
+ * ```
+ */
+initialSorting?: SortingState
 
 /**
  * When `true`, renders placeholder skeleton rows instead of the data. Column
@@ -31854,7 +31998,7 @@ once the cap is reached.</div>
   </div>
 </article>
 <article
-  id="components-table-sticky-columns"
+  id="components-table-sorting"
   class="card 
   no-error
   no-info
@@ -31868,14 +32012,14 @@ once the cap is reached.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-94-components-table-sticky-columns-props" class="badge ok as-toggle">53 prop types</label>
+        <label for="c-94-components-table-sorting-props" class="badge ok as-toggle">54 prop types</label>
         
-        <label for="c-94-components-table-sticky-columns-stories" class="badge ok as-toggle">11 stories</label>
+        <label for="c-94-components-table-sorting-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
     </div>
-    <div class="meta" title="./src/components/ds-table/stories/ds-table-sticky-columns.stories.tsx">components-table-sticky-columns · ./src/components/ds-table/stories/ds-table-sticky-columns.stories.tsx</div>
+    <div class="meta" title="./src/components/ds-table/stories/ds-table-sorting.stories.tsx">components-table-sorting · ./src/components/ds-table/stories/ds-table-sorting.stories.tsx</div>
     
     <div class="hint">Design system Table component</div>
     
@@ -31884,10 +32028,10 @@ once the cap is reached.</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-94-components-table-sticky-columns-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-94-components-table-sorting-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-94-components-table-sticky-columns-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-94-components-table-sorting-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -31897,7 +32041,7 @@ once the cap is reached.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">53 prop types</span>
+              <span class="badge ok">54 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -32082,6 +32226,683 @@ fullWidth?: boolean
  * ```
  */
 infiniteScroll?: InfiniteScrollConfig
+
+/**
+ * Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table
+ * mounts: later changes are ignored, and sorting stays in the table&#39;s own state. Use the
+ * `setSorting` method of `ref` to change the sort of a mounted table.
+ * 
+ * @example
+ * ```tsx
+ * &lt;DsTable initialSorting={[{ id: &#39;lastName&#39;, desc: true }]} onSortingChange={saveSorting} /&gt;
+ * ```
+ */
+initialSorting?: SortingState
+
+/**
+ * When `true`, renders placeholder skeleton rows instead of the data. Column
+ * headers stay intact and row interactions are disabled while loading.
+ * @default false
+ */
+loading?: boolean
+
+/**
+ * Overrides for user-facing strings (e.g. column-group toggle labels). Merged
+ * over the built-in English defaults.
+ */
+locale?: Partial&lt;DsTableLocale&gt;
+
+/**
+ * Commits an edited cell value. Runs when the user confirms (check button or
+ * Enter) after `onCellValidate` passes. This is the authoritative commit: use it
+ * for server-side validation and persistence. Return `void`/`null` to accept
+ * (closes the editor) or an error `string` to reject (keeps the cell open with
+ * the message); may be async. While a returned Promise is pending the editor is
+ * locked. `signal` is aborted when the edit is cancelled (Cancel/Escape) or
+ * superseded by opening another cell, so in-flight requests can be cancelled.
+ */
+onCellEdit?: (
+	row: TData,
+	columnId: string,
+	value: TValue,
+	signal: AbortSignal,
+) =&gt; string | null | undefined | Promise&lt;string | null | undefined&gt;
+
+/**
+ * Synchronous, per-keystroke validation for the active editor. Runs live on
+ * every draft change and once more as a pre-commit gate before `onCellEdit`.
+ * Return `null` to allow or an error `string` to reject. A live error is shown
+ * inline and disables the Confirm button; `onCellEdit` never runs while the
+ * value is invalid. Keep it pure and cheap — for async or server-side checks,
+ * use `onCellEdit` instead.
+ */
+onCellValidate?: (row: TData, columnId: string, value: TValue) =&gt; string | null
+
+/**
+ * Callback fired with the next list of collapsed group ids when a group&#39;s
+ * collapse toggle is clicked.
+ */
+onCollapsedColumnGroupsChange?: (collapsedGroupIds: string[]) =&gt; void
+
+/**
+ * Callback when column filters change
+ */
+onColumnFiltersChange?: (filters: ColumnFiltersState) =&gt; void
+
+/**
+ * Called with the new leaf column order after a drop, or a pin that moves a column.
+ */
+onColumnOrderChange?: (columnOrder: string[]) =&gt; void
+
+/**
+ * Called with the next column id → width (px) map when a resize finishes
+ * (drag end, double-click restore, or keyboard nudge). Use this to persist
+ * widths across sessions. Select, expander, reorder, row actions, and column
+ * display utility columns are omitted from the map.
+ */
+onColumnSizingChange?: (columnSizing: Record&lt;string, number&gt;) =&gt; void
+
+/**
+ * Callback when column visibility changes
+ */
+onColumnVisibilityChange?: (visibility: ColumnVisibilityState) =&gt; void
+
+/**
+ * Callback when the order of rows changes via drag &amp; drop
+ */
+onOrderChange?: (newData: TData[]) =&gt; void
+
+/**
+ * Function to handle row click
+ */
+onRowClick?: (row: TData) =&gt; void
+
+/**
+ * Function to handle row double click
+ */
+onRowDoubleClick?: (row: TData) =&gt; void
+
+/**
+ * Function to handle scroll events in virtualized tables.
+ * Called when the user scrolls within the table container.
+ * 
+ * @param params - Scroll parameters containing scroll position and dimensions
+ * 
+ * @example
+ * ```tsx
+ * const handleScroll = ({ scrollOffset, totalContentHeight, viewportHeight }) =&gt; {
+ *   const distanceFromBottom = totalContentHeight - scrollOffset - viewportHeight;
+ *   if (distanceFromBottom &lt; 500) {
+ *     // Fetch more data when within 500px of bottom
+ *     fetchNextPage();
+ *   }
+ * };
+ * ```
+ */
+onScroll?: (params: ScrollParams) =&gt; void
+
+/**
+ * Function to handle selection change
+ */
+onSelectionChange?: (selectedRows: Record&lt;string, boolean&gt;) =&gt; void
+
+/**
+ * Function to handle sorting change
+ */
+onSortingChange?: (sorting: SortingState) =&gt; void
+
+/**
+ * Called with the next sticky columns when a column is made sticky or not
+ * from the `columnDisplay` popup or through the TanStack column API (e.g.
+ * `column.pin(&#39;start&#39;)` in a header renderer). Contains consumer column ids
+ * only, never utility column ids.
+ */
+onStickyColumnsChange?: (stickyColumns: DsTableStickyColumns) =&gt; void
+
+/**
+ * Function to handle table creation
+ */
+onTableCreated?: (table: DsTableInstance&lt;TData&gt;) =&gt; void
+
+/**
+ * Primary actions shown as icon buttons on each row, in a trailing column sized
+ * to fit every declared primary action plus the &quot;more&quot; trigger
+ */
+primaryRowActions?: RowAction&lt;TData&gt;[]
+
+/**
+ * Ref to the table API
+ */
+ref?: React.RefObject&lt;DsTableApi&lt;TData&gt; | null&gt;
+
+/**
+ * Function to render the expanded row
+ */
+renderExpandedRow?: (row: TData) =&gt; React.ReactNode
+
+/**
+ * Whether the table rows are reorderable via drag &amp; drop
+ * @note This feature does not work when virtualization is enabled
+ */
+reorderable?: boolean
+
+/**
+ * Lets users drag columns within their group in the `columnDisplay` popup. Pinning
+ * moves a column to the end of the left-sticky block, unpinning to the start of the rest.
+ * @default false
+ */
+reorderableColumns?: boolean
+
+/**
+ * Width in px of the reorder utility column. Ignored when `reorderable` is
+ * off or the table is virtualized. Non-finite or `&lt;= 0` falls back to the
+ * default. The column is not user-resizable. Wins over a `columnSizing`
+ * entry for this column.
+ * @default 60
+ */
+reorderableColumnWidth?: number
+
+/**
+ * Enables resizing columns by dragging the right edge of a header cell.
+ * Double-click a handle to restore the column&#39;s original width. Opt out per
+ * column with `columnDef.enableResizing: false`. Leaf columns may set
+ * `minSize` and `maxSize`. Those bounds on a column group are ignored.
+ * @default false
+ */
+resizableColumns?: boolean
+
+/**
+ * Row size variant (small: 36px, medium: 48px, large: 64px). `auto` grows each
+ * row to fit its content, at least the medium height, and cell text wraps
+ * instead of being clamped to two lines.
+ * @default &#39;medium&#39;
+ */
+rowSize?: &#39;small&#39; | &#39;medium&#39; | &#39;large&#39; | &#39;auto&#39;
+
+/**
+ * Secondary actions shown in a &quot;more&quot; dropdown on each row, in the same trailing column
+ * as `primaryRowActions`
+ */
+secondaryRowActions?: SecondaryRowAction&lt;TData&gt;[]
+
+/**
+ * Whether the table rows are selectable. Can be a boolean or a function that receives row data and returns whether it can be selected.
+ * @default false
+ * @example
+ * ```tsx
+ * // Enable selection for all rows
+ * selectable={true}
+ * 
+ * // Disable selection for rows where status is &#39;archived&#39;
+ * selectable={(rowData) =&gt; rowData.status !== &#39;archived&#39;}
+ * 
+ * // Limit selection to max 3 rows (note: use state to track current selection)
+ * selectable={(rowData) =&gt; {
+ *   // This will be called for each row during render
+ *   const selectedIds = Object.keys(rowSelection).filter(id =&gt; rowSelection[id]);
+ *   return selectedIds.includes(rowData.id) || selectedIds.length &lt; 3;
+ * }}
+ * ```
+ */
+selectable?: boolean | ((rowData: TData) =&gt; boolean)
+
+/**
+ * Width in px of the select utility column. Ignored when `selectable` is
+ * off. Non-finite or `&lt;= 0` falls back to the default. The column is not
+ * user-resizable. Wins over a `columnSizing` entry for this column.
+ * @default 36
+ */
+selectableColumnWidth?: number
+
+/**
+ * Whether to show the select/deselect all checkbox in the header
+ * @default true
+ */
+showSelectAllCheckbox?: boolean
+
+/**
+ * Columns kept in view during horizontal scroll. Omit for uncontrolled state;
+ * pass it with `onStickyColumnsChange` to control it.
+ * 
+ * - The reorder, expander and select columns are sticky left, before
+ *   these columns. The row actions column (or, without row actions, the
+ *   `columnDisplay` column) is sticky right, after them. Listing their ids
+ *   has no effect; use `stickyUtilityColumns` to let them scroll.
+ * - Listing a group id, or any leaf of a group, makes every leaf of that
+ *   top-level group sticky.
+ * - A sticky column without `size` renders at a fixed width (its
+ *   `getSize()`, 150px by default) instead of filling.
+ * - A column hidden via `columnVisibility` stays listed and is sticky again
+ *   when shown.
+ * - Sticky columns wider than the table viewport are not handled; keep their
+ *   total width below the visible width.
+ * 
+ * @example
+ * ```tsx
+ * const [stickyColumns, setStickyColumns] = useState&lt;DsTableStickyColumns&gt;({
+ *   left: [&#39;firstName&#39;],
+ *   right: [&#39;status&#39;],
+ * });
+ * 
+ * &lt;DsTable
+ *   stickyColumns={stickyColumns}
+ *   onStickyColumnsChange={setStickyColumns}
+ * /&gt;
+ * ```
+ */
+stickyColumns?: DsTableStickyColumns
+
+/**
+ * Whether the table has sticky header
+ */
+stickyHeader?: boolean
+
+/**
+ * Lets the utility columns of a side scroll with the content instead of
+ * staying in view, for example in a table nested in an expanded row.
+ * @default { left: true, right: true }
+ * @example
+ * ```tsx
+ * &lt;DsTable expandable secondaryRowActions={actions} stickyUtilityColumns={{ left: false, right: false }} /&gt;
+ * ```
+ */
+stickyUtilityColumns?: DsTableStickyUtilityColumns
+
+/**
+ * Whether the table is virtualized. The table takes its height from its
+ * parent, so the parent needs a bounded height; without one the table
+ * collapses to zero height.
+ * @default false
+ */
+virtualized?: boolean
+
+/**
+ * Options for the virtualized table
+ */
+virtualizedOptions?: {
+	/**
+	 * Estimate size of the table
+	 */
+	estimateSize?: number;
+
+	/**
+	 * Overscan of the table
+	 */
+	overscan?: number;
+}
+
+/**
+ * Whether the table has zebra stripes
+ */
+zebra?: boolean</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { DsButtonV3, DsStack, DsTable, DsTypography } from '@drivenets/design-system';
+import { columns, defaultData } from './common/story-data';
+import { fn } from 'storybook/test';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Initial Sorting</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Start the table with a sort, for example one the user saved earlier. The table reads
+`initialSorting` once when it mounts and keeps owning the sort afterwards: clicking a header
+changes it, and later changes to the prop are ignored.</div>
+              <pre><code>const InitialSorting = () =&gt; &lt;DsTable
+    columns={columns}
+    data={defaultData}
+    stickyHeader
+    bordered
+    fullWidth
+    expandable={false}
+    onRowClick={fn()}
+    initialSorting={[{ id: &#39;age&#39;, desc: true }]}
+    onSortingChange={fn()} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Save And Restore Sorting</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Save the sort with `onSortingChange` and give it back to `initialSorting` the next time the
+table mounts, so the sort survives the table being unmounted, for example when the user opens a
+detail view and comes back.</div>
+              <pre><code>const SaveAndRestoreSorting = function Render(args) {
+    const [sorting, setSorting] = useState&lt;SortingState&gt;([{ id: &#39;lastName&#39;, desc: false }]);
+    const [tableVisible, setTableVisible] = useState(true);
+    const [savedSort] = sorting;
+
+    return (
+        &lt;DsStack direction=&quot;column&quot; gap={16}&gt;
+            &lt;DsStack direction=&quot;row&quot; gap={8} alignItems=&quot;center&quot;&gt;
+                &lt;DsButtonV3 variant=&quot;secondary&quot; size=&quot;small&quot; onClick={() =&gt; setTableVisible((visible) =&gt; !visible)}&gt;
+                    {tableVisible ? &#39;Unmount table&#39; : &#39;Mount table&#39;}
+                &lt;/DsButtonV3&gt;
+                &lt;DsTypography variant=&quot;body-sm-reg&quot; color=&quot;secondary&quot;&gt;
+                    Saved sort: {savedSort ? `${savedSort.id} ${savedSort.desc ? &#39;desc&#39; : &#39;asc&#39;}` : &#39;None&#39;}
+                &lt;/DsTypography&gt;
+            &lt;/DsStack&gt;
+
+            {tableVisible &amp;&amp; &lt;DsTable {...args} initialSorting={sorting} onSortingChange={setSorting} /&gt;}
+        &lt;/DsStack&gt;
+    );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Set Sorting With Ref</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Change the sort of a table that is already mounted with `setSorting` on the `ref`, for example
+to apply a saved view. It behaves as if the user had clicked the headers, so `onSortingChange`
+is called and the next header click continues from the new sort. `getSorting` returns the
+current sort.</div>
+              <pre><code>const SetSortingWithRef = () =&gt; {
+    const tableRef = useRef&lt;DsTableApi&lt;Person&gt;&gt;(null);
+    const [sorting, setSorting] = useState&lt;SortingState&gt;([]);
+    const [currentSort] = sorting;
+
+    return (
+        &lt;DsStack direction=&quot;column&quot; gap={16}&gt;
+            &lt;DsTypography variant=&quot;body-sm-reg&quot; color=&quot;secondary&quot;&gt;Current sort: {currentSort ? `${currentSort.id} ${currentSort.desc ? &#39;desc&#39; : &#39;asc&#39;}` : &#39;None&#39;}
+            &lt;/DsTypography&gt;
+
+            &lt;DsStack direction=&quot;row&quot; gap={8} flexWrap=&quot;wrap&quot;&gt;
+                &lt;DsButtonV3
+                    variant=&quot;secondary&quot;
+                    size=&quot;small&quot;
+                    onClick={() =&gt; tableRef.current?.setSorting([{ id: &#39;age&#39;, desc: true }])}&gt;Sort by age, descending
+                                        &lt;/DsButtonV3&gt;
+                &lt;DsButtonV3
+                    variant=&quot;secondary&quot;
+                    size=&quot;small&quot;
+                    onClick={() =&gt; tableRef.current?.setSorting([{ id: &#39;firstName&#39;, desc: false }])}&gt;Sort by first name, ascending
+                                        &lt;/DsButtonV3&gt;
+                &lt;DsButtonV3
+                    variant=&quot;secondary&quot;
+                    size=&quot;small&quot;
+                    onClick={() =&gt; tableRef.current?.setSorting([])}&gt;Clear sort
+                                        &lt;/DsButtonV3&gt;
+            &lt;/DsStack&gt;
+
+            &lt;DsTable
+                columns={columns}
+                data={defaultData}
+                stickyHeader
+                bordered
+                fullWidth
+                expandable={false}
+                onRowClick={fn()}
+                ref={tableRef}
+                onSortingChange={setSorting} /&gt;
+        &lt;/DsStack&gt;
+    );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="components-table-sticky-columns"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="DsTable">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> DsTable</h2>
+      <div class="badges">
+        <label for="c-95-components-table-sticky-columns-props" class="badge ok as-toggle">54 prop types</label>
+        
+        <label for="c-95-components-table-sticky-columns-stories" class="badge ok as-toggle">11 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/components/ds-table/stories/ds-table-sticky-columns.stories.tsx">components-table-sticky-columns · ./src/components/ds-table/stories/ds-table-sticky-columns.stories.tsx</div>
+    
+    <div class="hint">Design system Table component</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-95-components-table-sticky-columns-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-95-components-table-sticky-columns-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">54 prop types</span>
+            </div>
+            <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * Actions to be shown in the bulk actions
+ */
+actions?: Action&lt;TData&gt;[]
+
+/**
+ * ID of the currently active row (useful for showing drawer/panel associations)
+ * When set, the row with this ID will be visually highlighted with a persistent active state
+ * @example
+ * ```tsx
+ * const [activeRowId, setActiveRowId] = useState&lt;string | null&gt;(null);
+ * const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+ * 
+ * &lt;DsTable
+ *   activeRowId={isDrawerOpen ? activeRowId : null}
+ *   onRowClick={(row) =&gt; {
+ *     setActiveRowId(row.id);
+ *     setIsDrawerOpen(true);
+ *   }}
+ * /&gt;
+ * ```
+ */
+activeRowId?: string | null
+
+/**
+ * Whether the table has bordered cells
+ */
+bordered?: boolean
+
+/**
+ * Class name of the table
+ */
+className?: string
+
+/**
+ * Controlled list of collapsed column-group ids. A group is collapsible when its
+ * column def sets `meta.group.collapsible`; collapsing hides every leaf column in
+ * the group except those marked `meta.keepVisibleWhenCollapsed`. Omit for
+ * uncontrolled behavior (seeded from `meta.group.defaultCollapsed`).
+ * 
+ * @example
+ * ```tsx
+ * const [collapsed, setCollapsed] = useState&lt;string[]&gt;([&#39;equipment&#39;]);
+ * 
+ * &lt;DsTable
+ *   collapsedColumnGroups={collapsed}
+ *   onCollapsedColumnGroupsChange={setCollapsed}
+ * /&gt;
+ * ```
+ */
+collapsedColumnGroups?: string[]
+
+/**
+ * Adds a Columns button to the header for showing and hiding columns and
+ * making them sticky on the left. A right sticky column reads as sticky, and
+ * its toggle clears it. Uses `columnVisibility` / `onColumnVisibilityChange`
+ * and `stickyColumns` / `onStickyColumnsChange`; set
+ * `meta.columnDisplayLabel` on columns whose `header` is not a string.
+ * @default false
+ */
+columnDisplay?: boolean
+
+/**
+ * External column filters state
+ */
+columnFilters?: ColumnFiltersState
+
+/**
+ * Leaf column ids in display order; pass with `onColumnOrderChange` to control it.
+ * 
+ * - Groups stay whole; unlisted columns go after the listed ones among their siblings.
+ * - Utility columns keep their positions.
+ * 
+ * @example
+ * ```tsx
+ * const [columnOrder, setColumnOrder] = useState([&#39;lastName&#39;, &#39;firstName&#39;]);
+ * 
+ * &lt;DsTable
+ *   columnDisplay
+ *   reorderableColumns
+ *   columnOrder={columnOrder}
+ *   onColumnOrderChange={setColumnOrder}
+ * /&gt;
+ * ```
+ */
+columnOrder?: string[]
+
+/**
+ * Columns of the table
+ */
+columns: DsColumnDef&lt;TData, TValue&gt;[]
+
+/**
+ * Persisted column widths as a column id → width (px) map, e.g. a map saved
+ * from {@link onColumnSizingChange}. Pass it (typically on the next mount) to
+ * restore widths; columns absent from the map are measured and sized
+ * automatically. This seeds widths — live resizing still updates them
+ * internally — so it is not a fully controlled value. Ids for the utility
+ * columns are ignored: select, expander, and reorder widths come from the
+ * matching `*ColumnWidth` props; row actions and column display widths are
+ * fixed.
+ */
+columnSizing?: Record&lt;string, number&gt;
+
+/**
+ * External column visibility state. When omitted, the table tracks visibility
+ * itself and still calls `onColumnVisibilityChange`.
+ * @example
+ * ```tsx
+ * const [columnVisibility, setColumnVisibility] = useState&lt;ColumnVisibilityState&gt;({
+ *   age: false, // hide age column
+ *   status: true, // show status column
+ * });
+ * 
+ * &lt;DsTable
+ *   columnVisibility={columnVisibility}
+ *   onColumnVisibilityChange={setColumnVisibility}
+ * /&gt;
+ * ```
+ */
+columnVisibility?: ColumnVisibilityState
+
+/**
+ * Optional content rendered in a pinned controls bar above the table header
+ * (e.g. filters, action buttons). Layout is owned by the consumer.
+ */
+controls?: React.ReactNode
+
+/**
+ * Data of the table
+ */
+data: TData[]
+
+/**
+ * Replaces the inferred **Empty state**. When omitted, the table renders
+ * `DsEmptyState` as `noData` if `data` is empty, or `noMatches` if `data`
+ * has rows but filters hide all of them.
+ */
+emptyState?: React.ReactNode
+
+/**
+ * Whether the table is expandable or if an individual row should be expandable
+ */
+expandable?: boolean | ((row: TData) =&gt; boolean)
+
+/**
+ * Width in px of the expander utility column. Ignored when `expandable` is
+ * off. Non-finite or `&lt;= 0` falls back to the default. The column is not
+ * user-resizable. Wins over a `columnSizing` entry for this column.
+ * @default 36
+ */
+expandableColumnWidth?: number
+
+/**
+ * Whether the table is full width
+ */
+fullWidth?: boolean
+
+/**
+ * Configures infinite scroll for the virtualized table. The Table owns viewport/scroll
+ * detection and the auto-fill loop; the consumer owns fetching, pagination state,
+ * error handling, and retry.
+ * 
+ * Only takes effect when `virtualized` is `true`. Passing this prop without
+ * `virtualized` is ignored.
+ * 
+ * @example
+ * ```tsx
+ * &lt;DsTable
+ *   virtualized
+ *   data={rows}
+ *   columns={columns}
+ *   infiniteScroll={{
+ *     hasMore,
+ *     isLoadingMore,
+ *     onLoadMore: fetchNextPage,
+ *   }}
+ * /&gt;
+ * ```
+ */
+infiniteScroll?: InfiniteScrollConfig
+
+/**
+ * Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table
+ * mounts: later changes are ignored, and sorting stays in the table&#39;s own state. Use the
+ * `setSorting` method of `ref` to change the sort of a mounted table.
+ * 
+ * @example
+ * ```tsx
+ * &lt;DsTable initialSorting={[{ id: &#39;lastName&#39;, desc: true }]} onSortingChange={saveSorting} /&gt;
+ * ```
+ */
+initialSorting?: SortingState
 
 /**
  * When `true`, renders placeholder skeleton rows instead of the data. Column
@@ -32873,9 +33694,9 @@ the consumer sticky columns.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-95-components-table-virtualized-props" class="badge ok as-toggle">53 prop types</label>
+        <label for="c-96-components-table-virtualized-props" class="badge ok as-toggle">54 prop types</label>
         
-        <label for="c-95-components-table-virtualized-stories" class="badge ok as-toggle">9 stories</label>
+        <label for="c-96-components-table-virtualized-stories" class="badge ok as-toggle">9 stories</label>
         
         
       </div>
@@ -32889,10 +33710,10 @@ the consumer sticky columns.</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-95-components-table-virtualized-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-96-components-table-virtualized-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-95-components-table-virtualized-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-96-components-table-virtualized-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -32902,7 +33723,7 @@ the consumer sticky columns.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">53 prop types</span>
+              <span class="badge ok">54 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -33087,6 +33908,18 @@ fullWidth?: boolean
  * ```
  */
 infiniteScroll?: InfiniteScrollConfig
+
+/**
+ * Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table
+ * mounts: later changes are ignored, and sorting stays in the table&#39;s own state. Use the
+ * `setSorting` method of `ref` to change the sort of a mounted table.
+ * 
+ * @example
+ * ```tsx
+ * &lt;DsTable initialSorting={[{ id: &#39;lastName&#39;, desc: true }]} onSortingChange={saveSorting} /&gt;
+ * ```
+ */
+initialSorting?: SortingState
 
 /**
  * When `true`, renders placeholder skeleton rows instead of the data. Column
@@ -33859,9 +34692,9 @@ so rows of different heights scroll without overlapping or leaving gaps.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTabs.Root</h2>
       <div class="badges">
-        <label for="c-96-components-tabs-props" class="badge ok as-toggle">8 prop types</label>
+        <label for="c-97-components-tabs-props" class="badge ok as-toggle">8 prop types</label>
         
-        <label for="c-96-components-tabs-stories" class="badge ok as-toggle">10 stories</label>
+        <label for="c-97-components-tabs-stories" class="badge ok as-toggle">10 stories</label>
         
         
       </div>
@@ -33878,10 +34711,10 @@ appearance (icon, label, selected count, badge, pin, menu) is set on each `DsTab
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-96-components-tabs-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-97-components-tabs-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-96-components-tabs-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-97-components-tabs-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -34655,9 +35488,9 @@ selected count, total badge, and pin. This is the `DsTabsVerticalV2` layout.</di
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTag</h2>
       <div class="badges">
-        <label for="c-97-components-tag-props" class="badge ok as-toggle">8 prop types</label>
+        <label for="c-98-components-tag-props" class="badge ok as-toggle">8 prop types</label>
         
-        <label for="c-97-components-tag-stories" class="badge ok as-toggle">24 stories</label>
+        <label for="c-98-components-tag-stories" class="badge ok as-toggle">24 stories</label>
         
         
       </div>
@@ -34671,10 +35504,10 @@ selected count, total badge, and pin. This is the `DsTabsVerticalV2` layout.</di
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-97-components-tag-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-98-components-tag-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-97-components-tag-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-98-components-tag-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -35086,9 +35919,9 @@ expanded state, so the consumer decides what the chevron reveals; `disabled` sup
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTagFilter</h2>
       <div class="badges">
-        <label for="c-98-components-tagfilter-props" class="badge ok as-toggle">8 prop types</label>
+        <label for="c-99-components-tagfilter-props" class="badge ok as-toggle">8 prop types</label>
         
-        <label for="c-98-components-tagfilter-stories" class="badge ok as-toggle">10 stories</label>
+        <label for="c-99-components-tagfilter-stories" class="badge ok as-toggle">10 stories</label>
         
         
       </div>
@@ -35102,10 +35935,10 @@ expanded state, so the consumer decides what the chevron reveals; `disabled` sup
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-98-components-tagfilter-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-99-components-tagfilter-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-98-components-tagfilter-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-99-components-tagfilter-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -35466,9 +36299,9 @@ count stays stable between &quot;Show more (N)&quot; and &quot;Show less (N)&quo
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTechnology</h2>
       <div class="badges">
-        <label for="c-99-components-technology-props" class="badge ok as-toggle">9 prop types</label>
-        <label for="c-99-components-technology-info" class="badge info as-toggle">1 info</label>
-        <label for="c-99-components-technology-stories" class="badge ok as-toggle">8 stories</label>
+        <label for="c-100-components-technology-props" class="badge ok as-toggle">9 prop types</label>
+        <label for="c-100-components-technology-info" class="badge info as-toggle">1 info</label>
+        <label for="c-100-components-technology-stories" class="badge ok as-toggle">8 stories</label>
         
         
       </div>
@@ -35481,11 +36314,11 @@ count stays stable between &quot;Show more (N)&quot; and &quot;Show less (N)&quo
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-99-components-technology-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-99-components-technology-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-100-components-technology-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-100-components-technology-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-99-components-technology-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-100-components-technology-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -35719,9 +36552,9 @@ crosses.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTextarea</h2>
       <div class="badges">
-        <label for="c-100-components-textarea-props" class="badge ok as-toggle">15 prop types</label>
-        <label for="c-100-components-textarea-info" class="badge info as-toggle">1 info</label>
-        <label for="c-100-components-textarea-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-101-components-textarea-props" class="badge ok as-toggle">15 prop types</label>
+        <label for="c-101-components-textarea-info" class="badge info as-toggle">1 info</label>
+        <label for="c-101-components-textarea-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -35734,11 +36567,11 @@ crosses.</div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-100-components-textarea-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-100-components-textarea-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-101-components-textarea-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-101-components-textarea-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-100-components-textarea-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-101-components-textarea-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -35907,9 +36740,9 @@ beyond the limit, which is useful for length-restricted fields.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTextInput</h2>
       <div class="badges">
-        <label for="c-101-components-textinput-props" class="badge ok as-toggle">25 prop types</label>
-        <label for="c-101-components-textinput-info" class="badge info as-toggle">1 info</label>
-        <label for="c-101-components-textinput-stories" class="badge ok as-toggle">14 stories</label>
+        <label for="c-102-components-textinput-props" class="badge ok as-toggle">25 prop types</label>
+        <label for="c-102-components-textinput-info" class="badge info as-toggle">1 info</label>
+        <label for="c-102-components-textinput-stories" class="badge ok as-toggle">14 stories</label>
         
         
       </div>
@@ -35922,11 +36755,11 @@ beyond the limit, which is useful for length-restricted fields.</div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-101-components-textinput-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-101-components-textinput-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-102-components-textinput-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-102-components-textinput-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-101-components-textinput-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-102-components-textinput-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -36376,9 +37209,9 @@ The `label` is not shown; it names the icon for assistive technology.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsThreadItem</h2>
       <div class="badges">
-        <label for="c-102-components-comments-threaditem-props" class="badge ok as-toggle">11 prop types</label>
-        <label for="c-102-components-comments-threaditem-info" class="badge info as-toggle">1 info</label>
-        <label for="c-102-components-comments-threaditem-stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-103-components-comments-threaditem-props" class="badge ok as-toggle">11 prop types</label>
+        <label for="c-103-components-comments-threaditem-info" class="badge info as-toggle">1 info</label>
+        <label for="c-103-components-comments-threaditem-stories" class="badge ok as-toggle">6 stories</label>
         
         
       </div>
@@ -36391,11 +37224,11 @@ The `label` is not shown; it names the icon for assistive technology.</div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-102-components-comments-threaditem-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-102-components-comments-threaditem-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-103-components-comments-threaditem-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-103-components-comments-threaditem-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-102-components-comments-threaditem-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-103-components-comments-threaditem-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -36633,9 +37466,9 @@ more-actions menu nor the resolve control is rendered.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTimePicker</h2>
       <div class="badges">
-        <label for="c-103-components-timepicker-props" class="badge ok as-toggle">19 prop types</label>
-        <label for="c-103-components-timepicker-info" class="badge info as-toggle">1 info</label>
-        <label for="c-103-components-timepicker-stories" class="badge ok as-toggle">6 stories · 3 incomplete</label>
+        <label for="c-104-components-timepicker-props" class="badge ok as-toggle">19 prop types</label>
+        <label for="c-104-components-timepicker-info" class="badge info as-toggle">1 info</label>
+        <label for="c-104-components-timepicker-stories" class="badge ok as-toggle">6 stories · 3 incomplete</label>
         
         
       </div>
@@ -36648,11 +37481,11 @@ more-actions menu nor the resolve control is rendered.</div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-103-components-timepicker-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-103-components-timepicker-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-104-components-timepicker-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-104-components-timepicker-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-103-components-timepicker-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-104-components-timepicker-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -36900,9 +37733,9 @@ clamped, and the scroller only offers times within bounds.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsToast</h2>
       <div class="badges">
-        <label for="c-104-components-toast-props" class="badge ok as-toggle">7 prop types</label>
+        <label for="c-105-components-toast-props" class="badge ok as-toggle">7 prop types</label>
         
-        <label for="c-104-components-toast-stories" class="badge ok as-toggle">9 stories</label>
+        <label for="c-105-components-toast-stories" class="badge ok as-toggle">9 stories</label>
         
         
       </div>
@@ -36917,10 +37750,10 @@ This component is used within the Toaster render function</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-104-components-toast-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-105-components-toast-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-104-components-toast-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-105-components-toast-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -37344,9 +38177,9 @@ auto-dismiss, so they cannot also set `duration`.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsToggle</h2>
       <div class="badges">
-        <label for="c-105-components-toggle-props" class="badge ok as-toggle">10 prop types</label>
+        <label for="c-106-components-toggle-props" class="badge ok as-toggle">10 prop types</label>
         
-        <label for="c-105-components-toggle-stories" class="badge ok as-toggle">5 stories</label>
+        <label for="c-106-components-toggle-stories" class="badge ok as-toggle">5 stories</label>
         
         
       </div>
@@ -37360,10 +38193,10 @@ auto-dismiss, so they cannot also set `duration`.</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-105-components-toggle-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-106-components-toggle-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-105-components-toggle-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-106-components-toggle-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -37537,9 +38370,9 @@ styled or composed content.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTooltip</h2>
       <div class="badges">
-        <label for="c-106-components-tooltip-props" class="badge ok as-toggle">31 prop types</label>
+        <label for="c-107-components-tooltip-props" class="badge ok as-toggle">31 prop types</label>
         
-        <label for="c-106-components-tooltip-stories" class="badge ok as-toggle">8 stories</label>
+        <label for="c-107-components-tooltip-stories" class="badge ok as-toggle">8 stories</label>
         
         
       </div>
@@ -37554,10 +38387,10 @@ it wraps stays focusable, so the hint can explain why the button is unavailable.
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-106-components-tooltip-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-107-components-tooltip-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-106-components-tooltip-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-107-components-tooltip-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -37843,8 +38676,8 @@ Hover and focus still report their intent through `onOpenChange`.</div>
       <h2><span class="status-dot dot-ok"></span> DsTopBarNavigation</h2>
       <div class="badges">
         <span class="badge">no API description</span>
-        <label for="c-107-components-topbarnavigation-info" class="badge info as-toggle">1 info</label>
-        <label for="c-107-components-topbarnavigation-stories" class="badge ok as-toggle">8 stories</label>
+        <label for="c-108-components-topbarnavigation-info" class="badge info as-toggle">1 info</label>
+        <label for="c-108-components-topbarnavigation-stories" class="badge ok as-toggle">8 stories</label>
         
         
       </div>
@@ -37857,8 +38690,8 @@ Hover and focus still report their intent through `onOpenChange`.</div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-107-components-topbarnavigation-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-107-components-topbarnavigation-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-108-components-topbarnavigation-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-108-components-topbarnavigation-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -38343,9 +39176,9 @@ what each app does — the wide cards pair the branded SVG mark with a `descript
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTree.Root</h2>
       <div class="badges">
-        <label for="c-108-components-tree-props" class="badge ok as-toggle">23 prop types</label>
-        <label for="c-108-components-tree-info" class="badge info as-toggle">1 info</label>
-        <label for="c-108-components-tree-stories" class="badge ok as-toggle">7 stories</label>
+        <label for="c-109-components-tree-props" class="badge ok as-toggle">23 prop types</label>
+        <label for="c-109-components-tree-info" class="badge info as-toggle">1 info</label>
+        <label for="c-109-components-tree-stories" class="badge ok as-toggle">7 stories</label>
         
         
       </div>
@@ -38358,11 +39191,11 @@ what each app does — the wide cards pair the branded SVG mark with a `descript
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-108-components-tree-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-108-components-tree-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-109-components-tree-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-109-components-tree-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-108-components-tree-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-109-components-tree-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -39239,9 +40072,9 @@ rejected with a not-allowed cursor and no drop indicator.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTypography</h2>
       <div class="badges">
-        <label for="c-109-components-typography-props" class="badge ok as-toggle">10 prop types</label>
-        <label for="c-109-components-typography-info" class="badge info as-toggle">1 info</label>
-        <label for="c-109-components-typography-stories" class="badge ok as-toggle">8 stories</label>
+        <label for="c-110-components-typography-props" class="badge ok as-toggle">10 prop types</label>
+        <label for="c-110-components-typography-info" class="badge info as-toggle">1 info</label>
+        <label for="c-110-components-typography-stories" class="badge ok as-toggle">8 stories</label>
         
         
       </div>
@@ -39254,11 +40087,11 @@ rejected with a not-allowed cursor and no drop indicator.</div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-109-components-typography-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-109-components-typography-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-110-components-typography-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-110-components-typography-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-109-components-typography-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-110-components-typography-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -39450,9 +40283,9 @@ variant: keyof typeof typographyVariantConfig</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsUserCard</h2>
       <div class="badges">
-        <label for="c-110-components-usercard-props" class="badge ok as-toggle">5 prop types</label>
-        <label for="c-110-components-usercard-info" class="badge info as-toggle">1 info</label>
-        <label for="c-110-components-usercard-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-111-components-usercard-props" class="badge ok as-toggle">5 prop types</label>
+        <label for="c-111-components-usercard-info" class="badge info as-toggle">1 info</label>
+        <label for="c-111-components-usercard-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -39465,11 +40298,11 @@ variant: keyof typeof typographyVariantConfig</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-110-components-usercard-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-110-components-usercard-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-111-components-usercard-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-111-components-usercard-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-110-components-usercard-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-111-components-usercard-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -39589,9 +40422,9 @@ available width, keeping the header height stable regardless of content length.<
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsVerticalTabs</h2>
       <div class="badges">
-        <label for="c-111-components-verticaltabs-props" class="badge ok as-toggle">5 prop types</label>
+        <label for="c-112-components-verticaltabs-props" class="badge ok as-toggle">5 prop types</label>
         
-        <label for="c-111-components-verticaltabs-stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-112-components-verticaltabs-stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -39605,10 +40438,10 @@ available width, keeping the header height stable regardless of content length.<
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-111-components-verticaltabs-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-112-components-verticaltabs-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-111-components-verticaltabs-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-112-components-verticaltabs-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -39868,9 +40701,9 @@ import { fn } from 'storybook/test';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsWorkspaceLayout</h2>
       <div class="badges">
-        <label for="c-112-components-workspacelayout-props" class="badge ok as-toggle">1 prop type</label>
-        <label for="c-112-components-workspacelayout-info" class="badge info as-toggle">1 info</label>
-        <label for="c-112-components-workspacelayout-stories" class="badge ok as-toggle">15 stories</label>
+        <label for="c-113-components-workspacelayout-props" class="badge ok as-toggle">1 prop type</label>
+        <label for="c-113-components-workspacelayout-info" class="badge info as-toggle">1 info</label>
+        <label for="c-113-components-workspacelayout-stories" class="badge ok as-toggle">15 stories</label>
         
         
       </div>
@@ -39883,11 +40716,11 @@ import { fn } from 'storybook/test';</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-112-components-workspacelayout-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-112-components-workspacelayout-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-113-components-workspacelayout-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-113-components-workspacelayout-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-112-components-workspacelayout-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-113-components-workspacelayout-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -40986,8 +41819,8 @@ fillParent?: boolean = false</code></pre>
       <h2><span class="status-dot dot-ok"></span> SampleForm</h2>
       <div class="badges">
         <span class="badge">no API description</span>
-        <label for="c-113-examples-sampleform-info" class="badge info as-toggle">1 info</label>
-        <label for="c-113-examples-sampleform-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-114-examples-sampleform-info" class="badge info as-toggle">1 info</label>
+        <label for="c-114-examples-sampleform-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -41000,8 +41833,8 @@ fillParent?: boolean = false</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-113-examples-sampleform-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-113-examples-sampleform-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-114-examples-sampleform-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-114-examples-sampleform-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   

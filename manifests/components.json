@@ -15988,6 +15988,13 @@
             },
             "description": "Function to handle selection change"
           },
+          "initialSorting": {
+            "required": false,
+            "tsType": {
+              "name": "SortingState"
+            },
+            "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
+          },
           "onSortingChange": {
             "required": false,
             "tsType": {
@@ -17199,6 +17206,13 @@
             },
             "description": "Function to handle selection change"
           },
+          "initialSorting": {
+            "required": false,
+            "tsType": {
+              "name": "SortingState"
+            },
+            "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
+          },
           "onSortingChange": {
             "required": false,
             "tsType": {
@@ -18396,6 +18410,13 @@
             },
             "description": "Function to handle selection change"
           },
+          "initialSorting": {
+            "required": false,
+            "tsType": {
+              "name": "SortingState"
+            },
+            "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
+          },
           "onSortingChange": {
             "required": false,
             "tsType": {
@@ -19590,6 +19611,13 @@
               }
             },
             "description": "Function to handle selection change"
+          },
+          "initialSorting": {
+            "required": false,
+            "tsType": {
+              "name": "SortingState"
+            },
+            "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
           },
           "onSortingChange": {
             "required": false,
@@ -20806,6 +20834,13 @@
               }
             },
             "description": "Function to handle selection change"
+          },
+          "initialSorting": {
+            "required": false,
+            "tsType": {
+              "name": "SortingState"
+            },
+            "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
           },
           "onSortingChange": {
             "required": false,
@@ -22040,6 +22075,13 @@
             },
             "description": "Function to handle selection change"
           },
+          "initialSorting": {
+            "required": false,
+            "tsType": {
+              "name": "SortingState"
+            },
+            "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
+          },
           "onSortingChange": {
             "required": false,
             "tsType": {
@@ -23247,6 +23289,13 @@
               }
             },
             "description": "Function to handle selection change"
+          },
+          "initialSorting": {
+            "required": false,
+            "tsType": {
+              "name": "SortingState"
+            },
+            "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
           },
           "onSortingChange": {
             "required": false,
@@ -24456,6 +24505,13 @@
             },
             "description": "Function to handle selection change"
           },
+          "initialSorting": {
+            "required": false,
+            "tsType": {
+              "name": "SortingState"
+            },
+            "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
+          },
           "onSortingChange": {
             "required": false,
             "tsType": {
@@ -25652,6 +25708,13 @@
               }
             },
             "description": "Function to handle selection change"
+          },
+          "initialSorting": {
+            "required": false,
+            "tsType": {
+              "name": "SortingState"
+            },
+            "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
           },
           "onSortingChange": {
             "required": false,
@@ -26879,6 +26942,13 @@
               }
             },
             "description": "Function to handle selection change"
+          },
+          "initialSorting": {
+            "required": false,
+            "tsType": {
+              "name": "SortingState"
+            },
+            "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
           },
           "onSortingChange": {
             "required": false,
@@ -28125,6 +28195,13 @@
             },
             "description": "Function to handle selection change"
           },
+          "initialSorting": {
+            "required": false,
+            "tsType": {
+              "name": "SortingState"
+            },
+            "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
+          },
           "onSortingChange": {
             "required": false,
             "tsType": {
@@ -29322,6 +29399,13 @@
             },
             "description": "Function to handle selection change"
           },
+          "initialSorting": {
+            "required": false,
+            "tsType": {
+              "name": "SortingState"
+            },
+            "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
+          },
           "onSortingChange": {
             "required": false,
             "tsType": {
@@ -30078,6 +30162,1216 @@
       ],
       "import": "import { DsButtonV3, DsStack, DsTable, DsTypography } from '@drivenets/design-system';\nimport { columns, defaultData } from './common/story-data';\nimport { fn } from 'storybook/test';"
     },
+    "components-table-sorting": {
+      "id": "components-table-sorting",
+      "name": "DsTable",
+      "path": "./src/components/ds-table/stories/ds-table-sorting.stories.tsx",
+      "jsDocTags": {},
+      "description": "Design system Table component",
+      "reactDocgen": {
+        "description": "Design system Table component",
+        "methods": [],
+        "displayName": "DsTable",
+        "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-table/ds-table.tsx",
+        "actualName": "DsTable",
+        "exportName": "default",
+        "props": {
+          "ref": {
+            "required": false,
+            "tsType": {
+              "name": "ReactRefObject",
+              "raw": "React.RefObject<DsTableApi<TData> | null>",
+              "elements": [
+                {
+                  "name": "union",
+                  "raw": "DsTableApi<TData> | null",
+                  "elements": [
+                    {
+                      "name": "DsTableApi",
+                      "elements": [
+                        {
+                          "name": "TData"
+                        }
+                      ],
+                      "raw": "DsTableApi<TData>"
+                    },
+                    {
+                      "name": "null"
+                    }
+                  ]
+                }
+              ]
+            },
+            "description": "Ref to the table API"
+          },
+          "columns": {
+            "required": true,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "TanStackColumnDef",
+                  "elements": [
+                    {
+                      "name": "dsTableFeatures"
+                    },
+                    {
+                      "name": "TData"
+                    },
+                    {
+                      "name": "TValue"
+                    }
+                  ],
+                  "raw": "TanStackColumnDef<\n\tDsTableFeatures,\n\tTData,\n\tTValue\n>"
+                }
+              ],
+              "raw": "DsColumnDef<TData, TValue>[]"
+            },
+            "description": "Columns of the table"
+          },
+          "data": {
+            "required": true,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "TData"
+                }
+              ],
+              "raw": "TData[]"
+            },
+            "description": "Data of the table"
+          },
+          "controls": {
+            "required": false,
+            "tsType": {
+              "name": "ReactReactNode",
+              "raw": "React.ReactNode"
+            },
+            "description": "Optional content rendered in a pinned controls bar above the table header\n(e.g. filters, action buttons). Layout is owned by the consumer."
+          },
+          "virtualized": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether the table is virtualized. The table takes its height from its\nparent, so the parent needs a bounded height; without one the table\ncollapses to zero height.\n@default false"
+          },
+          "virtualizedOptions": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "object",
+              "raw": "{\n\t/**\n\t * Estimate size of the table\n\t */\n\testimateSize?: number;\n\n\t/**\n\t * Overscan of the table\n\t */\n\toverscan?: number;\n}",
+              "signature": {
+                "properties": [
+                  {
+                    "key": "estimateSize",
+                    "value": {
+                      "name": "number",
+                      "required": false
+                    },
+                    "description": "Estimate size of the table"
+                  },
+                  {
+                    "key": "overscan",
+                    "value": {
+                      "name": "number",
+                      "required": false
+                    },
+                    "description": "Overscan of the table"
+                  }
+                ]
+              }
+            },
+            "description": "Options for the virtualized table"
+          },
+          "className": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": "Class name of the table"
+          },
+          "onRowClick": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(row: TData) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "TData"
+                    },
+                    "name": "row"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Function to handle row click"
+          },
+          "onRowDoubleClick": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(row: TData) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "TData"
+                    },
+                    "name": "row"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Function to handle row double click"
+          },
+          "activeRowId": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "string | null",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "null"
+                }
+              ]
+            },
+            "description": "ID of the currently active row (useful for showing drawer/panel associations)\nWhen set, the row with this ID will be visually highlighted with a persistent active state\n@example\n```tsx\nconst [activeRowId, setActiveRowId] = useState<string | null>(null);\nconst [isDrawerOpen, setIsDrawerOpen] = useState(false);\n\n<DsTable\n  activeRowId={isDrawerOpen ? activeRowId : null}\n  onRowClick={(row) => {\n    setActiveRowId(row.id);\n    setIsDrawerOpen(true);\n  }}\n/>\n```"
+          },
+          "emptyState": {
+            "required": false,
+            "tsType": {
+              "name": "ReactReactNode",
+              "raw": "React.ReactNode"
+            },
+            "description": "Replaces the inferred **Empty state**. When omitted, the table renders\n`DsEmptyState` as `noData` if `data` is empty, or `noMatches` if `data`\nhas rows but filters hide all of them."
+          },
+          "stickyHeader": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether the table has sticky header"
+          },
+          "zebra": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether the table has zebra stripes"
+          },
+          "bordered": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether the table has bordered cells"
+          },
+          "fullWidth": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether the table is full width"
+          },
+          "rowSize": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "'small' | 'medium' | 'large' | 'auto'",
+              "elements": [
+                {
+                  "name": "literal",
+                  "value": "'small'"
+                },
+                {
+                  "name": "literal",
+                  "value": "'medium'"
+                },
+                {
+                  "name": "literal",
+                  "value": "'large'"
+                },
+                {
+                  "name": "literal",
+                  "value": "'auto'"
+                }
+              ]
+            },
+            "description": "Row size variant (small: 36px, medium: 48px, large: 64px). `auto` grows each\nrow to fit its content, at least the medium height, and cell text wraps\ninstead of being clamped to two lines.\n@default 'medium'"
+          },
+          "resizableColumns": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Enables resizing columns by dragging the right edge of a header cell.\nDouble-click a handle to restore the column's original width. Opt out per\ncolumn with `columnDef.enableResizing: false`. Leaf columns may set\n`minSize` and `maxSize`. Those bounds on a column group are ignored.\n@default false"
+          },
+          "columnSizing": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "number"
+                }
+              ],
+              "raw": "Record<string, number>"
+            },
+            "description": "Persisted column widths as a column id → width (px) map, e.g. a map saved\nfrom {@link onColumnSizingChange}. Pass it (typically on the next mount) to\nrestore widths; columns absent from the map are measured and sized\nautomatically. This seeds widths — live resizing still updates them\ninternally — so it is not a fully controlled value. Ids for the utility\ncolumns are ignored: select, expander, and reorder widths come from the\nmatching `*ColumnWidth` props; row actions and column display widths are\nfixed."
+          },
+          "onColumnSizingChange": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(columnSizing: Record<string, number>) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "Record",
+                      "elements": [
+                        {
+                          "name": "string"
+                        },
+                        {
+                          "name": "number"
+                        }
+                      ],
+                      "raw": "Record<string, number>"
+                    },
+                    "name": "columnSizing"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Called with the next column id → width (px) map when a resize finishes\n(drag end, double-click restore, or keyboard nudge). Use this to persist\nwidths across sessions. Select, expander, reorder, row actions, and column\ndisplay utility columns are omitted from the map."
+          },
+          "loading": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "When `true`, renders placeholder skeleton rows instead of the data. Column\nheaders stay intact and row interactions are disabled while loading.\n@default false"
+          },
+          "expandable": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "boolean | ((row: TData) => boolean)",
+              "elements": [
+                {
+                  "name": "boolean"
+                },
+                {
+                  "name": "unknown"
+                }
+              ]
+            },
+            "description": "Whether the table is expandable or if an individual row should be expandable"
+          },
+          "expandableColumnWidth": {
+            "required": false,
+            "tsType": {
+              "name": "number"
+            },
+            "description": "Width in px of the expander utility column. Ignored when `expandable` is\noff. Non-finite or `<= 0` falls back to the default. The column is not\nuser-resizable. Wins over a `columnSizing` entry for this column.\n@default 36"
+          },
+          "renderExpandedRow": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(row: TData) => React.ReactNode",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "TData"
+                    },
+                    "name": "row"
+                  }
+                ],
+                "return": {
+                  "name": "ReactReactNode",
+                  "raw": "React.ReactNode"
+                }
+              }
+            },
+            "description": "Function to render the expanded row"
+          },
+          "onTableCreated": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(table: DsTableInstance<TData>) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "Table",
+                      "elements": [
+                        {
+                          "name": "dsTableFeatures"
+                        },
+                        {
+                          "name": "TData"
+                        }
+                      ],
+                      "raw": "Table<DsTableFeatures, TData>"
+                    },
+                    "name": "table"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Function to handle table creation"
+          },
+          "selectable": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "boolean | ((rowData: TData) => boolean)",
+              "elements": [
+                {
+                  "name": "boolean"
+                },
+                {
+                  "name": "unknown"
+                }
+              ]
+            },
+            "description": "Whether the table rows are selectable. Can be a boolean or a function that receives row data and returns whether it can be selected.\n@default false\n@example\n```tsx\n// Enable selection for all rows\nselectable={true}\n\n// Disable selection for rows where status is 'archived'\nselectable={(rowData) => rowData.status !== 'archived'}\n\n// Limit selection to max 3 rows (note: use state to track current selection)\nselectable={(rowData) => {\n  // This will be called for each row during render\n  const selectedIds = Object.keys(rowSelection).filter(id => rowSelection[id]);\n  return selectedIds.includes(rowData.id) || selectedIds.length < 3;\n}}\n```"
+          },
+          "selectableColumnWidth": {
+            "required": false,
+            "tsType": {
+              "name": "number"
+            },
+            "description": "Width in px of the select utility column. Ignored when `selectable` is\noff. Non-finite or `<= 0` falls back to the default. The column is not\nuser-resizable. Wins over a `columnSizing` entry for this column.\n@default 36"
+          },
+          "showSelectAllCheckbox": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether to show the select/deselect all checkbox in the header\n@default true"
+          },
+          "onSelectionChange": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(selectedRows: Record<string, boolean>) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "Record",
+                      "elements": [
+                        {
+                          "name": "string"
+                        },
+                        {
+                          "name": "boolean"
+                        }
+                      ],
+                      "raw": "Record<string, boolean>"
+                    },
+                    "name": "selectedRows"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Function to handle selection change"
+          },
+          "initialSorting": {
+            "required": false,
+            "tsType": {
+              "name": "SortingState"
+            },
+            "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
+          },
+          "onSortingChange": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(sorting: SortingState) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "SortingState"
+                    },
+                    "name": "sorting"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Function to handle sorting change"
+          },
+          "onScroll": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(params: ScrollParams) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "ScrollParams"
+                    },
+                    "name": "params"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Function to handle scroll events in virtualized tables.\nCalled when the user scrolls within the table container.\n\n@param params - Scroll parameters containing scroll position and dimensions\n\n@example\n```tsx\nconst handleScroll = ({ scrollOffset, totalContentHeight, viewportHeight }) => {\n  const distanceFromBottom = totalContentHeight - scrollOffset - viewportHeight;\n  if (distanceFromBottom < 500) {\n    // Fetch more data when within 500px of bottom\n    fetchNextPage();\n  }\n};\n```"
+          },
+          "infiniteScroll": {
+            "required": false,
+            "tsType": {
+              "name": "InfiniteScrollConfig"
+            },
+            "description": "Configures infinite scroll for the virtualized table. The Table owns viewport/scroll\ndetection and the auto-fill loop; the consumer owns fetching, pagination state,\nerror handling, and retry.\n\nOnly takes effect when `virtualized` is `true`. Passing this prop without\n`virtualized` is ignored.\n\n@example\n```tsx\n<DsTable\n  virtualized\n  data={rows}\n  columns={columns}\n  infiniteScroll={{\n    hasMore,\n    isLoadingMore,\n    onLoadMore: fetchNextPage,\n  }}\n/>\n```"
+          },
+          "actions": {
+            "required": false,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "Action",
+                  "elements": [
+                    {
+                      "name": "TData"
+                    }
+                  ],
+                  "raw": "Action<TData>"
+                }
+              ],
+              "raw": "Action<TData>[]"
+            },
+            "description": "Actions to be shown in the bulk actions"
+          },
+          "primaryRowActions": {
+            "required": false,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "RowAction",
+                  "elements": [
+                    {
+                      "name": "TData"
+                    }
+                  ],
+                  "raw": "RowAction<TData>"
+                }
+              ],
+              "raw": "RowAction<TData>[]"
+            },
+            "description": "Primary actions shown as icon buttons on each row, in a trailing column sized\nto fit every declared primary action plus the \"more\" trigger"
+          },
+          "secondaryRowActions": {
+            "required": false,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "union",
+                  "raw": "| SecondaryRowActionLeaf<TData>\n| SecondaryRowActionBranch<TData>",
+                  "elements": [
+                    {
+                      "name": "intersection",
+                      "raw": "SecondaryRowActionBase<TData> & {\n\t/**\n\t * Function to be called when the action is clicked, receives the row data as parameter\n\t */\n\tonClick: (row: TData) => void;\n\tchildren?: never;\n}",
+                      "elements": [
+                        {
+                          "name": "intersection",
+                          "raw": "Omit<RowAction<TData>, 'icon' | 'onClick'> & {\n\t/**\n\t * Optional icon to be displayed for the action\n\t */\n\ticon?: IconType;\n\n\t/**\n\t * Optional className to apply custom styling to the action item\n\t */\n\tclassName?: string;\n}",
+                          "elements": [
+                            {
+                              "name": "Omit",
+                              "elements": [
+                                {
+                                  "name": "RowAction",
+                                  "elements": [
+                                    {
+                                      "name": "TData"
+                                    }
+                                  ],
+                                  "raw": "RowAction<TData>"
+                                },
+                                {
+                                  "name": "union",
+                                  "raw": "'icon' | 'onClick'",
+                                  "elements": [
+                                    {
+                                      "name": "literal",
+                                      "value": "'icon'"
+                                    },
+                                    {
+                                      "name": "literal",
+                                      "value": "'onClick'"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "raw": "Omit<RowAction<TData>, 'icon' | 'onClick'>"
+                            },
+                            {
+                              "name": "signature",
+                              "type": "object",
+                              "raw": "{\n\t/**\n\t * Optional icon to be displayed for the action\n\t */\n\ticon?: IconType;\n\n\t/**\n\t * Optional className to apply custom styling to the action item\n\t */\n\tclassName?: string;\n}",
+                              "signature": {
+                                "properties": [
+                                  {
+                                    "key": "icon",
+                                    "value": {
+                                      "name": "union",
+                                      "raw": "IconName | FunctionComponent<SVGProps<SVGSVGElement>>",
+                                      "elements": [
+                                        {
+                                          "name": "union",
+                                          "raw": "MaterialIconName | CustomIconName",
+                                          "elements": [
+                                            {
+                                              "name": "unknown"
+                                            },
+                                            {
+                                              "name": "unknown"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "name": "FunctionComponent",
+                                          "elements": [
+                                            {
+                                              "name": "SVGProps",
+                                              "elements": [
+                                                {
+                                                  "name": "SVGSVGElement"
+                                                }
+                                              ],
+                                              "raw": "SVGProps<SVGSVGElement>"
+                                            }
+                                          ],
+                                          "raw": "FunctionComponent<SVGProps<SVGSVGElement>>"
+                                        }
+                                      ],
+                                      "required": false
+                                    },
+                                    "description": "Optional icon to be displayed for the action"
+                                  },
+                                  {
+                                    "key": "className",
+                                    "value": {
+                                      "name": "string",
+                                      "required": false
+                                    },
+                                    "description": "Optional className to apply custom styling to the action item"
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "name": "signature",
+                          "type": "object",
+                          "raw": "{\n\t/**\n\t * Function to be called when the action is clicked, receives the row data as parameter\n\t */\n\tonClick: (row: TData) => void;\n\tchildren?: never;\n}",
+                          "signature": {
+                            "properties": [
+                              {
+                                "key": "onClick",
+                                "value": {
+                                  "name": "signature",
+                                  "type": "function",
+                                  "raw": "(row: TData) => void",
+                                  "signature": {
+                                    "arguments": [
+                                      {
+                                        "type": {
+                                          "name": "TData"
+                                        },
+                                        "name": "row"
+                                      }
+                                    ],
+                                    "return": {
+                                      "name": "void"
+                                    }
+                                  },
+                                  "required": true
+                                },
+                                "description": "Function to be called when the action is clicked, receives the row data as parameter"
+                              },
+                              {
+                                "key": "children",
+                                "value": {
+                                  "name": "never",
+                                  "required": false
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "intersection",
+                      "raw": "SecondaryRowActionBase<TData> & {\n\t/**\n\t * Nested actions rendered as a cascading submenu. Mutually exclusive with `onClick`.\n\t * `hidden` and `disabled` on the parent apply to the whole submenu; a parent whose\n\t * children are all hidden is omitted.\n\t */\n\tchildren: SecondaryRowAction<TData>[];\n\tonClick?: never;\n}",
+                      "elements": [
+                        {
+                          "name": "intersection",
+                          "raw": "Omit<RowAction<TData>, 'icon' | 'onClick'> & {\n\t/**\n\t * Optional icon to be displayed for the action\n\t */\n\ticon?: IconType;\n\n\t/**\n\t * Optional className to apply custom styling to the action item\n\t */\n\tclassName?: string;\n}",
+                          "elements": [
+                            {
+                              "name": "Omit",
+                              "elements": [
+                                {
+                                  "name": "RowAction",
+                                  "elements": [
+                                    {
+                                      "name": "TData"
+                                    }
+                                  ],
+                                  "raw": "RowAction<TData>"
+                                },
+                                {
+                                  "name": "union",
+                                  "raw": "'icon' | 'onClick'",
+                                  "elements": [
+                                    {
+                                      "name": "literal",
+                                      "value": "'icon'"
+                                    },
+                                    {
+                                      "name": "literal",
+                                      "value": "'onClick'"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "raw": "Omit<RowAction<TData>, 'icon' | 'onClick'>"
+                            },
+                            {
+                              "name": "signature",
+                              "type": "object",
+                              "raw": "{\n\t/**\n\t * Optional icon to be displayed for the action\n\t */\n\ticon?: IconType;\n\n\t/**\n\t * Optional className to apply custom styling to the action item\n\t */\n\tclassName?: string;\n}",
+                              "signature": {
+                                "properties": [
+                                  {
+                                    "key": "icon",
+                                    "value": {
+                                      "name": "union",
+                                      "raw": "IconName | FunctionComponent<SVGProps<SVGSVGElement>>",
+                                      "elements": [
+                                        {
+                                          "name": "union",
+                                          "raw": "MaterialIconName | CustomIconName",
+                                          "elements": [
+                                            {
+                                              "name": "unknown"
+                                            },
+                                            {
+                                              "name": "unknown"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "name": "FunctionComponent",
+                                          "elements": [
+                                            {
+                                              "name": "SVGProps",
+                                              "elements": [
+                                                {
+                                                  "name": "SVGSVGElement"
+                                                }
+                                              ],
+                                              "raw": "SVGProps<SVGSVGElement>"
+                                            }
+                                          ],
+                                          "raw": "FunctionComponent<SVGProps<SVGSVGElement>>"
+                                        }
+                                      ],
+                                      "required": false
+                                    },
+                                    "description": "Optional icon to be displayed for the action"
+                                  },
+                                  {
+                                    "key": "className",
+                                    "value": {
+                                      "name": "string",
+                                      "required": false
+                                    },
+                                    "description": "Optional className to apply custom styling to the action item"
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "name": "signature",
+                          "type": "object",
+                          "raw": "{\n\t/**\n\t * Nested actions rendered as a cascading submenu. Mutually exclusive with `onClick`.\n\t * `hidden` and `disabled` on the parent apply to the whole submenu; a parent whose\n\t * children are all hidden is omitted.\n\t */\n\tchildren: SecondaryRowAction<TData>[];\n\tonClick?: never;\n}",
+                          "signature": {
+                            "properties": [
+                              {
+                                "key": "children",
+                                "value": {
+                                  "name": "Array",
+                                  "elements": [
+                                    {
+                                      "name": "SecondaryRowAction"
+                                    }
+                                  ],
+                                  "raw": "SecondaryRowAction<TData>[]",
+                                  "required": true
+                                },
+                                "description": "Nested actions rendered as a cascading submenu. Mutually exclusive with `onClick`.\n`hidden` and `disabled` on the parent apply to the whole submenu; a parent whose\nchildren are all hidden is omitted."
+                              },
+                              {
+                                "key": "onClick",
+                                "value": {
+                                  "name": "never",
+                                  "required": false
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "raw": "SecondaryRowAction<TData>[]"
+            },
+            "description": "Secondary actions shown in a \"more\" dropdown on each row, in the same trailing column\nas `primaryRowActions`"
+          },
+          "reorderable": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether the table rows are reorderable via drag & drop\n@note This feature does not work when virtualization is enabled"
+          },
+          "reorderableColumnWidth": {
+            "required": false,
+            "tsType": {
+              "name": "number"
+            },
+            "description": "Width in px of the reorder utility column. Ignored when `reorderable` is\noff or the table is virtualized. Non-finite or `<= 0` falls back to the\ndefault. The column is not user-resizable. Wins over a `columnSizing`\nentry for this column.\n@default 60"
+          },
+          "onOrderChange": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(newData: TData[]) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "Array",
+                      "elements": [
+                        {
+                          "name": "TData"
+                        }
+                      ],
+                      "raw": "TData[]"
+                    },
+                    "name": "newData"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Callback when the order of rows changes via drag & drop"
+          },
+          "columnFilters": {
+            "required": false,
+            "tsType": {
+              "name": "ColumnFiltersState"
+            },
+            "description": "External column filters state"
+          },
+          "onColumnFiltersChange": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(filters: ColumnFiltersState) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "ColumnFiltersState"
+                    },
+                    "name": "filters"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Callback when column filters change"
+          },
+          "columnDisplay": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Adds a Columns button to the header for showing and hiding columns and\nmaking them sticky on the left. A right sticky column reads as sticky, and\nits toggle clears it. Uses `columnVisibility` / `onColumnVisibilityChange`\nand `stickyColumns` / `onStickyColumnsChange`; set\n`meta.columnDisplayLabel` on columns whose `header` is not a string.\n@default false"
+          },
+          "reorderableColumns": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Lets users drag columns within their group in the `columnDisplay` popup. Pinning\nmoves a column to the end of the left-sticky block, unpinning to the start of the rest.\n@default false"
+          },
+          "columnVisibility": {
+            "required": false,
+            "tsType": {
+              "name": "ColumnVisibilityState"
+            },
+            "description": "External column visibility state. When omitted, the table tracks visibility\nitself and still calls `onColumnVisibilityChange`.\n@example\n```tsx\nconst [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({\n  age: false, // hide age column\n  status: true, // show status column\n});\n\n<DsTable\n  columnVisibility={columnVisibility}\n  onColumnVisibilityChange={setColumnVisibility}\n/>\n```"
+          },
+          "onColumnVisibilityChange": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(visibility: ColumnVisibilityState) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "ColumnVisibilityState"
+                    },
+                    "name": "visibility"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Callback when column visibility changes"
+          },
+          "columnOrder": {
+            "required": false,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "string"
+                }
+              ],
+              "raw": "string[]"
+            },
+            "description": "Leaf column ids in display order; pass with `onColumnOrderChange` to control it.\n\n- Groups stay whole; unlisted columns go after the listed ones among their siblings.\n- Utility columns keep their positions.\n\n@example\n```tsx\nconst [columnOrder, setColumnOrder] = useState(['lastName', 'firstName']);\n\n<DsTable\n  columnDisplay\n  reorderableColumns\n  columnOrder={columnOrder}\n  onColumnOrderChange={setColumnOrder}\n/>\n```"
+          },
+          "onColumnOrderChange": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(columnOrder: string[]) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "Array",
+                      "elements": [
+                        {
+                          "name": "string"
+                        }
+                      ],
+                      "raw": "string[]"
+                    },
+                    "name": "columnOrder"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Called with the new leaf column order after a drop, or a pin that moves a column."
+          },
+          "stickyColumns": {
+            "required": false,
+            "tsType": {
+              "name": "DsTableStickyColumns"
+            },
+            "description": "Columns kept in view during horizontal scroll. Omit for uncontrolled state;\npass it with `onStickyColumnsChange` to control it.\n\n- The reorder, expander and select columns are sticky left, before\n  these columns. The row actions column (or, without row actions, the\n  `columnDisplay` column) is sticky right, after them. Listing their ids\n  has no effect; use `stickyUtilityColumns` to let them scroll.\n- Listing a group id, or any leaf of a group, makes every leaf of that\n  top-level group sticky.\n- A sticky column without `size` renders at a fixed width (its\n  `getSize()`, 150px by default) instead of filling.\n- A column hidden via `columnVisibility` stays listed and is sticky again\n  when shown.\n- Sticky columns wider than the table viewport are not handled; keep their\n  total width below the visible width.\n\n@example\n```tsx\nconst [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({\n  left: ['firstName'],\n  right: ['status'],\n});\n\n<DsTable\n  stickyColumns={stickyColumns}\n  onStickyColumnsChange={setStickyColumns}\n/>\n```"
+          },
+          "onStickyColumnsChange": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(stickyColumns: DsTableStickyColumns) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "DsTableStickyColumns"
+                    },
+                    "name": "stickyColumns"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Called with the next sticky columns when a column is made sticky or not\nfrom the `columnDisplay` popup or through the TanStack column API (e.g.\n`column.pin('start')` in a header renderer). Contains consumer column ids\nonly, never utility column ids."
+          },
+          "stickyUtilityColumns": {
+            "required": false,
+            "tsType": {
+              "name": "DsTableStickyUtilityColumns"
+            },
+            "description": "Lets the utility columns of a side scroll with the content instead of\nstaying in view, for example in a table nested in an expanded row.\n@default { left: true, right: true }\n@example\n```tsx\n<DsTable expandable secondaryRowActions={actions} stickyUtilityColumns={{ left: false, right: false }} />\n```"
+          },
+          "collapsedColumnGroups": {
+            "required": false,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "string"
+                }
+              ],
+              "raw": "string[]"
+            },
+            "description": "Controlled list of collapsed column-group ids. A group is collapsible when its\ncolumn def sets `meta.group.collapsible`; collapsing hides every leaf column in\nthe group except those marked `meta.keepVisibleWhenCollapsed`. Omit for\nuncontrolled behavior (seeded from `meta.group.defaultCollapsed`).\n\n@example\n```tsx\nconst [collapsed, setCollapsed] = useState<string[]>(['equipment']);\n\n<DsTable\n  collapsedColumnGroups={collapsed}\n  onCollapsedColumnGroupsChange={setCollapsed}\n/>\n```"
+          },
+          "onCollapsedColumnGroupsChange": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(collapsedGroupIds: string[]) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "Array",
+                      "elements": [
+                        {
+                          "name": "string"
+                        }
+                      ],
+                      "raw": "string[]"
+                    },
+                    "name": "collapsedGroupIds"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Callback fired with the next list of collapsed group ids when a group's\ncollapse toggle is clicked."
+          },
+          "locale": {
+            "required": false,
+            "tsType": {
+              "name": "Partial",
+              "elements": [
+                {
+                  "name": "DsTableLocale"
+                }
+              ],
+              "raw": "Partial<DsTableLocale>"
+            },
+            "description": "Overrides for user-facing strings (e.g. column-group toggle labels). Merged\nover the built-in English defaults."
+          },
+          "onCellEdit": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(\n\trow: TData,\n\tcolumnId: string,\n\tvalue: TValue,\n\tsignal: AbortSignal,\n) => string | null | undefined | Promise<string | null | undefined>",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "TData"
+                    },
+                    "name": "row"
+                  },
+                  {
+                    "type": {
+                      "name": "string"
+                    },
+                    "name": "columnId"
+                  },
+                  {
+                    "type": {
+                      "name": "TValue"
+                    },
+                    "name": "value"
+                  },
+                  {
+                    "type": {
+                      "name": "AbortSignal"
+                    },
+                    "name": "signal"
+                  }
+                ],
+                "return": {
+                  "name": "union",
+                  "raw": "string | null | undefined | Promise<string | null | undefined>",
+                  "elements": [
+                    {
+                      "name": "string"
+                    },
+                    {
+                      "name": "null"
+                    },
+                    {
+                      "name": "undefined"
+                    },
+                    {
+                      "name": "Promise",
+                      "elements": [
+                        {
+                          "name": "union",
+                          "raw": "string | null | undefined",
+                          "elements": [
+                            {
+                              "name": "string"
+                            },
+                            {
+                              "name": "null"
+                            },
+                            {
+                              "name": "undefined"
+                            }
+                          ]
+                        }
+                      ],
+                      "raw": "Promise<string | null | undefined>"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Commits an edited cell value. Runs when the user confirms (check button or\nEnter) after `onCellValidate` passes. This is the authoritative commit: use it\nfor server-side validation and persistence. Return `void`/`null` to accept\n(closes the editor) or an error `string` to reject (keeps the cell open with\nthe message); may be async. While a returned Promise is pending the editor is\nlocked. `signal` is aborted when the edit is cancelled (Cancel/Escape) or\nsuperseded by opening another cell, so in-flight requests can be cancelled."
+          },
+          "onCellValidate": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(row: TData, columnId: string, value: TValue) => string | null",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "TData"
+                    },
+                    "name": "row"
+                  },
+                  {
+                    "type": {
+                      "name": "string"
+                    },
+                    "name": "columnId"
+                  },
+                  {
+                    "type": {
+                      "name": "TValue"
+                    },
+                    "name": "value"
+                  }
+                ],
+                "return": {
+                  "name": "union",
+                  "raw": "string | null",
+                  "elements": [
+                    {
+                      "name": "string"
+                    },
+                    {
+                      "name": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Synchronous, per-keystroke validation for the active editor. Runs live on\nevery draft change and once more as a pre-commit gate before `onCellEdit`.\nReturn `null` to allow or an error `string` to reject. A live error is shown\ninline and disables the Confirm button; `onCellEdit` never runs while the\nvalue is invalid. Keep it pure and cheap — for async or server-side checks,\nuse `onCellEdit` instead."
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "components-table-sorting--initial-sorting",
+          "name": "Initial Sorting",
+          "snippet": "const InitialSorting = () => <DsTable\n    columns={columns}\n    data={defaultData}\n    stickyHeader\n    bordered\n    fullWidth\n    expandable={false}\n    onRowClick={fn()}\n    initialSorting={[{ id: 'age', desc: true }]}\n    onSortingChange={fn()} />;",
+          "description": "Start the table with a sort, for example one the user saved earlier. The table reads\n`initialSorting` once when it mounts and keeps owning the sort afterwards: clicking a header\nchanges it, and later changes to the prop are ignored."
+        },
+        {
+          "id": "components-table-sorting--save-and-restore-sorting",
+          "name": "Save And Restore Sorting",
+          "snippet": "const SaveAndRestoreSorting = function Render(args) {\n    const [sorting, setSorting] = useState<SortingState>([{ id: 'lastName', desc: false }]);\n    const [tableVisible, setTableVisible] = useState(true);\n    const [savedSort] = sorting;\n\n    return (\n        <DsStack direction=\"column\" gap={16}>\n            <DsStack direction=\"row\" gap={8} alignItems=\"center\">\n                <DsButtonV3 variant=\"secondary\" size=\"small\" onClick={() => setTableVisible((visible) => !visible)}>\n                    {tableVisible ? 'Unmount table' : 'Mount table'}\n                </DsButtonV3>\n                <DsTypography variant=\"body-sm-reg\" color=\"secondary\">\n                    Saved sort: {savedSort ? `${savedSort.id} ${savedSort.desc ? 'desc' : 'asc'}` : 'None'}\n                </DsTypography>\n            </DsStack>\n\n            {tableVisible && <DsTable {...args} initialSorting={sorting} onSortingChange={setSorting} />}\n        </DsStack>\n    );\n};",
+          "description": "Save the sort with `onSortingChange` and give it back to `initialSorting` the next time the\ntable mounts, so the sort survives the table being unmounted, for example when the user opens a\ndetail view and comes back."
+        },
+        {
+          "id": "components-table-sorting--set-sorting-with-ref",
+          "name": "Set Sorting With Ref",
+          "snippet": "const SetSortingWithRef = () => {\n    const tableRef = useRef<DsTableApi<Person>>(null);\n    const [sorting, setSorting] = useState<SortingState>([]);\n    const [currentSort] = sorting;\n\n    return (\n        <DsStack direction=\"column\" gap={16}>\n            <DsTypography variant=\"body-sm-reg\" color=\"secondary\">Current sort: {currentSort ? `${currentSort.id} ${currentSort.desc ? 'desc' : 'asc'}` : 'None'}\n            </DsTypography>\n\n            <DsStack direction=\"row\" gap={8} flexWrap=\"wrap\">\n                <DsButtonV3\n                    variant=\"secondary\"\n                    size=\"small\"\n                    onClick={() => tableRef.current?.setSorting([{ id: 'age', desc: true }])}>Sort by age, descending\n                                        </DsButtonV3>\n                <DsButtonV3\n                    variant=\"secondary\"\n                    size=\"small\"\n                    onClick={() => tableRef.current?.setSorting([{ id: 'firstName', desc: false }])}>Sort by first name, ascending\n                                        </DsButtonV3>\n                <DsButtonV3\n                    variant=\"secondary\"\n                    size=\"small\"\n                    onClick={() => tableRef.current?.setSorting([])}>Clear sort\n                                        </DsButtonV3>\n            </DsStack>\n\n            <DsTable\n                columns={columns}\n                data={defaultData}\n                stickyHeader\n                bordered\n                fullWidth\n                expandable={false}\n                onRowClick={fn()}\n                ref={tableRef}\n                onSortingChange={setSorting} />\n        </DsStack>\n    );\n};",
+          "description": "Change the sort of a table that is already mounted with `setSorting` on the `ref`, for example\nto apply a saved view. It behaves as if the user had clicked the headers, so `onSortingChange`\nis called and the next header click continues from the new sort. `getSorting` returns the\ncurrent sort."
+        }
+      ],
+      "import": "import { DsButtonV3, DsStack, DsTable, DsTypography } from '@drivenets/design-system';\nimport { columns, defaultData } from './common/story-data';\nimport { fn } from 'storybook/test';"
+    },
     "components-table-sticky-columns": {
       "id": "components-table-sticky-columns",
       "name": "DsTable",
@@ -30529,6 +31823,13 @@
               }
             },
             "description": "Function to handle selection change"
+          },
+          "initialSorting": {
+            "required": false,
+            "tsType": {
+              "name": "SortingState"
+            },
+            "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
           },
           "onSortingChange": {
             "required": false,
@@ -31780,6 +33081,13 @@
               }
             },
             "description": "Function to handle selection change"
+          },
+          "initialSorting": {
+            "required": false,
+            "tsType": {
+              "name": "SortingState"
+            },
+            "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
           },
           "onSortingChange": {
             "required": false,
@@ -36100,6 +37408,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 4203
+    "durationMs": 3630
   }
 }
