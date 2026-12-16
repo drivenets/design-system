@@ -1,7 +1,7 @@
 name: Review Stamp
 
 # GitHub blocks `pull_request_target` on public repos by default, so this runs on `pull_request`.
-# It checks out the base commit, so the check script comes from the base branch, not the PR.
+# The check script runs from the base branch; this workflow file itself comes from the PR.
 on:
   pull_request:
     types: ['opened', 'edited', 'reopened', 'synchronize']
@@ -31,7 +31,7 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.base_ref }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -48,6 +48,7 @@ jobs:
       - name: Check review stamp
         env:
           GH_TOKEN: ${{ github.token }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BODY: ${{ github.event.pull_request.body }}

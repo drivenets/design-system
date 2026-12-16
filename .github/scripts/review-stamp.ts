@@ -97,7 +97,7 @@ function check() {
 	const [, stampedPatch, stampedHead = ''] = STAMP_PATTERN.exec(process.env.PR_BODY ?? '') ?? [];
 	const fixHint = `Run \`/pr-prep\` (or the \`ds-review\` subagent), fix its findings, push, then \`pnpm review:stamp --pr ${prNumber}\`.`;
 
-	// The workflow checks out the PR's base commit, the same base the local stamp diffs against.
+	// The workflow checks out the base branch tip, the same base the local stamp diffs against.
 	const currentPatch = patchId(git('merge-base', 'HEAD', headSha), headSha);
 	const isCurrent = stampedPatch === currentPatch;
 
@@ -113,9 +113,13 @@ function check() {
 
 	try {
 		upsertComment(repo, prNumber, `${COMMENT_TAG}\n${message}`);
-	} catch {
+	} catch (error) {
 		// Fork PRs get a read-only token: the check result still counts.
-		console.warn("Couldn't comment on the PR.");
+		if (process.env.HEAD_REPO === repo) {
+			throw error;
+		}
+
+		console.warn("Couldn't comment on the fork PR.");
 	}
 
 	console.log(message);
