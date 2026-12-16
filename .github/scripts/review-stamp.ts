@@ -111,8 +111,18 @@ function check() {
 		message = `🔴 **Review out of date.** The review stamp is from \`${stampedHead}\`, and the diff changed after that (CI hash \`${currentPatch}\`, ${git('--version')}). ${fixHint}`;
 	}
 
-	upsertComment(repo, prNumber, `${COMMENT_TAG}\n${message}`);
 	console.log(message);
+
+	try {
+		upsertComment(repo, prNumber, `${COMMENT_TAG}\n${message}`);
+	} catch (error) {
+		if (process.env.HEAD_REPO === repo) {
+			throw error;
+		}
+
+		// Fork PRs get a read-only token: the check result still counts.
+		console.warn("Couldn't comment on the fork PR.");
+	}
 
 	if (!isCurrent) {
 		process.exitCode = 1;
