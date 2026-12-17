@@ -1,7 +1,7 @@
 @use '../../styles/mixins';
 
 $tree-value-max-width: 240px;
-$group-value-max-width: 320px;
+$group-value-max-width: 640px;
 
 .conditions {
 	display: inline-flex;
@@ -45,6 +45,14 @@ $group-value-max-width: 320px;
 	@include mixins.ellipsis-value($group-value-max-width);
 }
 
-.groupPart {
+.groupSegment + .groupSegment {
+	margin-inline-start: var(--sm);
+}
+
+.groupPartLabel {
+	color: var(--font-main);
+}
+
+.groupTooltipLine {
 	display: block;
 }
