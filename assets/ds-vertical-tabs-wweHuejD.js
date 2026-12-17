@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{n as t}from"./ds-vertical-tabs-NU_D1H1v.js";function n(){return(n=e((()=>{t()})))()}export{n as t};

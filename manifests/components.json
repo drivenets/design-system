@@ -8328,6 +8328,17 @@
               "computed": false
             }
           },
+          "reserveMessageSpace": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Keeps room for one line of message under the control, so showing or clearing it doesn't move the layout\n@default false",
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            }
+          },
           "className": {
             "required": false,
             "tsType": {
@@ -8502,6 +8513,17 @@
             "description": "Icon shown next to message",
             "defaultValue": {
               "value": "'info'",
+              "computed": false
+            }
+          },
+          "reserveMessageSpace": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Keeps room for one line of message under the control, so showing or clearing it doesn't move the layout\n@default false",
+            "defaultValue": {
+              "value": "false",
               "computed": false
             }
           },
@@ -8712,6 +8734,17 @@
               "computed": false
             }
           },
+          "reserveMessageSpace": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Keeps room for one line of message under the control, so showing or clearing it doesn't move the layout\n@default false",
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            }
+          },
           "className": {
             "required": false,
             "tsType": {
@@ -8892,6 +8925,17 @@
             "description": "Icon shown next to message",
             "defaultValue": {
               "value": "'info'",
+              "computed": false
+            }
+          },
+          "reserveMessageSpace": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Keeps room for one line of message under the control, so showing or clearing it doesn't move the layout\n@default false",
+            "defaultValue": {
+              "value": "false",
               "computed": false
             }
           },
@@ -9084,6 +9128,17 @@
               "computed": false
             }
           },
+          "reserveMessageSpace": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Keeps room for one line of message under the control, so showing or clearing it doesn't move the layout\n@default false",
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            }
+          },
           "className": {
             "required": false,
             "tsType": {
@@ -9270,6 +9325,17 @@
             "description": "Icon shown next to message",
             "defaultValue": {
               "value": "'info'",
+              "computed": false
+            }
+          },
+          "reserveMessageSpace": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Keeps room for one line of message under the control, so showing or clearing it doesn't move the layout\n@default false",
+            "defaultValue": {
+              "value": "false",
               "computed": false
             }
           },
@@ -9462,6 +9528,17 @@
               "computed": false
             }
           },
+          "reserveMessageSpace": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Keeps room for one line of message under the control, so showing or clearing it doesn't move the layout\n@default false",
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            }
+          },
           "className": {
             "required": false,
             "tsType": {
@@ -9651,6 +9728,17 @@
               "computed": false
             }
           },
+          "reserveMessageSpace": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Keeps room for one line of message under the control, so showing or clearing it doesn't move the layout\n@default false",
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            }
+          },
           "className": {
             "required": false,
             "tsType": {
@@ -9834,6 +9922,17 @@
               "computed": false
             }
           },
+          "reserveMessageSpace": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Keeps room for one line of message under the control, so showing or clearing it doesn't move the layout\n@default false",
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            }
+          },
           "className": {
             "required": false,
             "tsType": {
@@ -9899,6 +9998,12 @@
           "name": "Disabled",
           "snippet": "const Disabled = () => <DsFormControl label=\"Input label\" required><DsFormControl.TextInput placeholder=\"Disabled Input\" disabled /></DsFormControl>;",
           "description": "Disabled state prevents interaction while keeping the field visible."
+        },
+        {
+          "id": "components-formcontrol-text--reserve-message-space",
+          "name": "Reserve Message Space",
+          "snippet": "const ReserveMessageSpace = function Render() {\n    const [name, setName] = useState('');\n    const [email, setEmail] = useState('');\n    const nameError = name.length > 0 && name.length < 3 ? 'Use at least 3 characters.' : undefined;\n    const emailError = email.length > 0 && !email.includes('@') ? 'Enter a valid email address.' : undefined;\n\n    return (\n        <DsStack gap=\"var(--xs)\">\n            <DsFormControl\n                label=\"Name\"\n                status={nameError ? 'error' : undefined}\n                message={nameError}\n                messageIcon=\"error\"\n                reserveMessageSpace\n            >\n                <DsFormControl.TextInput\n                    placeholder=\"Type 1 or 2 characters\"\n                    value={name}\n                    onValueChange={setName}\n                />\n            </DsFormControl>\n            <DsFormControl\n                label=\"Email\"\n                status={emailError ? 'error' : undefined}\n                message={emailError}\n                messageIcon=\"error\"\n                reserveMessageSpace\n            >\n                <DsFormControl.TextInput placeholder=\"name@example.com\" value={email} onValueChange={setEmail} />\n            </DsFormControl>\n            <DsButtonV3>Save</DsButtonV3>\n        </DsStack>\n    );\n};",
+          "description": "Validates as you type. `reserveMessageSpace` keeps room for the error, so the fields and button below stay still."
         }
       ],
       "import": "import { DsButtonV3, DsFormControl, DsIcon, DsStack } from '@drivenets/design-system';\nimport DsFormControl from '../ds-form-control';\nimport { DsButtonV3 } from '../../ds-button-v3';\nimport { DsIcon } from '../../ds-icon';"
@@ -37692,6 +37797,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 5379
+    "durationMs": 4242
   }
 }

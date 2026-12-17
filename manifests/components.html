@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">117 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">68/117 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/117 without API description</a><span class="filter-pill ok" aria-disabled="true">741 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/741 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">117 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">68/117 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/117 without API description</a><span class="filter-pill ok" aria-disabled="true">742 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/742 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.4s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.2s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -12456,7 +12456,7 @@ style?: CSSProperties</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsFormControl</h2>
       <div class="badges">
-        <label for="c-40-components-formcontrol-codeinput-props" class="badge ok as-toggle">10 prop types</label>
+        <label for="c-40-components-formcontrol-codeinput-props" class="badge ok as-toggle">11 prop types</label>
         <label for="c-40-components-formcontrol-codeinput-info" class="badge info as-toggle">1 info</label>
         <label for="c-40-components-formcontrol-codeinput-stories" class="badge ok as-toggle">5 stories</label>
         
@@ -12492,7 +12492,7 @@ style?: CSSProperties</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">10 prop types</span>
+              <span class="badge ok">11 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-form-control/ds-form-control.tsx</code></pre>
             <pre><code>Props:</code></pre>
@@ -12531,6 +12531,12 @@ messageIcon?: IconName | FunctionComponent&lt;SVGProps&lt;SVGSVGElement&gt;&gt; 
  * Marks the field as required
  */
 required?: boolean = false
+
+/**
+ * Keeps room for one line of message under the control, so showing or clearing it doesn&#39;t move the layout
+ * @default false
+ */
+reserveMessageSpace?: boolean = false
 
 /**
  * Optional render slots for customizing parts of the control.
@@ -12661,7 +12667,7 @@ toggle, so a help affordance goes here rather than inside the field.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsFormControl</h2>
       <div class="badges">
-        <label for="c-41-components-formcontrol-datepicker-props" class="badge ok as-toggle">10 prop types</label>
+        <label for="c-41-components-formcontrol-datepicker-props" class="badge ok as-toggle">11 prop types</label>
         <label for="c-41-components-formcontrol-datepicker-info" class="badge info as-toggle">1 info</label>
         <label for="c-41-components-formcontrol-datepicker-stories" class="badge ok as-toggle">6 stories</label>
         
@@ -12697,7 +12703,7 @@ toggle, so a help affordance goes here rather than inside the field.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">10 prop types</span>
+              <span class="badge ok">11 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-form-control/ds-form-control.tsx</code></pre>
             <pre><code>Props:</code></pre>
@@ -12736,6 +12742,12 @@ messageIcon?: IconName | FunctionComponent&lt;SVGProps&lt;SVGSVGElement&gt;&gt; 
  * Marks the field as required
  */
 required?: boolean = false
+
+/**
+ * Keeps room for one line of message under the control, so showing or clearing it doesn&#39;t move the layout
+ * @default false
+ */
+reserveMessageSpace?: boolean = false
 
 /**
  * Optional render slots for customizing parts of the control.
@@ -12887,7 +12899,7 @@ import DsFormControl from '../ds-form-control';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsFormControl</h2>
       <div class="badges">
-        <label for="c-42-components-formcontrol-number-props" class="badge ok as-toggle">10 prop types</label>
+        <label for="c-42-components-formcontrol-number-props" class="badge ok as-toggle">11 prop types</label>
         <label for="c-42-components-formcontrol-number-info" class="badge info as-toggle">1 info</label>
         <label for="c-42-components-formcontrol-number-stories" class="badge ok as-toggle">7 stories</label>
         
@@ -12923,7 +12935,7 @@ import DsFormControl from '../ds-form-control';</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">10 prop types</span>
+              <span class="badge ok">11 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-form-control/ds-form-control.tsx</code></pre>
             <pre><code>Props:</code></pre>
@@ -12962,6 +12974,12 @@ messageIcon?: IconName | FunctionComponent&lt;SVGProps&lt;SVGSVGElement&gt;&gt; 
  * Marks the field as required
  */
 required?: boolean = false
+
+/**
+ * Keeps room for one line of message under the control, so showing or clearing it doesn&#39;t move the layout
+ * @default false
+ */
+reserveMessageSpace?: boolean = false
 
 /**
  * Optional render slots for customizing parts of the control.
@@ -13136,7 +13154,7 @@ import { DsButtonV3 } from '../../ds-button-v3';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsFormControl</h2>
       <div class="badges">
-        <label for="c-43-components-formcontrol-password-props" class="badge ok as-toggle">10 prop types</label>
+        <label for="c-43-components-formcontrol-password-props" class="badge ok as-toggle">11 prop types</label>
         <label for="c-43-components-formcontrol-password-info" class="badge info as-toggle">1 info</label>
         <label for="c-43-components-formcontrol-password-stories" class="badge ok as-toggle">7 stories</label>
         
@@ -13172,7 +13190,7 @@ import { DsButtonV3 } from '../../ds-button-v3';</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">10 prop types</span>
+              <span class="badge ok">11 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-form-control/ds-form-control.tsx</code></pre>
             <pre><code>Props:</code></pre>
@@ -13211,6 +13229,12 @@ messageIcon?: IconName | FunctionComponent&lt;SVGProps&lt;SVGSVGElement&gt;&gt; 
  * Marks the field as required
  */
 required?: boolean = false
+
+/**
+ * Keeps room for one line of message under the control, so showing or clearing it doesn&#39;t move the layout
+ * @default false
+ */
+reserveMessageSpace?: boolean = false
 
 /**
  * Optional render slots for customizing parts of the control.
@@ -13379,7 +13403,7 @@ import { DsButtonV3 } from '../../ds-button-v3';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsFormControl</h2>
       <div class="badges">
-        <label for="c-44-components-formcontrol-select-props" class="badge ok as-toggle">10 prop types</label>
+        <label for="c-44-components-formcontrol-select-props" class="badge ok as-toggle">11 prop types</label>
         <label for="c-44-components-formcontrol-select-info" class="badge info as-toggle">1 info</label>
         <label for="c-44-components-formcontrol-select-stories" class="badge ok as-toggle">7 stories</label>
         
@@ -13415,7 +13439,7 @@ import { DsButtonV3 } from '../../ds-button-v3';</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">10 prop types</span>
+              <span class="badge ok">11 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-form-control/ds-form-control.tsx</code></pre>
             <pre><code>Props:</code></pre>
@@ -13454,6 +13478,12 @@ messageIcon?: IconName | FunctionComponent&lt;SVGProps&lt;SVGSVGElement&gt;&gt; 
  * Marks the field as required
  */
 required?: boolean = false
+
+/**
+ * Keeps room for one line of message under the control, so showing or clearing it doesn&#39;t move the layout
+ * @default false
+ */
+reserveMessageSpace?: boolean = false
 
 /**
  * Optional render slots for customizing parts of the control.
@@ -13745,7 +13775,7 @@ style?: React.CSSProperties</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsFormControl</h2>
       <div class="badges">
-        <label for="c-45-components-formcontrol-textarea-props" class="badge ok as-toggle">10 prop types</label>
+        <label for="c-45-components-formcontrol-textarea-props" class="badge ok as-toggle">11 prop types</label>
         <label for="c-45-components-formcontrol-textarea-info" class="badge info as-toggle">1 info</label>
         <label for="c-45-components-formcontrol-textarea-stories" class="badge ok as-toggle">7 stories</label>
         
@@ -13781,7 +13811,7 @@ style?: React.CSSProperties</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">10 prop types</span>
+              <span class="badge ok">11 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-form-control/ds-form-control.tsx</code></pre>
             <pre><code>Props:</code></pre>
@@ -13820,6 +13850,12 @@ messageIcon?: IconName | FunctionComponent&lt;SVGProps&lt;SVGSVGElement&gt;&gt; 
  * Marks the field as required
  */
 required?: boolean = false
+
+/**
+ * Keeps room for one line of message under the control, so showing or clearing it doesn&#39;t move the layout
+ * @default false
+ */
+reserveMessageSpace?: boolean = false
 
 /**
  * Optional render slots for customizing parts of the control.
@@ -13988,7 +14024,7 @@ import { DsButtonV3 } from '../../ds-button-v3';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsFormControl</h2>
       <div class="badges">
-        <label for="c-46-components-formcontrol-timepicker-props" class="badge ok as-toggle">10 prop types</label>
+        <label for="c-46-components-formcontrol-timepicker-props" class="badge ok as-toggle">11 prop types</label>
         <label for="c-46-components-formcontrol-timepicker-info" class="badge info as-toggle">1 info</label>
         <label for="c-46-components-formcontrol-timepicker-stories" class="badge ok as-toggle">6 stories</label>
         
@@ -14024,7 +14060,7 @@ import { DsButtonV3 } from '../../ds-button-v3';</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">10 prop types</span>
+              <span class="badge ok">11 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-form-control/ds-form-control.tsx</code></pre>
             <pre><code>Props:</code></pre>
@@ -14063,6 +14099,12 @@ messageIcon?: IconName | FunctionComponent&lt;SVGProps&lt;SVGSVGElement&gt;&gt; 
  * Marks the field as required
  */
 required?: boolean = false
+
+/**
+ * Keeps room for one line of message under the control, so showing or clearing it doesn&#39;t move the layout
+ * @default false
+ */
+reserveMessageSpace?: boolean = false
 
 /**
  * Optional render slots for customizing parts of the control.
@@ -14228,9 +14270,9 @@ import DsFormControl from '../ds-form-control';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsFormControl</h2>
       <div class="badges">
-        <label for="c-47-components-formcontrol-text-props" class="badge ok as-toggle">10 prop types</label>
+        <label for="c-47-components-formcontrol-text-props" class="badge ok as-toggle">11 prop types</label>
         <label for="c-47-components-formcontrol-text-info" class="badge info as-toggle">1 info</label>
-        <label for="c-47-components-formcontrol-text-stories" class="badge ok as-toggle">8 stories</label>
+        <label for="c-47-components-formcontrol-text-stories" class="badge ok as-toggle">9 stories</label>
         
         
       </div>
@@ -14264,7 +14306,7 @@ import DsFormControl from '../ds-form-control';</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">10 prop types</span>
+              <span class="badge ok">11 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-form-control/ds-form-control.tsx</code></pre>
             <pre><code>Props:</code></pre>
@@ -14303,6 +14345,12 @@ messageIcon?: IconName | FunctionComponent&lt;SVGProps&lt;SVGSVGElement&gt;&gt; 
  * Marks the field as required
  */
 required?: boolean = false
+
+/**
+ * Keeps room for one line of message under the control, so showing or clearing it doesn&#39;t move the layout
+ * @default false
+ */
+reserveMessageSpace?: boolean = false
 
 /**
  * Optional render slots for customizing parts of the control.
@@ -14471,6 +14519,49 @@ import { DsIcon } from '../../ds-icon';</code></pre>
               <pre><code>const Disabled = () =&gt; &lt;DsFormControl label=&quot;Input label&quot; required&gt;&lt;DsFormControl.TextInput placeholder=&quot;Disabled Input&quot; disabled /&gt;&lt;/DsFormControl&gt;;</code></pre>
               
             </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Reserve Message Space</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Validates as you type. `reserveMessageSpace` keeps room for the error, so the fields and button below stay still.</div>
+              <pre><code>const ReserveMessageSpace = function Render() {
+    const [name, setName] = useState(&#39;&#39;);
+    const [email, setEmail] = useState(&#39;&#39;);
+    const nameError = name.length &gt; 0 &amp;&amp; name.length &lt; 3 ? &#39;Use at least 3 characters.&#39; : undefined;
+    const emailError = email.length &gt; 0 &amp;&amp; !email.includes(&#39;@&#39;) ? &#39;Enter a valid email address.&#39; : undefined;
+
+    return (
+        &lt;DsStack gap=&quot;var(--xs)&quot;&gt;
+            &lt;DsFormControl
+                label=&quot;Name&quot;
+                status={nameError ? &#39;error&#39; : undefined}
+                message={nameError}
+                messageIcon=&quot;error&quot;
+                reserveMessageSpace
+            &gt;
+                &lt;DsFormControl.TextInput
+                    placeholder=&quot;Type 1 or 2 characters&quot;
+                    value={name}
+                    onValueChange={setName}
+                /&gt;
+            &lt;/DsFormControl&gt;
+            &lt;DsFormControl
+                label=&quot;Email&quot;
+                status={emailError ? &#39;error&#39; : undefined}
+                message={emailError}
+                messageIcon=&quot;error&quot;
+                reserveMessageSpace
+            &gt;
+                &lt;DsFormControl.TextInput placeholder=&quot;name@example.com&quot; value={email} onValueChange={setEmail} /&gt;
+            &lt;/DsFormControl&gt;
+            &lt;DsButtonV3&gt;Save&lt;/DsButtonV3&gt;
+        &lt;/DsStack&gt;
+    );
+};</code></pre>
+              
+            </div>
         </div>
     
     
@@ -14491,7 +14582,7 @@ import { DsIcon } from '../../ds-icon';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsFormControl.DateInput</h2>
       <div class="badges">
-        <label for="c-48-components-formcontrol-dateinput-deprecated-props" class="badge ok as-toggle">10 prop types</label>
+        <label for="c-48-components-formcontrol-dateinput-deprecated-props" class="badge ok as-toggle">11 prop types</label>
         <label for="c-48-components-formcontrol-dateinput-deprecated-info" class="badge info as-toggle">1 info</label>
         <label for="c-48-components-formcontrol-dateinput-deprecated-stories" class="badge ok as-toggle">10 stories</label>
         
@@ -14527,7 +14618,7 @@ import { DsIcon } from '../../ds-icon';</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">10 prop types</span>
+              <span class="badge ok">11 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-form-control/ds-form-control.tsx</code></pre>
             <pre><code>Props:</code></pre>
@@ -14566,6 +14657,12 @@ messageIcon?: IconName | FunctionComponent&lt;SVGProps&lt;SVGSVGElement&gt;&gt; 
  * Marks the field as required
  */
 required?: boolean = false
+
+/**
+ * Keeps room for one line of message under the control, so showing or clearing it doesn&#39;t move the layout
+ * @default false
+ */
+reserveMessageSpace?: boolean = false
 
 /**
  * Optional render slots for customizing parts of the control.
