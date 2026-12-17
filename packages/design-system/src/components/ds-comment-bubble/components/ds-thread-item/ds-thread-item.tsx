@@ -41,9 +41,10 @@ export const DsThreadItem = ({
 	};
 	const [editContent, setEditContent] = useState(content);
 	const [saveFailed, setSaveFailed] = useState(false);
+	const [keepEditorOpen, setKeepEditorOpen] = useState(false);
 	const { pending: saving, run: runEdit } = usePendingAction(onEdit);
 
-	const isEditing = editing && canModify && Boolean(onEdit);
+	const isEditing = (editing || keepEditorOpen) && canModify && Boolean(onEdit);
 
 	useEffect(() => {
 		if (!isEditing) {
@@ -63,8 +64,11 @@ export const DsThreadItem = ({
 		}
 
 		setSaveFailed(false);
+		// Another message's editor may open mid-save; keep this one so a failed save doesn't lose the edit.
+		setKeepEditorOpen(true);
 
 		if (await runEdit(id, editContent)) {
+			setKeepEditorOpen(false);
 			setEditing(false);
 		} else {
 			setSaveFailed(true);
@@ -73,6 +77,7 @@ export const DsThreadItem = ({
 
 	const handleCancelEdit = () => {
 		setEditContent(content);
+		setKeepEditorOpen(false);
 		setEditing(false);
 	};
 

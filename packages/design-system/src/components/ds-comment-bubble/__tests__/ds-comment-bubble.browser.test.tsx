@@ -375,4 +375,40 @@ describe('DsCommentBubble', () => {
 			.element(page.getByRole('textbox').first())
 			.toHaveValue('I think we should consider adjusting the timeline.');
 	});
+
+	it('should keep an earlier editor and its text when its save rejects after another editor opens', async () => {
+		let fail: () => void = () => undefined;
+		const onEditMessage = vi.fn(
+			() =>
+				new Promise<void>((_, reject) => {
+					fail = () => reject(new Error('Network'));
+				}),
+		);
+
+		await page.render(
+			<DsCommentBubble
+				comment={createMockComment()}
+				currentUser={currentUser}
+				onEditMessage={onEditMessage}
+			/>,
+		);
+
+		await page.getByRole('button', { name: 'More actions' }).first().click();
+		await page.getByRole('menuitem', { name: 'Edit' }).click();
+		await userEvent.fill(page.getByRole('textbox').first(), 'Edited first message');
+		await page.getByRole('button', { name: 'Save' }).click();
+
+		await page.getByRole('button', { name: 'More actions' }).first().click();
+		await page.getByRole('menuitem', { name: 'Edit' }).click();
+
+		fail();
+
+		await expect
+			.element(page.getByRole('alert'))
+			.toHaveTextContent('Could not save your changes. Try again.');
+		await expect.element(page.getByRole('textbox').first()).toHaveValue('Edited first message');
+		await expect
+			.element(page.getByRole('textbox').nth(1))
+			.toHaveValue('I think we should consider adjusting the timeline.');
+	});
 });
