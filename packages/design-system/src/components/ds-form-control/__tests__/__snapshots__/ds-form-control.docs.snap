@@ -1543,6 +1543,70 @@ const Warning = () => <DsFormControl
 ### MCP manifest
 const Disabled = () => <DsFormControl label="Input label" required><DsFormControl.TextInput placeholder="Disabled Input" disabled /></DsFormControl>;
 
+## Reserve Message Space
+
+### Show code
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  render: function Render() {
+    const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
+    const nameError = name.length > 0 && name.length < 3 ? 'Use at least 3 characters.' : undefined;
+    const emailError = email.length > 0 && !email.includes('@') ? 'Enter a valid email address.' : undefined;
+    return <DsStack gap="var(--xs)">
+                <DsFormControl label="Name" status={nameError ? 'error' : undefined} message={nameError} messageIcon="error" reserveMessageSpace>
+                    <DsFormControl.TextInput placeholder="Type 1 or 2 characters" value={name} onValueChange={setName} />
+                </DsFormControl>
+                <DsFormControl label="Email" status={emailError ? 'error' : undefined} message={emailError} messageIcon="error" reserveMessageSpace>
+                    <DsFormControl.TextInput placeholder="name@example.com" value={email} onValueChange={setEmail} />
+                </DsFormControl>
+                <DsButtonV3>Save</DsButtonV3>
+            </DsStack>;
+  }
+}
+
+### MCP manifest
+const ReserveMessageSpace = function Render() {
+    const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
+    const nameError = name.length > 0 && name.length < 3 ? 'Use at least 3 characters.' : undefined;
+    const emailError = email.length > 0 && !email.includes('@') ? 'Enter a valid email address.' : undefined;
+
+    return (
+        <DsStack gap="var(--xs)">
+            <DsFormControl
+                label="Name"
+                status={nameError ? 'error' : undefined}
+                message={nameError}
+                messageIcon="error"
+                reserveMessageSpace
+            >
+                <DsFormControl.TextInput
+                    placeholder="Type 1 or 2 characters"
+                    value={name}
+                    onValueChange={setName}
+                />
+            </DsFormControl>
+            <DsFormControl
+                label="Email"
+                status={emailError ? 'error' : undefined}
+                message={emailError}
+                messageIcon="error"
+                reserveMessageSpace
+            >
+                <DsFormControl.TextInput placeholder="name@example.com" value={email} onValueChange={setEmail} />
+            </DsFormControl>
+            <DsButtonV3>Save</DsButtonV3>
+        </DsStack>
+    );
+};
+
 # DsFormControl docs snippets
 
 ## Default
