@@ -123,7 +123,7 @@ Extra setup for this Routine: the owner needs a Figma Dev or Full seat in the Dr
 Do this when setting a Routine up for the first time, or when its owner leaves and someone else takes it over. The new owner needs:
 
 - The Claude desktop app, open on a computer that is awake during the Routine's schedule.
-- A checkout of `drivenets/design-system` with a remote that points to it, and `gh` logged in with write access to the repo.
+- A checkout of `drivenets/design-system` whose `origin` points to it (from a fork checkout, point `origin` at the main repo first, as the [README](../../../README.md#development-workflow) says), and `gh` logged in with write access to the repo.
 - The Atlassian and Slack connectors (and Figma for Request triage) connected in the app.
 - Membership in `#design-system-ai-notifications` (a private channel), so their Slack connector can post there.
 
