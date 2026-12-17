@@ -21,7 +21,7 @@ Design System consumers file every request as a Jira Bug: real bugs, missing pro
 | Parent epic       | The current [bugs bucket](../jira.md#bugs-bucket), set only when the ticket has no parent. Never change an existing parent. When no bucket is open, leave the parent empty.                                                                                                                                                                                                                |
 | Sprint            | On the `DAP Core` board (ID 1928): the sprint named `DAP <year> S<number>` (for example `DAP 2026 S14`) that isn't closed and whose planned start and end dates include the current time. Go by the dates, not the state: a sprint is often closed and the next one started hours after the planned switch. Ignore the board's other sprints (`DAP WF …`)                                  |
 | Version           | The `AR` version with the latest release date among the Affects versions and Fix versions of the current sprint's tickets (`v26.3` in `DAP 2026 S15`, over `v262.11` and `v26.2`). Find it by checking the project's unreleased versions from the latest release date down: the first one with a match for `sprint = <ID> AND (affectedVersion = "<version>" OR fixVersion = "<version>")` |
-| Screenshots       | Branch `claude/pr-screenshots` of `iromanchuk-dn/design-system`, the owner's fork                                                                                                                                                                                                                                                                                                          |
+| Screenshots       | Branch `claude/pr-screenshots` of `drivenets/design-system`                                                                                                                                                                                                                                                                                                                                |
 | Slack             | `#design-system-ai-notifications`, only for the message in [step 8](#8-open-the-pr)                                                                                                                                                                                                                                                                                                        |
 | Owner             | The Jira user the Atlassian connector runs as: get its account ID with `atlassianUserInfo` at the start of the run                                                                                                                                                                                                                                                                         |
 | DS team           | Jira: Ihor Romanchuk, Michal Murawski, Valentine Polessky. GitHub: `iromanchuk-dn`, `mmurawski-dn`, `vpolessky-dn`                                                                                                                                                                                                                                                                         |
@@ -68,7 +68,7 @@ Jira labels are a list: always read the current labels, then send the full new l
 
 The Routine looks after every PR it opened until a person merges or closes it; the ticket is then closed in [step 10](#10-close-the-ticket-after-the-merge). Auto-fix is on for these PRs, so the session that opened one may already have handled a comment or a failure: always read the PR's latest state and pull its branch before changing anything.
 
-Every run, before the queues, take each open PR in `drivenets/design-system` that has the `ds-bot` label and a `claude/ar-*` branch, oldest first (people stop the follow-up by removing the label). For each PR, in this order:
+Every run, before the queues, take each open PR in `drivenets/design-system` that has the `ds-bot` label and a `claude/ar-*` branch, oldest first (people stop the follow-up by removing the label). After every push below, run [`pr-prep`](../../../.agents/skills/pr-prep/SKILL.md) on the new state, then `pnpm review:stamp --pr <number>` ([review stamp](../../../AGENTS.md#git--prs)). For each PR, in this order:
 
 1. **Out of date:** when GitHub reports the branch as behind `main` or conflicting, merge `main` into it. Resolve conflicts by keeping both sides' intent, run the checkers from [step 7](#7-verify) for the files the PR changes, then push. If a conflict has no clear resolution, push nothing and post one PR comment describing it. Never rebase or force-push: teammates may have pushed to the branch.
 2. **Failing checks:** fix a failure the PR causes, following [step 7](#7-verify) and the [Never](#never) list. A failure unrelated to the PR (a network error, a known flaky test): post one PR comment saying so, and don't re-run CI. When a draft PR's checks turn green, mark it ready for review.
@@ -181,6 +181,8 @@ Always try, and open a PR with your best solution; reviewers decide. Follow the 
 
 Run the checkers for the changed files from [AGENTS.md](../../../AGENTS.md#code-quality-checkers) (lint, typecheck, tests, `figma:lint` when a `*.figma.ts` changed, docs tests when stories changed, visual tests when the component has `visual` stories; for `.scss` files run `pnpm exec oxfmt --check <file>`, since ESLint ignores them). The new tests must pass and must have failed before the change. Update visual baselines (`-u`) only for the visual change this ticket asks for, and list every changed PNG in the PR.
 
+Then commit and run [`pr-prep`](../../../.agents/skills/pr-prep/SKILL.md): its `ds-review` subagent is the review every PR gets. Fix its findings within the same attempts.
+
 Red after 2 attempts to fix it: still open the PR, as a **draft**, and list what fails and why.
 
 ## 8. Open the PR
@@ -194,6 +196,7 @@ Run the [hands-off check](#2-hands-off-check) again, then push and open the PR:
   3. **Changes:** the root cause (bugs) or what was added (enhancements), as short bullets.
   4. **Screenshots:** the before/after table, see [Screenshots](#screenshots).
   5. **Notes for reviewers:** one line naming the test that pins the change, any existing test changed (see [Never](#never)), and for drafts what is failing and why.
+  6. **Last line:** the review stamp, as `create-pr` step 3 says.
 - **Label:** `ds-bot`. **Reviewers:** from [Settings](#settings). Ready for review, or draft per step 7. If GitHub fails to add the reviewers or labels, retry once.
 - **Auto-fix:** turn it on for the PR (see [Local runs](README.md#local-runs)), so the session keeps handling CI failures and review comments. If the session offers to turn it on, accept. [Step 0](#0-follow-up-on-open-prs) covers what Auto-fix misses, on later runs.
 
@@ -208,7 +211,7 @@ Then post one message to the [Slack](#settings) channel:
 
 Required by [`create-pr`](../../../.agents/skills/create-pr/SKILL.md#step-2--screenshots) step 2 whenever the diff changes a file that renders: `*.tsx` other than tests, `*.module.scss`, `*.stories.tsx`, tokens. Go by the changed files, never by whether you expect a visible difference. Capture and upload as [SCREENSHOTS.md](../../../.agents/skills/create-pr/SCREENSHOTS.md) says, with these differences:
 
-- Upload to the [Screenshots](#settings) fork and branch: `.agents/skills/create-pr/scripts/upload-screenshots.sh --repo <fork> --branch <branch> AR-<number> …`. Images never go into the PR branch, `drivenets/design-system` or Jira.
+- Upload to the [Screenshots](#settings) branch: `.agents/skills/create-pr/scripts/upload-screenshots.sh --branch <branch> AR-<number> …`. Images never go into the PR branch or Jira.
 - Shoot a local Storybook (`pnpm start` in the background, see [SCREENSHOTS.md](../../../.agents/skills/create-pr/SCREENSHOTS.md)): the Netlify previews may not be reachable, and the published Storybook may not match the base commit. "Before" comes from `main` (step 5) or a worktree at the merge-base, "after" from the PR branch, on the same story, state and viewport.
 - If the change doesn't show on the default canvas, shoot it where it does: the surface, state or props the ticket describes (for example on a `--background-page` surface, or with the menu open).
 - If it really looks the same (roles, ARIA, events), still add the pair, and say in the `alt` text and under "Notes for reviewers" what changed instead.

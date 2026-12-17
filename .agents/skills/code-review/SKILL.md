@@ -9,7 +9,7 @@ This skill holds the review checks that need judgement. Lint, typecheck, tests, 
 
 ## Git & PR Workflow
 
-Branch, commit, fork and force-push rules: [AGENTS.md#git--prs](../../../AGENTS.md#git--prs). PR title, body, screenshots and labels: [create-pr](../create-pr/SKILL.md). Changeset wording: [AGENTS.md#comments--changesets](../../../AGENTS.md#comments--changesets).
+Branch, commit, remote and force-push rules: [AGENTS.md#git--prs](../../../AGENTS.md#git--prs). PR title, body, screenshots and labels: [create-pr](../create-pr/SKILL.md). Changeset wording: [AGENTS.md#comments--changesets](../../../AGENTS.md#comments--changesets).
 
 | Requirement                 | Details                                                                    |
 | --------------------------- | -------------------------------------------------------------------------- |
@@ -20,7 +20,7 @@ Branch, commit, fork and force-push rules: [AGENTS.md#git--prs](../../../AGENTS.
 
 ## Code Review Process
 
-1. Get diff: `git diff "$base"` — [`$base`](../../../AGENTS.md#git--prs)
+1. Get diff: `git diff "$base"` — [`$base`](../../../AGENTS.md#git--prs). Add new files that aren't committed yet: `git ls-files --others --exclude-standard`, reviewed in full.
 2. Review every changed file — read the matching skill(s) **fully** for paths in the diff:
 
 | Changed paths                    | Skills                                                                               |

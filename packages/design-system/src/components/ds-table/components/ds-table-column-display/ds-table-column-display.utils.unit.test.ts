@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { type ColumnDef, createTable, getCoreRowModel } from '@tanstack/react-table';
+import { constructTable } from '@tanstack/react-table';
+import { storeReactivityBindings } from '@tanstack/table-core/store-reactivity-bindings';
 import { SELECT_COLUMN_ID } from '../../utils/constants';
 import type { DsTreeMoveDetails } from '../../../ds-tree';
 import type { ColumnDisplayNode } from './ds-table-column-display.types';
@@ -15,20 +16,20 @@ import {
 	getToggleVisibilityUpdate,
 	searchColumnDisplayNodes,
 } from './ds-table-column-display.utils';
+import { dsTableFeatures, type DsColumnDef } from '../../ds-table-features';
 
 type Row = { id: string };
 
-const getAllColumns = (columns: ColumnDef<Row>[]) =>
-	createTable<Row>({
+const testFeatures = { ...dsTableFeatures, coreReactivityFeature: storeReactivityBindings() };
+
+const getAllColumns = (columns: DsColumnDef<Row>[]) =>
+	constructTable<typeof dsTableFeatures, Row>({
+		features: testFeatures,
 		data: [],
 		columns,
-		getCoreRowModel: getCoreRowModel(),
-		state: {},
-		onStateChange: () => undefined,
-		renderFallbackValue: null,
 	}).getAllColumns();
 
-const columns: ColumnDef<Row>[] = [
+const columns: DsColumnDef<Row>[] = [
 	{ id: SELECT_COLUMN_ID },
 	{
 		id: 'identity',

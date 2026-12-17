@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
-import type { ColumnDef, VisibilityState } from '@tanstack/react-table';
+import type { ColumnVisibilityState } from '@tanstack/react-table';
 import classnames from 'classnames';
 import { DsButtonV3 } from '../../ds-button-v3';
 import { DsCheckbox } from '../../ds-checkbox';
@@ -10,6 +10,7 @@ import { DsStack } from '../../ds-stack';
 import { DsTypography } from '../../ds-typography';
 import DsTable from '../ds-table';
 import type { DsTableStickyColumns } from '../ds-table.types';
+import type { DsColumnDef } from '../ds-table-features';
 import styles from './ds-table.stories.module.scss';
 import columnsStyles from './ds-table-columns.stories.module.scss';
 import { columns, defaultData, type Person, type Status } from './common/story-data';
@@ -211,7 +212,7 @@ export const ColumnHiding: Story = {
 			{ id: 'status', label: 'Status' },
 			{ id: 'progress', label: 'Profile Progress' },
 		];
-		const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
+		const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({
 			age: true,
 			visits: true,
 			status: true,
@@ -268,7 +269,10 @@ export const ColumnDisplayControlled: Story = {
 		docs: { source: { type: 'code' } },
 	},
 	render: function Render(args) {
-		const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({ age: false, visits: false });
+		const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({
+			age: false,
+			visits: false,
+		});
 
 		return (
 			<DsStack direction="column" gap={16}>
@@ -308,7 +312,7 @@ export const ColumnReorder: Story = {
 		const [columnOrder, setColumnOrder] = useState<string[]>([]);
 		const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({ left: ['identity'] });
 
-		const [reorderColumns] = useState<ColumnDef<Person>[]>(() => [
+		const [reorderColumns] = useState<DsColumnDef<Person>[]>(() => [
 			{
 				id: 'identity',
 				header: 'Identity',

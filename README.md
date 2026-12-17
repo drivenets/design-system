@@ -61,26 +61,33 @@ pnpm install
 
 ### Development Workflow
 
-We follow a fork-and-pull-request workflow.
+Team members push branches to [drivenets/design-system](https://github.com/drivenets/design-system) directly and open pull requests from them. Don't use a personal fork.
 
-1. **Fork the repository** to your own GitHub account via the **Fork** button on [drivenets/design-system](https://github.com/drivenets/design-system).
-2. **Clone your fork** and add the upstream remote so you can keep it in sync:
+1. **Clone the repository**:
 
    ```bash
-   git clone https://github.com/<your-username>/design-system
+   git clone https://github.com/drivenets/design-system
    cd design-system
-   git remote add upstream https://github.com/drivenets/design-system
    pnpm install
    ```
 
-3. **Sync with upstream** before starting new work:
+   Already working from a fork? Point `origin` at the main repository and keep the fork under another name:
+
+   ```bash
+   git remote rename origin fork
+   git remote add origin https://github.com/drivenets/design-system
+   git fetch origin
+   git branch -u origin/main main
+   ```
+
+2. **Update `main`** before starting new work:
 
    ```bash
    git checkout main
-   git pull upstream main
+   git pull
    ```
 
-4. **Create a new branch** for your feature or bugfix. Name it as `<type>/<TICKET-ID>-<short-description>`, using a kebab-case description and a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) type:
+3. **Create a new branch** for your feature or bugfix. Name it as `<type>/<TICKET-ID>-<short-description>`, using a kebab-case description and a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) type:
 
    | Type       | Use for                                                 | Example                          |
    | ---------- | ------------------------------------------------------- | -------------------------------- |
@@ -92,12 +99,12 @@ We follow a fork-and-pull-request workflow.
 
    Omit the `TICKET-ID` segment if the change isn't tracked by a ticket (e.g., `docs/update-readme`).
 
-5. **Make your changes**, running the relevant scripts locally (lint, test, typecheck).
-6. **Commit** using [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) (e.g., `feat(design-system): add new button component [TICKET-ID]`).
-7. **Add a changelog entry** with `pnpm changelog`.
+4. **Make your changes**, running the relevant scripts locally (lint, test, typecheck).
+5. **Commit** using [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) (e.g., `feat(design-system): add new button component [TICKET-ID]`).
+6. **Add a changelog entry** with `pnpm changelog`.
    See [Intro to Using Changesets](https://github.com/changesets/changesets/blob/main/docs/intro-to-using-changesets.md) and [Adding a Changeset](https://github.com/changesets/changesets/blob/main/docs/adding-a-changeset.md) for details.
    If your change doesn't require a release, add the `skip changelog` label to the PR instead.
-8. **Push your branch** to your fork and **open a pull request** against `drivenets/design-system` `main`.
+7. **Push your branch** to `origin` and **open a pull request** against `main`.
 
 > [!NOTE]
 > Since we squash-merge, only the PR title is validated as a Conventional Commit message -- don't worry about individual commit messages.

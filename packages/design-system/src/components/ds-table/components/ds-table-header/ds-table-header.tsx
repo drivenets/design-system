@@ -1,4 +1,4 @@
-import { flexRender } from '@tanstack/react-table';
+import { FlexRender, type RowData } from '@tanstack/react-table';
 import classnames from 'classnames';
 import { DsIcon } from '../../../ds-icon';
 import { TableHead, TableHeader, TableRow } from '../core-table';
@@ -22,7 +22,7 @@ import { DsTableHeaderLabel } from '../ds-table-header-label';
 import { DsTableResizeHandle } from '../ds-table-resize-handle';
 import { getGroupBoundaryColumnIds, startsAtGroupBoundary } from '../../grouping';
 
-const DsTableHeader = <TData,>({ table }: DsTableHeaderProps<TData>) => {
+const DsTableHeader = <TData extends RowData>({ table }: DsTableHeaderProps<TData>) => {
 	const { bordered, virtualized, resizableColumns, resizeSizingReady, columnDisplay } = useDsTableContext<
 		TData,
 		unknown
@@ -46,7 +46,7 @@ const DsTableHeader = <TData,>({ table }: DsTableHeaderProps<TData>) => {
 					)}
 				>
 					{headerGroup.headers.map((header) => {
-						const columnSizing = table.getState().columnSizing;
+						const columnSizing = table.store.state.columnSizing;
 						const visibleLeafIds = header.column
 							.getLeafColumns()
 							.filter((leaf) => leaf.getIsVisible())
@@ -93,7 +93,7 @@ const DsTableHeader = <TData,>({ table }: DsTableHeaderProps<TData>) => {
 									}}
 									{...stickyAttributes}
 								>
-									{!header.isPlaceholder && flexRender(header.column.columnDef.header, header.getContext())}
+									{!header.isPlaceholder && <FlexRender header={header} />}
 									{isTopRow && (
 										<span className={styles.columnDisplaySlot}>
 											<DsTableColumnDisplay table={table} />
@@ -180,7 +180,7 @@ const DsTableHeader = <TData,>({ table }: DsTableHeaderProps<TData>) => {
 										className={styles.headerLabelStack}
 									>
 										<DsTableHeaderLabel tooltipText={tooltipText}>
-											{flexRender(headerDef, header.getContext())}
+											<FlexRender header={header} />
 										</DsTableHeaderLabel>
 									</DsStack>
 									{canSort && sortDirection && (

@@ -10,6 +10,7 @@ import { DsPinToggle } from '../../../ds-pin-toggle';
 import { DsRadioGroup } from '../../../ds-radio-group';
 import { DsSelect } from '../../../ds-select';
 import { DsTextInput } from '../../../ds-text-input';
+import { DsTooltip } from '../../../ds-tooltip';
 import { DsTypography } from '../../../ds-typography';
 import { DsVerticalTabs } from '../../../ds-vertical-tabs';
 import {
@@ -847,6 +848,7 @@ export const FiltersDialog = ({
 	draft = emptyFilterDocument,
 	initialTab,
 	isOptionDisabled,
+	getTabDisabledReason,
 	locale: localeProp,
 	className,
 	style,
@@ -926,11 +928,21 @@ export const FiltersDialog = ({
 			<DsModal.Body className={styles.body}>
 				<DsVerticalTabs className={styles.tabs} value={activeTab?.id} onValueChange={handleTabChange}>
 					<DsVerticalTabs.List className={styles.tabList}>
-						{tabs.map((tab) => (
-							<DsVerticalTabs.Tab key={tab.id} value={tab.id} className={styles.tab}>
-								<TabLabel tab={tab} entry={value.find((entry) => isEntryOf(entry, tab))} locale={locale} />
-							</DsVerticalTabs.Tab>
-						))}
+						{tabs.map((tab) => {
+							const disabledReason = getTabDisabledReason?.(tab) || undefined;
+
+							return (
+								<DsTooltip key={tab.id} content={disabledReason} placement="right">
+									<DsVerticalTabs.Tab value={tab.id} disabled={!!disabledReason} className={styles.tab}>
+										<TabLabel
+											tab={tab}
+											entry={value.find((entry) => isEntryOf(entry, tab))}
+											locale={locale}
+										/>
+									</DsVerticalTabs.Tab>
+								</DsTooltip>
+							);
+						})}
 					</DsVerticalTabs.List>
 
 					{activeTab && (

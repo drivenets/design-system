@@ -1,4 +1,4 @@
-<!-- cspell:ignore JRKXGB Roba -->
+<!-- cspell:ignore JRKXGB Roba Ilya Faynberg CCEHVP Pinhas TBHC -->
 
 # Release prerequisites
 
@@ -33,11 +33,13 @@ If no Slack tool is available, tell the user how to connect one, then continue w
 
 ## Contacts
 
-| Role           | Person      | Slack         | GitHub      |
-| -------------- | ----------- | ------------- | ----------- |
-| DAP bump owner | Andrei Roba | `U031P2M3KK9` | `@aroba-dn` |
+| Role           | Person        | Slack         | GitHub      |
+| -------------- | ------------- | ------------- | ----------- |
+| DAP bump owner | Andrei Roba   | `U031P2M3KK9` | `@aroba-dn` |
+| DAP bump owner | Ilya Faynberg | `U0CCEHVP0LX` |             |
+| ACO bump owner | Ori Pinhas    | `U0BJT3TBHC4` |             |
 
-Step 8 tags the DAP bump owner. If that changes, update this table and the Slack ID in step 8 of [SKILL.md](SKILL.md).
+Step 8 tags the bump owners. If they change, update this table and the Slack IDs in step 8 of [SKILL.md](SKILL.md).
 
 ## Troubleshooting
 

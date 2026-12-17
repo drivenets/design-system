@@ -1,3 +1,4 @@
+import type { RowData } from '@tanstack/react-table';
 import type React from 'react';
 import classnames from 'classnames';
 import { useSortable } from '@dnd-kit/sortable';
@@ -18,6 +19,7 @@ import {
 	ROW_ACTIONS_COLUMN_ID,
 	SELECT_COLUMN_ID,
 } from '../../utils/constants';
+import { isRowExpanded } from '../../utils/row-expansion';
 
 interface DsRowDragHandleProps {
 	isDragging: boolean;
@@ -54,7 +56,7 @@ const DsRowDragHandle = ({
 	);
 };
 
-const DsTableRow = <TData,>({ ref, row, isSelected }: DsTableRowProps<TData>) => {
+const DsTableRow = <TData extends RowData>({ ref, row, isSelected }: DsTableRowProps<TData>) => {
 	const {
 		reorderable,
 		onRowClick,
@@ -67,7 +69,7 @@ const DsTableRow = <TData,>({ ref, row, isSelected }: DsTableRowProps<TData>) =>
 		resizeSizingReady,
 		editing,
 	} = useDsTableContext<TData, unknown>();
-	const isExpanded = row.getIsExpanded();
+	const isExpanded = isRowExpanded(row);
 	const isActive = activeRowId === row.id;
 	const visibleCells = row.getVisibleCells();
 	const groupBoundaryIds = getGroupBoundaryColumnIds(visibleCells.map((cell) => cell.column));

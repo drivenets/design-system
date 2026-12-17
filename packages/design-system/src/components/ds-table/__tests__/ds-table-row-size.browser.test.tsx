@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
-import type { ColumnDef } from '@tanstack/react-table';
 import DsTable from '../ds-table';
 import type { DsTableRowSize } from '../ds-table.types';
+import type { DsColumnDef } from '../ds-table-features';
 
 type Row = {
 	id: string;
@@ -14,11 +14,11 @@ const LONG_TEXT =
 const SHORT_TEXT = 'Firmware rollout';
 const MULTI_LINE = ['First line', 'Second line', 'Third line', 'Fourth line'];
 
-const columns: ColumnDef<Row>[] = [
+const columns: DsColumnDef<Row>[] = [
 	{ accessorKey: 'description', header: 'Description', cell: (info) => info.getValue(), size: 200 },
 ];
 
-const multiLineColumns: ColumnDef<Row>[] = [
+const multiLineColumns: DsColumnDef<Row>[] = [
 	{
 		accessorKey: 'description',
 		header: 'Description',
@@ -47,7 +47,7 @@ const renderTable = async ({
 }: {
 	virtualized: boolean;
 	rowSize: DsTableRowSize;
-	tableColumns?: ColumnDef<Row>[];
+	tableColumns?: DsColumnDef<Row>[];
 }) => {
 	await page.render(
 		<div style={{ height: 400, width: 600 }}>

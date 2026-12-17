@@ -76,11 +76,10 @@ ds-{name}/
 - `*.stories.tsx` — [`storybook`](.agents/skills/storybook/SKILL.md)
 - `*.browser.test.tsx` — [`browser-tests`](.agents/skills/browser-tests/SKILL.md)
 - `*.docs.test.ts` (Show code snippets, manifest docgen) — [`docs-tests`](.agents/skills/docs-tests/SKILL.md)
-- Storybook `play` → tests — [`migrate-story-tests`](.agents/skills/migrate-story-tests/SKILL.md)
 - PR / review — [`code-review`](.agents/skills/code-review/SKILL.md), [`pr-prep`](.agents/skills/pr-prep/SKILL.md), [`create-pr`](.agents/skills/create-pr/SKILL.md)
-- Ticket / bug workflow — [`implement`](.agents/skills/implement/SKILL.md) (`.md` ticket → tested), [`fix`](.agents/skills/fix/SKILL.md) (small bug / adjustment)
+- Ticket / bug workflow — [`ticket-to-pr`](.agents/skills/ticket-to-pr/SKILL.md) (Jira key or `.md` ticket → open PR; the default), [`implement`](.agents/skills/implement/SKILL.md) (`.md` ticket → tested), [`fix`](.agents/skills/fix/SKILL.md) (small bug / adjustment)
 - Plan / debug / TDD — [`grill-me`](.agents/skills/grill-me/SKILL.md), [`to-plan`](.agents/skills/to-plan/SKILL.md), [`diagnose`](.agents/skills/diagnose/SKILL.md), [`tdd`](.agents/skills/tdd/SKILL.md)
-- Subagents — `ds-component-builder`, `ds-browser-test-writer`, `ds-review`, `ds-verifier` (see [Subagents](#subagents))
+- Subagent — `ds-review` (see [Subagents](#subagents))
 
 **Primitives:** Ark UI first → TanStack for data-heavy → custom last. Radix: existing only.
 
@@ -143,18 +142,24 @@ Applies to every package. Comments drift from the code and every future reader p
 | Scrollbars now auto-hide and only show on hover. At rest the thumb is subtle (10px); on hover it widens (12px) and darkens…                    | Auto-hide scrollbars until hover.                              |
 | Refactor card to use CSS modules and fix hover state selector specificity                                                                      | Fix `DsCard` hover state.                                      |
 
+**Upgrade notes** (`packages/design-system/skills/drivenets-design-system-upgrade/`)
+
+- A breaking change that consumers must migrate adds `versions/next/<changeset-name>.md` in the same PR, next to its changeset. The release moves `versions/next/` to `versions/<version>/`; the upgrade skill applies every version between the consumer's old and new one.
+- Write it for the consumer's coding agent: how to find affected code, steps with `before` → `after` code, behavior changes types do not catch, and leftovers to search. `ds-table-tanstack-v9.md` under [`versions/`](packages/design-system/skills/drivenets-design-system-upgrade/versions/) is the model.
+
 ## Git & PRs
 
 - **Branch:** include the Jira key and 2–4 lowercase kebab-case words, e.g. `fix/AR-1234-tooltip-overflow`. Cloud sessions and Routines keep their `claude/` prefix: `claude/AR-1234-tooltip-overflow`. A personal prefix such as `drivenets/<your-name>/` is fine.
 - **Commits:** `type(scope): description [AR-XXXX]` — Conventional Commits with the Jira key, enforced by [commitlint](commitlint.config.ts). Use `!` only for breaking changes.
-- **Forks:** push to your fork; open PRs against `drivenets/design-system` `main` (hotfix PRs: `release/**`). Start cloud sessions on your fork. Never push to a `dependabot/*` branch — take it over in your own branch and close the original.
-- **Diff base:** your fork's `main` is usually stale, so diff against the merge base with upstream (`pnpm agent:check` finds it for you):
+- **Remote:** no personal forks. Push branches to `drivenets/design-system` (your `origin`) and open PRs there against `main` (hotfix PRs: `release/**`). Cloud sessions start on `drivenets/design-system`. Never push to a `dependabot/*` branch — take it over in your own branch and close the original.
+- **Diff base:** the merge base with `drivenets/design-system` `main` (`pnpm agent:check` finds it for you):
 
   ```bash
-  upstream=$(git remote -v | awk '/[:\/]drivenets\/design-system(\.git)? \(fetch\)/ {print $1; exit}')
-  git fetch -q "$upstream" main && base=$(git merge-base HEAD "$upstream/main")
+  remote=$(git remote -v | awk '/[:\/]drivenets\/design-system(\.git)? \(fetch\)/ {print $1; exit}')
+  git fetch -q "$remote" main && base=$(git merge-base HEAD "$remote/main")
   ```
 
+- **Review stamp:** every PR body ends with the line `pnpm review:stamp` prints, a hash of the committed diff that `ds-review` passed. The Review Stamp workflow compares it with the PR's diff: ✅ comment and green check when they match, 🔴 comment and red check when the stamp is missing or the code changed after it. The hash ignores whitespace, so formatting-only commits stay ✅ (so do whitespace edits inside strings or YAML indentation; re-review those). Stamp only when every `ds-review` finding is fixed, or deferred with its reason under "Notes for reviewers". After new commits: review again, push, then `pnpm review:stamp --pr <number>`, which reads the PR's base branch. The first stamp of a hotfix PR needs `--base release/<version>`.
 - **After review:** no force-push, squash, or amend — add commits.
 - **Scope:** one concern per PR; unrelated changes go in separate PRs.
 - **Opening a PR:** [`create-pr`](.agents/skills/create-pr/SKILL.md).
@@ -162,14 +167,16 @@ Applies to every package. Comments drift from the code and every future reader p
 ## Additional rules
 
 - **Domain glossary:** [CONTEXT.md](CONTEXT.md) · **ADRs:** [docs/adr/](docs/adr/)
-- **DS MCP:** [packages/mcp/README.md](packages/mcp/README.md) — Storybook docs for agents (`docs-list`, `docs-show`); local dev uses `pnpm start` + `--manifests-url http://localhost:6006`. Story edits: verify snippets via [`docs-tests`](.agents/skills/docs-tests/SKILL.md) and [storybook Snippet verification](.agents/skills/storybook/SKILL.md#snippet-verification-mandatory).
+- **DS MCP:** [packages/mcp/README.md](packages/mcp/README.md) — Storybook docs for agents (`docs-list`, `docs-show`); local dev uses `pnpm start` + `--manifests-url http://localhost:6006`. Story edits: verify snippets via [`docs-tests`](.agents/skills/docs-tests/SKILL.md) and [storybook Snippet verification](.agents/skills/storybook/SKILL.md#snippet-verification).
 - **Claude Code cloud environment:** [docs/agents/cloud-environment.md](docs/agents/cloud-environment.md)
 - **Routines (scheduled Claude sessions):** [docs/agents/routines/](docs/agents/routines/README.md)
-- **Jira tickets:** Epics get Planned Sprints + Sprint and an estimate in Dev Initial SPs; Stories and Bugs get Sprint only and Story Points. Field IDs: [docs/agents/jira.md](docs/agents/jira.md)
+- **Jira tickets:** Epics get Planned Sprints + Sprint and an estimate in Dev Initial SPs; Stories and Bugs get Sprint only and Story Points. Each DS Epic, bugs buckets and Maintenance Epics aside, splits into Stories whose Story Points sum to its Dev Initial SPs. Field IDs and status flow: [docs/agents/jira.md](docs/agents/jira.md)
 
 ## Subagents
 
-`ds-verifier` (readonly; checkers on changed files after work is claimed done), `ds-component-builder`, `ds-browser-test-writer`, `ds-review` (readonly; PR review). They live in `.cursor/agents/`; `.claude/agents` links there. Invoke `/ds-verifier` etc. — see [docs/agents/subagents.md](docs/agents/subagents.md).
+`ds-review` (readonly) reviews the branch diff in a fresh context, so the review doesn't share the author's assumptions. [`pr-prep`](.agents/skills/pr-prep/SKILL.md) runs it once per PR. It lives in `.cursor/agents/`; `.claude/agents` links there — see [docs/agents/subagents.md](docs/agents/subagents.md).
+
+Run checks yourself with `pnpm agent:check`. Delegate other work only when it would fill your context (a large Figma read, a wide search), and split it by the context each part needs, not by role.
 
 ## Project skills
 

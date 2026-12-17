@@ -1,7 +1,8 @@
-import type { Table } from '@tanstack/react-table';
+import type { RowData, RowSelectionState, SortingState } from '@tanstack/react-table';
 import type { DsTableApi } from '../ds-table.types';
+import type { DsTableInstance } from '../ds-table-features';
 
-export const createTableApi = <TData>(table: Table<TData>): DsTableApi<TData> => ({
+export const createTableApi = <TData extends RowData>(table: DsTableInstance<TData>): DsTableApi<TData> => ({
 	selectRow: (rowId: string) => {
 		table.getRow(rowId).toggleSelected(true);
 	},
@@ -15,7 +16,7 @@ export const createTableApi = <TData>(table: Table<TData>): DsTableApi<TData> =>
 		table.toggleAllRowsSelected(false);
 	},
 	selectRows: (rowIds: string[]) => {
-		const selection: Record<string, boolean> = {};
+		const selection: RowSelectionState = {};
 		rowIds.forEach((id) => (selection[id] = true));
 		table.setRowSelection(selection);
 	},
@@ -44,5 +45,11 @@ export const createTableApi = <TData>(table: Table<TData>): DsTableApi<TData> =>
 			.getCoreRowModel()
 			.flatRows.filter((row) => row.getCanExpand() && row.getIsExpanded())
 			.map((row) => row.id);
+	},
+	setSorting: (sorting: SortingState) => {
+		table.setSorting(sorting);
+	},
+	getSorting: () => {
+		return table.atoms.sorting.get();
 	},
 });

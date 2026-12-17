@@ -1,3 +1,4 @@
+import type { RowData } from '@tanstack/react-table';
 import { type KeyboardEvent, type MouseEvent, type ReactNode, useMemo, useRef, useState } from 'react';
 import { Highlight } from '@ark-ui/react/highlight';
 import { Popover } from '@ark-ui/react/popover';
@@ -51,7 +52,7 @@ const preventFocusOnParent = (event: KeyboardEvent) => {
 
 type ColumnDisplayCollection = DsTreeRootProps<ColumnDisplayNode>['collection'];
 
-const ColumnDisplayPanel = <TData,>({ table }: DsTableColumnDisplayProps<TData>) => {
+const ColumnDisplayPanel = <TData extends RowData>({ table }: DsTableColumnDisplayProps<TData>) => {
 	const { locale, columnVisibility, columnOrder, reorderableColumns } = useDsTableContext<TData, unknown>();
 	const { searchColumns, clearSearch, noMatchingColumns, allColumns, stickyColumn } = {
 		...defaultDsTableLocale,
@@ -62,12 +63,12 @@ const ColumnDisplayPanel = <TData,>({ table }: DsTableColumnDisplayProps<TData>)
 	const searchInputRef = useRef<HTMLInputElement>(null);
 
 	const allTableColumns = table.getAllColumns();
-	const stickyLeafIds = table.getState().columnPinning.left;
+	const stickyLeafIds = table.store.state.columnPinning.start;
 	const nodes = useMemo(
 		() =>
 			getColumnDisplayNodes(allTableColumns, {
 				columnOrder,
-				stickyLeafIds: stickyLeafIds ?? [],
+				stickyLeafIds,
 				stickyFirst: Boolean(reorderableColumns),
 			}),
 		[allTableColumns, columnOrder, stickyLeafIds, reorderableColumns],
@@ -129,7 +130,7 @@ const ColumnDisplayPanel = <TData,>({ table }: DsTableColumnDisplayProps<TData>)
 				pinned={column.getIsPinned() !== false}
 				onClick={stopPropagation}
 				onKeyDown={stopKeyDownPropagation}
-				onPinnedChange={(sticky) => column.pin(sticky ? 'left' : false)}
+				onPinnedChange={(sticky) => column.pin(sticky ? 'start' : false)}
 			/>
 		);
 	};
@@ -289,7 +290,7 @@ const ColumnDisplayPanel = <TData,>({ table }: DsTableColumnDisplayProps<TData>)
  * with `reorderableColumns`, a drag handle per row, plus a search field and an
  * "All columns" toggle.
  */
-export const DsTableColumnDisplay = <TData,>({ table }: DsTableColumnDisplayProps<TData>) => {
+export const DsTableColumnDisplay = <TData extends RowData>({ table }: DsTableColumnDisplayProps<TData>) => {
 	const { locale } = useDsTableContext<TData, unknown>();
 	const label = { ...defaultDsTableLocale, ...locale }.columns;
 	const [open, setOpen] = useState(false);

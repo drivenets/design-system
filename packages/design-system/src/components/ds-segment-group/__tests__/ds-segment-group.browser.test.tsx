@@ -4,7 +4,7 @@ import { page } from 'vitest/browser';
 import { DsIcon } from '../../ds-icon';
 import { DsSegmentGroup } from '../ds-segment-group';
 
-const SMALL_HEIGHT = 32;
+const SMALL_HEIGHT = 28;
 
 // Ark renders the radio as a visually hidden input outside the viewport, so fire
 // a native click on the element directly instead of a Playwright pointer click.
@@ -75,7 +75,7 @@ describe('DsSegmentGroup', () => {
 		await expect.element(page.getByRole('radio', { name: 'List' })).not.toHaveAccessibleDescription();
 	});
 
-	it('renders the small group 32 px high', async () => {
+	it('renders the small group 28 px high', async () => {
 		await page.render(
 			<div>
 				<DsSegmentGroup.Root size="small" defaultValue="list" aria-label="Text items">
@@ -98,6 +98,25 @@ describe('DsSegmentGroup', () => {
 
 			expect(group.getBoundingClientRect().height).toBe(SMALL_HEIGHT);
 		}
+	});
+
+	it.each(['default', 'small'] as const)('draws the %s group border in the border color', async (size) => {
+		await page.render(
+			<DsSegmentGroup.Root size={size} defaultValue="list" aria-label="Layout">
+				<DsSegmentGroup.Item value="list" label="List" size={size} />
+				<DsSegmentGroup.Item value="grid" label="Grid" size={size} />
+			</DsSegmentGroup.Root>,
+		);
+
+		const probe = document.createElement('div');
+		probe.style.color = 'var(--border)';
+		document.body.append(probe);
+		const borderColor = getComputedStyle(probe).color;
+		probe.remove();
+
+		const group = page.getByRole('radiogroup', { name: 'Layout' }).element();
+
+		expect(getComputedStyle(group).borderTopColor).toBe(borderColor);
 	});
 
 	it('forwards ref to the group', async () => {
