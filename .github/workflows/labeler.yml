@@ -1,13 +1,8 @@
 name: PR Labeler
 
-# WARNING:
-#   Using `pull_request_target` here because we want to be able to add labels to PRs from forks.
-#   `pull_request_target` can be UNSAFE because it runs in the TARGET repo context (not fork context).
-#
-#   DO NOT CHECK OUT THE REPO IN THIS WORKFLOW
-#
-#   See: https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/
-on: pull_request_target # zizmor: ignore[dangerous-triggers] See above warning.
+# GitHub blocks `pull_request_target` on public repos by default, so this runs on `pull_request`.
+# Fork PRs get a read-only token that can't add labels, so they're skipped.
+on: pull_request
 
 permissions: {}
 
@@ -25,8 +20,9 @@ jobs:
       contents: read
       pull-requests: write
 
-    # Skip release PRs
+    # Skip fork & release PRs
     if: |
+      github.event.pull_request.head.repo.full_name == github.repository &&
       ! (github.event.pull_request.title == 'chore(release): publish' && github.event.pull_request.user.login == 'github-actions[bot]')
 
     steps:

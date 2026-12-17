@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 # Release
 
-Repo: `drivenets/design-system` (pass `-R drivenets/design-system` to every `gh` call — `origin` may be a fork). Slack channel: `#dap-ask-design-system` (`C08T4JRKXGB`) — the only channel to post to. The one exception is the DM fallback in step 8.
+Repo: `drivenets/design-system` (pass `-R drivenets/design-system` to every `gh` call). Slack channel: `#dap-ask-design-system` (`C08T4JRKXGB`) — the only channel to post to. The one exception is the DM fallback in step 8.
 
 Invoking this skill authorizes steps 1–8, including approving the PR as the user, merging it and posting to Slack. It never asks for confirmation, so it also runs unattended in the [Weekly release](../../../docs/agents/routines/weekly-release.md) Routine.
 

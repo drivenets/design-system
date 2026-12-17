@@ -1,6 +1,6 @@
 {
 	"name": "@drivenets/design-system-mcp",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"license": "Apache-2.0",
 	"description": "Stdio-based MCP server exposing the DriveNets Design System Storybook documentation to AI agents (Cursor, Claude Code, Codex).",
 	"type": "module",
@@ -32,7 +32,7 @@
 		"lint:build": "TARBALL=$(pnpm pack | tail -n1) && publint $TARBALL && attw $TARBALL; rm -f $TARBALL"
 	},
 	"dependencies": {
-		"@epic-web/cachified": "^5.7.2",
+		"@epic-web/cachified": "^5.7.3",
 		"@storybook/mcp": "10.6.9",
 		"@tmcp/adapter-valibot": "^0.1.7",
 		"@tmcp/transport-stdio": "^0.5.1",

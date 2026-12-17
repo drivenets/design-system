@@ -1,11 +1,11 @@
 ---
 name: implement
-description: Implement a ticket file (`tasks/*.md` or another markdown spec) end to end — plan, build, test and verify with the repo skills and subagents. Assumes the ticket is already grilled and clear. Use when the user points to a markdown ticket or spec and asks to implement, build or plan it. Load it before reading the code, in plan mode too.
+description: Implement a ticket file (`tasks/*.md` or another markdown spec) end to end — plan, build, test and verify with the repo skills. Assumes the ticket is already grilled and clear. Use when the user points to a markdown ticket or spec and asks to implement, build or plan it. Load it before reading the code, in plan mode too.
 ---
 
 # Implement (ticket → tested code)
 
-Orchestrator only — read each linked skill **fully** before the step that uses it. Delegate heavy work to subagents to keep this context clean.
+Read each linked skill **fully** before the step that uses it. Delegate only a piece that would fill this context (a large Figma read, a wide search), not whole steps by role.
 
 ## Input
 
@@ -40,30 +40,29 @@ Track the plan steps with the todo tool so nothing is dropped.
 
 Choose the path from the ticket:
 
-| Ticket is about                       | Delegate to                                                                                  |
-| ------------------------------------- | -------------------------------------------------------------------------------------------- |
-| New / extended `ds-*` component       | `ds-component-builder` subagent (wraps [component-scaffold](../component-scaffold/SKILL.md)) |
-| Figma design → component              | [figma-to-component](../figma-to-component/SKILL.md) → `ds-component-builder`                |
-| Logic / util / plugin (non-component) | [tdd](../tdd/SKILL.md) here, red-green-refactor                                              |
-| Bug fix                               | [diagnose](../diagnose/SKILL.md) → [tdd](../tdd/SKILL.md) regression test                    |
+| Ticket is about                       | Follow                                                                                                      |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| New / extended `ds-*` component       | [component-scaffold](../component-scaffold/SKILL.md)                                                        |
+| Figma design → component              | [figma-to-component](../figma-to-component/SKILL.md) → [component-scaffold](../component-scaffold/SKILL.md) |
+| Logic / util / plugin (non-component) | [tdd](../tdd/SKILL.md), red-green-refactor                                                                  |
+| Bug fix                               | [diagnose](../diagnose/SKILL.md) → [tdd](../tdd/SKILL.md) regression test                                   |
 
 Prefer test-first ([tdd](../tdd/SKILL.md)) for anything with behavior. One vertical slice at a time.
 
 ## Step 3 — Test
 
-Behavioral coverage lives in `*.browser.test.tsx`. Delegate to the `ds-browser-test-writer` subagent (wraps [browser-tests](../browser-tests/SKILL.md)) when the ticket adds interaction. Every acceptance criterion from Step 0 must map to at least one assertion — no render-only smoke tests.
+Behavioral coverage lives in `*.browser.test.tsx`. Write them with [browser-tests](../browser-tests/SKILL.md) when the ticket adds interaction. Every acceptance criterion from Step 0 must map to at least one assertion — no render-only smoke tests.
 
-## Step 4 — Verify (do not skip)
+## Step 4 — Verify
 
-`ds-verifier` subagent (readonly) — lint, typecheck, tests on **changed paths only** per [AGENTS.md#code-quality-checkers](../../../AGENTS.md#code-quality-checkers). Fix and re-run until green; never mark done while red.
+Run [pr-prep](../pr-prep/SKILL.md) once the build is done: `pnpm agent:check --full`, the `ds-review` subagent and the changeset. While iterating, run single checks directly ([AGENTS.md#code-quality-checkers](../../../AGENTS.md#code-quality-checkers)). Fix its findings and re-run it; don't report done while it's red.
 
 ## Step 5 — Wrap
 
-- [pr-prep](../pr-prep/SKILL.md) — full checks, the `ds-review` subagent (the one review step) and the changeset. Fix its findings and re-run it. Opening the PR: [create-pr](../create-pr/SKILL.md) when the user asks.
+- Opening the PR: [create-pr](../create-pr/SKILL.md) when the user asks.
 - Report: files changed, acceptance criteria → test mapping, checker results. Leave changes uncommitted (per repo branch rules) unless the user asks to commit.
 
 ## Done when
 
 - [ ] Every acceptance criterion is covered by a passing test
-- [ ] `ds-verifier` is green on changed paths
 - [ ] `pr-prep` passes, with `ds-review` findings resolved or deferred with a reason (or gaps are reported)

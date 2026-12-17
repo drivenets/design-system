@@ -1,0 +1,26 @@
+$row-width: 280px;
+$panel-width: 425px;
+$tag-icon-width: 12px;
+$tag-icon-height: 6px;
+
+.row {
+	width: $row-width;
+}
+
+.panel {
+	display: flex;
+	flex-direction: column;
+	width: $panel-width;
+	padding: var(--sm) var(--lg);
+	gap: var(--xs);
+	background: var(--background);
+}
+
+.back {
+	align-self: flex-start;
+}
+
+.tagIcon {
+	width: $tag-icon-width;
+	height: $tag-icon-height;
+}

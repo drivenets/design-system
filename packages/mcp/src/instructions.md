@@ -6,14 +6,9 @@
 
 Use `withStoryIds: true` on **docs-list** when you also need story IDs for inputs to other tools.
 
-## Guidelines Are the Source of Truth — MANDATORY PRE-STEP
+## Guidelines Are the Source of Truth
 
-BEFORE writing ANY code (components, CSS, inline styles, or token references), you MUST:
-
-1. Identify all `Guidelines/*` doc IDs from the **docs-list** output.
-2. Call **docs-show** for EVERY `Guidelines/*` doc that is relevant to the task (if in doubt, read it).
-
-NEVER skip this step. NEVER write CSS values, token names, spacing, colors, typography, or layout code from memory or from Figma's raw output. The guidelines override all other sources including Figma markup.
+Before writing components, CSS, inline styles or token references, call **docs-show** for each `Guidelines/*` doc in the **docs-list** output that touches the task; when unsure whether one applies, read it. The guidelines override Figma: Figma's raw output uses literal values that don't map to design-system tokens, so take CSS values, tokens, spacing, colors, typography and layout from the guidelines, not from Figma or memory.
 
 ## Verification Rules
 
