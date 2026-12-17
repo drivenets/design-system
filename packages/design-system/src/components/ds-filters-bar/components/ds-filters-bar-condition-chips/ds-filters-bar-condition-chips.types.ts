@@ -53,5 +53,8 @@ export interface ConditionChipsProps {
 	 * Whether clicking this field chip edits it. A chip that cannot be edited is not clickable.
 	 */
 	canEdit: (condition: DsFilterFieldCondition) => boolean;
-	onEdit: (condition: DsFilterFieldCondition) => void;
+	/**
+	 * Called on a chip click. A click on a part of a group chip also passes that part's id.
+	 */
+	onEdit: (condition: DsFilterFieldCondition, partId?: string) => void;
 }

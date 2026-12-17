@@ -49,6 +49,19 @@ $group-value-max-width: 640px;
 	margin-inline-start: var(--sm);
 }
 
+.groupSegmentButton {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+
+	&:hover {
+		text-decoration: underline;
+	}
+}
+
 .groupPartLabel {
 	color: var(--font-main);
 }

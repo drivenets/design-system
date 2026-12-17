@@ -1085,7 +1085,8 @@ export const TreeSideTree: Story = {
 /**
  * A `group` field is one filter made of parts that always go together. Its condition holds
  * `{ [partId]: value }` for the filled parts; they combine with AND, and an empty optional part
- * means "any". It shows as one chip: hover it to see each part.
+ * means "any". It shows as one chip: hover it to see each part, or click a part to open the query
+ * builder with that part selected.
  *
  * Depth and Relationship are required. Workflow name loads its options for the checked
  * categories, and Version for the chosen name, so changing Category clears both. In the filters
