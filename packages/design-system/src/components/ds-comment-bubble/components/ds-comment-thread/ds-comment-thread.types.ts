@@ -17,6 +17,7 @@ export interface DsCommentThreadProps {
 	currentUser?: CommentAuthor;
 	/**
 	 * Id of the message whose inline editor is open; `null` closes it.
+	 * An editor whose save is pending or failed stays open until the user saves or cancels.
 	 */
 	editingMessageId?: string | null;
 	/**

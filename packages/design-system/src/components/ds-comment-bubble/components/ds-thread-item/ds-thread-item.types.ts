@@ -38,6 +38,7 @@ export interface DsThreadItemProps {
 	/**
 	 * Whether the inline editor is open. Pass with `onEditingChange` to open or close it
 	 * programmatically. The editor opens only when `canModify` is true and `onEdit` is passed.
+	 * An editor whose save is pending or failed stays open until the user saves or cancels.
 	 */
 	editing?: boolean;
 	/**

@@ -35,6 +35,7 @@ export interface DsCommentBubbleProps {
 	 * Id of the thread message whose inline editor is open. Pass with
 	 * `onEditingMessageIdChange` to open or close the editor programmatically; `null` closes it.
 	 * The editor opens only for messages the current user can modify when `onEditMessage` is passed.
+	 * An editor whose save is pending or failed stays open until the user saves or cancels.
 	 */
 	editingMessageId?: string | null;
 	/**
