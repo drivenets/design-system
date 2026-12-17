@@ -150,7 +150,7 @@ const MANY_NODES: ReadonlyArray<DsFilterTreeNode> = Array.from({ length: 40 }, (
 const withManyCategories = (field: DsFilterGroupField): DsFilterGroupField => ({
 	...field,
 	parts: field.parts.map((part) =>
-		part.type === 'tree' ? { ...part, nodes: [...part.nodes, ...MANY_NODES] } : part,
+		part.type === 'tree' ? { ...part, nodes: [...(part.nodes ?? []), ...MANY_NODES] } : part,
 	),
 });
 
@@ -475,7 +475,9 @@ describe('DsFiltersBar builder group step', () => {
 			chip().element().focus();
 			await userEvent.tab();
 
-			await expect.element(page.getByRole('button', { name: /^Remove filter: Embedded workflows / })).toHaveFocus();
+			await expect
+				.element(page.getByRole('button', { name: /^Remove filter: Embedded workflows / }))
+				.toHaveFocus();
 
 			chip().element().focus();
 			await userEvent.keyboard('{Enter}');
