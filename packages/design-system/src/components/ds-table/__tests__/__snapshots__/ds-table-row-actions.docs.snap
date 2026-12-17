@@ -93,7 +93,8 @@
 />
 
 ### MCP manifest
-const Reorderable = () => <DsTable
+const Reorderable = () => (
+  <DsTable
     columns={columns}
     data={defaultData.slice(0, 5)}
     stickyHeader
@@ -102,7 +103,9 @@ const Reorderable = () => <DsTable
     expandable={false}
     onRowClick={fn()}
     reorderable
-    onOrderChange={fn()} />;
+    onOrderChange={fn()}
+  />
+);
 
 ## Custom Reorder Column Width
 
@@ -198,7 +201,8 @@ const Reorderable = () => <DsTable
 />
 
 ### MCP manifest
-const CustomReorderColumnWidth = () => <DsTable
+const CustomReorderColumnWidth = () => (
+  <DsTable
     columns={columns}
     data={defaultData.slice(0, 5)}
     stickyHeader
@@ -208,7 +212,9 @@ const CustomReorderColumnWidth = () => <DsTable
     onRowClick={fn()}
     reorderable
     reorderableColumnWidth={80}
-    onOrderChange={fn()} />;
+    onOrderChange={fn()}
+  />
+);
 
 ## With Row Actions
 
@@ -425,7 +431,8 @@ const CustomReorderColumnWidth = () => <DsTable
 />
 
 ### MCP manifest
-const WithRowActions = () => <DsTable
+const WithRowActions = () => (
+  <DsTable
     columns={columns}
     data={defaultData}
     stickyHeader
@@ -434,39 +441,41 @@ const WithRowActions = () => <DsTable
     expandable={false}
     onRowClick={fn()}
     primaryRowActions={[
-        {
-            icon: 'edit',
-            label: 'Edit',
-            onClick: editClickHandler,
-        },
-        {
-            icon: 'open_in_new',
-            label: 'Open in New Window',
-            disabled: (data) => data.firstName === 'Tanner',
-            onClick: openInNewWindowClickHandler,
-        },
+    	{
+    		icon: 'edit',
+    		label: 'Edit',
+    		onClick: editClickHandler,
+    	},
+    	{
+    		icon: 'open_in_new',
+    		label: 'Open in New Window',
+    		disabled: (data) => data.firstName === 'Tanner',
+    		onClick: openInNewWindowClickHandler,
+    	},
     ]}
     secondaryRowActions={[
-        {
-            icon: 'delete_outline',
-            label: 'Delete',
-            tooltip: 'Delete this row',
-            disabled: (data) => data.status === 'single',
-            className: styles.destructiveAction,
-            onClick: fn(),
-        },
-        {
-            icon: 'info',
-            label: 'Details',
-            tooltip: 'Show details',
-            onClick: fn(),
-        },
-        {
-            icon: 'call',
-            label: (row) => `Call ${row.firstName}`,
-            onClick: fn(),
-        },
-    ]} />;
+    	{
+    		icon: 'delete_outline',
+    		label: 'Delete',
+    		tooltip: 'Delete this row',
+    		disabled: (data) => data.status === 'single',
+    		className: styles.destructiveAction,
+    		onClick: fn(),
+    	},
+    	{
+    		icon: 'info',
+    		label: 'Details',
+    		tooltip: 'Show details',
+    		onClick: fn(),
+    	},
+    	{
+    		icon: 'call',
+    		label: (row) => `Call ${row.firstName}`,
+    		onClick: fn(),
+    	},
+    ]}
+  />
+);
 
 ## With Column Display
 
@@ -677,7 +686,8 @@ const WithRowActions = () => <DsTable
 />
 
 ### MCP manifest
-const WithColumnDisplay = () => <DsTable
+const WithColumnDisplay = () => (
+  <DsTable
     columns={columns}
     data={defaultData}
     stickyHeader
@@ -687,32 +697,34 @@ const WithColumnDisplay = () => <DsTable
     onRowClick={fn()}
     columnDisplay
     primaryRowActions={[
-        {
-            icon: 'edit',
-            label: 'Edit',
-            onClick: fn(),
-        },
-        {
-            icon: 'open_in_new',
-            label: 'Open in New Window',
-            onClick: fn(),
-        },
+    	{
+    		icon: 'edit',
+    		label: 'Edit',
+    		onClick: fn(),
+    	},
+    	{
+    		icon: 'open_in_new',
+    		label: 'Open in New Window',
+    		onClick: fn(),
+    	},
     ]}
     secondaryRowActions={[
-        {
-            icon: 'delete_outline',
-            label: 'Delete',
-            tooltip: 'Delete this row',
-            className: styles.destructiveAction,
-            onClick: fn(),
-        },
-        {
-            icon: 'info',
-            label: 'Details',
-            tooltip: 'Show details',
-            onClick: fn(),
-        },
-    ]} />;
+    	{
+    		icon: 'delete_outline',
+    		label: 'Delete',
+    		tooltip: 'Delete this row',
+    		className: styles.destructiveAction,
+    		onClick: fn(),
+    	},
+    	{
+    		icon: 'info',
+    		label: 'Details',
+    		tooltip: 'Show details',
+    		onClick: fn(),
+    	},
+    ]}
+  />
+);
 
 ## Resizable Columns With Row Actions
 
@@ -926,15 +938,16 @@ const WithColumnDisplay = () => <DsTable
 />
 
 ### MCP manifest
-const ResizableColumnsWithRowActions = () => <DsTable
+const ResizableColumnsWithRowActions = () => (
+  <DsTable
     columns={[
-        { accessorKey: 'id', header: 'Person ID', size: 100 },
-        { accessorKey: 'firstName', header: 'First Name', size: 140 },
-        { accessorKey: 'lastName', header: 'Last Name', size: 140 },
-        { accessorKey: 'age', header: 'Age' },
-        { accessorKey: 'visits', header: 'Visits' },
-        { accessorKey: 'status', header: 'Status', size: 140 },
-        { accessorKey: 'progress', header: 'Profile Progress', size: 60 },
+    	{ accessorKey: 'id', header: 'Person ID', size: 100 },
+    	{ accessorKey: 'firstName', header: 'First Name', size: 140 },
+    	{ accessorKey: 'lastName', header: 'Last Name', size: 140 },
+    	{ accessorKey: 'age', header: 'Age' },
+    	{ accessorKey: 'visits', header: 'Visits' },
+    	{ accessorKey: 'status', header: 'Status', size: 140 },
+    	{ accessorKey: 'progress', header: 'Profile Progress', size: 60 },
     ]}
     data={defaultData}
     stickyHeader
@@ -944,32 +957,34 @@ const ResizableColumnsWithRowActions = () => <DsTable
     onRowClick={fn()}
     resizableColumns
     primaryRowActions={[
-        {
-            icon: 'edit',
-            label: 'Edit',
-            onClick: fn(),
-        },
-        {
-            icon: 'open_in_new',
-            label: 'Open in New Window',
-            onClick: fn(),
-        },
+    	{
+    		icon: 'edit',
+    		label: 'Edit',
+    		onClick: fn(),
+    	},
+    	{
+    		icon: 'open_in_new',
+    		label: 'Open in New Window',
+    		onClick: fn(),
+    	},
     ]}
     secondaryRowActions={[
-        {
-            icon: 'delete_outline',
-            label: 'Delete',
-            tooltip: 'Delete this row',
-            className: styles.destructiveAction,
-            onClick: fn(),
-        },
-        {
-            icon: 'info',
-            label: 'Details',
-            tooltip: 'Show details',
-            onClick: fn(),
-        },
-    ]} />;
+    	{
+    		icon: 'delete_outline',
+    		label: 'Delete',
+    		tooltip: 'Delete this row',
+    		className: styles.destructiveAction,
+    		onClick: fn(),
+    	},
+    	{
+    		icon: 'info',
+    		label: 'Details',
+    		tooltip: 'Show details',
+    		onClick: fn(),
+    	},
+    ]}
+  />
+);
 
 ## Non Resizable Columns With Row Actions
 
@@ -1183,15 +1198,16 @@ const ResizableColumnsWithRowActions = () => <DsTable
 />
 
 ### MCP manifest
-const NonResizableColumnsWithRowActions = () => <DsTable
+const NonResizableColumnsWithRowActions = () => (
+  <DsTable
     columns={[
-        { accessorKey: 'id', header: 'Person ID', size: 100 },
-        { accessorKey: 'firstName', header: 'First Name', size: 140 },
-        { accessorKey: 'lastName', header: 'Last Name', size: 140 },
-        { accessorKey: 'age', header: 'Age' },
-        { accessorKey: 'visits', header: 'Visits' },
-        { accessorKey: 'status', header: 'Status', size: 140 },
-        { accessorKey: 'progress', header: 'Profile Progress', size: 60 },
+    	{ accessorKey: 'id', header: 'Person ID', size: 100 },
+    	{ accessorKey: 'firstName', header: 'First Name', size: 140 },
+    	{ accessorKey: 'lastName', header: 'Last Name', size: 140 },
+    	{ accessorKey: 'age', header: 'Age' },
+    	{ accessorKey: 'visits', header: 'Visits' },
+    	{ accessorKey: 'status', header: 'Status', size: 140 },
+    	{ accessorKey: 'progress', header: 'Profile Progress', size: 60 },
     ]}
     data={defaultData}
     stickyHeader
@@ -1201,32 +1217,34 @@ const NonResizableColumnsWithRowActions = () => <DsTable
     onRowClick={fn()}
     resizableColumns={false}
     primaryRowActions={[
-        {
-            icon: 'edit',
-            label: 'Edit',
-            onClick: fn(),
-        },
-        {
-            icon: 'open_in_new',
-            label: 'Open in New Window',
-            onClick: fn(),
-        },
+    	{
+    		icon: 'edit',
+    		label: 'Edit',
+    		onClick: fn(),
+    	},
+    	{
+    		icon: 'open_in_new',
+    		label: 'Open in New Window',
+    		onClick: fn(),
+    	},
     ]}
     secondaryRowActions={[
-        {
-            icon: 'delete_outline',
-            label: 'Delete',
-            tooltip: 'Delete this row',
-            className: styles.destructiveAction,
-            onClick: fn(),
-        },
-        {
-            icon: 'info',
-            label: 'Details',
-            tooltip: 'Show details',
-            onClick: fn(),
-        },
-    ]} />;
+    	{
+    		icon: 'delete_outline',
+    		label: 'Delete',
+    		tooltip: 'Delete this row',
+    		className: styles.destructiveAction,
+    		onClick: fn(),
+    	},
+    	{
+    		icon: 'info',
+    		label: 'Details',
+    		tooltip: 'Show details',
+    		onClick: fn(),
+    	},
+    ]}
+  />
+);
 
 ## With Conditionally Hidden Actions
 
@@ -1448,7 +1466,8 @@ const NonResizableColumnsWithRowActions = () => <DsTable
 />
 
 ### MCP manifest
-const WithConditionallyHiddenActions = () => <DsTable
+const WithConditionallyHiddenActions = () => (
+  <DsTable
     columns={columns}
     data={defaultData}
     stickyHeader
@@ -1457,48 +1476,50 @@ const WithConditionallyHiddenActions = () => <DsTable
     expandable={false}
     onRowClick={fn()}
     primaryRowActions={[
-        {
-            icon: 'edit',
-            label: 'Edit',
-            onClick: fn(),
-        },
-        {
-            icon: 'open_in_new',
-            label: 'Open in New Window',
-            // hidden on 'complicated' rows (e.g. cannot open a record in a bad state)
-            hidden: (data) => data.status === 'complicated',
-            onClick: fn(),
-        },
+    	{
+    		icon: 'edit',
+    		label: 'Edit',
+    		onClick: fn(),
+    	},
+    	{
+    		icon: 'open_in_new',
+    		label: 'Open in New Window',
+    		// hidden on 'complicated' rows (e.g. cannot open a record in a bad state)
+    		hidden: (data) => data.status === 'complicated',
+    		onClick: fn(),
+    	},
     ]}
     secondaryRowActions={[
-        {
-            icon: 'check_circle',
-            label: 'Approve',
-            // only shown on 'single' rows (pending approval)
-            hidden: (data) => data.status !== 'single',
-            onClick: fn(),
-        },
-        {
-            icon: 'inventory_2',
-            label: 'Archive',
-            // only shown on 'relationship' rows (live records)
-            hidden: (data) => data.status !== 'relationship',
-            onClick: fn(),
-        },
-        {
-            icon: 'delete_outline',
-            label: 'Delete',
-            // hidden on 'relationship' rows (cannot delete live records)
-            hidden: (data) => data.status === 'relationship',
-            className: styles.destructiveAction,
-            onClick: fn(),
-        },
-        {
-            icon: 'info',
-            label: 'Details',
-            onClick: fn(),
-        },
-    ]} />;
+    	{
+    		icon: 'check_circle',
+    		label: 'Approve',
+    		// only shown on 'single' rows (pending approval)
+    		hidden: (data) => data.status !== 'single',
+    		onClick: fn(),
+    	},
+    	{
+    		icon: 'inventory_2',
+    		label: 'Archive',
+    		// only shown on 'relationship' rows (live records)
+    		hidden: (data) => data.status !== 'relationship',
+    		onClick: fn(),
+    	},
+    	{
+    		icon: 'delete_outline',
+    		label: 'Delete',
+    		// hidden on 'relationship' rows (cannot delete live records)
+    		hidden: (data) => data.status === 'relationship',
+    		className: styles.destructiveAction,
+    		onClick: fn(),
+    	},
+    	{
+    		icon: 'info',
+    		label: 'Details',
+    		onClick: fn(),
+    	},
+    ]}
+  />
+);
 
 ## With Conditionally Disabled Actions
 
@@ -1710,7 +1731,8 @@ const WithConditionallyHiddenActions = () => <DsTable
 />
 
 ### MCP manifest
-const WithConditionallyDisabledActions = () => <DsTable
+const WithConditionallyDisabledActions = () => (
+  <DsTable
     columns={columns}
     data={defaultData}
     stickyHeader
@@ -1719,36 +1741,38 @@ const WithConditionallyDisabledActions = () => <DsTable
     expandable={false}
     onRowClick={fn()}
     primaryRowActions={[
-        {
-            icon: 'edit',
-            label: 'Edit',
-            onClick: fn(),
-        },
-        {
-            icon: 'open_in_new',
-            label: 'Open in New Window',
-            // disabled on Tanner's row (item stays visible but greyed out)
-            disabled: (data) => data.firstName === 'Tanner',
-            onClick: fn(),
-        },
+    	{
+    		icon: 'edit',
+    		label: 'Edit',
+    		onClick: fn(),
+    	},
+    	{
+    		icon: 'open_in_new',
+    		label: 'Open in New Window',
+    		// disabled on Tanner's row (item stays visible but greyed out)
+    		disabled: (data) => data.firstName === 'Tanner',
+    		onClick: fn(),
+    	},
     ]}
     secondaryRowActions={[
-        {
-            icon: 'delete_outline',
-            label: 'Delete',
-            tooltip: 'Delete this row',
-            // disabled on 'single' rows (destructive action guarded)
-            disabled: (data) => data.status === 'single',
-            className: styles.destructiveAction,
-            onClick: fn(),
-        },
-        {
-            icon: 'info',
-            label: 'Details',
-            tooltip: 'Show details',
-            onClick: fn(),
-        },
-    ]} />;
+    	{
+    		icon: 'delete_outline',
+    		label: 'Delete',
+    		tooltip: 'Delete this row',
+    		// disabled on 'single' rows (destructive action guarded)
+    		disabled: (data) => data.status === 'single',
+    		className: styles.destructiveAction,
+    		onClick: fn(),
+    	},
+    	{
+    		icon: 'info',
+    		label: 'Details',
+    		tooltip: 'Show details',
+    		onClick: fn(),
+    	},
+    ]}
+  />
+);
 
 ## With Nested Secondary Actions
 
@@ -1983,7 +2007,8 @@ const WithConditionallyDisabledActions = () => <DsTable
 />
 
 ### MCP manifest
-const WithNestedSecondaryActions = () => <DsTable
+const WithNestedSecondaryActions = () => (
+  <DsTable
     columns={columns}
     data={defaultData}
     stickyHeader
@@ -1992,36 +2017,38 @@ const WithNestedSecondaryActions = () => <DsTable
     expandable={false}
     onRowClick={fn()}
     secondaryRowActions={[
-        {
-            icon: 'edit',
-            label: 'Edit',
-            onClick: fn(),
-        },
-        {
-            icon: 'code',
-            label: 'Review PR',
-            children: [
-                { label: 'Visual', onClick: fn() },
-                { label: 'Code', onClick: fn() },
-            ],
-        },
-        {
-            icon: 'filter_list',
-            label: 'Filter by workflow',
-            children: [
-                { label: 'All versions', onClick: fn() },
-                { label: 'Direct parents', onClick: fn() },
-                { label: 'All parents', onClick: fn() },
-                { label: 'Direct children', onClick: fn() },
-                { label: 'All children', onClick: fn() },
-                {
-                    label: 'Custom',
-                    hidden: (data) => data.status === 'single',
-                    onClick: fn(),
-                },
-            ],
-        },
-    ]} />;
+    	{
+    		icon: 'edit',
+    		label: 'Edit',
+    		onClick: fn(),
+    	},
+    	{
+    		icon: 'code',
+    		label: 'Review PR',
+    		children: [
+    			{ label: 'Visual', onClick: fn() },
+    			{ label: 'Code', onClick: fn() },
+    		],
+    	},
+    	{
+    		icon: 'filter_list',
+    		label: 'Filter by workflow',
+    		children: [
+    			{ label: 'All versions', onClick: fn() },
+    			{ label: 'Direct parents', onClick: fn() },
+    			{ label: 'All parents', onClick: fn() },
+    			{ label: 'Direct children', onClick: fn() },
+    			{ label: 'All children', onClick: fn() },
+    			{
+    				label: 'Custom',
+    				hidden: (data) => data.status === 'single',
+    				onClick: fn(),
+    			},
+    		],
+    	},
+    ]}
+  />
+);
 
 ## With Disabled Action Reasons
 
@@ -2236,7 +2263,8 @@ const WithNestedSecondaryActions = () => <DsTable
 />
 
 ### MCP manifest
-const WithDisabledActionReasons = () => <DsTable
+const WithDisabledActionReasons = () => (
+  <DsTable
     columns={columns}
     data={defaultData}
     stickyHeader
@@ -2245,32 +2273,34 @@ const WithDisabledActionReasons = () => <DsTable
     expandable={false}
     onRowClick={fn()}
     secondaryRowActions={[
-        {
-            icon: 'delete_outline',
-            label: 'Delete',
-            disabled: (data) => data.status === 'single',
-            tooltip: (data) =>
-                data.status === 'single' ? `You don't have permission to delete ${data.firstName}` : undefined,
-            className: styles.destructiveAction,
-            onClick: fn(),
-        },
-        {
-            icon: 'code',
-            label: 'Review PR',
-            disabled: (data) => data.firstName === 'Tanner',
-            tooltip: (data) => (data.firstName === 'Tanner' ? 'No open pull request' : undefined),
-            children: [
-                { label: 'Visual', onClick: fn() },
-                { label: 'Code', onClick: fn() },
-            ],
-        },
-        {
-            icon: 'info',
-            label: 'Details',
-            tooltip: 'Show details',
-            onClick: fn(),
-        },
-    ]} />;
+    	{
+    		icon: 'delete_outline',
+    		label: 'Delete',
+    		disabled: (data) => data.status === 'single',
+    		tooltip: (data) =>
+    			data.status === 'single' ? `You don't have permission to delete ${data.firstName}` : undefined,
+    		className: styles.destructiveAction,
+    		onClick: fn(),
+    	},
+    	{
+    		icon: 'code',
+    		label: 'Review PR',
+    		disabled: (data) => data.firstName === 'Tanner',
+    		tooltip: (data) => (data.firstName === 'Tanner' ? 'No open pull request' : undefined),
+    		children: [
+    			{ label: 'Visual', onClick: fn() },
+    			{ label: 'Code', onClick: fn() },
+    		],
+    	},
+    	{
+    		icon: 'info',
+    		label: 'Details',
+    		tooltip: 'Show details',
+    		onClick: fn(),
+    	},
+    ]}
+  />
+);
 
 ## With Bulk Actions
 
@@ -2471,7 +2501,8 @@ const WithDisabledActionReasons = () => <DsTable
 />
 
 ### MCP manifest
-const WithBulkActions = () => <DsTable
+const WithBulkActions = () => (
+  <DsTable
     columns={columns}
     data={defaultData}
     stickyHeader
@@ -2481,19 +2512,21 @@ const WithBulkActions = () => <DsTable
     onRowClick={fn()}
     selectable
     actions={[
-        {
-            icon: 'alarm',
-            label: 'Notify',
-            onClick: fn(),
-        },
-        {
-            icon: 'folder_open',
-            label: 'Folder',
-            onClick: fn(),
-        },
-        {
-            icon: 'delete_outline',
-            label: 'Delete',
-            onClick: fn(),
-        },
-    ]} />;
+    	{
+    		icon: 'alarm',
+    		label: 'Notify',
+    		onClick: fn(),
+    	},
+    	{
+    		icon: 'folder_open',
+    		label: 'Folder',
+    		onClick: fn(),
+    	},
+    	{
+    		icon: 'delete_outline',
+    		label: 'Delete',
+    		onClick: fn(),
+    	},
+    ]}
+  />
+);

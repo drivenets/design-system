@@ -10,7 +10,9 @@
 />
 
 ### MCP manifest
-const Default = () => <DsBotButton selected={false} loading={false} disabled={false} />;
+const Default = () => (
+  <DsBotButton selected={false} loading={false} disabled={false} />
+);
 
 ## Selected
 
@@ -63,22 +65,17 @@ const Localized = () => <DsBotButton locale={{ label: 'NetGen (DE)' }} />;
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [open, setOpen] = useState(false);
-    return <DsBotButton selected={open} onClick={() => setOpen(wasOpen => !wasOpen)} />;
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	render: function Render() {
+		const [open, setOpen] = useState(false);
+
+		return <DsBotButton selected={open} onClick={() => setOpen((wasOpen) => !wasOpen)} />;
+	},
 }
 
 ### MCP manifest
 const Toggle = function Render() {
-    const [open, setOpen] = useState(false);
+	const [open, setOpen] = useState(false);
 
-    return <DsBotButton selected={open} onClick={() => setOpen((wasOpen) => !wasOpen)} />;
+	return <DsBotButton selected={open} onClick={() => setOpen((wasOpen) => !wasOpen)} />;
 };

@@ -28,9 +28,12 @@ const WithTime = () => <DsDateRangePicker withTime />;
 />
 
 ### MCP manifest
-const WithDefaultValue = () => <DsDateRangePicker
+const WithDefaultValue = () => (
+  <DsDateRangePicker
     withTime
-    defaultValue={[new Date('2024-12-25T14:30:00'), new Date('2024-12-31T18:00:00')]} />;
+    defaultValue={[new Date('2024-12-25T14:30:00'), new Date('2024-12-31T18:00:00')]}
+  />
+);
 
 ## Vertical
 
@@ -50,10 +53,13 @@ const Vertical = () => <DsDateRangePicker orientation="vertical" />;
 />
 
 ### MCP manifest
-const WithMinMax = () => <DsDateRangePicker
+const WithMinMax = () => (
+  <DsDateRangePicker
     withTime
     min={new Date('2024-12-01T00:30:00')}
-    max={new Date('2025-01-31T23:20:00')} />;
+    max={new Date('2025-01-31T23:20:00')}
+  />
+);
 
 ## Disabled
 
@@ -67,9 +73,12 @@ const WithMinMax = () => <DsDateRangePicker
 />
 
 ### MCP manifest
-const Disabled = () => <DsDateRangePicker
+const Disabled = () => (
+  <DsDateRangePicker
     value={[new Date('2026-01-10T00:00:00'), new Date('2026-01-20T00:00:00')]}
-    disabled />;
+    disabled
+  />
+);
 
 ## Read Only
 
@@ -83,9 +92,12 @@ const Disabled = () => <DsDateRangePicker
 />
 
 ### MCP manifest
-const ReadOnly = () => <DsDateRangePicker
+const ReadOnly = () => (
+  <DsDateRangePicker
     value={[new Date('2026-01-10T00:00:00'), new Date('2026-01-20T00:00:00')]}
-    readOnly />;
+    readOnly
+  />
+);
 
 ## Hidden Clear All
 
@@ -99,9 +111,12 @@ const ReadOnly = () => <DsDateRangePicker
 />
 
 ### MCP manifest
-const HiddenClearAll = () => <DsDateRangePicker
+const HiddenClearAll = () => (
+  <DsDateRangePicker
     defaultValue={[new Date('2026-01-10T00:00:00'), new Date('2026-01-20T00:00:00')]}
-    hideClearAll />;
+    hideClearAll
+  />
+);
 
 ## Custom Labels
 
@@ -118,34 +133,36 @@ const HiddenClearAll = () => <DsDateRangePicker
 />
 
 ### MCP manifest
-const CustomLabels = () => <DsDateRangePicker
+const CustomLabels = () => (
+  <DsDateRangePicker
     slotProps={{
-        startDateFormControl: { label: 'From' },
-        endDateFormControl: { label: 'To' },
-    }} />;
+    	startDateFormControl: { label: 'From' },
+    	endDateFormControl: { label: 'To' },
+    }}
+  />
+);
 
 ## Controlled
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [value, setValue] = useState<DateRangeValue>([null, null]);
-    return <DsDateRangePicker value={value} onChange={setValue} />;
-  }
+	parameters: {
+		docs: {
+			source: { type: 'code' },
+		},
+	},
+	render: function Render() {
+		const [value, setValue] = useState<DateRangeValue>([null, null]);
+
+		return <DsDateRangePicker value={value} onChange={setValue} />;
+	},
 }
 
 ### MCP manifest
 const Controlled = function Render() {
-    const [value, setValue] = useState<DateRangeValue>([null, null]);
+	const [value, setValue] = useState<DateRangeValue>([null, null]);
 
-    return <DsDateRangePicker value={value} onChange={setValue} />;
+	return <DsDateRangePicker value={value} onChange={setValue} />;
 };
 
 ## Localized
@@ -162,57 +179,69 @@ const Controlled = function Render() {
 />
 
 ### MCP manifest
-const Localized = () => <DsDateRangePicker
+const Localized = () => (
+  <DsDateRangePicker
     locale={{ clearAllLabel: 'Effacer tout' }}
-    defaultValue={[new Date('2026-01-10T00:00:00'), new Date('2026-01-20T00:00:00')]} />;
+    defaultValue={[new Date('2026-01-10T00:00:00'), new Date('2026-01-20T00:00:00')]}
+  />
+);
 
 ## Date Or Range
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  decorators: [Story => <DsStack direction="row" gap="xs" alignItems="flex-end">
-                <Story />
-            </DsStack>],
-  render: function Render() {
-    const [mode, setMode] = useState('date');
-    const [dateValue, setDateValue] = useState<Date | null>(null);
-    const [rangeValue, setRangeValue] = useState<DateRangeValue>([null, null]);
-    return <>
-                <DsSegmentGroup.Root value={mode} onValueChange={v => setMode(v ?? 'date')} size="default">
-                    <DsSegmentGroup.Item value="date" label="Date" />
-                    <DsSegmentGroup.Item value="range" label="Range" />
-                </DsSegmentGroup.Root>
+	parameters: {
+		docs: {
+			source: { type: 'code' },
+		},
+	},
+	decorators: [
+		(Story) => (
+			<DsStack direction="row" gap="xs" alignItems="flex-end">
+				<Story />
+			</DsStack>
+		),
+	],
+	render: function Render() {
+		const [mode, setMode] = useState('date');
+		const [dateValue, setDateValue] = useState<Date | null>(null);
+		const [rangeValue, setRangeValue] = useState<DateRangeValue>([null, null]);
 
-                {mode === 'date' ? <DsDatePicker value={dateValue} onChange={setDateValue} /> : <DsDateRangePicker value={rangeValue} onChange={setRangeValue} />}
-            </>;
-  }
+		return (
+			<>
+				<DsSegmentGroup.Root value={mode} onValueChange={(v) => setMode(v ?? 'date')} size="default">
+					<DsSegmentGroup.Item value="date" label="Date" />
+					<DsSegmentGroup.Item value="range" label="Range" />
+				</DsSegmentGroup.Root>
+
+				{mode === 'date' ? (
+					<DsDatePicker value={dateValue} onChange={setDateValue} />
+				) : (
+					<DsDateRangePicker value={rangeValue} onChange={setRangeValue} />
+				)}
+			</>
+		);
+	},
 }
 
 ### MCP manifest
 const DateOrRange = function Render() {
-    const [mode, setMode] = useState('date');
-    const [dateValue, setDateValue] = useState<Date | null>(null);
-    const [rangeValue, setRangeValue] = useState<DateRangeValue>([null, null]);
+	const [mode, setMode] = useState('date');
+	const [dateValue, setDateValue] = useState<Date | null>(null);
+	const [rangeValue, setRangeValue] = useState<DateRangeValue>([null, null]);
 
-    return (
-        <>
-            <DsSegmentGroup.Root value={mode} onValueChange={(v) => setMode(v ?? 'date')} size="default">
-                <DsSegmentGroup.Item value="date" label="Date" />
-                <DsSegmentGroup.Item value="range" label="Range" />
-            </DsSegmentGroup.Root>
+	return (
+		<>
+			<DsSegmentGroup.Root value={mode} onValueChange={(v) => setMode(v ?? 'date')} size="default">
+				<DsSegmentGroup.Item value="date" label="Date" />
+				<DsSegmentGroup.Item value="range" label="Range" />
+			</DsSegmentGroup.Root>
 
-            {mode === 'date' ? (
-                <DsDatePicker value={dateValue} onChange={setDateValue} />
-            ) : (
-                <DsDateRangePicker value={rangeValue} onChange={setRangeValue} />
-            )}
-        </>
-    );
+			{mode === 'date' ? (
+				<DsDatePicker value={dateValue} onChange={setDateValue} />
+			) : (
+				<DsDateRangePicker value={rangeValue} onChange={setRangeValue} />
+			)}
+		</>
+	);
 };

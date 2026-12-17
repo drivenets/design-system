@@ -9,7 +9,9 @@
 />
 
 ### MCP manifest
-const Default = () => <DsTextarea placeholder="Enter your text here..." rows={3} />;
+const Default = () => (
+  <DsTextarea placeholder="Enter your text here..." rows={3} />
+);
 
 ## Disabled
 
@@ -21,10 +23,13 @@ const Default = () => <DsTextarea placeholder="Enter your text here..." rows={3}
 />
 
 ### MCP manifest
-const Disabled = () => <DsTextarea
+const Disabled = () => (
+  <DsTextarea
     value="This textarea is disabled"
     disabled
-    placeholder="Disabled textarea" />;
+    placeholder="Disabled textarea"
+  />
+);
 
 ## Max Length
 
@@ -36,4 +41,10 @@ const Disabled = () => <DsTextarea
 />
 
 ### MCP manifest
-const MaxLength = () => <DsTextarea placeholder="Maximum 50 characters allowed" maxLength={50} rows={3} />;
+const MaxLength = () => (
+  <DsTextarea
+    placeholder="Maximum 50 characters allowed"
+    maxLength={50}
+    rows={3}
+  />
+);
