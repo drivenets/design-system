@@ -71,15 +71,11 @@ const OperatorMenu = ({ value, symbol, operators, label, locale, onValueChange }
 
 type GroupPart = NonNullable<DsFilterConditionDescription['groupParts']>[number];
 
-// Every part matches by equals until parts get their own operators.
 const GROUP_PART_OPERATOR = '=';
 const GROUP_PART_SEPARATOR = ', ';
 
 const groupPartText = (part: GroupPart) => `${part.label} ${GROUP_PART_OPERATOR} ${part.value}`;
 
-/**
- * One filled part of a group chip: part label, operator and value
- */
 const GroupPartSegment = ({ part }: { part: GroupPart }) => (
 	<span className={styles.groupSegment}>
 		<span className={styles.groupPartLabel}>{part.label}</span> {GROUP_PART_OPERATOR} {part.value}

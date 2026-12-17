@@ -259,7 +259,7 @@ describe('DsFiltersBar group field', () => {
 			expect(versions).not.toHaveBeenCalled();
 		});
 
-		it('adds a segment for an optional part once it is filled', async () => {
+		it('shows a segment for a filled optional part', async () => {
 			await page.render(
 				<DsFiltersBar
 					defaultExpanded
