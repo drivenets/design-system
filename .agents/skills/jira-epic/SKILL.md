@@ -46,7 +46,7 @@ Leave out work-tracking detail: branch names, PRs, commits, file paths and fix n
 Split the Epic into the fewest Stories where each one:
 
 - delivers something a reviewer can see or test on its own, with its own acceptance criteria;
-- fits one pull request, and merges without waiting for the others where possible (when one must follow another, name the earlier Story by its summary as "after <Story>" in its description, and link them with `Blocks` in step 10);
+- fits one pull request, and merges without waiting for the others where possible (when one must follow another, name the earlier Story by its summary as "after <Story>" in its description, and link them with `Blocks` in step 11);
 - scores 5 or less.
 
 A feature that is one such slice gets one Story with the same summary and description as the Epic.
@@ -64,9 +64,10 @@ A feature that is one such slice gets one Story with the same summary and descri
    - `NOT_ENOUGH_DETAILS` → add the missing detail to that Story's description, preview the added detail, edit the Story once the user approves, and score it again. Still no score → ask the user for a value of 1, 2, 3 or 5.
    - 8 or more → that Story is too big. Draft a split of it into smaller Stories, preview them, edit the oversized Story into the first slice, and create the rest under the same Epic (steps 6–7 for the new ones only). Score them all. Never create a second Epic.
    - Scorer not available → ask the user for each Story's value (1, 2, 3 or 5).
-9. **Write the estimates.** Each Story `customfield_10023` = its score; the Epic `customfield_12170` = the sum of its Stories' Story Points. Bare numbers. Offer to post each scorer explanation as a comment on its Story.
-10. **Links.** Add any `Blocks` links the user named, plus one from each earlier Story to the Story that must follow it (`createIssueLink`).
-11. **Read back** the Epic and its Stories and report: keys, links, sprint name, the Epic's Planned Sprints and Targeted Sprint, assignees, each Story's Story Points and the Epic's Dev Initial SPs. Flag any field that didn't stick, and clear an assignee that nobody asked for.
+9. **Write the estimates.** Each Story `customfield_10023` = its score; the Epic `customfield_12170` = the sum of its Stories' Story Points. Bare numbers.
+10. **Post the scoring on the Epic.** Without asking, add one comment to the Epic (`addCommentToJiraIssue`) that opens with the sum (`Dev Initial SPs = 2 + 5 + 3 = 10`), then gives each Story's key, summary and the scorer's step 5 comment block: complexity with its explanation, confidence, and evidence. Don't comment on the Stories. When a Story is scored again later, add a new comment with the new sum.
+11. **Links.** Add any `Blocks` links the user named, plus one from each earlier Story to the Story that must follow it (`createIssueLink`).
+12. **Read back** the Epic and its Stories and report: keys, links, sprint name, the Epic's Planned Sprints and Targeted Sprint, assignees, each Story's Story Points and the Epic's Dev Initial SPs. Flag any field that didn't stick, and clear an assignee that nobody asked for.
 
 ## Checklist
 
@@ -75,6 +76,7 @@ A feature that is one such slice gets one Story with the same summary and descri
 - [ ] Every Story ships on its own and scores 5 or less
 - [ ] Every Story has Story Points from the scorer (or from the user, and the report says so)
 - [ ] Dev Initial SPs on the Epic equals the sum of its Stories' Story Points
+- [ ] The Epic has a comment with every Story's scorer explanation, confidence and evidence, and the sum
 - [ ] The Epic has `Prod_Target_Version`, plus Planned Sprints and Targeted Sprint when it has a Sprint; Stories have none of them, and share the Epic's Sprint
 - [ ] Assignees are the named people, or nobody (not the auto-assigned one)
 - [ ] Parent: Story → Epic; Epic → Initiative only when there is one
