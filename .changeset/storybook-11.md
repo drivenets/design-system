@@ -1,6 +1,5 @@
 ---
 '@drivenets/design-system': patch
-'@drivenets/design-system-mcp': patch
 ---
 
-Update dependencies
+Fix multiline string props showing as invalid JSX in agent docs code snippets.
