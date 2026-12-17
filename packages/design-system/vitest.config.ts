@@ -102,6 +102,7 @@ export default defineConfig({
 					setupFiles: ['./vitest/setup.browser.ts'],
 					browser: {
 						enabled: true,
+						headless: true,
 						provider: playwright(),
 						instances: [{ browser: 'chromium' }],
 					},
