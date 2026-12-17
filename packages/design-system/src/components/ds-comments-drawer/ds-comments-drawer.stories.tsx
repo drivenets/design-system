@@ -93,6 +93,9 @@ const meta: Meta<typeof DsCommentsDrawer> = {
 		onShowResolvedChange: fn(),
 		onCommentClick: fn(),
 		onResolveComment: fn(),
+		onUnresolveComment: fn(),
+		onEdit: fn(),
+		onDelete: fn(),
 	},
 };
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import classNames from 'classnames';
 import styles from './ds-thread-item.module.scss';
 import { DsAvatar } from '../../../ds-avatar';
@@ -43,6 +43,17 @@ export const DsThreadItem = ({
 	const [saveFailed, setSaveFailed] = useState(false);
 	const [keepEditorOpen, setKeepEditorOpen] = useState(false);
 	const { pending: saving, run: runEdit } = usePendingAction(onEdit);
+	const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+	const [previousEditing, setPreviousEditing] = useState(editing);
+
+	if (editing !== previousEditing) {
+		setPreviousEditing(editing);
+
+		if (!saving) {
+			setKeepEditorOpen(false);
+		}
+	}
 
 	const isEditing = (editing || keepEditorOpen) && canModify && Boolean(onEdit);
 
@@ -55,6 +66,12 @@ export const DsThreadItem = ({
 	useEffect(() => {
 		setSaveFailed(false);
 	}, [isEditing]);
+
+	useEffect(() => {
+		if (saveFailed) {
+			textareaRef.current?.focus();
+		}
+	}, [saveFailed]);
 
 	const isSaveDisabled = saving || !editContent.trim() || editContent === content;
 
@@ -109,6 +126,7 @@ export const DsThreadItem = ({
 				{isEditing ? (
 					<div className={styles.editContainer} aria-busy={saving || undefined}>
 						<DsTextarea
+							ref={textareaRef}
 							className={classNames(styles.editTextarea, { [styles.editTextareaError]: saveFailed })}
 							value={editContent}
 							onValueChange={setEditContent}
