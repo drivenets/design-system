@@ -1,8 +1,6 @@
-import * as a11yAddonAnnotations from '@storybook/addon-a11y/preview';
-import { setProjectAnnotations, type Preview } from '@storybook/react-vite';
+import type { Preview } from '@storybook/react-vite';
 import { expect } from 'vitest';
 import { page } from 'vitest/browser';
-import * as projectAnnotations from './preview';
 
 // Pinned fonts instead of the unversioned Google Fonts links, so upstream font updates never change baselines.
 import '@fontsource/roboto/100.css';
@@ -47,9 +45,6 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * knobs as Chromatic, so stories carry over unchanged when we migrate.
  */
 const visualAnnotations: Preview = {
-	parameters: {
-		a11y: { test: 'off' },
-	},
 	beforeEach: async () => {
 		// `main.ts` drops the Google Fonts links only when `DS_VISUAL_TESTS` is set; without it they'd load
 		// on top of the pinned fonts and baselines would mismatch for non-obvious reasons.
@@ -76,4 +71,4 @@ const visualAnnotations: Preview = {
 	},
 };
 
-setProjectAnnotations([a11yAddonAnnotations, projectAnnotations, visualAnnotations]);
+export const { beforeEach, afterEach } = visualAnnotations;

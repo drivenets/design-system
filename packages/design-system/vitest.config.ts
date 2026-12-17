@@ -130,7 +130,6 @@ export default defineConfig({
 						provider: playwright(),
 						instances: [{ browser: 'chromium' }],
 					},
-					setupFiles: ['.storybook/vitest.setup.ts'],
 				},
 			},
 			{
@@ -139,6 +138,7 @@ export default defineConfig({
 					storybookTest({
 						configDir: path.join(dirname, '.storybook'),
 						tags: { include: ['visual'] },
+						initialGlobals: { a11y: { manual: true } },
 					}),
 				],
 				test: {
@@ -184,7 +184,6 @@ export default defineConfig({
 							},
 						},
 					},
-					setupFiles: ['.storybook/vitest.visual.setup.ts'],
 				},
 			},
 			{
