@@ -84,6 +84,7 @@ const DsFormControlRoot = ({
 	slots,
 	message,
 	messageIcon = 'info',
+	reserveMessageSpace = false,
 	className,
 	style,
 	children,
@@ -124,7 +125,10 @@ const DsFormControlRoot = ({
 
 				{children}
 
-				<div className={styles.messageRegion} aria-live="polite">
+				<div
+					className={classNames(styles.messageRegion, { [styles.reserved]: reserveMessageSpace })}
+					aria-live="polite"
+				>
 					{message && (
 						<div className={styles.message}>
 							<DsIcon icon={messageIcon} size="tiny" filled />
