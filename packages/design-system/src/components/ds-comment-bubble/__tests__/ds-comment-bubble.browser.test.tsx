@@ -410,5 +410,12 @@ describe('DsCommentBubble', () => {
 		await expect
 			.element(page.getByRole('textbox').nth(1))
 			.toHaveValue('I think we should consider adjusting the timeline.');
+
+		await page.getByRole('button', { name: 'Cancel' }).first().click();
+
+		await expect.element(page.getByRole('button', { name: 'Cancel' })).toHaveLength(1);
+		await expect
+			.element(page.getByRole('textbox').first())
+			.toHaveValue('I think we should consider adjusting the timeline.');
 	});
 });
