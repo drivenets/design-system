@@ -457,21 +457,6 @@ Line 3: Final line with conclusion`,
 		await expect.element(page.getByRole('textbox')).toBeInTheDocument();
 	});
 
-	it('should close from editing={false} after a rejected save', async () => {
-		const onEdit = vi.fn(() => Promise.reject(new Error('Network')));
-		const args = getDefaultArgs({ onEdit, onEditingChange: vi.fn() });
-
-		const { rerender } = await page.render(<DsThreadItem {...args} editing />);
-
-		await userEvent.fill(page.getByRole('textbox'), 'Unsaved content');
-		await page.getByRole('button', { name: 'Save' }).click();
-		await expect.element(page.getByText('Could not save your changes. Try again.')).toBeInTheDocument();
-
-		await rerender(<DsThreadItem {...args} editing={false} />);
-
-		await expect.element(page.getByRole('textbox')).not.toBeInTheDocument();
-	});
-
 	it('should focus the editor after a rejected save', async () => {
 		const onEdit = vi.fn(() => Promise.reject(new Error('Network')));
 

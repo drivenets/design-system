@@ -45,16 +45,6 @@ export const DsThreadItem = ({
 	const { pending: saving, run: runEdit } = usePendingAction(onEdit);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-	const [previousEditing, setPreviousEditing] = useState(editing);
-
-	if (editing !== previousEditing) {
-		setPreviousEditing(editing);
-
-		if (!saving) {
-			setKeepEditorOpen(false);
-		}
-	}
-
 	const isEditing = (editing || keepEditorOpen) && canModify && Boolean(onEdit);
 
 	useEffect(() => {
