@@ -184,6 +184,7 @@ export default defineConfig({
 							},
 						},
 					},
+					setupFiles: ['.storybook/vitest.visual.guard.ts'],
 				},
 			},
 			{

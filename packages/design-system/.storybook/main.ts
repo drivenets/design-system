@@ -73,7 +73,7 @@ const config: StorybookConfig = {
 	// Docs, Show code and the MCP manifest are built on react-docgen output; server docgen changes all three.
 	features: { docgenServer: false },
 	previewAnnotations: (entries = []) =>
-		process.env.DS_VISUAL_TESTS
+		process.env.DS_VISUAL_TESTS && process.env.VITEST
 			? [...entries, fileURLToPath(new URL('vitest.visual.setup.ts', import.meta.url))]
 			: entries,
 	managerHead: (head = '') => `${head}\n${createFontLinksHtml()}\n${createChunkReloadNoticeHead()}`,
