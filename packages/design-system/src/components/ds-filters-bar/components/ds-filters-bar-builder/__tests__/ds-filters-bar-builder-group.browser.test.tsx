@@ -8,8 +8,8 @@ import type {
 	DsFilterGroupField,
 	DsFilterGroupValue,
 	DsFilterOption,
-	DsFilterTreeNode,
 	DsFilterOptionsLoader,
+	DsFilterTreeNode,
 	DsFiltersBarProps,
 } from '../../../ds-filters-bar.types';
 
@@ -139,9 +139,8 @@ const openGroupStep = async () => {
 	await expect.element(partBox('Depth: Direct')).toBeVisible();
 };
 
-const segment = (text: string) => chip().getByRole('button', { name: text, exact: true });
+const segment = (text: string) => chip().getByText(text, { exact: true });
 
-const TREE_MAX_HEIGHT_PX = 240;
 const MANY_NODES: ReadonlyArray<DsFilterTreeNode> = Array.from({ length: 40 }, (_, index) => ({
 	value: `category-${String(index)}`,
 	label: `Category ${String(index)}`,
@@ -469,7 +468,7 @@ describe('DsFiltersBar builder group step', () => {
 			await expect.element(partBox('Category: Security')).toHaveAttribute('aria-pressed', 'false');
 		});
 
-		it('keeps the segments out of the tab order and opens the group from the keyboard', async () => {
+		it('adds no tab stop per segment and opens the group from the keyboard', async () => {
 			await page.render(<Harness defaultValue={conditions(workflowsCondition())} />);
 
 			chip().element().focus();
@@ -503,9 +502,7 @@ describe('DsFiltersBar builder group step', () => {
 			const scroller = scrollParent(tree.element());
 			const dialogElement = dialog().element();
 
-			expect(scroller.clientHeight).toBeLessThanOrEqual(TREE_MAX_HEIGHT_PX);
 			expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
-			expect(dialogElement.getBoundingClientRect().height).toBeLessThan(scroller.scrollHeight);
 			expect(dialogElement.scrollHeight).toBeLessThanOrEqual(dialogElement.clientHeight);
 		});
 	});

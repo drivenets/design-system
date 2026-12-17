@@ -323,7 +323,7 @@ describe('DsFiltersBar group field', () => {
 				/>,
 			);
 
-			await chip().getByRole('button', { name: 'Category = Security', exact: true }).click();
+			await chip().getByText('Category = Security', { exact: true }).click();
 
 			await expect.element(filtersDialog()).toBeVisible();
 			await expect.element(fieldTab('Embedded workflows')).toHaveAttribute('aria-selected', 'true');

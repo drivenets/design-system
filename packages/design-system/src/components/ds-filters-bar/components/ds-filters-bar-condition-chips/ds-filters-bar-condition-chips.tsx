@@ -93,21 +93,21 @@ const GroupPartSegment = ({ part, onEdit }: GroupPartSegmentProps) => {
 		return <span className={styles.groupSegment}>{content}</span>;
 	}
 
-	const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+	const handleClick = (event: MouseEvent<HTMLSpanElement>) => {
 		event.stopPropagation();
 		onEdit(part.id);
 	};
 
-	// Keyboard users open the chip and pick the part's box in the dialog, so a long group adds no tab stops.
+	// A mouse shortcut only: a control nested in the chip's button would be unreachable for assistive
+	// tech, and keyboard users open the chip and pick the part's box in the dialog.
 	return (
-		<button
-			type="button"
-			tabIndex={-1}
-			className={classNames(styles.groupSegment, styles.groupSegmentButton)}
+		<span
+			role="presentation"
+			className={classNames(styles.groupSegment, styles.groupSegmentClickable)}
 			onClick={handleClick}
 		>
 			{content}
-		</button>
+		</span>
 	);
 };
 

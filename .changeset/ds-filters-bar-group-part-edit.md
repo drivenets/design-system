@@ -2,4 +2,4 @@
 '@drivenets/design-system': minor
 ---
 
-Click a part of a group chip in `DsFiltersBar` to open the query builder with that part selected.
+Click a part of a group chip in `DsFiltersBar` to edit the group with that part selected in the query builder.
