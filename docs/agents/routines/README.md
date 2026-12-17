@@ -56,7 +56,7 @@ Rules for every run, on top of its instructions file:
 
 - **Worktree:** the run works only in its own worktree, which starts detached at `main` of `drivenets/design-system`. Never switch, commit or stash in another checkout. Branches for PRs start from that commit.
 - **Setup:** the worktree has no `node_modules`. Run `pnpm install --frozen-lockfile` before the first `pnpm` command (`.claude/hooks/cloud-setup.sh` does nothing locally). Before browser tests or screenshots, run `pnpm --filter @drivenets/design-system exec playwright install chromium`, so the Chromium build matches the lockfile.
-- **GitHub:** use `gh`, logged in as the owner. Push PR branches to `drivenets/design-system` and open PRs there, as [`create-pr`](../../../.agents/skills/create-pr/SKILL.md) says. When the checkout's `origin` is still a fork, push with `git push -u <drivenets remote> HEAD` and add `--head <branch>` to `gh pr create`.
+- **GitHub:** use `gh`, logged in as the owner. Push PR branches to `drivenets/design-system` and open PRs there, as [`create-pr`](../../../.agents/skills/create-pr/SKILL.md) says.
 - **Docker:** visual tests (`storybook-visual`) need Docker Desktop running. When `docker info` fails, skip them and say so in the run's report.
 - **Auto-fix:** after opening a PR, turn on Auto-fix for it with the app's PR tools, so the app wakes the session on CI failures, review comments and the merge. A wake-up only happens while the app is open; the next run's follow-up step covers what was missed.
 - **Missed runs:** a run due while the computer is asleep or the app is closed starts at the next launch. Nothing else catches up, so the instructions must cope with a late or skipped run (the Weekly release skips a late run).
