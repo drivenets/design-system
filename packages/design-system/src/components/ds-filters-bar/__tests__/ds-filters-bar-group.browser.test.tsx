@@ -311,6 +311,26 @@ describe('DsFiltersBar group field', () => {
 			await expect.element(workflowName()).toMatchTextContent('Firewall audit');
 		});
 
+		it('opens the filters dialog on the group tab from a part segment', async () => {
+			const onValueChange = vi.fn();
+
+			await page.render(
+				<DsFiltersBar
+					defaultExpanded
+					fields={[TEAM_FIELD, workflowsField()]}
+					defaultValue={conditions(workflowsCondition())}
+					onValueChange={onValueChange}
+				/>,
+			);
+
+			await chip().getByText('Category = Security', { exact: true }).click();
+
+			await expect.element(filtersDialog()).toBeVisible();
+			await expect.element(fieldTab('Embedded workflows')).toHaveAttribute('aria-selected', 'true');
+			await expect.element(categoryNode('Security')).toBeChecked();
+			expect(onValueChange).not.toHaveBeenCalled();
+		});
+
 		it('opens the tree part with the ancestors of its checked nodes expanded, also after an earlier open', async () => {
 			const field = workflowsField();
 			const onValueChange = vi.fn();

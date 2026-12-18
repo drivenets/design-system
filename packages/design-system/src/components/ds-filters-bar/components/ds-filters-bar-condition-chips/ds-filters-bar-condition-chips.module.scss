@@ -49,6 +49,14 @@ $group-value-max-width: 640px;
 	margin-inline-start: var(--sm);
 }
 
+.groupSegmentClickable {
+	cursor: pointer;
+
+	&:hover {
+		text-decoration: underline;
+	}
+}
+
 .groupPartLabel {
 	color: var(--font-main);
 }

@@ -307,7 +307,11 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 			style={style}
 			canEdit={(chip) => fields.some((field) => field.id === chip.field)}
 			onAdd={() => openWith(emptyBuilderDraft(), createConditionId())}
-			onEdit={(chip) => openWith(builderDraftFromCondition(fields, chip), chip.id)}
+			onEdit={(chip, partId) => {
+				const opened = builderDraftFromCondition(fields, chip);
+
+				openWith(partId ? activateBuilderGroupPart(opened, partId) : opened, chip.id);
+			}}
 		>
 			<DsModal open={open} dividers closeOnInteractOutside className={styles.dialog} onOpenChange={setOpen}>
 				<DsModal.Header className={styles.header}>
