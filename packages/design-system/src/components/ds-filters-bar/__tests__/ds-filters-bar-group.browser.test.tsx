@@ -562,6 +562,10 @@ describe('DsFiltersBar group field', () => {
 				.toBeVisible();
 			await expect.element(versionList()).not.toBeInTheDocument();
 
+			// The list stays open after clearing and can cover Save once the dialog shrinks.
+			await workflowName().click();
+			await expect.element(option('Firewall audit')).not.toBeInTheDocument();
+
 			await saveButton().click();
 
 			expect(lastDocument(onValueChange)?.conditions).toEqual([
