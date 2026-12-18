@@ -10,6 +10,7 @@ import { DsTag } from '../ds-tag';
 import { DsDropdownMenu } from '../ds-dropdown-menu';
 import { useClickOutside, useAutoResize } from './hooks';
 import { mergeRefs } from '../../utils/merge-refs';
+import { CommentResolveButton } from '../comment-shared';
 
 export const DsCommentBubble = ({
 	ref,
@@ -18,20 +19,25 @@ export const DsCommentBubble = ({
 	hideActionRequired = false,
 	actionRequired = false,
 	onActionRequiredChange,
+	editingMessageId,
 	value = '',
 	onValueChange,
 	onSend,
 	onClose,
 	onResolve,
+	onUnresolve,
+	onEdit,
 	onToggleActionRequired,
 	onForward,
 	onMarkUnread,
 	onCopyLink,
 	onDelete,
+	onEditingMessageIdChange,
 	onEditMessage,
 	onDeleteMessage,
 	onMessageMarkUnread,
 	onMessageResolved,
+	onMessageUnresolved,
 	referenceTag,
 	className,
 	style,
@@ -44,6 +50,8 @@ export const DsCommentBubble = ({
 	const showFooter = isTypingMode;
 	const showHeader = hasThread && Boolean(comment);
 	const maxTextareaHeight = 480;
+	const toggleActionRequired = hideActionRequired ? undefined : onToggleActionRequired;
+	const showMoreMenu = onEdit || toggleActionRequired || onForward || onMarkUnread || onCopyLink || onDelete;
 
 	const bubbleRef = useRef<HTMLDivElement>(null);
 	const mergedRef = mergeRefs(ref, bubbleRef);
@@ -126,44 +134,59 @@ export const DsCommentBubble = ({
 
 					<div className={styles.headerRight}>
 						<div className={styles.headerActions}>
-							<DsDropdownMenu.Root>
-								<DsDropdownMenu.Trigger asChild>
-									<DsButton design="v1.2" buttonType="tertiary" size="tiny" aria-label="More actions">
-										<DsIcon icon="more_vert" size="tiny" />
-									</DsButton>
-								</DsDropdownMenu.Trigger>
-								<DsDropdownMenu.Content className={styles.dropdownContent}>
-									{!hideActionRequired && (
-										<DsDropdownMenu.Item value="toggle-action" onClick={onToggleActionRequired}>
-											{actionRequired ? 'Remove action requirement' : 'Require action'}
-										</DsDropdownMenu.Item>
-									)}
-									<DsDropdownMenu.Item value="forward" onClick={onForward}>
-										Forward
-									</DsDropdownMenu.Item>
-									<DsDropdownMenu.Item value="mark-unread" onClick={onMarkUnread}>
-										Mark as &apos;Unread&apos;
-									</DsDropdownMenu.Item>
-									<DsDropdownMenu.Item value="copy-link" onClick={onCopyLink}>
-										Copy link
-									</DsDropdownMenu.Item>
-									<DsDropdownMenu.Item value="delete" onClick={onDelete} className={styles.danger}>
-										Delete
-									</DsDropdownMenu.Item>
-								</DsDropdownMenu.Content>
-							</DsDropdownMenu.Root>
-
-							{onResolve && (
-								<DsButton
-									design="v1.2"
-									buttonType="tertiary"
-									size="tiny"
-									onClick={() => onResolve()}
-									aria-label="Resolve"
-								>
-									<DsIcon icon="check_circle" size="tiny" />
-								</DsButton>
+							{showMoreMenu && (
+								<DsDropdownMenu.Root>
+									<DsDropdownMenu.Trigger asChild>
+										<DsButton design="v1.2" buttonType="tertiary" size="tiny" aria-label="More actions">
+											<DsIcon icon="more_vert" size="tiny" />
+										</DsButton>
+									</DsDropdownMenu.Trigger>
+									<DsDropdownMenu.Content className={styles.dropdownContent}>
+										{onEdit && (
+											<DsDropdownMenu.Item value="edit" onClick={() => onEdit()}>
+												Edit
+											</DsDropdownMenu.Item>
+										)}
+										{toggleActionRequired && (
+											<DsDropdownMenu.Item value="toggle-action" onClick={() => toggleActionRequired()}>
+												{actionRequired ? 'Remove action requirement' : 'Require action'}
+											</DsDropdownMenu.Item>
+										)}
+										{onForward && (
+											<DsDropdownMenu.Item value="forward" onClick={() => onForward()}>
+												Forward
+											</DsDropdownMenu.Item>
+										)}
+										{onMarkUnread && (
+											<DsDropdownMenu.Item value="mark-unread" onClick={() => onMarkUnread()}>
+												Mark as &apos;Unread&apos;
+											</DsDropdownMenu.Item>
+										)}
+										{onCopyLink && (
+											<DsDropdownMenu.Item value="copy-link" onClick={() => onCopyLink()}>
+												Copy link
+											</DsDropdownMenu.Item>
+										)}
+										{onDelete && (
+											<DsDropdownMenu.Item
+												value="delete"
+												onClick={() => onDelete()}
+												className={styles.danger}
+											>
+												Delete
+											</DsDropdownMenu.Item>
+										)}
+									</DsDropdownMenu.Content>
+								</DsDropdownMenu.Root>
 							)}
+
+							<CommentResolveButton
+								resolved={comment.isResolved}
+								onResolve={onResolve}
+								onUnresolve={onUnresolve}
+								resolveLabel="Resolve"
+								unresolveLabel="Unresolve"
+							/>
 						</div>
 
 						{onClose && (
@@ -186,10 +209,13 @@ export const DsCommentBubble = ({
 					messages={comment.messages}
 					commentAuthor={comment.author}
 					currentUser={currentUser}
+					editingMessageId={editingMessageId}
+					onEditingMessageIdChange={onEditingMessageIdChange}
 					onEditMessage={onEditMessage}
 					onDeleteMessage={onDeleteMessage}
 					onMarkUnread={onMessageMarkUnread}
 					onResolved={onMessageResolved}
+					onUnresolved={onMessageUnresolved}
 				/>
 			)}
 

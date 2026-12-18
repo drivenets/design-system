@@ -111,6 +111,9 @@ export const HiddenActionRequired: Story = {
  */
 export const Thread: Story = {
 	args: {
+		onResolve: fn(),
+		onEdit: fn(),
+		onDelete: fn(),
 		currentUser: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
 		comment: {
 			id: 'comment-1',
@@ -143,6 +146,9 @@ export const Thread: Story = {
  */
 export const ThreadWithActionRequired: Story = {
 	args: {
+		onResolve: fn(),
+		onEdit: fn(),
+		onDelete: fn(),
 		actionRequired: true,
 		currentUser: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
 		comment: {
@@ -196,9 +202,11 @@ export const AllStates: Story = {
 	),
 };
 
+const SIMULATED_SAVE_MS = 800;
+
 /**
- * Fully interactive flow: type to compose, send to create a thread, then add replies
- * and edit or delete messages.
+ * Fully interactive flow: type to compose, send to create a thread, then add replies,
+ * edit (saving takes a moment) or delete messages, and resolve or unresolve the thread.
  */
 export const Interactive: Story = {
 	tags: ['!manifest'],
@@ -236,7 +244,9 @@ export const Interactive: Story = {
 			setValue('');
 		};
 
-		const handleEditMessage = (messageId: string, newContent: string) => {
+		const handleEditMessage = async (messageId: string, newContent: string) => {
+			await new Promise((resolve) => setTimeout(resolve, SIMULATED_SAVE_MS));
+
 			setComment((prev) =>
 				prev
 					? {
@@ -253,6 +263,10 @@ export const Interactive: Story = {
 			setComment((prev) =>
 				prev ? { ...prev, messages: prev.messages.filter((msg) => msg.id !== messageId) } : prev,
 			);
+		};
+
+		const handleResolvedChange = (isResolved: boolean) => {
+			setComment((prev) => (prev ? { ...prev, isResolved } : prev));
 		};
 
 		const handleClose = () => {
@@ -276,7 +290,9 @@ export const Interactive: Story = {
 				onMessageMarkUnread={fn()}
 				onMessageResolved={fn()}
 				onClose={handleClose}
-				onResolve={fn()}
+				onResolve={() => handleResolvedChange(true)}
+				onUnresolve={() => handleResolvedChange(false)}
+				onEdit={fn()}
 				onToggleActionRequired={fn()}
 				onForward={fn()}
 				onMarkUnread={fn()}
