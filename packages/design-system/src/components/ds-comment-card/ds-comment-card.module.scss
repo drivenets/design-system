@@ -4,6 +4,7 @@ $side-color-width: 4px;
 $border-width: 1px;
 $line-clamp-count: 3;
 $transition-duration: 0.2s;
+$resolved-opacity: 0.7;
 
 .card {
 	display: flex;
@@ -27,6 +28,22 @@ $transition-duration: 0.2s;
 		.actions {
 			opacity: 1;
 			visibility: visible;
+		}
+	}
+
+	&.selected {
+		border-color: var(--border-action-primary);
+		box-shadow: 0 0 0 $border-width var(--border-action-primary);
+	}
+
+	&.resolved {
+		.sideColor {
+			background: var(--border-contrast);
+		}
+
+		.headerLeft,
+		.body {
+			opacity: $resolved-opacity;
 		}
 	}
 

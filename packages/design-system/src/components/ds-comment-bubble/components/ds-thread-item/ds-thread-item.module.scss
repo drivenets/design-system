@@ -124,3 +124,16 @@ $transition-duration: 0.2s;
 		z-index: 1300;
 	}
 }
+
+.editTextareaError {
+	&#{&} {
+		border-color: var(--border-error);
+	}
+}
+
+.editError {
+	margin-top: var(--3xs);
+	font-size: var(--body-font-size-xs);
+	line-height: var(--body-line-height-xs);
+	color: var(--font-error);
+}

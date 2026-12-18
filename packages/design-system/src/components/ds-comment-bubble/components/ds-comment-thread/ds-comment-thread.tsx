@@ -4,16 +4,20 @@ import styles from './ds-comment-thread.module.scss';
 import { DsThreadItem } from '../ds-thread-item';
 import { useScrollOverflow } from '../../hooks';
 import type { DsCommentThreadProps } from './ds-comment-thread.types';
-import type { CommentAuthor } from '../../../ds-comment-card';
+import type { CommentAuthor, CommentMessage } from '../../../ds-comment-card';
+import { useControlled } from '../../../../utils/use-controlled';
 
 export const DsCommentThread = ({
 	messages,
 	commentAuthor,
 	currentUser,
+	editingMessageId: editingMessageIdProp,
+	onEditingMessageIdChange,
 	onEditMessage,
 	onDeleteMessage,
 	onMarkUnread,
 	onResolved,
+	onUnresolved,
 	className,
 }: DsCommentThreadProps) => {
 	const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -21,6 +25,35 @@ export const DsCommentThread = ({
 
 	const initialMessage = messages.find((m) => m.isInitialMessage) || messages[0];
 	const followingMessages = messages.filter((m) => m.id !== initialMessage?.id);
+
+	const [editingMessageId, setEditingMessageIdState] = useControlled<string | null>(
+		editingMessageIdProp,
+		onEditingMessageIdChange,
+		null,
+	);
+	const isEditingControlled = editingMessageIdProp !== undefined && onEditingMessageIdChange !== undefined;
+	const latestEditingIdRef = useRef(editingMessageId);
+
+	useEffect(() => {
+		latestEditingIdRef.current = editingMessageId;
+	}, [editingMessageId]);
+
+	const setEditingMessageId = (next: string | null) => {
+		latestEditingIdRef.current = next;
+		setEditingMessageIdState(next);
+
+		if (!isEditingControlled) {
+			onEditingMessageIdChange?.(next);
+		}
+	};
+
+	const handleEditingChange = (messageId: string, editing: boolean) => {
+		if (editing) {
+			setEditingMessageId(messageId);
+		} else if (latestEditingIdRef.current === messageId) {
+			setEditingMessageId(null);
+		}
+	};
 
 	const hasOverflow = useScrollOverflow(scrollContainerRef, messages.length);
 
@@ -36,21 +69,34 @@ export const DsCommentThread = ({
 		return null;
 	}
 
+	const renderItem = (message: CommentMessage) => {
+		const modifiable = canModify(message.author);
+
+		return (
+			<DsThreadItem
+				key={message.id}
+				id={message.id}
+				author={message.author}
+				content={message.content}
+				createdAt={message.createdAt}
+				isCommentAuthorMessage={isCommentAuthorMessage(message.author)}
+				isResolved={message.isResolved}
+				canModify={modifiable}
+				editing={editingMessageId === message.id}
+				onEditingChange={(editing) => handleEditingChange(message.id, editing)}
+				onEdit={modifiable ? onEditMessage : undefined}
+				onDelete={modifiable ? onDeleteMessage : undefined}
+				onMarkUnread={onMarkUnread}
+				onResolved={onResolved}
+				onUnresolved={onUnresolved}
+			/>
+		);
+	};
+
 	return (
 		<div className={classNames(styles.thread, className)}>
 			<div className={styles.initialComment}>
-				<DsThreadItem
-					id={initialMessage.id}
-					author={initialMessage.author}
-					content={initialMessage.content}
-					createdAt={initialMessage.createdAt}
-					isCommentAuthorMessage={isCommentAuthorMessage(initialMessage.author)}
-					canModify={canModify(initialMessage.author)}
-					onEdit={canModify(initialMessage.author) ? onEditMessage : undefined}
-					onDelete={canModify(initialMessage.author) ? onDeleteMessage : undefined}
-					onMarkUnread={onMarkUnread}
-					onResolved={onResolved}
-				/>
+				{renderItem(initialMessage)}
 				<div
 					className={classNames(styles.overflowShadow, {
 						[styles.visible]: hasOverflow,
@@ -60,21 +106,7 @@ export const DsCommentThread = ({
 
 			{followingMessages.length > 0 && (
 				<div ref={scrollContainerRef} className={styles.followingComments}>
-					{followingMessages.map((message) => (
-						<DsThreadItem
-							key={message.id}
-							id={message.id}
-							author={message.author}
-							content={message.content}
-							createdAt={message.createdAt}
-							isCommentAuthorMessage={isCommentAuthorMessage(message.author)}
-							canModify={canModify(message.author)}
-							onEdit={canModify(message.author) ? onEditMessage : undefined}
-							onDelete={canModify(message.author) ? onDeleteMessage : undefined}
-							onMarkUnread={onMarkUnread}
-							onResolved={onResolved}
-						/>
-					))}
+					{followingMessages.map(renderItem)}
 					<div ref={bottomRef} />
 				</div>
 			)}
