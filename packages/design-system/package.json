@@ -142,7 +142,7 @@
 		"react-hook-form": "^7.93.0",
 		"remark-gfm": "^4.0.1",
 		"rolldown": "~1.5.1",
-		"sass-embedded": "^2.1.0",
+		"sass-embedded": "^1.109.0",
 		"serve-handler": "^6.1.8",
 		"storybook": "^10.6.9",
 		"stylelint": "^18.2.0",
