@@ -19,7 +19,7 @@ updates:
       # Upgraded manually, since major versions need a `DsTable` migration.
       - dependency-name: '@tanstack/react-table'
       - dependency-name: '@tanstack/table-core'
-      # 0.23.5+ needs the TypeScript 7.1 Go API (still beta); held since #914.
+      # 0.23.5+ needs the TypeScript 7.1 Go API; drop once TS 7.1 is stable (see #914).
       - dependency-name: 'tsdown'
         versions: ['>0.23.4']
       - dependency-name: '@tsdown/css'
