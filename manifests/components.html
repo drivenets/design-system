@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">117 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">68/117 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/117 without API description</a><span class="filter-pill ok" aria-disabled="true">742 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/742 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">117 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">68/117 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/117 without API description</a><span class="filter-pill ok" aria-disabled="true">744 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/744 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.2s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.5s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -5465,7 +5465,7 @@ needs to react to edits.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsCommentBubble</h2>
       <div class="badges">
-        <label for="c-19-components-comments-commentbubble-props" class="badge ok as-toggle">23 prop types</label>
+        <label for="c-19-components-comments-commentbubble-props" class="badge ok as-toggle">28 prop types</label>
         <label for="c-19-components-comments-commentbubble-info" class="badge info as-toggle">1 info</label>
         <label for="c-19-components-comments-commentbubble-stories" class="badge ok as-toggle">6 stories</label>
         
@@ -5501,7 +5501,7 @@ needs to react to edits.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">23 prop types</span>
+              <span class="badge ok">28 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-comment-bubble/ds-comment-bubble.tsx::DsCommentBubble</code></pre>
             <pre><code>Props:</code></pre>
@@ -5530,6 +5530,14 @@ comment?: CommentData
 currentUser?: CommentAuthor
 
 /**
+ * Id of the thread message whose inline editor is open. Pass with
+ * `onEditingMessageIdChange` to open or close the editor programmatically; `null` closes it.
+ * The editor opens only for messages the current user can modify when `onEditMessage` is passed.
+ * An editor whose save is pending or failed stays open until the user saves or cancels.
+ */
+editingMessageId?: string | null
+
+/**
  * Hide the &quot;action required&quot; checkbox and the associated visual highlight.
  * @default false
  */
@@ -5547,12 +5555,13 @@ onActionRequiredChange?: (checked: boolean) =&gt; void
 onClose?: () =&gt; void
 
 /**
- * Called when the user copies a link to the top-level comment.
+ * Called when the user copies a link to the top-level comment. The item renders only when passed.
  */
 onCopyLink?: () =&gt; void
 
 /**
- * Called when the user deletes the top-level comment.
+ * Called when the user deletes the top-level comment. The item renders only when passed.
+ * The header menu itself is hidden when no menu callback is passed.
  */
 onDelete?: () =&gt; void
 
@@ -5562,17 +5571,31 @@ onDelete?: () =&gt; void
 onDeleteMessage?: (messageId: string) =&gt; void
 
 /**
- * Called when a thread message is edited. Receives the message id and the new content.
+ * Called when the user picks Edit from the bubble header menu. The item renders only when passed.
  */
-onEditMessage?: (messageId: string, newContent: string) =&gt; void
+onEdit?: () =&gt; void
+
+/**
+ * Called when the inline message editor opens or closes. Receives the message id, or `null`.
+ */
+onEditingMessageIdChange?: (messageId: string | null) =&gt; void
+
+/**
+ * Called when a thread message is edited. Receives the message id and the new content.
+ * Return a promise to keep the editor open and locked until it settles; on rejection the
+ * editor stays open with the edited text and shows an error.
+ */
+onEditMessage?: (...args: Args) =&gt; unknown
 
 /**
  * Called when the user forwards the top-level comment from the bubble header menu.
+ * The item renders only when passed.
  */
 onForward?: () =&gt; void
 
 /**
  * Called when the user marks the top-level comment as unread from the bubble header menu.
+ * The item renders only when passed.
  */
 onMarkUnread?: () =&gt; void
 
@@ -5583,13 +5606,23 @@ onMessageMarkUnread?: (messageId: string) =&gt; void
 
 /**
  * Called when a thread message is resolved. Receives the message id.
+ * Return a promise to show the button as pending until it settles.
  */
-onMessageResolved?: (messageId: string) =&gt; void
+onMessageResolved?: (...args: Args) =&gt; unknown
 
 /**
- * Called when the user resolves the top-level comment from the bubble header menu.
+ * Called when a resolved thread message is unresolved. Receives the message id.
+ * Return a promise to show the button as pending until it settles.
  */
-onResolve?: () =&gt; void
+onMessageUnresolved?: (...args: Args) =&gt; unknown
+
+/**
+ * Called when the user resolves the top-level comment with the header resolve button.
+ * The button renders only when this (or `onUnresolve` for a resolved comment) is passed.
+ * Return a promise to show the button as pending until it settles.
+ * When the comment is resolved and `onUnresolve` is omitted, the button calls this instead.
+ */
+onResolve?: (...args: Args) =&gt; unknown
 
 /**
  * Called when the user submits the textarea content (clicks send or presses Enter).
@@ -5599,9 +5632,15 @@ onSend?: (content: string, actionRequired: boolean) =&gt; void
 
 /**
  * Called when the user toggles the top-level comment&#39;s action-required flag from
- * the bubble header menu.
+ * the bubble header menu. The item renders only when passed.
  */
 onToggleActionRequired?: () =&gt; void
+
+/**
+ * Called when the user unresolves a resolved top-level comment with the header resolve button.
+ * Return a promise to show the button as pending until it settles.
+ */
+onUnresolve?: (...args: Args) =&gt; unknown
 
 /**
  * Called whenever the textarea value changes. Receives the new string value.
@@ -5727,6 +5766,9 @@ with a reply composer.</div>
     onClose={fn()}
     onValueChange={fn()}
     onActionRequiredChange={fn()}
+    onResolve={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
     currentUser={{ id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; }}
     comment={{
         id: &#39;comment-1&#39;,
@@ -5766,6 +5808,9 @@ header.</div>
     onClose={fn()}
     onValueChange={fn()}
     onActionRequiredChange={fn()}
+    onResolve={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
     actionRequired
     currentUser={{ id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; }}
     comment={{
@@ -5806,9 +5851,9 @@ header.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsCommentCard</h2>
       <div class="badges">
-        <label for="c-20-components-comments-commentcard-props" class="badge ok as-toggle">14 prop types</label>
+        <label for="c-20-components-comments-commentcard-props" class="badge ok as-toggle">17 prop types</label>
         <label for="c-20-components-comments-commentcard-info" class="badge info as-toggle">1 info</label>
-        <label for="c-20-components-comments-commentcard-stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-20-components-comments-commentcard-stories" class="badge ok as-toggle">8 stories</label>
         
         
       </div>
@@ -5842,7 +5887,7 @@ header.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">14 prop types</span>
+              <span class="badge ok">17 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-comment-card/ds-comment-card.tsx::DsCommentCard</code></pre>
             <pre><code>Props:</code></pre>
@@ -5916,33 +5961,51 @@ onClick?: () =&gt; void
 
 /**
  * Called when the user copies a link to the comment from the overflow menu.
+ * The item renders only when passed.
  */
 onCopyLink?: () =&gt; void
 
 /**
- * Called when the user deletes the comment from the overflow menu.
+ * Called when the user deletes the comment from the overflow menu. The item renders only when passed.
+ * The menu itself is hidden when no menu callback is passed.
  */
 onDelete?: () =&gt; void
 
 /**
- * Called when the user forwards the comment from the overflow menu.
+ * Called when the user picks Edit from the overflow menu. The item renders only when passed.
+ */
+onEdit?: () =&gt; void
+
+/**
+ * Called when the user forwards the comment from the overflow menu. The item renders only when passed.
  */
 onForward?: () =&gt; void
 
 /**
  * Called when the user marks the comment as unread from the overflow menu.
+ * The item renders only when passed.
  */
 onMarkUnread?: () =&gt; void
 
 /**
- * Called when the user resolves the comment from the card&#39;s overflow menu.
+ * Called when the user resolves the comment with the resolve button. The button
+ * renders only when this (or `onUnresolve` for a resolved comment) is passed.
+ * Return a promise to show the button as pending until it settles.
+ * When the comment is resolved and `onUnresolve` is omitted, the button calls this instead.
  */
-onResolve?: () =&gt; void
+onResolve?: (...args: Args) =&gt; unknown
 
 /**
  * Called when the user toggles the comment&#39;s action-required flag from the overflow menu.
+ * The item renders only when passed.
  */
 onToggleActionRequired?: () =&gt; void
+
+/**
+ * Called when the user unresolves a resolved comment with the resolve button.
+ * Return a promise to show the button as pending until it settles.
+ */
+onUnresolve?: (...args: Args) =&gt; unknown
 
 /**
  * How long message content is rendered:
@@ -5956,6 +6019,12 @@ overflow?: &#39;hidden&#39; | &#39;displayed&#39; = &#39;hidden&#39;
  * Ref forwarded to the card root button element
  */
 ref?: Ref&lt;HTMLButtonElement&gt;
+
+/**
+ * Highlights the card as the currently selected comment, e.g. the thread open in a bubble.
+ * @default false
+ */
+selected?: boolean = false
 
 /**
  * Inline styles applied to the card root
@@ -5988,6 +6057,8 @@ and reply count. Long previews truncate by default.</div>
               <pre><code>const Default = () =&gt; &lt;DsCommentCard
     onClick={fn()}
     onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
     onDelete={fn()}
     comment={{
         id: &#39;comment-1&#39;,
@@ -6024,6 +6095,8 @@ treatment so it stands out in a list.</div>
               <pre><code>const ActionRequired = () =&gt; &lt;DsCommentCard
     onClick={fn()}
     onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
     onDelete={fn()}
     comment={{
         id: &#39;comment-1&#39;,
@@ -6032,6 +6105,71 @@ treatment so it stands out in a list.</div>
         createdAt: new Date(&#39;2026-02-09T10:00:00Z&#39;),
         isResolved: false,
         isActionRequired: true,
+        messages: [
+            {
+                id: &#39;msg-1&#39;,
+                author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+                content: &#39;We need to review the resource allocation for this project before the next sprint.&#39;,
+                createdAt: new Date(&#39;2026-02-09T10:00:00Z&#39;),
+                isInitialMessage: true,
+            },
+        ],
+    }} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Resolved</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Resolved thread. The card is muted and its resolve button switches to unresolve,
+calling `onUnresolve`.</div>
+              <pre><code>const Resolved = () =&gt; &lt;DsCommentCard
+    onClick={fn()}
+    onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
+    comment={{
+        id: &#39;comment-1&#39;,
+        numericId: 63,
+        author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+        createdAt: new Date(&#39;2026-02-09T10:00:00Z&#39;),
+        isResolved: true,
+        messages: [
+            {
+                id: &#39;msg-1&#39;,
+                author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+                content: &#39;We need to review the resource allocation for this project before the next sprint.&#39;,
+                createdAt: new Date(&#39;2026-02-09T10:00:00Z&#39;),
+                isInitialMessage: true,
+            },
+        ],
+    }} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Selected</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Selected card. Use `selected` to highlight the thread currently open elsewhere,
+e.g. in a comment bubble.</div>
+              <pre><code>const Selected = () =&gt; &lt;DsCommentCard
+    onClick={fn()}
+    onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
+    selected
+    comment={{
+        id: &#39;comment-1&#39;,
+        numericId: 63,
+        author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+        createdAt: new Date(&#39;2026-02-09T10:00:00Z&#39;),
+        isResolved: false,
         messages: [
             {
                 id: &#39;msg-1&#39;,
@@ -6055,6 +6193,8 @@ read-only.</div>
               <pre><code>const Disabled = () =&gt; &lt;DsCommentCard
     onClick={fn()}
     onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
     onDelete={fn()}
     disabled
     comment={{
@@ -6085,6 +6225,8 @@ read-only.</div>
               <pre><code>const FullMessage = () =&gt; &lt;DsCommentCard
     onClick={fn()}
     onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
     onDelete={fn()}
     overflow=&quot;displayed&quot;
     comment={{
@@ -6116,6 +6258,8 @@ read-only.</div>
               <pre><code>const WithReferenceTag = () =&gt; &lt;DsCommentCard
     onClick={fn()}
     onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
     onDelete={fn()}
     comment={{
         id: &#39;comment-1&#39;,
@@ -6146,6 +6290,8 @@ read-only.</div>
               <pre><code>const CustomFormatter = () =&gt; &lt;DsCommentCard
     onClick={fn()}
     onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
     onDelete={fn()}
     comment={{
         id: &#39;comment-1&#39;,
@@ -6339,7 +6485,7 @@ regular threads.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsCommentsDrawer</h2>
       <div class="badges">
-        <label for="c-22-components-comments-commentsdrawer-props" class="badge ok as-toggle">18 prop types</label>
+        <label for="c-22-components-comments-commentsdrawer-props" class="badge ok as-toggle">21 prop types</label>
         <label for="c-22-components-comments-commentsdrawer-info" class="badge info as-toggle">1 info</label>
         <label for="c-22-components-comments-commentsdrawer-stories" class="badge ok as-toggle">3 stories</label>
         
@@ -6375,7 +6521,7 @@ regular threads.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">18 prop types</span>
+              <span class="badge ok">21 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-comments-drawer/ds-comments-drawer.tsx::DsCommentsDrawer</code></pre>
             <pre><code>Props:</code></pre>
@@ -6404,24 +6550,34 @@ onCommentClick?: (comment: CommentData) =&gt; void
 /**
  * Called when a link to the comment is copied from its card overflow menu.
  * Receives the comment id.
+ * The item renders only when passed.
  */
 onCopyLink?: (commentId: string) =&gt; void
 
 /**
  * Called when a comment is deleted from its card overflow menu. Receives the
  * comment id.
+ * The item renders only when passed.
  */
 onDelete?: (commentId: string) =&gt; void
 
 /**
+ * Called when Edit is picked from a card overflow menu. Receives the comment id.
+ * The item renders only when passed.
+ */
+onEdit?: (commentId: string) =&gt; void
+
+/**
  * Called when a comment is forwarded from its card overflow menu. Receives the
  * comment id.
+ * The item renders only when passed.
  */
 onForward?: (commentId: string) =&gt; void
 
 /**
  * Called when a comment is marked as unread from its card overflow menu. Receives
  * the comment id.
+ * The item renders only when passed.
  */
 onMarkUnread?: (commentId: string) =&gt; void
 
@@ -6432,10 +6588,11 @@ onMarkUnread?: (commentId: string) =&gt; void
 onOpenChange: (open: boolean) =&gt; void
 
 /**
- * Called when a comment is resolved from its card overflow menu. Receives the
- * comment id.
+ * Called when a comment is resolved with its card resolve button. Receives the comment id.
+ * Return a promise to show the button as pending until it settles.
+ * For a resolved comment without `onUnresolveComment`, the button calls this instead.
  */
-onResolveComment?: (commentId: string) =&gt; void
+onResolveComment?: (...args: Args) =&gt; unknown
 
 /**
  * Called when the search query changes. Receives the new query string.
@@ -6450,8 +6607,15 @@ onShowResolvedChange?: (show: boolean) =&gt; void
 /**
  * Called when a comment&#39;s action-required flag is toggled from its card overflow
  * menu. Receives the comment id.
+ * The item renders only when passed.
  */
 onToggleActionRequired?: (commentId: string) =&gt; void
+
+/**
+ * Called when a resolved comment is unresolved with its card resolve button. Receives the
+ * comment id. Return a promise to show the button as pending until it settles.
+ */
+onUnresolveComment?: (...args: Args) =&gt; unknown
 
 /**
  * Whether the drawer is visible
@@ -6467,6 +6631,11 @@ ref?: Ref&lt;HTMLElement&gt;
  * Current value of the search input (controlled)
  */
 searchQuery?: string = &#39;&#39;
+
+/**
+ * Id of the comment rendered as selected, e.g. the thread open in a bubble.
+ */
+selectedCommentId?: string | null
 
 /**
  * Whether resolved comments are currently included in the visible list.
@@ -6508,6 +6677,9 @@ import { fn } from 'storybook/test';</code></pre>
     onShowResolvedChange={fn()}
     onCommentClick={fn()}
     onResolveComment={fn()}
+    onUnresolveComment={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
     open
     comments={[
         {
@@ -6560,6 +6732,9 @@ import { fn } from 'storybook/test';</code></pre>
     onShowResolvedChange={fn()}
     onCommentClick={fn()}
     onResolveComment={fn()}
+    onUnresolveComment={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
     open
     comments={[]} /&gt;;</code></pre>
               
@@ -6577,6 +6752,9 @@ import { fn } from 'storybook/test';</code></pre>
     onShowResolvedChange={fn()}
     onCommentClick={fn()}
     onResolveComment={fn()}
+    onUnresolveComment={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
     open
     comments={[]}
     noCommentsMessage=&quot;Nothing to see here!&quot; /&gt;;</code></pre>
@@ -37840,7 +38018,7 @@ The `label` is not shown; it names the icon for assistive technology.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsThreadItem</h2>
       <div class="badges">
-        <label for="c-105-components-comments-threaditem-props" class="badge ok as-toggle">11 prop types</label>
+        <label for="c-105-components-comments-threaditem-props" class="badge ok as-toggle">15 prop types</label>
         <label for="c-105-components-comments-threaditem-info" class="badge info as-toggle">1 info</label>
         <label for="c-105-components-comments-threaditem-stories" class="badge ok as-toggle">6 stories</label>
         
@@ -37876,7 +38054,7 @@ The `label` is not shown; it names the icon for assistive technology.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">11 prop types</span>
+              <span class="badge ok">15 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-comment-bubble/components/ds-thread-item/ds-thread-item.tsx::DsThreadItem</code></pre>
             <pre><code>Props:</code></pre>
@@ -37908,6 +38086,13 @@ content: string
 createdAt: Date
 
 /**
+ * Whether the inline editor is open. Pass with `onEditingChange` to open or close it
+ * programmatically. The editor opens only when `canModify` is true and `onEdit` is passed.
+ * An editor whose save is pending or failed stays open until the user saves or cancels.
+ */
+editing?: boolean
+
+/**
  * Stable identifier for the message. Passed to callbacks to identify which
  * message the user acted on.
  */
@@ -37921,14 +38106,27 @@ id: string
 isCommentAuthorMessage?: boolean = false
 
 /**
+ * Whether the message is resolved. Switches the resolve button to unresolve.
+ * @default false
+ */
+isResolved?: boolean = false
+
+/**
  * Called when the viewer deletes the message. Receives the message id.
  */
 onDelete?: (messageId: string) =&gt; void
 
 /**
  * Called when the viewer saves an edit. Receives the message id and the new content.
+ * Return a promise to keep the editor open and locked until it settles; on rejection the
+ * editor stays open with the edited text and shows an error.
  */
-onEdit?: (messageId: string, newContent: string) =&gt; void
+onEdit?: (...args: Args) =&gt; unknown
+
+/**
+ * Called when the inline editor opens or closes. Receives the new state.
+ */
+onEditingChange?: (editing: boolean) =&gt; void
 
 /**
  * Called when the viewer marks the message as unread. Receives the message id.
@@ -37937,8 +38135,16 @@ onMarkUnread?: (messageId: string) =&gt; void
 
 /**
  * Called when the viewer resolves the message. Receives the message id.
+ * Return a promise to show the button as pending until it settles.
+ * When the message is resolved and `onUnresolved` is omitted, the button calls this instead.
  */
-onResolved?: (messageId: string) =&gt; void</code></pre>
+onResolved?: (...args: Args) =&gt; unknown
+
+/**
+ * Called when the viewer unresolves a resolved message. Receives the message id.
+ * Return a promise to show the button as pending until it settles.
+ */
+onUnresolved?: (...args: Args) =&gt; unknown</code></pre>
           </div>
         </div>
     

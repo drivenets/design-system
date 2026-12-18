@@ -3590,25 +3590,37 @@
               "computed": false
             }
           },
-          "onEdit": {
+          "isResolved": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether the message is resolved. Switches the resolve button to unresolve.\n@default false",
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            }
+          },
+          "editing": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether the inline editor is open. Pass with `onEditingChange` to open or close it\nprogrammatically. The editor opens only when `canModify` is true and `onEdit` is passed.\nAn editor whose save is pending or failed stays open until the user saves or cancels."
+          },
+          "onEditingChange": {
             "required": false,
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(messageId: string, newContent: string) => void",
+              "raw": "(editing: boolean) => void",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "string"
+                      "name": "boolean"
                     },
-                    "name": "messageId"
-                  },
-                  {
-                    "type": {
-                      "name": "string"
-                    },
-                    "name": "newContent"
+                    "name": "editing"
                   }
                 ],
                 "return": {
@@ -3616,7 +3628,39 @@
                 }
               }
             },
-            "description": "Called when the viewer saves an edit. Receives the message id and the new content."
+            "description": "Called when the inline editor opens or closes. Receives the new state."
+          },
+          "onEdit": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(...args: Args) => unknown",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "tuple",
+                      "raw": "[messageId: string, newContent: string]",
+                      "elements": [
+                        {
+                          "name": "unknown"
+                        },
+                        {
+                          "name": "unknown"
+                        }
+                      ]
+                    },
+                    "name": "args",
+                    "rest": true
+                  }
+                ],
+                "return": {
+                  "name": "unknown"
+                }
+              }
+            },
+            "description": "Called when the viewer saves an edit. Receives the message id and the new content.\nReturn a promise to keep the editor open and locked until it settles; on rejection the\neditor stays open with the edited text and shows an error."
           },
           "onDelete": {
             "required": false,
@@ -3667,22 +3711,58 @@
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(messageId: string) => void",
+              "raw": "(...args: Args) => unknown",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "string"
+                      "name": "tuple",
+                      "raw": "[messageId: string]",
+                      "elements": [
+                        {
+                          "name": "unknown"
+                        }
+                      ]
                     },
-                    "name": "messageId"
+                    "name": "args",
+                    "rest": true
                   }
                 ],
                 "return": {
-                  "name": "void"
+                  "name": "unknown"
                 }
               }
             },
-            "description": "Called when the viewer resolves the message. Receives the message id."
+            "description": "Called when the viewer resolves the message. Receives the message id.\nReturn a promise to show the button as pending until it settles.\nWhen the message is resolved and `onUnresolved` is omitted, the button calls this instead."
+          },
+          "onUnresolved": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(...args: Args) => unknown",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "tuple",
+                      "raw": "[messageId: string]",
+                      "elements": [
+                        {
+                          "name": "unknown"
+                        }
+                      ]
+                    },
+                    "name": "args",
+                    "rest": true
+                  }
+                ],
+                "return": {
+                  "name": "unknown"
+                }
+              }
+            },
+            "description": "Called when the viewer unresolves a resolved message. Receives the message id.\nReturn a promise to show the button as pending until it settles."
           },
           "className": {
             "required": false,
@@ -3817,6 +3897,22 @@
             },
             "description": "Called when the \"action required\" checkbox is toggled. Receives the new checked state."
           },
+          "editingMessageId": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "string | null",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "null"
+                }
+              ]
+            },
+            "description": "Id of the thread message whose inline editor is open. Pass with\n`onEditingMessageIdChange` to open or close the editor programmatically; `null` closes it.\nThe editor opens only for messages the current user can modify when `onEditMessage` is passed.\nAn editor whose save is pending or failed stays open until the user saves or cancels."
+          },
           "value": {
             "required": false,
             "tsType": {
@@ -3898,6 +3994,52 @@
             "tsType": {
               "name": "signature",
               "type": "function",
+              "raw": "(...args: Args) => unknown",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "Args"
+                    },
+                    "name": "args",
+                    "rest": true
+                  }
+                ],
+                "return": {
+                  "name": "unknown"
+                }
+              }
+            },
+            "description": "Called when the user resolves the top-level comment with the header resolve button.\nThe button renders only when this (or `onUnresolve` for a resolved comment) is passed.\nReturn a promise to show the button as pending until it settles.\nWhen the comment is resolved and `onUnresolve` is omitted, the button calls this instead."
+          },
+          "onUnresolve": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(...args: Args) => unknown",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "Args"
+                    },
+                    "name": "args",
+                    "rest": true
+                  }
+                ],
+                "return": {
+                  "name": "unknown"
+                }
+              }
+            },
+            "description": "Called when the user unresolves a resolved top-level comment with the header resolve button.\nReturn a promise to show the button as pending until it settles."
+          },
+          "onEdit": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
               "raw": "() => void",
               "signature": {
                 "arguments": [],
@@ -3906,7 +4048,7 @@
                 }
               }
             },
-            "description": "Called when the user resolves the top-level comment from the bubble header menu."
+            "description": "Called when the user picks Edit from the bubble header menu. The item renders only when passed."
           },
           "onToggleActionRequired": {
             "required": false,
@@ -3921,7 +4063,7 @@
                 }
               }
             },
-            "description": "Called when the user toggles the top-level comment's action-required flag from\nthe bubble header menu."
+            "description": "Called when the user toggles the top-level comment's action-required flag from\nthe bubble header menu. The item renders only when passed."
           },
           "onForward": {
             "required": false,
@@ -3936,7 +4078,7 @@
                 }
               }
             },
-            "description": "Called when the user forwards the top-level comment from the bubble header menu."
+            "description": "Called when the user forwards the top-level comment from the bubble header menu.\nThe item renders only when passed."
           },
           "onMarkUnread": {
             "required": false,
@@ -3951,7 +4093,7 @@
                 }
               }
             },
-            "description": "Called when the user marks the top-level comment as unread from the bubble header menu."
+            "description": "Called when the user marks the top-level comment as unread from the bubble header menu.\nThe item renders only when passed."
           },
           "onCopyLink": {
             "required": false,
@@ -3966,7 +4108,7 @@
                 }
               }
             },
-            "description": "Called when the user copies a link to the top-level comment."
+            "description": "Called when the user copies a link to the top-level comment. The item renders only when passed."
           },
           "onDelete": {
             "required": false,
@@ -3981,27 +4123,30 @@
                 }
               }
             },
-            "description": "Called when the user deletes the top-level comment."
+            "description": "Called when the user deletes the top-level comment. The item renders only when passed.\nThe header menu itself is hidden when no menu callback is passed."
           },
-          "onEditMessage": {
+          "onEditingMessageIdChange": {
             "required": false,
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(messageId: string, newContent: string) => void",
+              "raw": "(messageId: string | null) => void",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "string"
+                      "name": "union",
+                      "raw": "string | null",
+                      "elements": [
+                        {
+                          "name": "string"
+                        },
+                        {
+                          "name": "null"
+                        }
+                      ]
                     },
                     "name": "messageId"
-                  },
-                  {
-                    "type": {
-                      "name": "string"
-                    },
-                    "name": "newContent"
                   }
                 ],
                 "return": {
@@ -4009,7 +4154,39 @@
                 }
               }
             },
-            "description": "Called when a thread message is edited. Receives the message id and the new content."
+            "description": "Called when the inline message editor opens or closes. Receives the message id, or `null`."
+          },
+          "onEditMessage": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(...args: Args) => unknown",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "tuple",
+                      "raw": "[messageId: string, newContent: string]",
+                      "elements": [
+                        {
+                          "name": "unknown"
+                        },
+                        {
+                          "name": "unknown"
+                        }
+                      ]
+                    },
+                    "name": "args",
+                    "rest": true
+                  }
+                ],
+                "return": {
+                  "name": "unknown"
+                }
+              }
+            },
+            "description": "Called when a thread message is edited. Receives the message id and the new content.\nReturn a promise to keep the editor open and locked until it settles; on rejection the\neditor stays open with the edited text and shows an error."
           },
           "onDeleteMessage": {
             "required": false,
@@ -4060,22 +4237,58 @@
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "(messageId: string) => void",
+              "raw": "(...args: Args) => unknown",
               "signature": {
                 "arguments": [
                   {
                     "type": {
-                      "name": "string"
+                      "name": "tuple",
+                      "raw": "[messageId: string]",
+                      "elements": [
+                        {
+                          "name": "unknown"
+                        }
+                      ]
                     },
-                    "name": "messageId"
+                    "name": "args",
+                    "rest": true
                   }
                 ],
                 "return": {
-                  "name": "void"
+                  "name": "unknown"
                 }
               }
             },
-            "description": "Called when a thread message is resolved. Receives the message id."
+            "description": "Called when a thread message is resolved. Receives the message id.\nReturn a promise to show the button as pending until it settles."
+          },
+          "onMessageUnresolved": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(...args: Args) => unknown",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "tuple",
+                      "raw": "[messageId: string]",
+                      "elements": [
+                        {
+                          "name": "unknown"
+                        }
+                      ]
+                    },
+                    "name": "args",
+                    "rest": true
+                  }
+                ],
+                "return": {
+                  "name": "unknown"
+                }
+              }
+            },
+            "description": "Called when a resolved thread message is unresolved. Receives the message id.\nReturn a promise to show the button as pending until it settles."
           },
           "referenceTag": {
             "required": false,
@@ -4128,13 +4341,13 @@
         {
           "id": "components-comments-commentbubble--thread",
           "name": "Thread",
-          "snippet": "const Thread = () => <DsCommentBubble\n    referenceTag=\"Resource allocation\"\n    onSend={fn()}\n    onClose={fn()}\n    onValueChange={fn()}\n    onActionRequiredChange={fn()}\n    currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}\n    comment={{\n        id: 'comment-1',\n        numericId: 63,\n        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n        createdAt: new Date('2026-02-09T09:00:00Z'),\n        isResolved: false,\n        messages: [\n            {\n                id: 'msg-1',\n                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                content: 'We need to review the resource allocation for this project.',\n                createdAt: new Date('2026-02-09T09:00:00Z'),\n                isInitialMessage: true,\n            },\n            {\n                id: 'msg-2',\n                author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },\n                content: 'That makes sense. I can help coordinate with the team to identify blockers.',\n                createdAt: new Date('2026-02-09T11:00:00Z'),\n            },\n        ],\n    }} />;",
+          "snippet": "const Thread = () => <DsCommentBubble\n    referenceTag=\"Resource allocation\"\n    onSend={fn()}\n    onClose={fn()}\n    onValueChange={fn()}\n    onActionRequiredChange={fn()}\n    onResolve={fn()}\n    onEdit={fn()}\n    onDelete={fn()}\n    currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}\n    comment={{\n        id: 'comment-1',\n        numericId: 63,\n        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n        createdAt: new Date('2026-02-09T09:00:00Z'),\n        isResolved: false,\n        messages: [\n            {\n                id: 'msg-1',\n                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                content: 'We need to review the resource allocation for this project.',\n                createdAt: new Date('2026-02-09T09:00:00Z'),\n                isInitialMessage: true,\n            },\n            {\n                id: 'msg-2',\n                author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },\n                content: 'That makes sense. I can help coordinate with the team to identify blockers.',\n                createdAt: new Date('2026-02-09T11:00:00Z'),\n            },\n        ],\n    }} />;",
           "description": "Existing thread view. Pass a `comment` and the `currentUser` to render messages\nwith a reply composer."
         },
         {
           "id": "components-comments-commentbubble--thread-with-action-required",
           "name": "Thread With Action Required",
-          "snippet": "const ThreadWithActionRequired = () => <DsCommentBubble\n    referenceTag=\"Resource allocation\"\n    onSend={fn()}\n    onClose={fn()}\n    onValueChange={fn()}\n    onActionRequiredChange={fn()}\n    actionRequired\n    currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}\n    comment={{\n        id: 'comment-1',\n        numericId: 63,\n        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n        createdAt: new Date('2026-02-09T09:00:00Z'),\n        isResolved: false,\n        messages: [\n            {\n                id: 'msg-1',\n                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                content: 'We need to review the resource allocation for this project.',\n                createdAt: new Date('2026-02-09T09:00:00Z'),\n                isInitialMessage: true,\n            },\n        ],\n    }} />;",
+          "snippet": "const ThreadWithActionRequired = () => <DsCommentBubble\n    referenceTag=\"Resource allocation\"\n    onSend={fn()}\n    onClose={fn()}\n    onValueChange={fn()}\n    onActionRequiredChange={fn()}\n    onResolve={fn()}\n    onEdit={fn()}\n    onDelete={fn()}\n    actionRequired\n    currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}\n    comment={{\n        id: 'comment-1',\n        numericId: 63,\n        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n        createdAt: new Date('2026-02-09T09:00:00Z'),\n        isResolved: false,\n        messages: [\n            {\n                id: 'msg-1',\n                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                content: 'We need to review the resource allocation for this project.',\n                createdAt: new Date('2026-02-09T09:00:00Z'),\n                isInitialMessage: true,\n            },\n        ],\n    }} />;",
           "description": "A thread flagged as requiring action shows the action-required treatment in the\nheader."
         }
       ],
@@ -4184,6 +4397,17 @@
               "computed": false
             }
           },
+          "selected": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Highlights the card as the currently selected comment, e.g. the thread open in a bubble.\n@default false",
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            }
+          },
           "overflow": {
             "required": false,
             "tsType": {
@@ -4226,6 +4450,52 @@
             "tsType": {
               "name": "signature",
               "type": "function",
+              "raw": "(...args: Args) => unknown",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "Args"
+                    },
+                    "name": "args",
+                    "rest": true
+                  }
+                ],
+                "return": {
+                  "name": "unknown"
+                }
+              }
+            },
+            "description": "Called when the user resolves the comment with the resolve button. The button\nrenders only when this (or `onUnresolve` for a resolved comment) is passed.\nReturn a promise to show the button as pending until it settles.\nWhen the comment is resolved and `onUnresolve` is omitted, the button calls this instead."
+          },
+          "onUnresolve": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(...args: Args) => unknown",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "Args"
+                    },
+                    "name": "args",
+                    "rest": true
+                  }
+                ],
+                "return": {
+                  "name": "unknown"
+                }
+              }
+            },
+            "description": "Called when the user unresolves a resolved comment with the resolve button.\nReturn a promise to show the button as pending until it settles."
+          },
+          "onEdit": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
               "raw": "() => void",
               "signature": {
                 "arguments": [],
@@ -4234,7 +4504,7 @@
                 }
               }
             },
-            "description": "Called when the user resolves the comment from the card's overflow menu."
+            "description": "Called when the user picks Edit from the overflow menu. The item renders only when passed."
           },
           "onToggleActionRequired": {
             "required": false,
@@ -4249,7 +4519,7 @@
                 }
               }
             },
-            "description": "Called when the user toggles the comment's action-required flag from the overflow menu."
+            "description": "Called when the user toggles the comment's action-required flag from the overflow menu.\nThe item renders only when passed."
           },
           "onForward": {
             "required": false,
@@ -4264,7 +4534,7 @@
                 }
               }
             },
-            "description": "Called when the user forwards the comment from the overflow menu."
+            "description": "Called when the user forwards the comment from the overflow menu. The item renders only when passed."
           },
           "onMarkUnread": {
             "required": false,
@@ -4279,7 +4549,7 @@
                 }
               }
             },
-            "description": "Called when the user marks the comment as unread from the overflow menu."
+            "description": "Called when the user marks the comment as unread from the overflow menu.\nThe item renders only when passed."
           },
           "onCopyLink": {
             "required": false,
@@ -4294,7 +4564,7 @@
                 }
               }
             },
-            "description": "Called when the user copies a link to the comment from the overflow menu."
+            "description": "Called when the user copies a link to the comment from the overflow menu.\nThe item renders only when passed."
           },
           "onDelete": {
             "required": false,
@@ -4309,7 +4579,7 @@
                 }
               }
             },
-            "description": "Called when the user deletes the comment from the overflow menu."
+            "description": "Called when the user deletes the comment from the overflow menu. The item renders only when passed.\nThe menu itself is hidden when no menu callback is passed."
           },
           "formatTimestamp": {
             "required": false,
@@ -4357,37 +4627,49 @@
         {
           "id": "components-comments-commentcard--default",
           "name": "Default",
-          "snippet": "const Default = () => <DsCommentCard\n    onClick={fn()}\n    onResolve={fn()}\n    onDelete={fn()}\n    comment={{\n        id: 'comment-1',\n        numericId: 63,\n        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n        createdAt: new Date('2026-02-09T10:00:00Z'),\n        isResolved: false,\n        messages: [\n            {\n                id: 'msg-1',\n                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                content: 'We need to review the resource allocation for this project before the next sprint.',\n                createdAt: new Date('2026-02-09T10:00:00Z'),\n                isInitialMessage: true,\n            },\n            {\n                id: 'msg-2',\n                author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },\n                content: 'Thanks for the feedback!',\n                createdAt: new Date('2026-02-09T12:00:00Z'),\n            },\n        ],\n    }} />;",
+          "snippet": "const Default = () => <DsCommentCard\n    onClick={fn()}\n    onResolve={fn()}\n    onUnresolve={fn()}\n    onEdit={fn()}\n    onDelete={fn()}\n    comment={{\n        id: 'comment-1',\n        numericId: 63,\n        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n        createdAt: new Date('2026-02-09T10:00:00Z'),\n        isResolved: false,\n        messages: [\n            {\n                id: 'msg-1',\n                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                content: 'We need to review the resource allocation for this project before the next sprint.',\n                createdAt: new Date('2026-02-09T10:00:00Z'),\n                isInitialMessage: true,\n            },\n            {\n                id: 'msg-2',\n                author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },\n                content: 'Thanks for the feedback!',\n                createdAt: new Date('2026-02-09T12:00:00Z'),\n            },\n        ],\n    }} />;",
           "description": "Standard card summarizing a thread: author, relative timestamp, message preview,\nand reply count. Long previews truncate by default."
         },
         {
           "id": "components-comments-commentcard--action-required",
           "name": "Action Required",
-          "snippet": "const ActionRequired = () => <DsCommentCard\n    onClick={fn()}\n    onResolve={fn()}\n    onDelete={fn()}\n    comment={{\n        id: 'comment-1',\n        numericId: 63,\n        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n        createdAt: new Date('2026-02-09T10:00:00Z'),\n        isResolved: false,\n        isActionRequired: true,\n        messages: [\n            {\n                id: 'msg-1',\n                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                content: 'We need to review the resource allocation for this project before the next sprint.',\n                createdAt: new Date('2026-02-09T10:00:00Z'),\n                isInitialMessage: true,\n            },\n        ],\n    }} />;",
+          "snippet": "const ActionRequired = () => <DsCommentCard\n    onClick={fn()}\n    onResolve={fn()}\n    onUnresolve={fn()}\n    onEdit={fn()}\n    onDelete={fn()}\n    comment={{\n        id: 'comment-1',\n        numericId: 63,\n        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n        createdAt: new Date('2026-02-09T10:00:00Z'),\n        isResolved: false,\n        isActionRequired: true,\n        messages: [\n            {\n                id: 'msg-1',\n                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                content: 'We need to review the resource allocation for this project before the next sprint.',\n                createdAt: new Date('2026-02-09T10:00:00Z'),\n                isInitialMessage: true,\n            },\n        ],\n    }} />;",
           "description": "Flagged card. Set `isActionRequired` on the comment to surface the action-required\ntreatment so it stands out in a list."
+        },
+        {
+          "id": "components-comments-commentcard--resolved",
+          "name": "Resolved",
+          "snippet": "const Resolved = () => <DsCommentCard\n    onClick={fn()}\n    onResolve={fn()}\n    onUnresolve={fn()}\n    onEdit={fn()}\n    onDelete={fn()}\n    comment={{\n        id: 'comment-1',\n        numericId: 63,\n        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n        createdAt: new Date('2026-02-09T10:00:00Z'),\n        isResolved: true,\n        messages: [\n            {\n                id: 'msg-1',\n                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                content: 'We need to review the resource allocation for this project before the next sprint.',\n                createdAt: new Date('2026-02-09T10:00:00Z'),\n                isInitialMessage: true,\n            },\n        ],\n    }} />;",
+          "description": "Resolved thread. The card is muted and its resolve button switches to unresolve,\ncalling `onUnresolve`."
+        },
+        {
+          "id": "components-comments-commentcard--selected",
+          "name": "Selected",
+          "snippet": "const Selected = () => <DsCommentCard\n    onClick={fn()}\n    onResolve={fn()}\n    onUnresolve={fn()}\n    onEdit={fn()}\n    onDelete={fn()}\n    selected\n    comment={{\n        id: 'comment-1',\n        numericId: 63,\n        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n        createdAt: new Date('2026-02-09T10:00:00Z'),\n        isResolved: false,\n        messages: [\n            {\n                id: 'msg-1',\n                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                content: 'We need to review the resource allocation for this project before the next sprint.',\n                createdAt: new Date('2026-02-09T10:00:00Z'),\n                isInitialMessage: true,\n            },\n        ],\n    }} />;",
+          "description": "Selected card. Use `selected` to highlight the thread currently open elsewhere,\ne.g. in a comment bubble."
         },
         {
           "id": "components-comments-commentcard--disabled",
           "name": "Disabled",
-          "snippet": "const Disabled = () => <DsCommentCard\n    onClick={fn()}\n    onResolve={fn()}\n    onDelete={fn()}\n    disabled\n    comment={{\n        id: 'comment-1',\n        numericId: 63,\n        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n        createdAt: new Date('2026-02-09T10:00:00Z'),\n        isResolved: false,\n        messages: [\n            {\n                id: 'msg-1',\n                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                content: 'We need to review the resource allocation for this project before the next sprint.',\n                createdAt: new Date('2026-02-09T10:00:00Z'),\n                isInitialMessage: true,\n            },\n        ],\n    }} />;",
+          "snippet": "const Disabled = () => <DsCommentCard\n    onClick={fn()}\n    onResolve={fn()}\n    onUnresolve={fn()}\n    onEdit={fn()}\n    onDelete={fn()}\n    disabled\n    comment={{\n        id: 'comment-1',\n        numericId: 63,\n        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n        createdAt: new Date('2026-02-09T10:00:00Z'),\n        isResolved: false,\n        messages: [\n            {\n                id: 'msg-1',\n                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                content: 'We need to review the resource allocation for this project before the next sprint.',\n                createdAt: new Date('2026-02-09T10:00:00Z'),\n                isInitialMessage: true,\n            },\n        ],\n    }} />;",
           "description": "Non-interactive card. Use while an operation is in flight or when the thread is\nread-only."
         },
         {
           "id": "components-comments-commentcard--full-message",
           "name": "Full Message",
-          "snippet": "const FullMessage = () => <DsCommentCard\n    onClick={fn()}\n    onResolve={fn()}\n    onDelete={fn()}\n    overflow=\"displayed\"\n    comment={{\n        id: 'comment-1',\n        numericId: 63,\n        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n        createdAt: new Date('2026-02-09T10:00:00Z'),\n        isResolved: false,\n        messages: [\n            {\n                id: 'msg-1',\n                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                content:\n                    'We need to review the resource allocation for this project. Adjusting the timeline will ensure we have enough resources for the development phase and keep quality high.',\n                createdAt: new Date('2026-02-09T10:00:00Z'),\n                isInitialMessage: true,\n            },\n        ],\n    }} />;",
+          "snippet": "const FullMessage = () => <DsCommentCard\n    onClick={fn()}\n    onResolve={fn()}\n    onUnresolve={fn()}\n    onEdit={fn()}\n    onDelete={fn()}\n    overflow=\"displayed\"\n    comment={{\n        id: 'comment-1',\n        numericId: 63,\n        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n        createdAt: new Date('2026-02-09T10:00:00Z'),\n        isResolved: false,\n        messages: [\n            {\n                id: 'msg-1',\n                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                content:\n                    'We need to review the resource allocation for this project. Adjusting the timeline will ensure we have enough resources for the development phase and keep quality high.',\n                createdAt: new Date('2026-02-09T10:00:00Z'),\n                isInitialMessage: true,\n            },\n        ],\n    }} />;",
           "description": "Show the full message body instead of a truncated preview with `overflow=\"displayed\"`."
         },
         {
           "id": "components-comments-commentcard--with-reference-tag",
           "name": "With Reference Tag",
-          "snippet": "const WithReferenceTag = () => <DsCommentCard\n    onClick={fn()}\n    onResolve={fn()}\n    onDelete={fn()}\n    comment={{\n        id: 'comment-1',\n        numericId: 63,\n        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n        createdAt: new Date('2026-02-09T10:00:00Z'),\n        isResolved: false,\n        referenceTag: 'Resource allocation',\n        messages: [\n            {\n                id: 'msg-1',\n                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                content: 'We need to review the resource allocation for this project before the next sprint.',\n                createdAt: new Date('2026-02-09T10:00:00Z'),\n                isInitialMessage: true,\n            },\n        ],\n    }} />;",
+          "snippet": "const WithReferenceTag = () => <DsCommentCard\n    onClick={fn()}\n    onResolve={fn()}\n    onUnresolve={fn()}\n    onEdit={fn()}\n    onDelete={fn()}\n    comment={{\n        id: 'comment-1',\n        numericId: 63,\n        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n        createdAt: new Date('2026-02-09T10:00:00Z'),\n        isResolved: false,\n        referenceTag: 'Resource allocation',\n        messages: [\n            {\n                id: 'msg-1',\n                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                content: 'We need to review the resource allocation for this project before the next sprint.',\n                createdAt: new Date('2026-02-09T10:00:00Z'),\n                isInitialMessage: true,\n            },\n        ],\n    }} />;",
           "description": "A reference chip in the header links the thread back to the entity it annotates."
         },
         {
           "id": "components-comments-commentcard--custom-formatter",
           "name": "Custom Formatter",
-          "snippet": "const CustomFormatter = () => <DsCommentCard\n    onClick={fn()}\n    onResolve={fn()}\n    onDelete={fn()}\n    comment={{\n        id: 'comment-1',\n        numericId: 63,\n        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n        createdAt: new Date('2026-02-09T10:00:00Z'),\n        isResolved: false,\n        messages: [\n            {\n                id: 'msg-1',\n                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                content: 'We need to review the resource allocation for this project.',\n                createdAt: new Date('2026-02-09T10:00:00Z'),\n                isInitialMessage: true,\n            },\n        ],\n    }}\n    formatTimestamp={(date) =>\n        date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })\n    } />;",
+          "snippet": "const CustomFormatter = () => <DsCommentCard\n    onClick={fn()}\n    onResolve={fn()}\n    onUnresolve={fn()}\n    onEdit={fn()}\n    onDelete={fn()}\n    comment={{\n        id: 'comment-1',\n        numericId: 63,\n        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n        createdAt: new Date('2026-02-09T10:00:00Z'),\n        isResolved: false,\n        messages: [\n            {\n                id: 'msg-1',\n                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                content: 'We need to review the resource allocation for this project.',\n                createdAt: new Date('2026-02-09T10:00:00Z'),\n                isInitialMessage: true,\n            },\n        ],\n    }}\n    formatTimestamp={(date) =>\n        date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })\n    } />;",
           "description": "Override the default relative time via `formatTimestamp` — here an absolute date."
         }
       ],
@@ -4650,6 +4932,22 @@
             },
             "description": "Called when the search query changes. Receives the new query string."
           },
+          "selectedCommentId": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "string | null",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "null"
+                }
+              ]
+            },
+            "description": "Id of the comment rendered as selected, e.g. the thread open in a bubble."
+          },
           "onCommentClick": {
             "required": false,
             "tsType": {
@@ -4677,6 +4975,64 @@
             "tsType": {
               "name": "signature",
               "type": "function",
+              "raw": "(...args: Args) => unknown",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "tuple",
+                      "raw": "[commentId: string]",
+                      "elements": [
+                        {
+                          "name": "unknown"
+                        }
+                      ]
+                    },
+                    "name": "args",
+                    "rest": true
+                  }
+                ],
+                "return": {
+                  "name": "unknown"
+                }
+              }
+            },
+            "description": "Called when a comment is resolved with its card resolve button. Receives the comment id.\nReturn a promise to show the button as pending until it settles.\nFor a resolved comment without `onUnresolveComment`, the button calls this instead."
+          },
+          "onUnresolveComment": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(...args: Args) => unknown",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "tuple",
+                      "raw": "[commentId: string]",
+                      "elements": [
+                        {
+                          "name": "unknown"
+                        }
+                      ]
+                    },
+                    "name": "args",
+                    "rest": true
+                  }
+                ],
+                "return": {
+                  "name": "unknown"
+                }
+              }
+            },
+            "description": "Called when a resolved comment is unresolved with its card resolve button. Receives the\ncomment id. Return a promise to show the button as pending until it settles."
+          },
+          "onEdit": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
               "raw": "(commentId: string) => void",
               "signature": {
                 "arguments": [
@@ -4692,7 +5048,7 @@
                 }
               }
             },
-            "description": "Called when a comment is resolved from its card overflow menu. Receives the\ncomment id."
+            "description": "Called when Edit is picked from a card overflow menu. Receives the comment id.\nThe item renders only when passed."
           },
           "onToggleActionRequired": {
             "required": false,
@@ -4714,7 +5070,7 @@
                 }
               }
             },
-            "description": "Called when a comment's action-required flag is toggled from its card overflow\nmenu. Receives the comment id."
+            "description": "Called when a comment's action-required flag is toggled from its card overflow\nmenu. Receives the comment id.\nThe item renders only when passed."
           },
           "onForward": {
             "required": false,
@@ -4736,7 +5092,7 @@
                 }
               }
             },
-            "description": "Called when a comment is forwarded from its card overflow menu. Receives the\ncomment id."
+            "description": "Called when a comment is forwarded from its card overflow menu. Receives the\ncomment id.\nThe item renders only when passed."
           },
           "onMarkUnread": {
             "required": false,
@@ -4758,7 +5114,7 @@
                 }
               }
             },
-            "description": "Called when a comment is marked as unread from its card overflow menu. Receives\nthe comment id."
+            "description": "Called when a comment is marked as unread from its card overflow menu. Receives\nthe comment id.\nThe item renders only when passed."
           },
           "onCopyLink": {
             "required": false,
@@ -4780,7 +5136,7 @@
                 }
               }
             },
-            "description": "Called when a link to the comment is copied from its card overflow menu.\nReceives the comment id."
+            "description": "Called when a link to the comment is copied from its card overflow menu.\nReceives the comment id.\nThe item renders only when passed."
           },
           "onDelete": {
             "required": false,
@@ -4802,7 +5158,7 @@
                 }
               }
             },
-            "description": "Called when a comment is deleted from its card overflow menu. Receives the\ncomment id."
+            "description": "Called when a comment is deleted from its card overflow menu. Receives the\ncomment id.\nThe item renders only when passed."
           },
           "noCommentsMessage": {
             "required": false,
@@ -4831,19 +5187,19 @@
         {
           "id": "components-comments-commentsdrawer--default",
           "name": "Default",
-          "snippet": "const Default = () => <DsCommentsDrawer\n    onOpenChange={fn()}\n    onSearchChange={fn()}\n    onShowResolvedChange={fn()}\n    onCommentClick={fn()}\n    onResolveComment={fn()}\n    open\n    comments={[\n        {\n            id: 'comment-1',\n            numericId: 63,\n            author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n            createdAt: new Date('2026-02-08T10:00:00Z'),\n            isResolved: false,\n            labels: ['Bug', 'High Priority'],\n            messages: [\n                {\n                    id: 'msg-1',\n                    author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                    content: 'We need to review the resource allocation for this project before the next sprint.',\n                    createdAt: new Date('2026-02-08T10:00:00Z'),\n                    isInitialMessage: true,\n                },\n            ],\n        },\n        {\n            id: 'comment-2',\n            numericId: 64,\n            author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },\n            createdAt: new Date('2026-02-07T10:00:00Z'),\n            isResolved: false,\n            labels: ['Feature Request'],\n            messages: [\n                {\n                    id: 'msg-2',\n                    author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },\n                    content: 'Could we add a dark mode feature to improve usability in low-light environments?',\n                    createdAt: new Date('2026-02-07T10:00:00Z'),\n                    isInitialMessage: true,\n                },\n            ],\n        },\n    ]} />;",
+          "snippet": "const Default = () => <DsCommentsDrawer\n    onOpenChange={fn()}\n    onSearchChange={fn()}\n    onShowResolvedChange={fn()}\n    onCommentClick={fn()}\n    onResolveComment={fn()}\n    onUnresolveComment={fn()}\n    onEdit={fn()}\n    onDelete={fn()}\n    open\n    comments={[\n        {\n            id: 'comment-1',\n            numericId: 63,\n            author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n            createdAt: new Date('2026-02-08T10:00:00Z'),\n            isResolved: false,\n            labels: ['Bug', 'High Priority'],\n            messages: [\n                {\n                    id: 'msg-1',\n                    author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n                    content: 'We need to review the resource allocation for this project before the next sprint.',\n                    createdAt: new Date('2026-02-08T10:00:00Z'),\n                    isInitialMessage: true,\n                },\n            ],\n        },\n        {\n            id: 'comment-2',\n            numericId: 64,\n            author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },\n            createdAt: new Date('2026-02-07T10:00:00Z'),\n            isResolved: false,\n            labels: ['Feature Request'],\n            messages: [\n                {\n                    id: 'msg-2',\n                    author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },\n                    content: 'Could we add a dark mode feature to improve usability in low-light environments?',\n                    createdAt: new Date('2026-02-07T10:00:00Z'),\n                    isInitialMessage: true,\n                },\n            ],\n        },\n    ]} />;",
           "description": "Open drawer listing comment cards. The header shows the count of currently visible\n(unresolved) comments. Drive `searchQuery` and `showResolved` as controlled props."
         },
         {
           "id": "components-comments-commentsdrawer--empty",
           "name": "Empty",
-          "snippet": "const Empty = () => <DsCommentsDrawer\n    onOpenChange={fn()}\n    onSearchChange={fn()}\n    onShowResolvedChange={fn()}\n    onCommentClick={fn()}\n    onResolveComment={fn()}\n    open\n    comments={[]} />;",
+          "snippet": "const Empty = () => <DsCommentsDrawer\n    onOpenChange={fn()}\n    onSearchChange={fn()}\n    onShowResolvedChange={fn()}\n    onCommentClick={fn()}\n    onResolveComment={fn()}\n    onUnresolveComment={fn()}\n    onEdit={fn()}\n    onDelete={fn()}\n    open\n    comments={[]} />;",
           "description": "Empty state shown when there are no comments to display."
         },
         {
           "id": "components-comments-commentsdrawer--custom-empty-message",
           "name": "Custom Empty Message",
-          "snippet": "const CustomEmptyMessage = () => <DsCommentsDrawer\n    onOpenChange={fn()}\n    onSearchChange={fn()}\n    onShowResolvedChange={fn()}\n    onCommentClick={fn()}\n    onResolveComment={fn()}\n    open\n    comments={[]}\n    noCommentsMessage=\"Nothing to see here!\" />;",
+          "snippet": "const CustomEmptyMessage = () => <DsCommentsDrawer\n    onOpenChange={fn()}\n    onSearchChange={fn()}\n    onShowResolvedChange={fn()}\n    onCommentClick={fn()}\n    onResolveComment={fn()}\n    onUnresolveComment={fn()}\n    onEdit={fn()}\n    onDelete={fn()}\n    open\n    comments={[]}\n    noCommentsMessage=\"Nothing to see here!\" />;",
           "description": "Replace the built-in empty state with your own copy via `noCommentsMessage`."
         }
       ],
@@ -37797,6 +38153,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 4242
+    "durationMs": 5471
   }
 }
