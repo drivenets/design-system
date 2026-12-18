@@ -1,5 +1,22 @@
 # @drivenets/design-system
 
+## 0.33.0
+
+### Minor Changes
+
+- 1c9f467: Mute resolved `DsCommentCard`s and highlight the selected one with `selected` (or `selectedCommentId` on `DsCommentsDrawer`).
+- 1c9f467: Edit comments from the `DsCommentCard`, `DsCommentBubble` and `DsCommentsDrawer` menus, open a message editor with `editingMessageId` on `DsCommentBubble` or `editing` on `DsThreadItem`, and keep unsaved edits when saving fails.
+- 1c9f467: Show `DsCommentBubble` menu items and `DsCommentsDrawer` card menu items and resolve buttons only when their callback is passed.
+- 1c9f467: Unresolve comments and messages in `DsCommentCard`, `DsCommentBubble`, `DsThreadItem` and `DsCommentsDrawer`, with a tooltip and a pending state on the resolve button.
+- 129473a: Show each filled part of a group field as its own segment, such as `Depth = Direct`, in the `DsFiltersBar` chip.
+- 95a26c3: Click a part of a group chip in `DsFiltersBar` to edit the group with that part selected in the query builder.
+- 0ada000: Add `reserveMessageSpace` to `DsFormControl` to keep room for one line of message under the control, so showing or clearing a message doesn't move the layout.
+
+### Patch Changes
+
+- da453fe: Update Radix, Zag, TanStack Virtual and cachified dependencies.
+- 743e77e: Match `DsSegmentGroup` border color and `small` size height to the design.
+
 ## 0.32.0
 
 ### Minor Changes
