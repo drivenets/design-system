@@ -62,10 +62,13 @@
     }
   ]}
   onCommentClick={() => {}}
+  onDelete={() => {}}
+  onEdit={() => {}}
   onOpenChange={() => {}}
   onResolveComment={() => {}}
   onSearchChange={() => {}}
   onShowResolvedChange={() => {}}
+  onUnresolveComment={() => {}}
   open
 />
 
@@ -77,6 +80,9 @@ const Default = () => (
     onShowResolvedChange={fn()}
     onCommentClick={fn()}
     onResolveComment={fn()}
+    onUnresolveComment={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
     open
     comments={[
     	{
@@ -123,10 +129,13 @@ const Default = () => (
 <DsCommentsDrawer
   comments={[]}
   onCommentClick={() => {}}
+  onDelete={() => {}}
+  onEdit={() => {}}
   onOpenChange={() => {}}
   onResolveComment={() => {}}
   onSearchChange={() => {}}
   onShowResolvedChange={() => {}}
+  onUnresolveComment={() => {}}
   open
 />
 
@@ -138,6 +147,9 @@ const Empty = () => (
     onShowResolvedChange={fn()}
     onCommentClick={fn()}
     onResolveComment={fn()}
+    onUnresolveComment={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
     open
     comments={[]}
   />
@@ -150,10 +162,13 @@ const Empty = () => (
   comments={[]}
   noCommentsMessage="Nothing to see here!"
   onCommentClick={() => {}}
+  onDelete={() => {}}
+  onEdit={() => {}}
   onOpenChange={() => {}}
   onResolveComment={() => {}}
   onSearchChange={() => {}}
   onShowResolvedChange={() => {}}
+  onUnresolveComment={() => {}}
   open
 />
 
@@ -165,6 +180,9 @@ const CustomEmptyMessage = () => (
     onShowResolvedChange={fn()}
     onCommentClick={fn()}
     onResolveComment={fn()}
+    onUnresolveComment={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
     open
     comments={[]}
     noCommentsMessage="Nothing to see here!"

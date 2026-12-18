@@ -145,6 +145,9 @@ const HiddenActionRequired = () => (
   }}
   onActionRequiredChange={() => {}}
   onClose={() => {}}
+  onDelete={() => {}}
+  onEdit={() => {}}
+  onResolve={() => {}}
   onSend={() => {}}
   onValueChange={() => {}}
   referenceTag="Resource allocation"
@@ -158,6 +161,9 @@ const Thread = () => (
     onClose={fn()}
     onValueChange={fn()}
     onActionRequiredChange={fn()}
+    onResolve={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
     currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}
     comment={{
     	id: 'comment-1',
@@ -220,6 +226,9 @@ const Thread = () => (
   }}
   onActionRequiredChange={() => {}}
   onClose={() => {}}
+  onDelete={() => {}}
+  onEdit={() => {}}
+  onResolve={() => {}}
   onSend={() => {}}
   onValueChange={() => {}}
   referenceTag="Resource allocation"
@@ -233,6 +242,9 @@ const ThreadWithActionRequired = () => (
     onClose={fn()}
     onValueChange={fn()}
     onActionRequiredChange={fn()}
+    onResolve={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
     actionRequired
     currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}
     comment={{

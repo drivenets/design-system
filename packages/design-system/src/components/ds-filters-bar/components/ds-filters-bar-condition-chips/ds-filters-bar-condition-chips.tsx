@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import classNames from 'classnames';
 import { DsButtonV3 } from '../../../ds-button-v3';
 import { DsDropdownMenu } from '../../../ds-dropdown-menu';
@@ -76,16 +77,44 @@ const GROUP_PART_SEPARATOR = ', ';
 
 const groupPartText = (part: GroupPart) => `${part.label} ${GROUP_PART_OPERATOR} ${part.value}`;
 
-const GroupPartSegment = ({ part }: { part: GroupPart }) => (
-	<span className={styles.groupSegment}>
-		<span className={styles.groupPartLabel}>{part.label}</span> {GROUP_PART_OPERATOR} {part.value}
-	</span>
-);
+interface GroupPartSegmentProps {
+	part: GroupPart;
+	onEdit?: (partId: string) => void;
+}
+
+const GroupPartSegment = ({ part, onEdit }: GroupPartSegmentProps) => {
+	const content = (
+		<>
+			<span className={styles.groupPartLabel}>{part.label}</span> {GROUP_PART_OPERATOR} {part.value}
+		</>
+	);
+
+	if (!onEdit) {
+		return <span className={styles.groupSegment}>{content}</span>;
+	}
+
+	const handleClick = (event: MouseEvent<HTMLSpanElement>) => {
+		event.stopPropagation();
+		onEdit(part.id);
+	};
+
+	// A mouse shortcut only: a control nested in the chip's button would be unreachable for assistive
+	// tech, and keyboard users open the chip and pick the part's box in the dialog.
+	return (
+		<span
+			role="presentation"
+			className={classNames(styles.groupSegment, styles.groupSegmentClickable)}
+			onClick={handleClick}
+		>
+			{content}
+		</span>
+	);
+};
 
 interface FieldChipProps {
 	condition: DsFilterFieldCondition;
 	locale: Locale;
-	onEdit?: () => void;
+	onEdit?: (partId?: string) => void;
 }
 
 const FieldChip = ({ condition, locale, onEdit }: FieldChipProps) => {
@@ -117,13 +146,13 @@ const FieldChip = ({ condition, locale, onEdit }: FieldChipProps) => {
 					>
 						<span className={styles.groupValue}>
 							{groupParts.map((part) => (
-								<GroupPartSegment key={part.id} part={part} />
+								<GroupPartSegment key={part.id} part={part} onEdit={onEdit} />
 							))}
 						</span>
 					</DsTooltip>
 				}
 				locale={{ deleteAriaLabel: locale.removeCondition(groupText) }}
-				onClick={onEdit}
+				onClick={onEdit && (() => onEdit())}
 				onDelete={() => removeCondition(condition.id)}
 			/>
 		);
@@ -174,7 +203,7 @@ const FieldChip = ({ condition, locale, onEdit }: FieldChipProps) => {
 			}
 			locale={{ deleteAriaLabel: locale.removeCondition(conditionText(description)) }}
 			slots={{ operator: renderOperator() }}
-			onClick={onEdit}
+			onClick={onEdit && (() => onEdit())}
 			onDelete={() => removeCondition(condition.id)}
 		/>
 	);
@@ -218,7 +247,7 @@ export const ConditionChips = ({
 							key={condition.id}
 							condition={condition}
 							locale={locale}
-							onEdit={canEdit(condition) ? () => onEdit(condition) : undefined}
+							onEdit={canEdit(condition) ? (partId) => onEdit(condition, partId) : undefined}
 						/>
 					),
 			)}

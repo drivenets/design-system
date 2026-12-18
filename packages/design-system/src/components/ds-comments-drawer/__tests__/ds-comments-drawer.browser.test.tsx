@@ -210,6 +210,10 @@ const createMockComments = (): CommentData[] => [
 	},
 ];
 
+// At the default 414px viewport the drawer is too narrow and card avatars cover the card actions.
+const DESKTOP_WIDTH = 1280;
+const DESKTOP_HEIGHT = 720;
+
 describe('DsCommentsDrawer', () => {
 	it('should show comment count in header for unresolved comments', async () => {
 		await page.render(<DsCommentsDrawer open onOpenChange={vi.fn()} comments={createMockComments()} />);
@@ -331,5 +335,81 @@ describe('DsCommentsDrawer', () => {
 		await page.render(<DsCommentsDrawer open onOpenChange={vi.fn()} comments={unresolvedComments} />);
 
 		await expect.element(page.getByRole('button', { name: /show resolved/i })).not.toBeInTheDocument();
+	});
+
+	it('should not render card menus or resolve buttons without callbacks', async () => {
+		await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT);
+
+		await page.render(<DsCommentsDrawer open onOpenChange={vi.fn()} comments={createMockComments()} />);
+
+		await expect.element(page.getByRole('button', { name: /comment #63/i })).toBeInTheDocument();
+		await page.getByRole('button', { name: /comment #63/i }).hover();
+		await expect
+			.element(page.getByRole('button', { name: 'Resolve comment' }).first())
+			.not.toBeInTheDocument();
+		await expect.element(page.getByRole('button', { name: 'More actions' })).toHaveLength(1);
+	});
+
+	it('should call onEdit with the comment id from a card menu', async () => {
+		await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT);
+
+		const onEdit = vi.fn();
+
+		await page.render(
+			<DsCommentsDrawer open onOpenChange={vi.fn()} comments={createMockComments()} onEdit={onEdit} />,
+		);
+
+		const card = page.getByRole('button', { name: /comment #63/i });
+
+		await card.hover();
+		await card.getByRole('button', { name: 'More actions' }).click();
+
+		await expect.element(page.getByRole('menuitem', { name: 'Forward' })).not.toBeInTheDocument();
+
+		await page.getByRole('menuitem', { name: 'Edit' }).click();
+
+		expect(onEdit).toHaveBeenCalledWith('comment-1');
+	});
+
+	it('should call onUnresolveComment with the id of a resolved comment', async () => {
+		await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT);
+
+		const onUnresolveComment = vi.fn();
+		const comments = createMockComments();
+		const resolved = comments.find((comment) => comment.isResolved);
+
+		await page.render(
+			<DsCommentsDrawer
+				open
+				onOpenChange={vi.fn()}
+				comments={comments}
+				showResolved
+				onResolveComment={vi.fn()}
+				onUnresolveComment={onUnresolveComment}
+			/>,
+		);
+
+		await page
+			.getByRole('button', { name: /comment #.*resolved/i })
+			.first()
+			.hover();
+		await page.getByRole('button', { name: 'Unresolve comment' }).first().click();
+
+		expect(onUnresolveComment).toHaveBeenCalledWith(resolved?.id);
+	});
+
+	it('should mark the card matching selectedCommentId as current', async () => {
+		await page.render(
+			<DsCommentsDrawer
+				open
+				onOpenChange={vi.fn()}
+				comments={createMockComments()}
+				selectedCommentId="comment-1"
+			/>,
+		);
+
+		await expect
+			.element(page.getByRole('button', { name: /comment #63/i }))
+			.toHaveAttribute('aria-current', 'true');
 	});
 });

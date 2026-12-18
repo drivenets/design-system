@@ -40,7 +40,9 @@
   }}
   onClick={() => {}}
   onDelete={() => {}}
+  onEdit={() => {}}
   onResolve={() => {}}
+  onUnresolve={() => {}}
 />
 
 ### MCP manifest
@@ -48,6 +50,8 @@ const Default = () => (
   <DsCommentCard
     onClick={fn()}
     onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
     onDelete={fn()}
     comment={{
     	id: 'comment-1',
@@ -105,7 +109,9 @@ const Default = () => (
   }}
   onClick={() => {}}
   onDelete={() => {}}
+  onEdit={() => {}}
   onResolve={() => {}}
+  onUnresolve={() => {}}
 />
 
 ### MCP manifest
@@ -113,6 +119,8 @@ const ActionRequired = () => (
   <DsCommentCard
     onClick={fn()}
     onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
     onDelete={fn()}
     comment={{
     	id: 'comment-1',
@@ -121,6 +129,132 @@ const ActionRequired = () => (
     	createdAt: new Date('2026-02-09T10:00:00Z'),
     	isResolved: false,
     	isActionRequired: true,
+    	messages: [
+    		{
+    			id: 'msg-1',
+    			author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+    			content: 'We need to review the resource allocation for this project before the next sprint.',
+    			createdAt: new Date('2026-02-09T10:00:00Z'),
+    			isInitialMessage: true,
+    		},
+    	],
+    }}
+  />
+);
+
+## Resolved
+
+### Show code
+<DsCommentCard
+  comment={{
+    author: {
+      avatarSrc: 'https://i.pravatar.cc/40?img=1',
+      id: 'user-1',
+      name: 'Karen J.'
+    },
+    createdAt: new Date('2026-02-09T10:00:00.000Z'),
+    id: 'comment-1',
+    isResolved: true,
+    messages: [
+      {
+        author: {
+          avatarSrc: 'https://i.pravatar.cc/40?img=1',
+          id: 'user-1',
+          name: 'Karen J.'
+        },
+        content: 'We need to review the resource allocation for this project before the next sprint.',
+        createdAt: new Date('2026-02-09T10:00:00.000Z'),
+        id: 'msg-1',
+        isInitialMessage: true
+      }
+    ],
+    numericId: 63
+  }}
+  onClick={() => {}}
+  onDelete={() => {}}
+  onEdit={() => {}}
+  onResolve={() => {}}
+  onUnresolve={() => {}}
+/>
+
+### MCP manifest
+const Resolved = () => (
+  <DsCommentCard
+    onClick={fn()}
+    onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
+    comment={{
+    	id: 'comment-1',
+    	numericId: 63,
+    	author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+    	createdAt: new Date('2026-02-09T10:00:00Z'),
+    	isResolved: true,
+    	messages: [
+    		{
+    			id: 'msg-1',
+    			author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+    			content: 'We need to review the resource allocation for this project before the next sprint.',
+    			createdAt: new Date('2026-02-09T10:00:00Z'),
+    			isInitialMessage: true,
+    		},
+    	],
+    }}
+  />
+);
+
+## Selected
+
+### Show code
+<DsCommentCard
+  comment={{
+    author: {
+      avatarSrc: 'https://i.pravatar.cc/40?img=1',
+      id: 'user-1',
+      name: 'Karen J.'
+    },
+    createdAt: new Date('2026-02-09T10:00:00.000Z'),
+    id: 'comment-1',
+    isResolved: false,
+    messages: [
+      {
+        author: {
+          avatarSrc: 'https://i.pravatar.cc/40?img=1',
+          id: 'user-1',
+          name: 'Karen J.'
+        },
+        content: 'We need to review the resource allocation for this project before the next sprint.',
+        createdAt: new Date('2026-02-09T10:00:00.000Z'),
+        id: 'msg-1',
+        isInitialMessage: true
+      }
+    ],
+    numericId: 63
+  }}
+  onClick={() => {}}
+  onDelete={() => {}}
+  onEdit={() => {}}
+  onResolve={() => {}}
+  onUnresolve={() => {}}
+  selected
+/>
+
+### MCP manifest
+const Selected = () => (
+  <DsCommentCard
+    onClick={fn()}
+    onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
+    selected
+    comment={{
+    	id: 'comment-1',
+    	numericId: 63,
+    	author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+    	createdAt: new Date('2026-02-09T10:00:00Z'),
+    	isResolved: false,
     	messages: [
     		{
     			id: 'msg-1',
@@ -165,7 +299,9 @@ const ActionRequired = () => (
   disabled
   onClick={() => {}}
   onDelete={() => {}}
+  onEdit={() => {}}
   onResolve={() => {}}
+  onUnresolve={() => {}}
 />
 
 ### MCP manifest
@@ -173,6 +309,8 @@ const Disabled = () => (
   <DsCommentCard
     onClick={fn()}
     onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
     onDelete={fn()}
     disabled
     comment={{
@@ -224,7 +362,9 @@ const Disabled = () => (
   }}
   onClick={() => {}}
   onDelete={() => {}}
+  onEdit={() => {}}
   onResolve={() => {}}
+  onUnresolve={() => {}}
   overflow="displayed"
 />
 
@@ -233,6 +373,8 @@ const FullMessage = () => (
   <DsCommentCard
     onClick={fn()}
     onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
     onDelete={fn()}
     overflow="displayed"
     comment={{
@@ -286,7 +428,9 @@ const FullMessage = () => (
   }}
   onClick={() => {}}
   onDelete={() => {}}
+  onEdit={() => {}}
   onResolve={() => {}}
+  onUnresolve={() => {}}
 />
 
 ### MCP manifest
@@ -294,6 +438,8 @@ const WithReferenceTag = () => (
   <DsCommentCard
     onClick={fn()}
     onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
     onDelete={fn()}
     comment={{
     	id: 'comment-1',
@@ -350,7 +496,7 @@ const WithReferenceTag = () => (
 
 ### MCP manifest
 const CustomFormatter = () => <DsCommentCard
-	onClick={fn()} onResolve={fn()} onDelete={fn()}
+	onClick={fn()} onResolve={fn()} onUnresolve={fn()} onEdit={fn()} onDelete={fn()}
 	comment={{
 		id: 'comment-1',
 		numericId: 63,

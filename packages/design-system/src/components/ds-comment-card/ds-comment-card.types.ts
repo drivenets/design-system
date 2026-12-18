@@ -1,4 +1,7 @@
 import type { CSSProperties, ReactNode, Ref } from 'react';
+import type { CommentAction } from '../comment-shared';
+
+export type { CommentAction } from '../comment-shared';
 
 export interface CommentAuthor {
 	/**
@@ -69,7 +72,7 @@ export interface CommentData {
 	createdAt: Date;
 	/**
 	 * Whether the entire comment thread is resolved. When true, the card is rendered
-	 * in its resolved (muted) state.
+	 * in its resolved (muted) state and its resolve button switches to unresolve.
 	 */
 	isResolved: boolean;
 	/**
@@ -109,6 +112,11 @@ export interface DsCommentCardProps {
 	 */
 	disabled?: boolean;
 	/**
+	 * Highlights the card as the currently selected comment, e.g. the thread open in a bubble.
+	 * @default false
+	 */
+	selected?: boolean;
+	/**
 	 * How long message content is rendered:
 	 * - `hidden` (default): truncate to a preview with ellipsis
 	 * - `displayed`: show the full message content without truncation
@@ -120,27 +128,43 @@ export interface DsCommentCardProps {
 	 */
 	onClick?: () => void;
 	/**
-	 * Called when the user resolves the comment from the card's overflow menu.
+	 * Called when the user resolves the comment with the resolve button. The button
+	 * renders only when this (or `onUnresolve` for a resolved comment) is passed.
+	 * Return a promise to show the button as pending until it settles.
+	 * When the comment is resolved and `onUnresolve` is omitted, the button calls this instead.
 	 */
-	onResolve?: () => void;
+	onResolve?: CommentAction;
+	/**
+	 * Called when the user unresolves a resolved comment with the resolve button.
+	 * Return a promise to show the button as pending until it settles.
+	 */
+	onUnresolve?: CommentAction;
+	/**
+	 * Called when the user picks Edit from the overflow menu. The item renders only when passed.
+	 */
+	onEdit?: () => void;
 	/**
 	 * Called when the user toggles the comment's action-required flag from the overflow menu.
+	 * The item renders only when passed.
 	 */
 	onToggleActionRequired?: () => void;
 	/**
-	 * Called when the user forwards the comment from the overflow menu.
+	 * Called when the user forwards the comment from the overflow menu. The item renders only when passed.
 	 */
 	onForward?: () => void;
 	/**
 	 * Called when the user marks the comment as unread from the overflow menu.
+	 * The item renders only when passed.
 	 */
 	onMarkUnread?: () => void;
 	/**
 	 * Called when the user copies a link to the comment from the overflow menu.
+	 * The item renders only when passed.
 	 */
 	onCopyLink?: () => void;
 	/**
-	 * Called when the user deletes the comment from the overflow menu.
+	 * Called when the user deletes the comment from the overflow menu. The item renders only when passed.
+	 * The menu itself is hidden when no menu callback is passed.
 	 */
 	onDelete?: () => void;
 	/**
