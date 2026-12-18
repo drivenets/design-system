@@ -45,8 +45,8 @@
 		"@commitlint/cli": "^21.3.0",
 		"@commitlint/config-conventional": "^21.3.0",
 		"@commitlint/types": "^21.3.0",
-		"@cspell/dict-cspell-bundle": "^2.0.86",
-		"@cspell/dict-mime-types": "^1.0.1",
+		"@cspell/dict-cspell-bundle": "^2.0.93",
+		"@cspell/dict-mime-types": "^1.0.2",
 		"@drivenets/commitlint-plugin-internal": "workspace:*",
 		"@eslint/core": "catalog:",
 		"@eslint/js": "^10.0.1",
@@ -63,9 +63,9 @@
 		"husky": "^9.1.7",
 		"knip": "^6.55.0",
 		"lint-staged": "^17.7.0",
-		"oxfmt": "^0.82.0",
+		"oxfmt": "^0.83.0",
 		"syncpack": "^15.5.0",
-		"turbo": "^2.11.14",
+		"turbo": "^2.11.17",
 		"typescript": "catalog:",
 		"typescript-eslint": "^8.75.0"
 	}
