@@ -1,5 +1,11 @@
 # @drivenets/design-system-mcp
 
+## 0.2.2
+
+### Patch Changes
+
+- da453fe: Update Radix, Zag, TanStack Virtual and cachified dependencies.
+
 ## 0.2.1
 
 ### Patch Changes
