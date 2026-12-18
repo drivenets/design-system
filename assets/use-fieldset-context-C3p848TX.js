@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{i as t,r as n}from"./use-environment-context-CZL1whRg.js";var r,i;function a(){return(a=e((()=>{t(),[r,i]=n({name:`FieldsetContext`,hookName:`useFieldsetContext`,providerName:`<FieldsetProvider />`,strict:!1})})))()}export{i as n,a as t};
