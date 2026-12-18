@@ -626,7 +626,7 @@
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.5s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.8s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -12229,7 +12229,8 @@ its checks, the value the bar stores. Checking in either place updates the other
               
               <div class="hint">A `group` field is one filter made of parts that always go together. Its condition holds
 `{ [partId]: value }` for the filled parts; they combine with AND, and an empty optional part
-means &quot;any&quot;. It shows as one chip: hover it to see each part.
+means &quot;any&quot;. It shows as one chip: hover it to see each part, or click a part to open the query
+builder with that part selected.
 
 Depth and Relationship are required. Workflow name loads its options for the checked
 categories, and Version for the chosen name, so changing Category clears both. In the filters
