@@ -10,7 +10,13 @@
 />
 
 ### MCP manifest
-const Default = () => <DsCommentIndicator onClick={fn()} type="default" avatarSrc="https://i.pravatar.cc/40?img=1" />;
+const Default = () => (
+  <DsCommentIndicator
+    onClick={fn()}
+    type="default"
+    avatarSrc="https://i.pravatar.cc/40?img=1"
+  />
+);
 
 ## Placeholder
 
@@ -21,7 +27,9 @@ const Default = () => <DsCommentIndicator onClick={fn()} type="default" avatarSr
 />
 
 ### MCP manifest
-const Placeholder = () => <DsCommentIndicator onClick={fn()} type="placeholder" />;
+const Placeholder = () => (
+  <DsCommentIndicator onClick={fn()} type="placeholder" />
+);
 
 ## Action Required
 
@@ -33,7 +41,10 @@ const Placeholder = () => <DsCommentIndicator onClick={fn()} type="placeholder" 
 />
 
 ### MCP manifest
-const ActionRequired = () => <DsCommentIndicator
+const ActionRequired = () => (
+  <DsCommentIndicator
     onClick={fn()}
     type="action-required"
-    avatarSrc="https://i.pravatar.cc/40?img=2" />;
+    avatarSrc="https://i.pravatar.cc/40?img=2"
+  />
+);

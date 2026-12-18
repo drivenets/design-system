@@ -13,13 +13,16 @@
 />
 
 ### MCP manifest
-const Initial = () => <DsCommentBubble
+const Initial = () => (
+  <DsCommentBubble
     referenceTag="Resource allocation"
     onSend={fn()}
     onClose={fn()}
     onValueChange={fn()}
     onActionRequiredChange={fn()}
-    value="" />;
+    value=""
+  />
+);
 
 ## Typing
 
@@ -34,13 +37,16 @@ const Initial = () => <DsCommentBubble
 />
 
 ### MCP manifest
-const Typing = () => <DsCommentBubble
+const Typing = () => (
+  <DsCommentBubble
     referenceTag="Resource allocation"
     onSend={fn()}
     onClose={fn()}
     onValueChange={fn()}
     onActionRequiredChange={fn()}
-    value="This is a new comment..." />;
+    value="This is a new comment..."
+  />
+);
 
 ## Typing With Action Required
 
@@ -56,14 +62,17 @@ const Typing = () => <DsCommentBubble
 />
 
 ### MCP manifest
-const TypingWithActionRequired = () => <DsCommentBubble
+const TypingWithActionRequired = () => (
+  <DsCommentBubble
     referenceTag="Resource allocation"
     onSend={fn()}
     onClose={fn()}
     onValueChange={fn()}
     onActionRequiredChange={fn()}
     value="This needs attention!"
-    actionRequired />;
+    actionRequired
+  />
+);
 
 ## Hidden Action Required
 
@@ -79,14 +88,17 @@ const TypingWithActionRequired = () => <DsCommentBubble
 />
 
 ### MCP manifest
-const HiddenActionRequired = () => <DsCommentBubble
+const HiddenActionRequired = () => (
+  <DsCommentBubble
     referenceTag="Resource allocation"
     onSend={fn()}
     onClose={fn()}
     onValueChange={fn()}
     onActionRequiredChange={fn()}
     value="This is a new comment..."
-    hideActionRequired />;
+    hideActionRequired
+  />
+);
 
 ## Thread
 
@@ -142,7 +154,8 @@ const HiddenActionRequired = () => <DsCommentBubble
 />
 
 ### MCP manifest
-const Thread = () => <DsCommentBubble
+const Thread = () => (
+  <DsCommentBubble
     referenceTag="Resource allocation"
     onSend={fn()}
     onClose={fn()}
@@ -153,27 +166,29 @@ const Thread = () => <DsCommentBubble
     onDelete={fn()}
     currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}
     comment={{
-        id: 'comment-1',
-        numericId: 63,
-        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
-        createdAt: new Date('2026-02-09T09:00:00Z'),
-        isResolved: false,
-        messages: [
-            {
-                id: 'msg-1',
-                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
-                content: 'We need to review the resource allocation for this project.',
-                createdAt: new Date('2026-02-09T09:00:00Z'),
-                isInitialMessage: true,
-            },
-            {
-                id: 'msg-2',
-                author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
-                content: 'That makes sense. I can help coordinate with the team to identify blockers.',
-                createdAt: new Date('2026-02-09T11:00:00Z'),
-            },
-        ],
-    }} />;
+    	id: 'comment-1',
+    	numericId: 63,
+    	author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+    	createdAt: new Date('2026-02-09T09:00:00Z'),
+    	isResolved: false,
+    	messages: [
+    		{
+    			id: 'msg-1',
+    			author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+    			content: 'We need to review the resource allocation for this project.',
+    			createdAt: new Date('2026-02-09T09:00:00Z'),
+    			isInitialMessage: true,
+    		},
+    		{
+    			id: 'msg-2',
+    			author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+    			content: 'That makes sense. I can help coordinate with the team to identify blockers.',
+    			createdAt: new Date('2026-02-09T11:00:00Z'),
+    		},
+    	],
+    }}
+  />
+);
 
 ## Thread With Action Required
 
@@ -220,7 +235,8 @@ const Thread = () => <DsCommentBubble
 />
 
 ### MCP manifest
-const ThreadWithActionRequired = () => <DsCommentBubble
+const ThreadWithActionRequired = () => (
+  <DsCommentBubble
     referenceTag="Resource allocation"
     onSend={fn()}
     onClose={fn()}
@@ -232,21 +248,23 @@ const ThreadWithActionRequired = () => <DsCommentBubble
     actionRequired
     currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}
     comment={{
-        id: 'comment-1',
-        numericId: 63,
-        author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
-        createdAt: new Date('2026-02-09T09:00:00Z'),
-        isResolved: false,
-        messages: [
-            {
-                id: 'msg-1',
-                author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
-                content: 'We need to review the resource allocation for this project.',
-                createdAt: new Date('2026-02-09T09:00:00Z'),
-                isInitialMessage: true,
-            },
-        ],
-    }} />;
+    	id: 'comment-1',
+    	numericId: 63,
+    	author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+    	createdAt: new Date('2026-02-09T09:00:00Z'),
+    	isResolved: false,
+    	messages: [
+    		{
+    			id: 'msg-1',
+    			author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+    			content: 'We need to review the resource allocation for this project.',
+    			createdAt: new Date('2026-02-09T09:00:00Z'),
+    			isInitialMessage: true,
+    		},
+    	],
+    }}
+  />
+);
 
 # DsThreadItem docs snippets
 
@@ -271,7 +289,8 @@ const ThreadWithActionRequired = () => <DsCommentBubble
 />
 
 ### MCP manifest
-const Default = () => <DsThreadItem
+const Default = () => (
+  <DsThreadItem
     id="msg-1"
     author={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/150?img=1' }}
     content="This is a sample message in the comment thread."
@@ -281,7 +300,9 @@ const Default = () => <DsThreadItem
     onEdit={fn()}
     onDelete={fn()}
     onMarkUnread={fn()}
-    onResolved={fn()} />;
+    onResolved={fn()}
+  />
+);
 
 ## Current User Message
 
@@ -304,7 +325,8 @@ const Default = () => <DsThreadItem
 />
 
 ### MCP manifest
-const CurrentUserMessage = () => <DsThreadItem
+const CurrentUserMessage = () => (
+  <DsThreadItem
     id="msg-2"
     author={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/150?img=1' }}
     content="This is my reply, so it appears aligned to the right."
@@ -314,7 +336,9 @@ const CurrentUserMessage = () => <DsThreadItem
     onEdit={fn()}
     onDelete={fn()}
     onMarkUnread={fn()}
-    onResolved={fn()} />;
+    onResolved={fn()}
+  />
+);
 
 ## Long Message
 
@@ -337,7 +361,8 @@ const CurrentUserMessage = () => <DsThreadItem
 />
 
 ### MCP manifest
-const LongMessage = () => <DsThreadItem
+const LongMessage = () => (
+  <DsThreadItem
     id="msg-3"
     author={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/150?img=1' }}
     content="I think we should consider adjusting the timeline to ensure we have enough resources for the development phase. This will help us maintain quality standards and meet all the project requirements."
@@ -347,7 +372,9 @@ const LongMessage = () => <DsThreadItem
     onEdit={fn()}
     onDelete={fn()}
     onMarkUnread={fn()}
-    onResolved={fn()} />;
+    onResolved={fn()}
+  />
+);
 
 ## Multiline Message
 
@@ -372,17 +399,20 @@ Line 3: Final line"
 />
 
 ### MCP manifest
-const MultilineMessage = () => <DsThreadItem
+const MultilineMessage = () => (
+  <DsThreadItem
     id="msg-4"
     author={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/150?img=1' }}
-    content="Line 1: First line of the message\nLine 2: Second line with more details\nLine 3: Final line"
+    content={'Line 1: First line of the message\nLine 2: Second line with more details\nLine 3: Final line'}
     createdAt={new Date('2026-02-09T09:00:00Z')}
     isCommentAuthorMessage
     canModify
     onEdit={fn()}
     onDelete={fn()}
     onMarkUnread={fn()}
-    onResolved={fn()} />;
+    onResolved={fn()}
+  />
+);
 
 ## No Avatar
 
@@ -404,7 +434,8 @@ const MultilineMessage = () => <DsThreadItem
 />
 
 ### MCP manifest
-const NoAvatar = () => <DsThreadItem
+const NoAvatar = () => (
+  <DsThreadItem
     id="msg-5"
     author={{ id: 'user-2', name: 'John Doe' }}
     content="Message from a user without an avatar."
@@ -414,26 +445,32 @@ const NoAvatar = () => <DsThreadItem
     onEdit={fn()}
     onDelete={fn()}
     onMarkUnread={fn()}
-    onResolved={fn()} />;
+    onResolved={fn()}
+  />
+);
 
 ## Read Only
 
 ### Show code
 {
-  render: () => <DsThreadItem id="msg-6" author={{
-    id: 'user-2',
-    name: 'John D.',
-    avatarSrc: 'https://i.pravatar.cc/150?img=2'
-  }} content="A reply the current viewer cannot modify." createdAt={new Date('2026-02-09T09:00:00Z')} isCommentAuthorMessage={false} />
+	render: () => (
+		<DsThreadItem
+			id="msg-6"
+			author={{ id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/150?img=2' }}
+			content="A reply the current viewer cannot modify."
+			createdAt={new Date('2026-02-09T09:00:00Z')}
+			isCommentAuthorMessage={false}
+		/>
+	),
 }
 
 ### MCP manifest
 const ReadOnly = () => (
-    <DsThreadItem
-        id="msg-6"
-        author={{ id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/150?img=2' }}
-        content="A reply the current viewer cannot modify."
-        createdAt={new Date('2026-02-09T09:00:00Z')}
-        isCommentAuthorMessage={false}
-    />
+	<DsThreadItem
+		id="msg-6"
+		author={{ id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/150?img=2' }}
+		content="A reply the current viewer cannot modify."
+		createdAt={new Date('2026-02-09T09:00:00Z')}
+		isCommentAuthorMessage={false}
+	/>
 );

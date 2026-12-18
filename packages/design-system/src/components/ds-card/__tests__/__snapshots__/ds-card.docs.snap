@@ -14,8 +14,8 @@
 
 ### MCP manifest
 const Default = () => <DsCard.Root size="medium">
-    <DsCard.Header>Card Title</DsCard.Header>
-    <DsCard.Body>Card content goes here</DsCard.Body>
+	<DsCard.Header>Card Title</DsCard.Header>
+	<DsCard.Body>Card content goes here</DsCard.Body>
 </DsCard.Root>;
 
 ## Small
@@ -32,8 +32,8 @@ const Default = () => <DsCard.Root size="medium">
 
 ### MCP manifest
 const Small = () => <DsCard.Root size="small">
-    <DsCard.Header>Small Card</DsCard.Header>
-    <DsCard.Body>Compact content area</DsCard.Body>
+	<DsCard.Header>Small Card</DsCard.Header>
+	<DsCard.Body>Compact content area</DsCard.Body>
 </DsCard.Root>;
 
 ## Large
@@ -50,8 +50,8 @@ const Small = () => <DsCard.Root size="small">
 
 ### MCP manifest
 const Large = () => <DsCard.Root size="large">
-    <DsCard.Header>Large Card</DsCard.Header>
-    <DsCard.Body>Room for richer content and multiple sections</DsCard.Body>
+	<DsCard.Header>Large Card</DsCard.Header>
+	<DsCard.Body>Room for richer content and multiple sections</DsCard.Body>
 </DsCard.Root>;
 
 ## With Header And Footer
@@ -90,19 +90,19 @@ const Large = () => <DsCard.Root size="large">
 
 ### MCP manifest
 const WithHeaderAndFooter = () => <DsCard.Root size="large">
-    <DsCard.Header className={styles.headerRow}>
-        <DsTypography variant="heading3">Card Title</DsTypography>
-        <DsStatusBadge icon="check_circle" status="active" ghost />
-    </DsCard.Header>
-    <DsCard.Body>
-        <DsStack direction="column" gap="var(--3xs)">
-            <DsTypography variant="body-md-bold">12 of 12 Devices</DsTypography>
-            <DsTypography variant="body-sm-reg">Success 10 | Failed 1 | Skipped 1</DsTypography>
-        </DsStack>
-    </DsCard.Body>
-    <DsCard.Footer className={styles.footer}>
-        <DsTypography variant="body-sm-reg">Last updated: 2 min ago</DsTypography>
-    </DsCard.Footer>
+	<DsCard.Header className={styles.headerRow}>
+		<DsTypography variant="heading3">Card Title</DsTypography>
+		<DsStatusBadge icon="check_circle" status="active" ghost />
+	</DsCard.Header>
+	<DsCard.Body>
+		<DsStack direction="column" gap="var(--3xs)">
+			<DsTypography variant="body-md-bold">12 of 12 Devices</DsTypography>
+			<DsTypography variant="body-sm-reg">Success 10 | Failed 1 | Skipped 1</DsTypography>
+		</DsStack>
+	</DsCard.Body>
+	<DsCard.Footer className={styles.footer}>
+		<DsTypography variant="body-sm-reg">Last updated: 2 min ago</DsTypography>
+	</DsCard.Footer>
 </DsCard.Root>;
 
 ## Step Card
@@ -186,34 +186,40 @@ const WithHeaderAndFooter = () => <DsCard.Root size="large">
 
 ### MCP manifest
 const StepCard = () => <DsCard.Root size="large">
-    <DsCard.Header className={styles.headerRow}>
-        <DsTypography variant="heading3">Canary</DsTypography>
-        <DsStatusBadge icon="check_circle" status="active" label="Complete" />
-    </DsCard.Header>
-    <DsCard.Body>
-        <DsStack direction="column" gap="var(--3xs)">
-            <DsTypography variant="body-md-bold">12 of 12 Devices</DsTypography>
-            <DsTypography variant="body-sm-reg" color="secondary">Success 10 | Failed 1 | Skipped 1
-                                    </DsTypography>
-        </DsStack>
-    </DsCard.Body>
-    <DsCard.Body className={styles.dataList}>
-        <DsTypography variant="body-sm-reg">Config Push</DsTypography>
-        <DsTypography variant="body-sm-reg" color="success">Complete
-                            </DsTypography>
-        <DsTypography variant="body-sm-reg">Dwell Time (60 min.)</DsTypography>
-        <DsTypography variant="body-sm-reg" color="success">Complete
-                            </DsTypography>
-        <DsTypography variant="body-sm-reg">Failed</DsTypography>
-        <DsTypography variant="body-sm-reg" color="secondary">1 (8%)
-                            </DsTypography>
-        <DsTypography variant="body-sm-reg">Failure threshold</DsTypography>
-        <DsTypography variant="body-sm-reg" color="secondary">5 or 10%
-                            </DsTypography>
-        <DsTypography variant="body-sm-reg">Threshold state</DsTypography>
-        <DsTypography variant="body-sm-reg" color="secondary">Normal
-                            </DsTypography>
-    </DsCard.Body>
+	<DsCard.Header className={styles.headerRow}>
+		<DsTypography variant="heading3">Canary</DsTypography>
+		<DsStatusBadge icon="check_circle" status="active" label="Complete" />
+	</DsCard.Header>
+	<DsCard.Body>
+		<DsStack direction="column" gap="var(--3xs)">
+			<DsTypography variant="body-md-bold">12 of 12 Devices</DsTypography>
+			<DsTypography variant="body-sm-reg" color="secondary">
+				Success 10 | Failed 1 | Skipped 1
+			</DsTypography>
+		</DsStack>
+	</DsCard.Body>
+	<DsCard.Body className={styles.dataList}>
+		<DsTypography variant="body-sm-reg">Config Push</DsTypography>
+		<DsTypography variant="body-sm-reg" color="success">
+			Complete
+		</DsTypography>
+		<DsTypography variant="body-sm-reg">Dwell Time (60 min.)</DsTypography>
+		<DsTypography variant="body-sm-reg" color="success">
+			Complete
+		</DsTypography>
+		<DsTypography variant="body-sm-reg">Failed</DsTypography>
+		<DsTypography variant="body-sm-reg" color="secondary">
+			1 (8%)
+		</DsTypography>
+		<DsTypography variant="body-sm-reg">Failure threshold</DsTypography>
+		<DsTypography variant="body-sm-reg" color="secondary">
+			5 or 10%
+		</DsTypography>
+		<DsTypography variant="body-sm-reg">Threshold state</DsTypography>
+		<DsTypography variant="body-sm-reg" color="secondary">
+			Normal
+		</DsTypography>
+	</DsCard.Body>
 </DsCard.Root>;
 
 ## Selectable
@@ -233,8 +239,8 @@ const StepCard = () => <DsCard.Root size="large">
 
 ### MCP manifest
 const Selectable = () => <DsCard.Root selectable selected={false}>
-    <DsCard.Header>Selectable Card</DsCard.Header>
-    <DsCard.Body>Click to select this card</DsCard.Body>
+	<DsCard.Header>Selectable Card</DsCard.Header>
+	<DsCard.Body>Click to select this card</DsCard.Body>
 </DsCard.Root>;
 
 ## Highlight Selected
@@ -254,41 +260,42 @@ const Selectable = () => <DsCard.Root selectable selected={false}>
 </DsCard.Root>
 
 ### MCP manifest
-const HighlightSelected = () => <DsCard.Root selectable selected highlightSelected>
-    <DsCard.Header>Highlighted Card</DsCard.Header>
-    <DsCard.Body>This card has a highlighted background when selected</DsCard.Body>
+const HighlightSelected = () => <DsCard.Root
+  selectable
+  selected
+  highlightSelected
+>
+	<DsCard.Header>Highlighted Card</DsCard.Header>
+	<DsCard.Body>This card has a highlighted background when selected</DsCard.Body>
 </DsCard.Root>;
 
 ## Selectable Controlled
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: () => {
-    const [selected, setSelected] = useState(false);
-    return <DsCard.Root selectable selected={selected} onClick={() => setSelected(!selected)}>
-                <DsCard.Header>Controlled Card</DsCard.Header>
-                <DsCard.Body>{selected ? 'Selected! Click to deselect.' : 'Click to select.'}</DsCard.Body>
-            </DsCard.Root>;
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	render: () => {
+		const [selected, setSelected] = useState(false);
+
+		return (
+			<DsCard.Root selectable selected={selected} onClick={() => setSelected(!selected)}>
+				<DsCard.Header>Controlled Card</DsCard.Header>
+				<DsCard.Body>{selected ? 'Selected! Click to deselect.' : 'Click to select.'}</DsCard.Body>
+			</DsCard.Root>
+		);
+	},
 }
 
 ### MCP manifest
 const SelectableControlled = () => {
-    const [selected, setSelected] = useState(false);
+	const [selected, setSelected] = useState(false);
 
-    return (
-        <DsCard.Root selectable selected={selected} onClick={() => setSelected(!selected)}>
-            <DsCard.Header>Controlled Card</DsCard.Header>
-            <DsCard.Body>{selected ? 'Selected! Click to deselect.' : 'Click to select.'}</DsCard.Body>
-        </DsCard.Root>
-    );
+	return (
+		<DsCard.Root selectable selected={selected} onClick={() => setSelected(!selected)}>
+			<DsCard.Header>Controlled Card</DsCard.Header>
+			<DsCard.Body>{selected ? 'Selected! Click to deselect.' : 'Click to select.'}</DsCard.Body>
+		</DsCard.Root>
+	);
 };
 
 ## Disabled
@@ -309,71 +316,72 @@ const SelectableControlled = () => {
 
 ### MCP manifest
 const Disabled = () => <DsCard.Root selectable selected={false} disabled>
-    <DsCard.Header>Unavailable step</DsCard.Header>
-    <DsCard.Body>Cannot select this card.</DsCard.Body>
+	<DsCard.Header>Unavailable step</DsCard.Header>
+	<DsCard.Body>Cannot select this card.</DsCard.Body>
 </DsCard.Root>;
 
 ## Collapsible
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  args: {
-    size: 'large'
-  },
-  render: args => {
-    const [expanded, setExpanded] = useState(true);
-    return <DsCard.Root {...args} className={styles.collapseRoot}>
-                <DsCard.Header className={styles.collapseHeader}>
-                    <button type="button" className={styles.collapsibleButton} onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
-                        <DsIcon icon="expand_more" className={styles.collapsibleIcon} data-expanded={expanded} />
-                    </button>
-                    <DsTypography variant="heading3">Collapsible Card</DsTypography>
-                </DsCard.Header>
-                <DsCard.Body className={styles.collapsibleContent} data-collapsed={!expanded}>
-                    <div className={styles.collapsibleContentInner}>
-                        <DsTypography variant="body-md-reg">
-                            This content can be collapsed by clicking the header. The height animates smoothly using CSS
-                            Grid.
-                        </DsTypography>
-                    </div>
-                </DsCard.Body>
-            </DsCard.Root>;
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	args: {
+		size: 'large',
+	},
+	render: (args) => {
+		const [expanded, setExpanded] = useState(true);
+
+		return (
+			<DsCard.Root {...args} className={styles.collapseRoot}>
+				<DsCard.Header className={styles.collapseHeader}>
+					<button
+						type="button"
+						className={styles.collapsibleButton}
+						onClick={() => setExpanded(!expanded)}
+						aria-expanded={expanded}
+					>
+						<DsIcon icon="expand_more" className={styles.collapsibleIcon} data-expanded={expanded} />
+					</button>
+					<DsTypography variant="heading3">Collapsible Card</DsTypography>
+				</DsCard.Header>
+				<DsCard.Body className={styles.collapsibleContent} data-collapsed={!expanded}>
+					<div className={styles.collapsibleContentInner}>
+						<DsTypography variant="body-md-reg">
+							This content can be collapsed by clicking the header. The height animates smoothly using CSS
+							Grid.
+						</DsTypography>
+					</div>
+				</DsCard.Body>
+			</DsCard.Root>
+		);
+	},
 }
 
 ### MCP manifest
 const Collapsible = () => {
-    const [expanded, setExpanded] = useState(true);
+	const [expanded, setExpanded] = useState(true);
 
-    return (
-        <DsCard.Root size="large" className={styles.collapseRoot}>
-            <DsCard.Header className={styles.collapseHeader}>
-                <button
-                    type="button"
-                    className={styles.collapsibleButton}
-                    onClick={() => setExpanded(!expanded)}
-                    aria-expanded={expanded}>
-                    <DsIcon
-                        icon="expand_more"
-                        className={styles.collapsibleIcon}
-                        data-expanded={expanded} />
-                </button>
-                <DsTypography variant="heading3">Collapsible Card</DsTypography>
-            </DsCard.Header>
-            <DsCard.Body className={styles.collapsibleContent} data-collapsed={!expanded}>
-                <div className={styles.collapsibleContentInner}>
-                    <DsTypography variant="body-md-reg">This content can be collapsed by clicking the header. The height animates smoothly using CSS
-                                                    Grid.
-                                                </DsTypography>
-                </div>
-            </DsCard.Body>
-        </DsCard.Root>
-    );
+	return (
+		<DsCard.Root size="large" className={styles.collapseRoot}>
+			<DsCard.Header className={styles.collapseHeader}>
+				<button
+					type="button"
+					className={styles.collapsibleButton}
+					onClick={() => setExpanded(!expanded)}
+					aria-expanded={expanded}
+				>
+					<DsIcon icon="expand_more" className={styles.collapsibleIcon} data-expanded={expanded} />
+				</button>
+				<DsTypography variant="heading3">Collapsible Card</DsTypography>
+			</DsCard.Header>
+			<DsCard.Body className={styles.collapsibleContent} data-collapsed={!expanded}>
+				<div className={styles.collapsibleContentInner}>
+					<DsTypography variant="body-md-reg">
+						This content can be collapsed by clicking the header. The height animates smoothly using CSS
+						Grid.
+					</DsTypography>
+				</div>
+			</DsCard.Body>
+		</DsCard.Root>
+	);
 };

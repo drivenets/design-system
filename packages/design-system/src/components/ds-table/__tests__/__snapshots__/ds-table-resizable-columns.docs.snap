@@ -180,13 +180,16 @@
 />
 
 ### MCP manifest
-const Default = () => <DsTable
+const Default = () => (
+  <DsTable
     data={defaultData}
     columns={columns}
     resizableColumns
     stickyHeader
     bordered
-    fullWidth />;
+    fullWidth
+  />
+);
 
 ## Fixed And Fill
 
@@ -368,25 +371,28 @@ const Default = () => <DsTable
 />
 
 ### MCP manifest
-const FixedAndFill = () => <DsTable
+const FixedAndFill = () => (
+  <DsTable
     data={defaultData}
     columns={[
-        { accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 200 },
-        { accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 200 },
-        { accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 120 },
-        {
-            accessorKey: 'visits',
-            header: 'Visits',
-            cell: (info) => info.getValue(),
-            enableResizing: false,
-            size: 120,
-        },
-        { accessorKey: 'status', header: 'Status', cell: (info) => info.getValue() },
+    	{ accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 200 },
+    	{ accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 200 },
+    	{ accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 120 },
+    	{
+    		accessorKey: 'visits',
+    		header: 'Visits',
+    		cell: (info) => info.getValue(),
+    		enableResizing: false,
+    		size: 120,
+    	},
+    	{ accessorKey: 'status', header: 'Status', cell: (info) => info.getValue() },
     ]}
     resizableColumns
     stickyHeader
     bordered
-    fullWidth />;
+    fullWidth
+  />
+);
 
 ## Grouped Columns
 
@@ -577,45 +583,48 @@ const FixedAndFill = () => <DsTable
 />
 
 ### MCP manifest
-const GroupedColumns = () => <DsTable
+const GroupedColumns = () => (
+  <DsTable
     data={defaultData}
     columns={[
-        {
-            id: 'identity',
-            header: 'Identity',
-            columns: [
-                {
-                    accessorKey: 'firstName',
-                    header: 'First Name',
-                    cell: (info) => info.getValue<string>(),
-                    minSize: 80,
-                    maxSize: 280,
-                },
-                {
-                    accessorKey: 'lastName',
-                    header: 'Last Name',
-                    cell: (info) => info.getValue<string>(),
-                },
-            ],
-        },
-        {
-            id: 'activity',
-            header: 'Activity',
-            columns: [
-                { accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue<number>() },
-                { accessorKey: 'status', header: 'Status', cell: (info) => info.getValue<string>() },
-                {
-                    accessorKey: 'progress',
-                    header: 'Progress',
-                    cell: (info) => `${String(info.getValue<number>())}%`,
-                },
-            ],
-        },
+    	{
+    		id: 'identity',
+    		header: 'Identity',
+    		columns: [
+    			{
+    				accessorKey: 'firstName',
+    				header: 'First Name',
+    				cell: (info) => info.getValue<string>(),
+    				minSize: 80,
+    				maxSize: 280,
+    			},
+    			{
+    				accessorKey: 'lastName',
+    				header: 'Last Name',
+    				cell: (info) => info.getValue<string>(),
+    			},
+    		],
+    	},
+    	{
+    		id: 'activity',
+    		header: 'Activity',
+    		columns: [
+    			{ accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue<number>() },
+    			{ accessorKey: 'status', header: 'Status', cell: (info) => info.getValue<string>() },
+    			{
+    				accessorKey: 'progress',
+    				header: 'Progress',
+    				cell: (info) => `${String(info.getValue<number>())}%`,
+    			},
+    		],
+    	},
     ]}
     resizableColumns
     stickyHeader
     bordered
-    fullWidth />;
+    fullWidth
+  />
+);
 
 ## Min And Max Size
 
@@ -800,38 +809,41 @@ const GroupedColumns = () => <DsTable
 />
 
 ### MCP manifest
-const MinAndMaxSize = () => <DsTable
+const MinAndMaxSize = () => (
+  <DsTable
     data={defaultData}
     columns={[
-        {
-            accessorKey: 'firstName',
-            header: 'First Name',
-            cell: (info) => info.getValue(),
-            size: 200,
-            minSize: 80,
-            maxSize: 280,
-        },
-        {
-            accessorKey: 'lastName',
-            header: 'Last Name',
-            cell: (info) => info.getValue(),
-            size: 200,
-            minSize: 120,
-        },
-        {
-            accessorKey: 'age',
-            header: 'Age',
-            cell: (info) => info.getValue(),
-            size: 120,
-            maxSize: 180,
-        },
-        { accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 120 },
-        { accessorKey: 'status', header: 'Status', cell: (info) => info.getValue() },
+    	{
+    		accessorKey: 'firstName',
+    		header: 'First Name',
+    		cell: (info) => info.getValue(),
+    		size: 200,
+    		minSize: 80,
+    		maxSize: 280,
+    	},
+    	{
+    		accessorKey: 'lastName',
+    		header: 'Last Name',
+    		cell: (info) => info.getValue(),
+    		size: 200,
+    		minSize: 120,
+    	},
+    	{
+    		accessorKey: 'age',
+    		header: 'Age',
+    		cell: (info) => info.getValue(),
+    		size: 120,
+    		maxSize: 180,
+    	},
+    	{ accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 120 },
+    	{ accessorKey: 'status', header: 'Status', cell: (info) => info.getValue() },
     ]}
     resizableColumns
     stickyHeader
     bordered
-    fullWidth />;
+    fullWidth
+  />
+);
 
 ## With Column Display
 
@@ -1014,148 +1026,158 @@ const MinAndMaxSize = () => <DsTable
 />
 
 ### MCP manifest
-const WithColumnDisplay = () => <DsTable
+const WithColumnDisplay = () => (
+  <DsTable
     data={defaultData}
     columns={columns}
     resizableColumns
     stickyHeader
     bordered
     fullWidth
-    columnDisplay />;
+    columnDisplay
+  />
+);
 
 ## Persisted widths
 
 ### Show code
 {
-  name: 'Persisted widths',
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render(args) {
-    const STORAGE_KEY = 'storybook.ds-table.resizable.persisted-widths';
-    const [tableKey, setTableKey] = useState(0);
-    let persistedWidths: Record<string, number>;
-    try {
-      persistedWidths = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Record<string, number>;
-    } catch {
-      persistedWidths = {};
-    }
-    return <DsStack direction="column" gap={16} width="100%">
-                <DsStack direction="column" gap={8}>
-                    <DsTypography variant="heading4">Persisted widths</DsTypography>
-                    <DsTypography variant="body-sm-reg" color="secondary">
-                        Persist the map from onColumnSizingChange, then pass it back as the columnSizing prop on the next
-                        mount to restore widths — no need to stamp columnDef.size. Columns absent from the map are
-                        measured automatically. Resize a column, refresh the story, and the widths come back. Reset stored
-                        widths remounts from the default layout.
-                    </DsTypography>
-                </DsStack>
+	name: 'Persisted widths',
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const STORAGE_KEY = 'storybook.ds-table.resizable.persisted-widths';
+		const [tableKey, setTableKey] = useState(0);
 
-                <DsStack direction="row">
-                    <DsButtonV3 variant="secondary" size="small" onClick={() => {
-          localStorage.removeItem(STORAGE_KEY);
-          setTableKey(key => key + 1);
-        }}>
-                        Reset stored widths
-                    </DsButtonV3>
-                </DsStack>
+		let persistedWidths: Record<string, number>;
+		try {
+			persistedWidths = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Record<string, number>;
+		} catch {
+			persistedWidths = {};
+		}
 
-                <DsTable {...args} key={tableKey} columnSizing={persistedWidths} onColumnSizingChange={columnSizing => {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(columnSizing));
-      }} />
-            </DsStack>;
-  }
+		return (
+			<DsStack direction="column" gap={16} width="100%">
+				<DsStack direction="column" gap={8}>
+					<DsTypography variant="heading4">Persisted widths</DsTypography>
+					<DsTypography variant="body-sm-reg" color="secondary">
+						Persist the map from onColumnSizingChange, then pass it back as the columnSizing prop on the next
+						mount to restore widths — no need to stamp columnDef.size. Columns absent from the map are
+						measured automatically. Resize a column, refresh the story, and the widths come back. Reset stored
+						widths remounts from the default layout.
+					</DsTypography>
+				</DsStack>
+
+				<DsStack direction="row">
+					<DsButtonV3
+						variant="secondary"
+						size="small"
+						onClick={() => {
+							localStorage.removeItem(STORAGE_KEY);
+							setTableKey((key) => key + 1);
+						}}
+					>
+						Reset stored widths
+					</DsButtonV3>
+				</DsStack>
+
+				<DsTable
+					{...args}
+					key={tableKey}
+					columnSizing={persistedWidths}
+					onColumnSizingChange={(columnSizing) => {
+						localStorage.setItem(STORAGE_KEY, JSON.stringify(columnSizing));
+					}}
+				/>
+			</DsStack>
+		);
+	},
 }
 
 ### MCP manifest
 const PersistedWidths = () => {
-    const STORAGE_KEY = 'storybook.ds-table.resizable.persisted-widths';
-    const [tableKey, setTableKey] = useState(0);
+	const STORAGE_KEY = 'storybook.ds-table.resizable.persisted-widths';
+	const [tableKey, setTableKey] = useState(0);
 
-    let persistedWidths: Record<string, number>;
-    try {
-        persistedWidths = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Record<string, number>;
-    } catch {
-        persistedWidths = {};
-    }
+	let persistedWidths: Record<string, number>;
+	try {
+		persistedWidths = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Record<string, number>;
+	} catch {
+		persistedWidths = {};
+	}
 
-    return (
-        <DsStack direction="column" gap={16} width="100%">
-            <DsStack direction="column" gap={8}>
-                <DsTypography variant="heading4">Persisted widths</DsTypography>
-                <DsTypography variant="body-sm-reg" color="secondary">Persist the map from onColumnSizingChange, then pass it back as the columnSizing prop on the next
-                                            mount to restore widths — no need to stamp columnDef.size. Columns absent from the map are
-                                            measured automatically. Resize a column, refresh the story, and the widths come back. Reset stored
-                                            widths remounts from the default layout.
-                                        </DsTypography>
-            </DsStack>
+	return (
+		<DsStack direction="column" gap={16} width="100%">
+			<DsStack direction="column" gap={8}>
+				<DsTypography variant="heading4">Persisted widths</DsTypography>
+				<DsTypography variant="body-sm-reg" color="secondary">
+					Persist the map from onColumnSizingChange, then pass it back as the columnSizing prop on the next
+					mount to restore widths — no need to stamp columnDef.size. Columns absent from the map are
+					measured automatically. Resize a column, refresh the story, and the widths come back. Reset stored
+					widths remounts from the default layout.
+				</DsTypography>
+			</DsStack>
 
-            <DsStack direction="row">
-                <DsButtonV3
-                    variant="secondary"
-                    size="small"
-                    onClick={() => {
-                        localStorage.removeItem(STORAGE_KEY);
-                        setTableKey((key) => key + 1);
-                    }}>Reset stored widths
-                                        </DsButtonV3>
-            </DsStack>
+			<DsStack direction="row">
+				<DsButtonV3
+					variant="secondary"
+					size="small"
+					onClick={() => {
+						localStorage.removeItem(STORAGE_KEY);
+						setTableKey((key) => key + 1);
+					}}
+				>
+					Reset stored widths
+				</DsButtonV3>
+			</DsStack>
 
-            <DsTable
-                data={defaultData}
-                columns={columns}
-                resizableColumns
-                stickyHeader
-                bordered
-                fullWidth
-                key={tableKey}
-                columnSizing={persistedWidths}
-                onColumnSizingChange={(columnSizing) => {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(columnSizing));
-                }} />
-        </DsStack>
-    );
+			<DsTable
+				data={defaultData} columns={columns} resizableColumns stickyHeader bordered fullWidth
+				key={tableKey}
+				columnSizing={persistedWidths}
+				onColumnSizingChange={(columnSizing) => {
+					localStorage.setItem(STORAGE_KEY, JSON.stringify(columnSizing));
+				}}
+			/>
+		</DsStack>
+	);
 };
 
 ## Auto Row Height
 
 ### Show code
 {
-  render: () => <DsTable bordered fullWidth stickyHeader resizableColumns rowSize="auto" data={generateChangeNotes(6)} columns={[{
-    accessorKey: 'change',
-    header: 'Change',
-    cell: info => info.getValue(),
-    size: 140
-  }, {
-    accessorKey: 'owner',
-    header: 'Owner',
-    cell: info => info.getValue(),
-    size: 200
-  }, {
-    accessorKey: 'notes',
-    header: 'Notes',
-    cell: info => info.getValue(),
-    size: 420
-  }]} />
+	render: () => (
+		<DsTable
+			bordered
+			fullWidth
+			stickyHeader
+			resizableColumns
+			rowSize="auto"
+			data={generateChangeNotes(6)}
+			columns={[
+				{ accessorKey: 'change', header: 'Change', cell: (info) => info.getValue(), size: 140 },
+				{ accessorKey: 'owner', header: 'Owner', cell: (info) => info.getValue(), size: 200 },
+				{ accessorKey: 'notes', header: 'Notes', cell: (info) => info.getValue(), size: 420 },
+			]}
+		/>
+	),
 }
 
 ### MCP manifest
 const AutoRowHeight = () => (
-    <DsTable
-        bordered
-        fullWidth
-        stickyHeader
-        resizableColumns
-        rowSize="auto"
-        data={generateChangeNotes(6)}
-        columns={[
-            { accessorKey: 'change', header: 'Change', cell: (info) => info.getValue(), size: 140 },
-            { accessorKey: 'owner', header: 'Owner', cell: (info) => info.getValue(), size: 200 },
-            { accessorKey: 'notes', header: 'Notes', cell: (info) => info.getValue(), size: 420 },
-        ]}
-    />
+	<DsTable
+		bordered
+		fullWidth
+		stickyHeader
+		resizableColumns
+		rowSize="auto"
+		data={generateChangeNotes(6)}
+		columns={[
+			{ accessorKey: 'change', header: 'Change', cell: (info) => info.getValue(), size: 140 },
+			{ accessorKey: 'owner', header: 'Owner', cell: (info) => info.getValue(), size: 200 },
+			{ accessorKey: 'notes', header: 'Notes', cell: (info) => info.getValue(), size: 420 },
+		]}
+	/>
 );

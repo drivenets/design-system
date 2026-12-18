@@ -20,20 +20,22 @@ const Labelled = () => <DsDapHeaderLogo aria-label="DAP" />;
 
 ### Show code
 {
-  render: () => <div className={styles.topBarLogo}>
-            <a href="/" aria-label="DAP home" className={styles.homeLink}>
-                <DsDapHeaderLogo />
-            </a>
-            <DsButtonV3 variant="tertiary" color="light" size="large" icon="apps" aria-label="Apps" />
-        </div>
+	render: () => (
+		<div className={styles.topBarLogo}>
+			<a href="/" aria-label="DAP home" className={styles.homeLink}>
+				<DsDapHeaderLogo />
+			</a>
+			<DsButtonV3 variant="tertiary" color="light" size="large" icon="apps" aria-label="Apps" />
+		</div>
+	),
 }
 
 ### MCP manifest
 const InTopBar = () => (
-    <div className={styles.topBarLogo}>
-        <a href="/" aria-label="DAP home" className={styles.homeLink}>
-            <DsDapHeaderLogo />
-        </a>
-        <DsButtonV3 variant="tertiary" color="light" size="large" icon="apps" aria-label="Apps" />
-    </div>
+	<div className={styles.topBarLogo}>
+		<a href="/" aria-label="DAP home" className={styles.homeLink}>
+			<DsDapHeaderLogo />
+		</a>
+		<DsButtonV3 variant="tertiary" color="light" size="large" icon="apps" aria-label="Apps" />
+	</div>
 );

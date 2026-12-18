@@ -25,41 +25,45 @@
 />
 
 ### MCP manifest
-const Default = () => <DsAutocomplete
+const Default = () => (
+  <DsAutocomplete
     placeholder="Select or type to search..."
     options={[
-        { value: 'apple', label: 'Apple' },
-        { value: 'banana', label: 'Banana' },
-        { value: 'cherry', label: 'Cherry' },
-    ]} />;
+    	{ value: 'apple', label: 'Apple' },
+    	{ value: 'banana', label: 'Banana' },
+    	{ value: 'cherry', label: 'Cherry' },
+    ]}
+  />
+);
 
 ## Search Mode
 
 ### Show code
 {
-  render: () => <DsAutocomplete showTrigger={false} placeholder="Start typing to search..." options={[{
-    value: 'apple',
-    label: 'Apple'
-  }, {
-    value: 'banana',
-    label: 'Banana'
-  }, {
-    value: 'cherry',
-    label: 'Cherry'
-  }]} />
+	render: () => (
+		<DsAutocomplete
+			showTrigger={false}
+			placeholder="Start typing to search..."
+			options={[
+				{ value: 'apple', label: 'Apple' },
+				{ value: 'banana', label: 'Banana' },
+				{ value: 'cherry', label: 'Cherry' },
+			]}
+		/>
+	),
 }
 
 ### MCP manifest
 const SearchMode = () => (
-    <DsAutocomplete
-        showTrigger={false}
-        placeholder="Start typing to search..."
-        options={[
-            { value: 'apple', label: 'Apple' },
-            { value: 'banana', label: 'Banana' },
-            { value: 'cherry', label: 'Cherry' },
-        ]}
-    />
+	<DsAutocomplete
+		showTrigger={false}
+		placeholder="Start typing to search..."
+		options={[
+			{ value: 'apple', label: 'Apple' },
+			{ value: 'banana', label: 'Banana' },
+			{ value: 'cherry', label: 'Cherry' },
+		]}
+	/>
 );
 
 ## With Start Adornment
@@ -89,15 +93,18 @@ const SearchMode = () => (
 />
 
 ### MCP manifest
-const WithStartAdornment = () => <DsAutocomplete
+const WithStartAdornment = () => (
+  <DsAutocomplete
     showTrigger={false}
     startAdornment={<DsIcon icon="search" size="medium" aria-label="search icon" />}
     placeholder="Search countries..."
     options={[
-        { value: 'us', label: 'United States' },
-        { value: 'uk', label: 'United Kingdom' },
-        { value: 'ca', label: 'Canada' },
-    ]} />;
+    	{ value: 'us', label: 'United States' },
+    	{ value: 'uk', label: 'United Kingdom' },
+    	{ value: 'ca', label: 'Canada' },
+    ]}
+  />
+);
 
 ## With Option Icons
 
@@ -127,41 +134,45 @@ const WithStartAdornment = () => <DsAutocomplete
 />
 
 ### MCP manifest
-const WithOptionIcons = () => <DsAutocomplete
+const WithOptionIcons = () => (
+  <DsAutocomplete
     placeholder="Select a fruit..."
     options={[
-        { value: 'apple', label: 'Apple', icon: 'nutrition' },
-        { value: 'banana', label: 'Banana', icon: 'nutrition' },
-        { value: 'cherry', label: 'Cherry', icon: 'nutrition' },
-    ]} />;
+    	{ value: 'apple', label: 'Apple', icon: 'nutrition' },
+    	{ value: 'banana', label: 'Banana', icon: 'nutrition' },
+    	{ value: 'cherry', label: 'Cherry', icon: 'nutrition' },
+    ]}
+  />
+);
 
 ## Without Highlight
 
 ### Show code
 {
-  render: () => <DsAutocomplete highlightMatch={false} placeholder="Select or type to search..." options={[{
-    value: 'apple',
-    label: 'Apple'
-  }, {
-    value: 'banana',
-    label: 'Banana'
-  }, {
-    value: 'cherry',
-    label: 'Cherry'
-  }]} />
+	render: () => (
+		<DsAutocomplete
+			highlightMatch={false}
+			placeholder="Select or type to search..."
+			options={[
+				{ value: 'apple', label: 'Apple' },
+				{ value: 'banana', label: 'Banana' },
+				{ value: 'cherry', label: 'Cherry' },
+			]}
+		/>
+	),
 }
 
 ### MCP manifest
 const WithoutHighlight = () => (
-    <DsAutocomplete
-        highlightMatch={false}
-        placeholder="Select or type to search..."
-        options={[
-            { value: 'apple', label: 'Apple' },
-            { value: 'banana', label: 'Banana' },
-            { value: 'cherry', label: 'Cherry' },
-        ]}
-    />
+	<DsAutocomplete
+		highlightMatch={false}
+		placeholder="Select or type to search..."
+		options={[
+			{ value: 'apple', label: 'Apple' },
+			{ value: 'banana', label: 'Banana' },
+			{ value: 'cherry', label: 'Cherry' },
+		]}
+	/>
 );
 
 ## Loading
@@ -177,7 +188,9 @@ const WithoutHighlight = () => (
 />
 
 ### MCP manifest
-const Loading = () => <DsAutocomplete loading placeholder="Loading options..." options={[]} />;
+const Loading = () => (
+  <DsAutocomplete loading placeholder="Loading options..." options={[]} />
+);
 
 ## Disabled
 
@@ -205,14 +218,17 @@ const Loading = () => <DsAutocomplete loading placeholder="Loading options..." o
 />
 
 ### MCP manifest
-const Disabled = () => <DsAutocomplete
+const Disabled = () => (
+  <DsAutocomplete
     disabled
     placeholder="Disabled autocomplete"
     options={[
-        { value: 'apple', label: 'Apple' },
-        { value: 'banana', label: 'Banana' },
-        { value: 'cherry', label: 'Cherry' },
-    ]} />;
+    	{ value: 'apple', label: 'Apple' },
+    	{ value: 'banana', label: 'Banana' },
+    	{ value: 'cherry', label: 'Cherry' },
+    ]}
+  />
+);
 
 ## Invalid
 
@@ -240,14 +256,17 @@ const Disabled = () => <DsAutocomplete
 />
 
 ### MCP manifest
-const Invalid = () => <DsAutocomplete
+const Invalid = () => (
+  <DsAutocomplete
     invalid
     placeholder="Invalid autocomplete"
     options={[
-        { value: 'apple', label: 'Apple' },
-        { value: 'banana', label: 'Banana' },
-        { value: 'cherry', label: 'Cherry' },
-    ]} />;
+    	{ value: 'apple', label: 'Apple' },
+    	{ value: 'banana', label: 'Banana' },
+    	{ value: 'cherry', label: 'Cherry' },
+    ]}
+  />
+);
 
 ## Localized
 
@@ -278,307 +297,293 @@ const Invalid = () => <DsAutocomplete
 />
 
 ### MCP manifest
-const Localized = () => <DsAutocomplete
+const Localized = () => (
+  <DsAutocomplete
     locale={{ loading: 'Fetching...', noMatches: 'No matching options found' }}
     placeholder="Search or type..."
     options={[
-        { value: 'apple', label: 'Apple' },
-        { value: 'banana', label: 'Banana' },
-        { value: 'cherry', label: 'Cherry' },
-    ]} />;
+    	{ value: 'apple', label: 'Apple' },
+    	{ value: 'banana', label: 'Banana' },
+    	{ value: 'cherry', label: 'Cherry' },
+    ]}
+  />
+);
 
 ## Async Search
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: args => {
-    const [options, setOptions] = useState<DsAutocompleteOption[]>([]);
-    const [loading, setLoading] = useState(false);
-    const handleInputValueChange = async (value: string) => {
-      if (!value) {
-        setOptions([]);
-        return;
-      }
-      setLoading(true);
-      const countries: DsAutocompleteOption[] = [{
-        value: 'us',
-        label: 'United States'
-      }, {
-        value: 'uk',
-        label: 'United Kingdom'
-      }, {
-        value: 'ca',
-        label: 'Canada'
-      }];
-      await new Promise(resolve => setTimeout(resolve, 150));
-      setOptions(countries.filter(c => c.label.toLowerCase().includes(value.toLowerCase())));
-      setLoading(false);
-    };
-    return <DsAutocomplete {...args} options={options} loading={loading} onInputValueChange={handleInputValueChange} showTrigger={false} startAdornment={<DsIcon icon="search" size="medium" aria-label="search icon" />} placeholder="Search countries (async)..." locale={{
-      noMatches: 'No results found'
-    }} />;
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	render: (args) => {
+		const [options, setOptions] = useState<DsAutocompleteOption[]>([]);
+		const [loading, setLoading] = useState(false);
+
+		const handleInputValueChange = async (value: string) => {
+			if (!value) {
+				setOptions([]);
+				return;
+			}
+
+			setLoading(true);
+			const countries: DsAutocompleteOption[] = [
+				{ value: 'us', label: 'United States' },
+				{ value: 'uk', label: 'United Kingdom' },
+				{ value: 'ca', label: 'Canada' },
+			];
+			await new Promise((resolve) => setTimeout(resolve, 150));
+			setOptions(countries.filter((c) => c.label.toLowerCase().includes(value.toLowerCase())));
+			setLoading(false);
+		};
+
+		return (
+			<DsAutocomplete
+				{...args}
+				options={options}
+				loading={loading}
+				onInputValueChange={handleInputValueChange}
+				showTrigger={false}
+				startAdornment={<DsIcon icon="search" size="medium" aria-label="search icon" />}
+				placeholder="Search countries (async)..."
+				locale={{ noMatches: 'No results found' }}
+			/>
+		);
+	},
 }
 
 ### MCP manifest
 const AsyncSearch = () => {
-    const [options, setOptions] = useState<DsAutocompleteOption[]>([]);
-    const [loading, setLoading] = useState(false);
+	const [options, setOptions] = useState<DsAutocompleteOption[]>([]);
+	const [loading, setLoading] = useState(false);
 
-    const handleInputValueChange = async (value: string) => {
-        if (!value) {
-            setOptions([]);
-            return;
-        }
+	const handleInputValueChange = async (value: string) => {
+		if (!value) {
+			setOptions([]);
+			return;
+		}
 
-        setLoading(true);
-        const countries: DsAutocompleteOption[] = [
-            { value: 'us', label: 'United States' },
-            { value: 'uk', label: 'United Kingdom' },
-            { value: 'ca', label: 'Canada' },
-        ];
-        await new Promise((resolve) => setTimeout(resolve, 150));
-        setOptions(countries.filter((c) => c.label.toLowerCase().includes(value.toLowerCase())));
-        setLoading(false);
-    };
+		setLoading(true);
+		const countries: DsAutocompleteOption[] = [
+			{ value: 'us', label: 'United States' },
+			{ value: 'uk', label: 'United Kingdom' },
+			{ value: 'ca', label: 'Canada' },
+		];
+		await new Promise((resolve) => setTimeout(resolve, 150));
+		setOptions(countries.filter((c) => c.label.toLowerCase().includes(value.toLowerCase())));
+		setLoading(false);
+	};
 
-    return (
-        <DsAutocomplete
-            options={options}
-            loading={loading}
-            onInputValueChange={handleInputValueChange}
-            showTrigger={false}
-            startAdornment={<DsIcon icon="search" size="medium" aria-label="search icon" />}
-            placeholder="Search countries (async)..."
-            locale={{ noMatches: 'No results found' }} />
-    );
+	return (
+		<DsAutocomplete
+			options={options}
+			loading={loading}
+			onInputValueChange={handleInputValueChange}
+			showTrigger={false}
+			startAdornment={<DsIcon icon="search" size="medium" aria-label="search icon" />}
+			placeholder="Search countries (async)..."
+			locale={{ noMatches: 'No results found' }}
+		/>
+	);
 };
 
 ## Async Options
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: args => {
-    const [options, setOptions] = useState<DsAutocompleteOption[]>([]);
-    const [loading, setLoading] = useState(true);
-    useEffect(() => {
-      const load = async () => {
-        await new Promise(resolve => setTimeout(resolve, 150));
-        setOptions([{
-          value: 'us',
-          label: 'United States'
-        }, {
-          value: 'uk',
-          label: 'United Kingdom'
-        }, {
-          value: 'ca',
-          label: 'Canada'
-        }]);
-        setLoading(false);
-      };
-      void load();
-    }, []);
-    return <DsAutocomplete {...args} options={options} loading={loading} placeholder="Select a country..." />;
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	render: (args) => {
+		const [options, setOptions] = useState<DsAutocompleteOption[]>([]);
+		const [loading, setLoading] = useState(true);
+
+		useEffect(() => {
+			const load = async () => {
+				await new Promise((resolve) => setTimeout(resolve, 150));
+				setOptions([
+					{ value: 'us', label: 'United States' },
+					{ value: 'uk', label: 'United Kingdom' },
+					{ value: 'ca', label: 'Canada' },
+				]);
+				setLoading(false);
+			};
+
+			void load();
+		}, []);
+
+		return <DsAutocomplete {...args} options={options} loading={loading} placeholder="Select a country..." />;
+	},
 }
 
 ### MCP manifest
 const AsyncOptions = () => {
-    const [options, setOptions] = useState<DsAutocompleteOption[]>([]);
-    const [loading, setLoading] = useState(true);
+	const [options, setOptions] = useState<DsAutocompleteOption[]>([]);
+	const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        const load = async () => {
-            await new Promise((resolve) => setTimeout(resolve, 150));
-            setOptions([
-                { value: 'us', label: 'United States' },
-                { value: 'uk', label: 'United Kingdom' },
-                { value: 'ca', label: 'Canada' },
-            ]);
-            setLoading(false);
-        };
+	useEffect(() => {
+		const load = async () => {
+			await new Promise((resolve) => setTimeout(resolve, 150));
+			setOptions([
+				{ value: 'us', label: 'United States' },
+				{ value: 'uk', label: 'United Kingdom' },
+				{ value: 'ca', label: 'Canada' },
+			]);
+			setLoading(false);
+		};
 
-        void load();
-    }, []);
+		void load();
+	}, []);
 
-    return <DsAutocomplete options={options} loading={loading} placeholder="Select a country..." />;
+	return <DsAutocomplete
+	  options={options}
+	  loading={loading}
+	  placeholder="Select a country..."
+	/>;
 };
 
 ## Tags
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: () => {
-    const [options, setOptions] = useState<DsAutocompleteOption[]>([{
-      value: 'production',
-      label: 'Production'
-    }, {
-      value: 'staging',
-      label: 'Staging'
-    }, {
-      value: 'security',
-      label: 'Security'
-    }, {
-      value: 'compliance',
-      label: 'Compliance'
-    }, {
-      value: 'nightly',
-      label: 'Nightly'
-    }]);
-    const [value, setValue] = useState<string[]>(['production', 'security']);
-    return <DsAutocomplete multiple options={options} value={value} onValueChange={setValue} onCreate={name => setOptions(current => [...current, {
-      value: name,
-      label: name
-    }])} />;
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	render: () => {
+		const [options, setOptions] = useState<DsAutocompleteOption[]>([
+			{ value: 'production', label: 'Production' },
+			{ value: 'staging', label: 'Staging' },
+			{ value: 'security', label: 'Security' },
+			{ value: 'compliance', label: 'Compliance' },
+			{ value: 'nightly', label: 'Nightly' },
+		]);
+		const [value, setValue] = useState<string[]>(['production', 'security']);
+
+		return (
+			<DsAutocomplete
+				multiple
+				options={options}
+				value={value}
+				onValueChange={setValue}
+				onCreate={(name) => setOptions((current) => [...current, { value: name, label: name }])}
+			/>
+		);
+	},
 }
 
 ### MCP manifest
 const Tags = () => {
-    const [options, setOptions] = useState<DsAutocompleteOption[]>([
-        { value: 'production', label: 'Production' },
-        { value: 'staging', label: 'Staging' },
-        { value: 'security', label: 'Security' },
-        { value: 'compliance', label: 'Compliance' },
-        { value: 'nightly', label: 'Nightly' },
-    ]);
-    const [value, setValue] = useState<string[]>(['production', 'security']);
+	const [options, setOptions] = useState<DsAutocompleteOption[]>([
+		{ value: 'production', label: 'Production' },
+		{ value: 'staging', label: 'Staging' },
+		{ value: 'security', label: 'Security' },
+		{ value: 'compliance', label: 'Compliance' },
+		{ value: 'nightly', label: 'Nightly' },
+	]);
+	const [value, setValue] = useState<string[]>(['production', 'security']);
 
-    return (
-        <DsAutocomplete
-            multiple
-            options={options}
-            value={value}
-            onValueChange={setValue}
-            onCreate={(name) => setOptions((current) => [...current, { value: name, label: name }])}
-        />
-    );
+	return (
+		<DsAutocomplete
+			multiple
+			options={options}
+			value={value}
+			onValueChange={setValue}
+			onCreate={(name) => setOptions((current) => [...current, { value: name, label: name }])}
+		/>
+	);
 };
 
 ## Tags Select Only
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: () => {
-    const [value, setValue] = useState<string[]>([]);
-    return <DsAutocomplete multiple options={[{
-      value: 'production',
-      label: 'Production'
-    }, {
-      value: 'staging',
-      label: 'Staging'
-    }, {
-      value: 'security',
-      label: 'Security'
-    }]} value={value} onValueChange={setValue} />;
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	render: () => {
+		const [value, setValue] = useState<string[]>([]);
+
+		return (
+			<DsAutocomplete
+				multiple
+				options={[
+					{ value: 'production', label: 'Production' },
+					{ value: 'staging', label: 'Staging' },
+					{ value: 'security', label: 'Security' },
+				]}
+				value={value}
+				onValueChange={setValue}
+			/>
+		);
+	},
 }
 
 ### MCP manifest
 const TagsSelectOnly = () => {
-    const [value, setValue] = useState<string[]>([]);
+	const [value, setValue] = useState<string[]>([]);
 
-    return (
-        <DsAutocomplete
-            multiple
-            options={[
-                { value: 'production', label: 'Production' },
-                { value: 'staging', label: 'Staging' },
-                { value: 'security', label: 'Security' },
-            ]}
-            value={value}
-            onValueChange={setValue}
-        />
-    );
+	return (
+		<DsAutocomplete
+			multiple
+			options={[
+				{ value: 'production', label: 'Production' },
+				{ value: 'staging', label: 'Staging' },
+				{ value: 'security', label: 'Security' },
+			]}
+			value={value}
+			onValueChange={setValue}
+		/>
+	);
 };
 
 ## Inside Modal
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: args => {
-    const [open, setOpen] = useState(false);
-    return <>
-                <DsButtonV3 onClick={() => setOpen(true)}>Assign owner</DsButtonV3>
-                <DsModal open={open} onOpenChange={setOpen} columns={4}>
-                    <DsModal.Header>
-                        <DsModal.Title>Assign owner</DsModal.Title>
-                        <DsModal.CloseTrigger />
-                    </DsModal.Header>
-                    <DsModal.Body>
-                        <DsAutocomplete {...args} placeholder="Search team members..." options={[{
-            value: 'alice',
-            label: 'Alice Cohen'
-          }, {
-            value: 'bob',
-            label: 'Bob Levi'
-          }, {
-            value: 'carol',
-            label: 'Carol Smith'
-          }]} />
-                    </DsModal.Body>
-                </DsModal>
-            </>;
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	render: (args) => {
+		const [open, setOpen] = useState(false);
+
+		return (
+			<>
+				<DsButtonV3 onClick={() => setOpen(true)}>Assign owner</DsButtonV3>
+				<DsModal open={open} onOpenChange={setOpen} columns={4}>
+					<DsModal.Header>
+						<DsModal.Title>Assign owner</DsModal.Title>
+						<DsModal.CloseTrigger />
+					</DsModal.Header>
+					<DsModal.Body>
+						<DsAutocomplete
+							{...args}
+							placeholder="Search team members..."
+							options={[
+								{ value: 'alice', label: 'Alice Cohen' },
+								{ value: 'bob', label: 'Bob Levi' },
+								{ value: 'carol', label: 'Carol Smith' },
+							]}
+						/>
+					</DsModal.Body>
+				</DsModal>
+			</>
+		);
+	},
 }
 
 ### MCP manifest
 const InsideModal = () => {
-    const [open, setOpen] = useState(false);
+	const [open, setOpen] = useState(false);
 
-    return (
-        <>
-            <DsButtonV3 onClick={() => setOpen(true)}>Assign owner</DsButtonV3>
-            <DsModal open={open} onOpenChange={setOpen} columns={4}>
-                <DsModal.Header>
-                    <DsModal.Title>Assign owner</DsModal.Title>
-                    <DsModal.CloseTrigger />
-                </DsModal.Header>
-                <DsModal.Body>
-                    <DsAutocomplete
-                        placeholder="Search team members..."
-                        options={[
-                            { value: 'alice', label: 'Alice Cohen' },
-                            { value: 'bob', label: 'Bob Levi' },
-                            { value: 'carol', label: 'Carol Smith' },
-                        ]} />
-                </DsModal.Body>
-            </DsModal>
-        </>
-    );
+	return (
+		<>
+			<DsButtonV3 onClick={() => setOpen(true)}>Assign owner</DsButtonV3>
+			<DsModal open={open} onOpenChange={setOpen} columns={4}>
+				<DsModal.Header>
+					<DsModal.Title>Assign owner</DsModal.Title>
+					<DsModal.CloseTrigger />
+				</DsModal.Header>
+				<DsModal.Body>
+					<DsAutocomplete
+						placeholder="Search team members..."
+						options={[
+							{ value: 'alice', label: 'Alice Cohen' },
+							{ value: 'bob', label: 'Bob Levi' },
+							{ value: 'carol', label: 'Carol Smith' },
+						]}
+					/>
+				</DsModal.Body>
+			</DsModal>
+		</>
+	);
 };

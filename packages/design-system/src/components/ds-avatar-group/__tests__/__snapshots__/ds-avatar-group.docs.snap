@@ -18,8 +18,9 @@
 />
 
 ### MCP manifest
-const Default = () => <DsAvatarGroup
-    avatars={[{ name: 'Alice Freeman' }, { name: 'Bob Smith' }, { name: 'Charlie Davis' }]} />;
+const Default = () => (
+  <DsAvatarGroup avatars={[{ name: 'Alice Freeman' }, { name: 'Bob Smith' }, { name: 'Charlie Davis' }]} />
+);
 
 ## Overflow
 
@@ -55,16 +56,19 @@ const Default = () => <DsAvatarGroup
 />
 
 ### MCP manifest
-const Overflow = () => <DsAvatarGroup
+const Overflow = () => (
+  <DsAvatarGroup
     max={3}
     avatars={[
-        { name: 'Alice Freeman', src: 'https://i.pravatar.cc/150?u=alice' },
-        { name: 'Bob Smith', src: 'https://i.pravatar.cc/150?u=bob' },
-        { name: 'Charlie Davis', src: 'https://i.pravatar.cc/150?u=charlie' },
-        { name: 'Diana Prince', src: 'https://i.pravatar.cc/150?u=diana' },
-        { name: 'Edward Norton', src: 'https://i.pravatar.cc/150?u=edward' },
-        { name: 'Fiona Gallagher', src: 'https://i.pravatar.cc/150?u=fiona' },
-    ]} />;
+    	{ name: 'Alice Freeman', src: 'https://i.pravatar.cc/150?u=alice' },
+    	{ name: 'Bob Smith', src: 'https://i.pravatar.cc/150?u=bob' },
+    	{ name: 'Charlie Davis', src: 'https://i.pravatar.cc/150?u=charlie' },
+    	{ name: 'Diana Prince', src: 'https://i.pravatar.cc/150?u=diana' },
+    	{ name: 'Edward Norton', src: 'https://i.pravatar.cc/150?u=edward' },
+    	{ name: 'Fiona Gallagher', src: 'https://i.pravatar.cc/150?u=fiona' },
+    ]}
+  />
+);
 
 ## Small
 
@@ -88,13 +92,16 @@ const Overflow = () => <DsAvatarGroup
 />
 
 ### MCP manifest
-const Small = () => <DsAvatarGroup
+const Small = () => (
+  <DsAvatarGroup
     size="sm"
     avatars={[
-        { name: 'Alice Freeman', src: 'https://i.pravatar.cc/150?u=alice' },
-        { name: 'Bob Smith', src: 'https://i.pravatar.cc/150?u=bob' },
-        { name: 'Charlie Davis', src: 'https://i.pravatar.cc/150?u=charlie' },
-    ]} />;
+    	{ name: 'Alice Freeman', src: 'https://i.pravatar.cc/150?u=alice' },
+    	{ name: 'Bob Smith', src: 'https://i.pravatar.cc/150?u=bob' },
+    	{ name: 'Charlie Davis', src: 'https://i.pravatar.cc/150?u=charlie' },
+    ]}
+  />
+);
 
 ## Rounded
 
@@ -127,13 +134,16 @@ const Small = () => <DsAvatarGroup
 />
 
 ### MCP manifest
-const Rounded = () => <DsAvatarGroup
+const Rounded = () => (
+  <DsAvatarGroup
     type="rounded"
     max={3}
     avatars={[
-        { name: 'Alice Freeman', src: 'https://i.pravatar.cc/150?u=alice' },
-        { name: 'Bob Smith', src: 'https://i.pravatar.cc/150?u=bob' },
-        { name: 'Charlie Davis', src: 'https://i.pravatar.cc/150?u=charlie' },
-        { name: 'Diana Prince', src: 'https://i.pravatar.cc/150?u=diana' },
-        { name: 'Edward Norton', src: 'https://i.pravatar.cc/150?u=edward' },
-    ]} />;
+    	{ name: 'Alice Freeman', src: 'https://i.pravatar.cc/150?u=alice' },
+    	{ name: 'Bob Smith', src: 'https://i.pravatar.cc/150?u=bob' },
+    	{ name: 'Charlie Davis', src: 'https://i.pravatar.cc/150?u=charlie' },
+    	{ name: 'Diana Prince', src: 'https://i.pravatar.cc/150?u=diana' },
+    	{ name: 'Edward Norton', src: 'https://i.pravatar.cc/150?u=edward' },
+    ]}
+  />
+);

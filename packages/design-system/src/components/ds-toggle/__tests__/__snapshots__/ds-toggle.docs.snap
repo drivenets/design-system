@@ -9,37 +9,45 @@
 />
 
 ### MCP manifest
-const Default = () => <DsToggle label="Enable notifications" labelInfo="Receive email updates" />;
+const Default = () => (
+  <DsToggle label="Enable notifications" labelInfo="Receive email updates" />
+);
 
 ## Controlled
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [checked, setChecked] = useState(true);
-    return <DsToggle label="Enable notifications" labelInfo="Receive email updates" checked={checked} onValueChange={setChecked} />;
-  }
+	parameters: {
+		docs: {
+			source: { type: 'code' },
+		},
+	},
+	render: function Render() {
+		const [checked, setChecked] = useState(true);
+
+		return (
+			<DsToggle
+				label="Enable notifications"
+				labelInfo="Receive email updates"
+				checked={checked}
+				onValueChange={setChecked}
+			/>
+		);
+	},
 }
 
 ### MCP manifest
 const Controlled = function Render() {
-    const [checked, setChecked] = useState(true);
+	const [checked, setChecked] = useState(true);
 
-    return (
-        <DsToggle
-            label="Enable notifications"
-            labelInfo="Receive email updates"
-            checked={checked}
-            onValueChange={setChecked}
-        />
-    );
+	return (
+		<DsToggle
+			label="Enable notifications"
+			labelInfo="Receive email updates"
+			checked={checked}
+			onValueChange={setChecked}
+		/>
+	);
 };
 
 ## Small
@@ -52,10 +60,13 @@ const Controlled = function Render() {
 />
 
 ### MCP manifest
-const Small = () => <DsToggle
+const Small = () => (
+  <DsToggle
     size="small"
     label="Enable notifications"
-    labelInfo="Receive email updates" />;
+    labelInfo="Receive email updates"
+  />
+);
 
 ## Disabled
 
@@ -67,24 +78,32 @@ const Small = () => <DsToggle
 />
 
 ### MCP manifest
-const Disabled = () => <DsToggle label="Enable notifications" labelInfo="Receive email updates" disabled />;
+const Disabled = () => (
+  <DsToggle
+    label="Enable notifications"
+    labelInfo="Receive email updates"
+    disabled
+  />
+);
 
 ## Custom Label
 
 ### Show code
 {
-  render: () => <DsToggle size="small">
-            <DsTypography variant="body-xs-md" color="action">
-                Custom label totally!
-            </DsTypography>
-        </DsToggle>
+	render: () => (
+		<DsToggle size="small">
+			<DsTypography variant="body-xs-md" color="action">
+				Custom label totally!
+			</DsTypography>
+		</DsToggle>
+	),
 }
 
 ### MCP manifest
 const CustomLabel = () => (
-    <DsToggle size="small">
-        <DsTypography variant="body-xs-md" color="action">
-            Custom label totally!
-        </DsTypography>
-    </DsToggle>
+	<DsToggle size="small">
+		<DsTypography variant="body-xs-md" color="action">
+			Custom label totally!
+		</DsTypography>
+	</DsToggle>
 );

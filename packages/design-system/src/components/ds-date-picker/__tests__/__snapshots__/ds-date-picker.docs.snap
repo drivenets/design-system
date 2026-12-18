@@ -25,7 +25,9 @@ const WithTime = () => <DsDatePicker withTime />;
 />
 
 ### MCP manifest
-const WithDefaultValue = () => <DsDatePicker withTime defaultValue={new Date('2024-12-25T14:30:00Z')} />;
+const WithDefaultValue = () => (
+  <DsDatePicker withTime defaultValue={new Date('2024-12-25T14:30:00Z')} />
+);
 
 ## Disabled
 
@@ -36,7 +38,9 @@ const WithDefaultValue = () => <DsDatePicker withTime defaultValue={new Date('20
 />
 
 ### MCP manifest
-const Disabled = () => <DsDatePicker value={new Date('2024-12-25T14:30:00Z')} disabled />;
+const Disabled = () => (
+  <DsDatePicker value={new Date('2024-12-25T14:30:00Z')} disabled />
+);
 
 ## Read Only
 
@@ -47,7 +51,9 @@ const Disabled = () => <DsDatePicker value={new Date('2024-12-25T14:30:00Z')} di
 />
 
 ### MCP manifest
-const ReadOnly = () => <DsDatePicker value={new Date('2024-12-25T14:30:00Z')} readOnly />;
+const ReadOnly = () => (
+  <DsDatePicker value={new Date('2024-12-25T14:30:00Z')} readOnly />
+);
 
 ## With Min Max
 
@@ -59,10 +65,13 @@ const ReadOnly = () => <DsDatePicker value={new Date('2024-12-25T14:30:00Z')} re
 />
 
 ### MCP manifest
-const WithMinMax = () => <DsDatePicker
+const WithMinMax = () => (
+  <DsDatePicker
     withTime
     min={new Date('2024-12-01T00:30:00Z')}
-    max={new Date('2025-01-31T23:20:00Z')} />;
+    max={new Date('2025-01-31T23:20:00Z')}
+  />
+);
 
 ## Hidden Clear Button
 
@@ -73,33 +82,30 @@ const WithMinMax = () => <DsDatePicker
 />
 
 ### MCP manifest
-const HiddenClearButton = () => <DsDatePicker value={new Date('2024-12-25T14:30:00Z')} hideClearButton />;
+const HiddenClearButton = () => (
+  <DsDatePicker value={new Date('2024-12-25T14:30:00Z')} hideClearButton />
+);
 
 ## Controlled
 
 ### Show code
 {
-  args: {
-    withTime: true
-  },
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render(args) {
-    const [value, setValue] = useState<Date | null>(new Date('2026-01-15T09:45:00Z'));
-    return <DsDatePicker {...args} value={value} onChange={setValue} />;
-  }
+	args: {
+		withTime: true,
+	},
+	parameters: { docs: { source: { type: 'code' } } },
+	render: function Render(args) {
+		const [value, setValue] = useState<Date | null>(new Date('2026-01-15T09:45:00Z'));
+
+		return <DsDatePicker {...args} value={value} onChange={setValue} />;
+	},
 }
 
 ### MCP manifest
 const Controlled = () => {
-    const [value, setValue] = useState<Date | null>(new Date('2026-01-15T09:45:00Z'));
+	const [value, setValue] = useState<Date | null>(new Date('2026-01-15T09:45:00Z'));
 
-    return <DsDatePicker withTime value={value} onChange={setValue} />;
+	return <DsDatePicker withTime value={value} onChange={setValue} />;
 };
 
 ## Localized
@@ -116,11 +122,14 @@ const Controlled = () => {
 />
 
 ### MCP manifest
-const Localized = () => <DsDatePicker
+const Localized = () => (
+  <DsDatePicker
     value={new Date('2024-12-25T14:30:00Z')}
     withTime
     locale={{
-        openCalendarLabel: 'Open calendar',
-        clearLabel: 'Clear date',
-        timeTriggerLabel: 'Choose time',
-    }} />;
+    	openCalendarLabel: 'Open calendar',
+    	clearLabel: 'Clear date',
+    	timeTriggerLabel: 'Choose time',
+    }}
+  />
+);

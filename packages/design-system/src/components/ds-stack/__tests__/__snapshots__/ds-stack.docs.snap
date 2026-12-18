@@ -20,9 +20,9 @@
 
 ### MCP manifest
 const Default = () => <DsStack direction="column" gap="var(--xs)">
-    <div className={styles.box}>Item 1</div>
-    <div className={styles.box}>Item 2</div>
-    <div className={styles.box}>Item 3</div>
+	<div className={styles.box}>Item 1</div>
+	<div className={styles.box}>Item 2</div>
+	<div className={styles.box}>Item 3</div>
 </DsStack>;
 
 ## Row
@@ -45,10 +45,14 @@ const Default = () => <DsStack direction="column" gap="var(--xs)">
 </DsStack>
 
 ### MCP manifest
-const Row = () => <DsStack direction="row" gap="var(--standard)" alignItems="center">
-    <div className={styles.box}>Item 1</div>
-    <div className={styles.box}>Item 2</div>
-    <div className={styles.box}>Item 3</div>
+const Row = () => <DsStack
+  direction="row"
+  gap="var(--standard)"
+  alignItems="center"
+>
+	<div className={styles.box}>Item 1</div>
+	<div className={styles.box}>Item 2</div>
+	<div className={styles.box}>Item 3</div>
 </DsStack>;
 
 ## Responsive
@@ -79,13 +83,14 @@ const Row = () => <DsStack direction="row" gap="var(--standard)" alignItems="cen
 
 ### MCP manifest
 const Responsive = () => <DsStack
-    direction={{ md: 'column', lg: 'row' }}
-    gap={{ md: 'var(--xs)', lg: 'var(--lg)' }}
-    alignItems="center"
-    className={styles.container}>
-    <div className={styles.box}>Item 1</div>
-    <div className={styles.box}>Item 2</div>
-    <div className={styles.box}>Item 3</div>
+  direction={{ md: 'column', lg: 'row' }}
+  gap={{ md: 'var(--xs)', lg: 'var(--lg)' }}
+  alignItems="center"
+  className={styles.container}
+>
+	<div className={styles.box}>Item 1</div>
+	<div className={styles.box}>Item 2</div>
+	<div className={styles.box}>Item 3</div>
 </DsStack>;
 
 ## Space Between
@@ -108,13 +113,14 @@ const Responsive = () => <DsStack
 
 ### MCP manifest
 const SpaceBetween = () => <DsStack
-    direction="row"
-    justifyContent="space-between"
-    alignItems="center"
-    width="100%"
-    className={styles.container}>
-    <div className={styles.box}>Left</div>
-    <div className={styles.box}>Right</div>
+  direction="row"
+  justifyContent="space-between"
+  alignItems="center"
+  width="100%"
+  className={styles.container}
+>
+	<div className={styles.box}>Left</div>
+	<div className={styles.box}>Right</div>
 </DsStack>;
 
 ## Wrapping
@@ -160,47 +166,50 @@ const SpaceBetween = () => <DsStack
 
 ### MCP manifest
 const Wrapping = () => <DsStack
-    direction="row"
-    gap="var(--xs)"
-    flexWrap="wrap"
-    className={styles.container}>
-    {Array.from({ length: 10 }, (_, i) => (
-        <div className={styles.box} key={i}>
-            Item {i + 1}
-        </div>
-    ))}
+  direction="row"
+  gap="var(--xs)"
+  flexWrap="wrap"
+  className={styles.container}
+>
+	{Array.from({ length: 10 }, (_, i) => (
+		<div className={styles.box} key={i}>
+			Item {i + 1}
+		</div>
+	))}
 </DsStack>;
 
 ## Nested
 
 ### Show code
 {
-  render: () => <DsStack gap="var(--lg)">
-            <DsStack direction="row" gap="var(--standard)" alignItems="center">
-                <div className={styles.box}>Row 1 - A</div>
-                <div className={styles.box}>Row 1 - B</div>
-                <div className={styles.box}>Row 1 - C</div>
-            </DsStack>
+	render: () => (
+		<DsStack gap="var(--lg)">
+			<DsStack direction="row" gap="var(--standard)" alignItems="center">
+				<div className={styles.box}>Row 1 - A</div>
+				<div className={styles.box}>Row 1 - B</div>
+				<div className={styles.box}>Row 1 - C</div>
+			</DsStack>
 
-            <DsStack direction="row" gap="var(--standard)" alignItems="center">
-                <div className={styles.box}>Row 2 - A</div>
-                <div className={styles.box}>Row 2 - B</div>
-            </DsStack>
-        </DsStack>
+			<DsStack direction="row" gap="var(--standard)" alignItems="center">
+				<div className={styles.box}>Row 2 - A</div>
+				<div className={styles.box}>Row 2 - B</div>
+			</DsStack>
+		</DsStack>
+	),
 }
 
 ### MCP manifest
 const Nested = () => (
-    <DsStack gap="var(--lg)">
-        <DsStack direction="row" gap="var(--standard)" alignItems="center">
-            <div className={styles.box}>Row 1 - A</div>
-            <div className={styles.box}>Row 1 - B</div>
-            <div className={styles.box}>Row 1 - C</div>
-        </DsStack>
+	<DsStack gap="var(--lg)">
+		<DsStack direction="row" gap="var(--standard)" alignItems="center">
+			<div className={styles.box}>Row 1 - A</div>
+			<div className={styles.box}>Row 1 - B</div>
+			<div className={styles.box}>Row 1 - C</div>
+		</DsStack>
 
-        <DsStack direction="row" gap="var(--standard)" alignItems="center">
-            <div className={styles.box}>Row 2 - A</div>
-            <div className={styles.box}>Row 2 - B</div>
-        </DsStack>
-    </DsStack>
+		<DsStack direction="row" gap="var(--standard)" alignItems="center">
+			<div className={styles.box}>Row 2 - A</div>
+			<div className={styles.box}>Row 2 - B</div>
+		</DsStack>
+	</DsStack>
 );
