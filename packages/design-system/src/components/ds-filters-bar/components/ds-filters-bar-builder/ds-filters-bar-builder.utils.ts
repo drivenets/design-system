@@ -36,6 +36,13 @@ import type { DsFiltersBarBuilderLocale } from './ds-filters-bar-builder.types';
 
 const COMPLETE_NUMBER = /^-?\d+(\.\d+)?$/;
 
+export type BuilderPathStep = 'field' | 'subfield' | 'operator' | 'value';
+
+/**
+ * A step the user can go back to from the selection path
+ */
+export type BuilderRevisitStep = Exclude<BuilderPathStep, 'value'>;
+
 export interface BuilderDraft {
 	fieldId: string | null;
 	subfieldId: string | null;
@@ -83,6 +90,11 @@ export interface BuilderDraft {
 	 * The part whose control shows below the part boxes
 	 */
 	activePart: string | null;
+	/**
+	 * The step the user went back to from the selection path. The later steps stay filled until a
+	 * different choice is made there.
+	 */
+	revisit: BuilderRevisitStep | null;
 }
 
 export interface BuilderChoice {
@@ -97,7 +109,7 @@ export interface BuilderChoice {
 }
 
 export interface BuilderPathSegment {
-	key: string;
+	key: BuilderPathStep;
 	text: string;
 	emphasized: boolean;
 }
@@ -146,6 +158,7 @@ export const emptyBuilderDraft = (): BuilderDraft => ({
 	groupOptions: [],
 	shownParts: [],
 	activePart: null,
+	revisit: null,
 });
 
 const defaultOperator = (field: DsFilterResolvedScalarField): DsFilterOperatorValue | null =>
@@ -276,12 +289,34 @@ const resolveField = (
 	return { field, scalar };
 };
 
+const revisitedStep = (
+	resolved: ResolvedField,
+	revisit: BuilderRevisitStep | null,
+): BuilderRevisitStep | null => {
+	switch (revisit) {
+		case 'field':
+			return 'field';
+		case 'subfield':
+			return resolved.field.type === 'compound' ? 'subfield' : null;
+		case 'operator':
+			return resolved.scalar && resolved.scalar.type !== 'enum' ? 'operator' : null;
+		default:
+			return null;
+	}
+};
+
 const stepOf = (
 	resolved: ResolvedField | null,
 	draft: BuilderDraft,
 ): 'field' | 'subfield' | 'group' | 'operator' | 'value' => {
 	if (!resolved) {
 		return 'field';
+	}
+
+	const revisited = revisitedStep(resolved, draft.revisit);
+
+	if (revisited) {
+		return revisited;
 	}
 
 	if (resolved.field.type === 'group') {
@@ -481,8 +516,8 @@ export const describeBuilderStep = (
 			caption: locale.selectField,
 			inputValue: draft.query,
 			choices: fieldChoices(fields, draft, suggestedFields),
-			selectedChoiceId: null,
-			path: [],
+			selectedChoiceId: resolved ? resolved.field.id : null,
+			path: pathOf(resolved, draft),
 		};
 	}
 
@@ -495,7 +530,7 @@ export const describeBuilderStep = (
 			caption: locale.selectSubfield,
 			inputValue: draft.query,
 			choices: subfieldChoices(resolved, draft.query),
-			selectedChoiceId: null,
+			selectedChoiceId: scalar?.id ?? null,
 			path: pathOf(resolved, draft),
 		};
 	}
@@ -523,7 +558,7 @@ export const describeBuilderStep = (
 			caption: locale.selectOperator,
 			inputValue: draft.query,
 			choices: operatorChoices(scalar, draft.query),
-			selectedChoiceId: null,
+			selectedChoiceId: draft.operator,
 			path: pathOf(resolved, draft),
 		};
 	}
@@ -752,6 +787,18 @@ const groupCondition = (
 	};
 };
 
+const sameValue = (a: DsFilterValue, b: DsFilterValue): boolean => {
+	if (isGroupValue(a) && isGroupValue(b)) {
+		return isSameGroupValue(a, b);
+	}
+
+	if (Array.isArray(a) && Array.isArray(b)) {
+		return a.length === b.length && a.every((item, index) => item === b[index]);
+	}
+
+	return a === b;
+};
+
 const clearedValue = {
 	valueText: '',
 	optionValue: null,
@@ -765,7 +812,90 @@ const clearedValue = {
 } as const;
 
 /**
- * Moves the draft to the choice the user picked, dropping anything that came after it.
+ * Goes back to `step` from the selection path, keeping the later steps until a different choice
+ * is made there
+ */
+export const revisitBuilderStep = (draft: BuilderDraft, step: BuilderRevisitStep): BuilderDraft => ({
+	...draft,
+	revisit: step,
+	query: '',
+});
+
+const carriedOperator = (
+	from: DsFilterResolvedScalarField | null,
+	to: DsFilterResolvedScalarField,
+	operator: DsFilterOperatorValue | null,
+): DsFilterOperatorValue | null => {
+	const offered = !!operator && to.operators.some((item) => item.value === operator);
+
+	if (to.type === 'enum') {
+		return offered && from?.type === 'enum' ? operator : defaultOperator(to);
+	}
+
+	// An enum's operator is not a step of the builder, so the user never picked it.
+	return offered && from?.type !== 'enum' ? operator : null;
+};
+
+/**
+ * The value of `draft` when `to` can hold it as it is: same field type, and the same option, node or
+ * preset offered
+ */
+const carriedValue = (
+	from: DsFilterResolvedScalarField | null,
+	to: DsFilterResolvedScalarField,
+	draft: BuilderDraft,
+): Partial<BuilderDraft> => {
+	if (from?.type !== to.type) {
+		return {};
+	}
+
+	if (to.type === 'enum') {
+		const listed = to.loadOptions
+			? undefined
+			: to.options.find((option) => option.value === draft.optionValue);
+
+		return listed ? { optionValue: listed.value, selectedOption: listed } : {};
+	}
+
+	if (to.type === 'tree') {
+		const treeValues = to.loadOptions ? [] : normalizeFilterTreeValue(to.nodes, draft.treeValues);
+		const kept = treeValues.length > 0 && sameValue(treeValues, draft.treeValues);
+
+		return kept
+			? { treeValues, treeOptions: filterTreeSnapshot(to.nodes, treeValues, draft.treeOptions) }
+			: {};
+	}
+
+	if (
+		from.type === 'date' &&
+		to.type === 'date' &&
+		from.presets.some((preset) => preset.value === draft.valueText)
+	) {
+		return to.presets.some((preset) => preset.value === draft.valueText)
+			? { valueText: draft.valueText }
+			: {};
+	}
+
+	return { valueText: draft.valueText };
+};
+
+/**
+ * `draft` moved to `scalar` with `operator`, keeping the operator and the value when they still fit
+ */
+const movedDraft = (
+	draft: BuilderDraft,
+	from: DsFilterResolvedScalarField | null,
+	to: DsFilterResolvedScalarField,
+	operator: DsFilterOperatorValue | null,
+): BuilderDraft => {
+	const moved = { ...draft, ...clearedValue, revisit: null, operator };
+
+	return operator ? { ...moved, ...carriedValue(from, to, draft) } : moved;
+};
+
+/**
+ * Moves the draft to the choice the user picked. A new field starts over from it; a new subfield or
+ * operator keeps the later steps that still fit, and drops the others.
  */
 export const chooseBuilderOption = (
 	fields: ReadonlyArray<DsFilterResolvedField>,
@@ -773,6 +903,10 @@ export const chooseBuilderOption = (
 	choice: BuilderChoice,
 ): BuilderDraft => {
 	if (choice.kind === 'field') {
+		if (draft.revisit && choice.id === draft.fieldId) {
+			return { ...draft, revisit: null, query: '' };
+		}
+
 		const field = fields.find((item) => item.id === choice.id);
 
 		if (!field) {
@@ -805,12 +939,13 @@ export const chooseBuilderOption = (
 			return draft;
 		}
 
-		return {
-			...draft,
-			...clearedValue,
-			subfieldId: subfield.id,
-			operator: subfield.type === 'enum' ? defaultOperator(subfield) : null,
-		};
+		if (subfield.id === resolved.scalar?.id) {
+			return { ...draft, revisit: null, query: '' };
+		}
+
+		const operator = carriedOperator(resolved.scalar, subfield, draft.operator);
+
+		return { ...movedDraft(draft, resolved.scalar, subfield, operator), subfieldId: subfield.id };
 	}
 
 	if (choice.kind === 'operator' && resolved.scalar) {
@@ -820,7 +955,7 @@ export const chooseBuilderOption = (
 			return draft;
 		}
 
-		return { ...draft, ...clearedValue, operator: operator.value };
+		return movedDraft(draft, resolved.scalar, resolved.scalar, operator.value);
 	}
 
 	if (choice.kind === 'option' && resolved.scalar?.type === 'enum') {
@@ -927,18 +1062,6 @@ export const toFieldCondition = (
 	}
 
 	return { ...base, value: text };
-};
-
-const sameValue = (a: DsFilterValue, b: DsFilterValue): boolean => {
-	if (isGroupValue(a) && isGroupValue(b)) {
-		return isSameGroupValue(a, b);
-	}
-
-	if (Array.isArray(a) && Array.isArray(b)) {
-		return a.length === b.length && a.every((item, index) => item === b[index]);
-	}
-
-	return a === b;
 };
 
 const isList = (value: DsFilterValue): value is ReadonlyArray<string> => Array.isArray(value);

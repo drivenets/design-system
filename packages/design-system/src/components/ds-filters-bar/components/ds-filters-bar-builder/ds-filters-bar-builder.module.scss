@@ -35,17 +35,55 @@ $tree-height: 320px;
 	padding: var(--standard) var(--standard) 0;
 }
 
+.pathBox {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--3xs);
+	max-inline-size: 100%;
+	padding: 0 0 0 var(--xs);
+	border: 1px solid var(--border-action-primary);
+	border-radius: 4px;
+	background: var(--background-secondary-hover);
+}
+
 .path {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	min-width: 0;
+	gap: var(--4xs);
+	color: var(--font-main);
+}
+
+.segment {
 	display: inline-flex;
 	align-items: center;
 	min-width: 0;
 	gap: var(--4xs);
 }
 
-.segment {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--4xs);
+.segmentButton {
+	padding: 0;
+	border: 0;
+	border-radius: 2px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+
+	&:hover {
+		color: var(--font-action-hover);
+		text-decoration: underline;
+	}
+
+	&:focus-visible {
+		@include filters-bar.trigger-focus-ring;
+	}
+
+	&.revisitedSegment {
+		color: var(--font-action);
+		font-weight: var(--font-weight-semi-bold);
+	}
 }
 
 .separator {

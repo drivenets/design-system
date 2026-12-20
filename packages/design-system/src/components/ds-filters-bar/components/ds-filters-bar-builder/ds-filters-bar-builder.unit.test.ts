@@ -18,6 +18,7 @@ import {
 	heldOptionValues,
 	normalizeBuilderDraft,
 	removeBuilderGroupPart,
+	revisitBuilderStep,
 	setBuilderGroupPart,
 	setBuilderInput,
 	toFieldCondition,
@@ -157,6 +158,148 @@ describe('query builder draft', () => {
 
 		expect(draft.query).toBe('');
 		expect(viewOf(draft).placeholder).toBe('Search value');
+	});
+});
+
+describe('revisiting a step from the selection path', () => {
+	const nameContains = builderDraftFromCondition(FIELDS, {
+		kind: 'field',
+		id: 'c1',
+		field: 'input',
+		subfield: 'name',
+		operator: '~',
+		value: 'AAA',
+	});
+	const vendorEquals = builderDraftFromCondition(FIELDS, {
+		kind: 'field',
+		id: 'c1',
+		field: 'input',
+		subfield: 'vendor',
+		operator: '=',
+		value: 'AAA',
+	});
+
+	it('shows the revisited step with the current choice selected and keeps the path', () => {
+		const draft = revisitBuilderStep(nameContains, 'subfield');
+		const view = viewOf(draft);
+
+		expect(view.caption).toBe('Select a subfield');
+		expect(view.selectedChoiceId).toBe('name');
+		expect(view.inputValue).toBe('');
+		expect(view.path.map((segment) => segment.text)).toEqual(['Input', 'Name', 'Contains', 'AAA']);
+		expect(toFieldCondition(FIELDS, draft)).toEqual(toFieldCondition(FIELDS, nameContains));
+	});
+
+	it.each(['field', 'subfield', 'operator'] as const)(
+		'returns to the value step when the same %s is chosen again',
+		(step) => {
+			const draft = revisitBuilderStep(nameContains, step);
+			const id = viewOf(draft).selectedChoiceId ?? '';
+
+			expect(choose(draft, id)).toEqual(nameContains);
+		},
+	);
+
+	it('keeps the operator and value when the new subfield supports them', () => {
+		const draft = choose(revisitBuilderStep(vendorEquals, 'subfield'), 'name');
+
+		expect(draft.revisit).toBeNull();
+		expect(toFieldCondition(FIELDS, draft)).toEqual({
+			kind: 'field',
+			field: 'input',
+			subfield: 'name',
+			operator: '=',
+			value: 'AAA',
+		});
+	});
+
+	it('drops the operator and value when the new subfield does not offer the operator', () => {
+		const draft = choose(revisitBuilderStep(nameContains, 'subfield'), 'vendor');
+
+		expect(draft).toMatchObject({ subfieldId: 'vendor', operator: null, valueText: '' });
+		expect(viewOf(draft).caption).toBe('Select an operator');
+	});
+
+	it('keeps the value when the operator changes', () => {
+		const draft = choose(revisitBuilderStep(nameContains, 'operator'), '=');
+
+		expect(toFieldCondition(FIELDS, draft)).toMatchObject({ operator: '=', value: 'AAA' });
+	});
+
+	it('starts over from a different top field', () => {
+		const draft = choose(revisitBuilderStep(nameContains, 'field'), 'status');
+
+		expect(draft).toEqual({ ...emptyBuilderDraft(), fieldId: 'status', operator: '=' });
+	});
+
+	describe('with subfields of other types', () => {
+		const DEVICE = resolveFields([
+			{
+				type: 'compound',
+				id: 'device',
+				label: 'Device',
+				subfields: [
+					{
+						type: 'enum',
+						id: 'kind',
+						label: 'Kind',
+						options: [
+							{ value: 'router', label: 'Router' },
+							{ value: 'switch', label: 'Switch' },
+						],
+					},
+					{
+						type: 'enum',
+						id: 'model',
+						label: 'Model',
+						options: [{ value: 'router', label: 'Router' }],
+					},
+					{ type: 'number', id: 'ports', label: 'Ports' },
+				],
+			},
+		]);
+		const deviceKind = (value: string) =>
+			builderDraftFromCondition(DEVICE, {
+				kind: 'field',
+				id: 'd1',
+				field: 'device',
+				subfield: 'kind',
+				operator: '!=',
+				value: [value],
+			});
+		const chooseSubfield = (draft: BuilderDraft, id: string) =>
+			chooseBuilderOption(DEVICE, revisitBuilderStep(draft, 'subfield'), {
+				kind: 'subfield',
+				id,
+				label: id,
+			});
+
+		it('keeps an enum option the new subfield lists, with its operator', () => {
+			expect(toFieldCondition(DEVICE, chooseSubfield(deviceKind('router'), 'model'))).toEqual({
+				kind: 'field',
+				field: 'device',
+				subfield: 'model',
+				operator: '!=',
+				value: ['router'],
+				options: [{ value: 'router', label: 'Router' }],
+			});
+		});
+
+		it('drops an enum option the new subfield does not list', () => {
+			expect(chooseSubfield(deviceKind('switch'), 'model')).toMatchObject({
+				operator: '!=',
+				optionValue: null,
+			});
+		});
+
+		it('drops the operator and value for a subfield of another type', () => {
+			expect(chooseSubfield(deviceKind('router'), 'ports')).toMatchObject({
+				subfieldId: 'ports',
+				operator: null,
+				optionValue: null,
+				valueText: '',
+			});
+		});
 	});
 });
 
