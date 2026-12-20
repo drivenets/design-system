@@ -72,6 +72,7 @@ $path-border-width: 1px;
 	color: inherit;
 	font: inherit;
 	cursor: pointer;
+	transition: color 0.2s;
 
 	&:hover {
 		color: var(--font-action-hover);
