@@ -43,19 +43,26 @@ const DsSelect = ({
 	const hasSearch = userOptions.length > SEARCH_THRESHOLD;
 	const internalOptions = multiselectProps.multiple ? [SELECT_ALL_OPTION, ...userOptions] : userOptions;
 
+	const enabledValues = userOptions.filter((option) => !option.disabled).map((option) => option.value);
+
 	// Keep every option in the collection so selected values still resolve while searching,
 	// but disable the hidden ones so keyboard navigation skips them.
 	const collection = createListCollection({
 		items: internalOptions,
 		itemToValue: (item) => item.value,
-		isItemDisabled: (item) => !!item.disabled || !matchesSearch(item, searchTerm),
+		isItemDisabled: (item) =>
+			!!item.disabled ||
+			(item.value === SELECT_ALL_VALUE && !enabledValues.length) ||
+			!matchesSearch(item, searchTerm),
 	});
-
-	const enabledValues = userOptions.filter((option) => !option.disabled).map((option) => option.value);
 
 	const filteredOptions = internalOptions.filter((option) => matchesSearch(option, searchTerm));
 
 	const normalizedValue = Array.isArray(value) ? value : [value].filter((value) => !!value);
+
+	const lockedValues = normalizedValue.filter((val) =>
+		userOptions.some((opt) => opt.value === val && opt.disabled),
+	);
 
 	const select = useSelect({
 		collection,
@@ -100,8 +107,9 @@ const DsSelect = ({
 
 			// "Regular" multi select mode.
 			const newValueWithoutSelectAll = details.value.filter((val) => val !== SELECT_ALL_VALUE);
+			const droppedLockedValues = lockedValues.filter((val) => !newValueWithoutSelectAll.includes(val));
 
-			multiselectProps.onValueChange?.(newValueWithoutSelectAll);
+			multiselectProps.onValueChange?.([...newValueWithoutSelectAll, ...droppedLockedValues]);
 		},
 	});
 
@@ -170,7 +178,7 @@ const DsSelect = ({
 
 					if (e.key === 'Backspace' || e.key === 'Delete') {
 						if (multiselectProps.multiple) {
-							multiselectProps.onValueChange?.([]);
+							multiselectProps.onValueChange?.(lockedValues);
 						} else {
 							multiselectProps.onValueChange?.('');
 						}
@@ -260,7 +268,7 @@ const DsSelect = ({
 										className={styles.item}
 									>
 										<Select.Item item={item}>
-											{multiselectProps.multiple && <DsCheckbox checked={checked} />}
+											{multiselectProps.multiple && <DsCheckbox checked={checked} disabled={item.disabled} />}
 											{item.icon && (
 												<DsIcon className={styles.itemIcon} icon={item.icon} aria-hidden="true" />
 											)}

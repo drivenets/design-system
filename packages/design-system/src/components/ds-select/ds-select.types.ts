@@ -19,8 +19,9 @@ export interface DsSelectOption {
 	 */
 	icon?: IconName;
 	/**
-	 * Shows the option but blocks picking it. Keyboard navigation skips it, and "All"
-	 * in multi select mode neither adds nor removes it.
+	 * Shows the option but blocks picking it. Keyboard navigation skips it. In multi select
+	 * mode a selected disabled option stays selected: "All", "Clear All", the clear button
+	 * and its chip cannot remove it.
 	 */
 	disabled?: boolean;
 }

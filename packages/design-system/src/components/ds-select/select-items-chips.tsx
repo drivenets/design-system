@@ -36,7 +36,7 @@ export function SelectItemsChips({ showAll, onShowAll, onValueChange, count }: S
 					onValueChange?.(filteredValue);
 				};
 
-				return <DsChip key={itemValue} label={item.label} onDelete={onDelete} />;
+				return <DsChip key={itemValue} label={item.label} onDelete={item.disabled ? undefined : onDelete} />;
 			})}
 
 			{!showAll && selectedItems.length > count && (
@@ -48,7 +48,7 @@ export function SelectItemsChips({ showAll, onShowAll, onValueChange, count }: S
 				buttonType="tertiary"
 				variant="ghost"
 				size="small"
-				onClick={() => onValueChange?.([])}
+				onClick={() => onValueChange?.(selectedItems.filter((v) => collection.find(v)?.disabled))}
 			>
 				Clear All
 			</DsButton>

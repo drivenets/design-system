@@ -640,8 +640,6 @@ describe('DsSelect', () => {
 		await userEvent.keyboard('{Escape}');
 	});
 
-	// DsModal aria-hides everything outside itself each time it opens, so a listbox
-	// still mounted in <body> from an earlier open would become unreachable by role.
 	describe('disabled options', () => {
 		const optionsWithDisabled: DsSelectOption[] = [
 			{ value: 'apple', label: 'Apple' },
@@ -719,8 +717,74 @@ describe('DsSelect', () => {
 
 			expect(onValueChange).toHaveBeenLastCalledWith(['banana']);
 		});
+
+		it('should keep a selected disabled option on "Clear All" and give its chip no delete button', async () => {
+			const onValueChange = vi.fn();
+
+			await page.render(
+				<DsSelect
+					options={optionsWithDisabled}
+					value={['banana', 'apple']}
+					onValueChange={onValueChange}
+					multiple
+				/>,
+			);
+
+			await page.getByRole('combobox').click();
+
+			const enabledChip = page.getByRole('button', { name: exactAriaName('Apple') });
+			await expect.element(enabledChip.getByRole('button', { name: 'Delete chip' })).toBeInTheDocument();
+			await expect
+				.element(page.getByRole('button', { name: exactAriaName('Banana') }))
+				.not.toBeInTheDocument();
+			expect(page.getByRole('button', { name: 'Delete chip' }).elements()).toHaveLength(1);
+
+			await page.getByRole('button', { name: 'Clear All' }).click();
+
+			expect(onValueChange).toHaveBeenLastCalledWith(['banana']);
+		});
+
+		it('should keep a selected disabled option when cleared with Backspace', async () => {
+			const onValueChange = vi.fn();
+
+			await page.render(
+				<DsSelect
+					options={optionsWithDisabled}
+					value={['banana', 'apple']}
+					onValueChange={onValueChange}
+					multiple
+					clearable
+				/>,
+			);
+
+			(page.getByRole('combobox').element() as HTMLElement).focus();
+			await userEvent.keyboard('{Backspace}');
+
+			expect(onValueChange).toHaveBeenLastCalledWith(['banana']);
+		});
+
+		it('should disable "All" when every option is disabled', async () => {
+			await page.render(
+				<DsSelect
+					options={[
+						{ value: 'apple', label: 'Apple', disabled: true },
+						{ value: 'banana', label: 'Banana', disabled: true },
+					]}
+					value={[]}
+					multiple
+				/>,
+			);
+
+			await page.getByRole('combobox').click();
+
+			await expect
+				.element(page.getByRole('option', { name: 'All' }))
+				.toHaveAttribute('aria-disabled', 'true');
+		});
 	});
 
+	// DsModal aria-hides everything outside itself each time it opens, so a listbox
+	// still mounted in <body> from an earlier open would become unreachable by role.
 	it('should keep options reachable by role after a DsModal is closed and reopened', async () => {
 		const ModalHarness = () => {
 			const [open, setOpen] = useState(true);
