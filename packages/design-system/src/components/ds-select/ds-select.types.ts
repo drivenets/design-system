@@ -18,6 +18,11 @@ export interface DsSelectOption {
 	 * Optional icon to display next to the label
 	 */
 	icon?: IconName;
+	/**
+	 * Shows the option but blocks picking it. Keyboard navigation skips it, and "All"
+	 * in multi select mode neither adds nor removes it.
+	 */
+	disabled?: boolean;
 }
 
 export type SelectOptionValue = string;

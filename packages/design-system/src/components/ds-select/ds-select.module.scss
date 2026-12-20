@@ -50,11 +50,20 @@ $search-header-height: calc(#{input.$input-text-height-default} + 2 * var(--3xs)
 	outline: none;
 
 	&[data-highlighted],
-	&:hover {
+	&:hover:not([data-disabled]) {
 		background: var(--background-secondary-hover);
 
 		.itemIcon {
 			color: var(--background-primary);
+		}
+	}
+
+	&[data-disabled] {
+		color: var(--font-disabled);
+		cursor: not-allowed;
+
+		.itemIcon {
+			color: var(--font-disabled);
 		}
 	}
 }

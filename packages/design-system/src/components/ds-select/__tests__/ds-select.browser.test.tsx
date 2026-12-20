@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { type Locator, page, userEvent } from 'vitest/browser';
 import DsSelect from '../ds-select';
 import type { DsSelectOption } from '../ds-select.types';
@@ -642,6 +642,85 @@ describe('DsSelect', () => {
 
 	// DsModal aria-hides everything outside itself each time it opens, so a listbox
 	// still mounted in <body> from an earlier open would become unreachable by role.
+	describe('disabled options', () => {
+		const optionsWithDisabled: DsSelectOption[] = [
+			{ value: 'apple', label: 'Apple' },
+			{ value: 'banana', label: 'Banana', disabled: true },
+			{ value: 'cherry', label: 'Cherry' },
+		];
+
+		it('should mark a disabled option and not select it on click', async () => {
+			await page.render(<ControlledSelectHarness options={optionsWithDisabled} style={{ width: '200px' }} />);
+
+			const trigger = page.getByRole('combobox');
+
+			await trigger.click();
+
+			const disabledOption = page.getByRole('option', { name: 'Banana' });
+			await expect.element(disabledOption).toHaveAttribute('aria-disabled', 'true');
+			await expect.element(page.getByRole('option', { name: 'Apple' })).not.toHaveAttribute('aria-disabled');
+
+			await disabledOption.click({ force: true });
+
+			await expect.element(trigger).toMatchTextContent(PLACEHOLDER);
+		});
+
+		it('should skip a disabled option with the keyboard', async () => {
+			await page.render(<ControlledSelectHarness options={optionsWithDisabled} style={{ width: '200px' }} />);
+
+			const trigger = page.getByRole('combobox');
+
+			await trigger.click();
+			await userEvent.keyboard('{Home}');
+			await expect.element(page.getByRole('option', { name: 'Apple' })).toHaveAttribute('data-highlighted');
+
+			await userEvent.keyboard('{ArrowDown}');
+			await expect.element(page.getByRole('option', { name: 'Cherry' })).toHaveAttribute('data-highlighted');
+
+			await userEvent.keyboard('{Enter}');
+			await expect.element(trigger).toMatchTextContent('Cherry');
+		});
+
+		it('should leave disabled options out of "All" in multi select mode', async () => {
+			const onValueChange = vi.fn();
+
+			await page.render(
+				<DsSelect options={optionsWithDisabled} value={[]} onValueChange={onValueChange} multiple />,
+			);
+
+			await page.getByRole('combobox').click();
+			await page.getByRole('option', { name: 'All' }).click();
+
+			expect(onValueChange).toHaveBeenLastCalledWith(['apple', 'cherry']);
+		});
+
+		it('should keep a selected disabled option when "All" is toggled in multi select mode', async () => {
+			const onValueChange = vi.fn();
+
+			const { rerender } = await page.render(
+				<DsSelect options={optionsWithDisabled} value={['banana']} onValueChange={onValueChange} multiple />,
+			);
+
+			await page.getByRole('combobox').click();
+			await page.getByRole('option', { name: 'All' }).click();
+
+			expect(onValueChange).toHaveBeenLastCalledWith(['banana', 'apple', 'cherry']);
+
+			await rerender(
+				<DsSelect
+					options={optionsWithDisabled}
+					value={['banana', 'apple', 'cherry']}
+					onValueChange={onValueChange}
+					multiple
+				/>,
+			);
+
+			await page.getByRole('option', { name: 'All' }).click();
+
+			expect(onValueChange).toHaveBeenLastCalledWith(['banana']);
+		});
+	});
+
 	it('should keep options reachable by role after a DsModal is closed and reopened', async () => {
 		const ModalHarness = () => {
 			const [open, setOpen] = useState(true);
