@@ -880,7 +880,7 @@ const carriedValue = (
 };
 
 /**
- * `draft` moved to `scalar` with `operator`, keeping the operator and the value when they still fit
+ * `draft` moved to the scalar `to` with `operator`, keeping the value when `to` can hold it
  */
 const movedDraft = (
 	draft: BuilderDraft,
