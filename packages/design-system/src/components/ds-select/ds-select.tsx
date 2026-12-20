@@ -268,7 +268,9 @@ const DsSelect = ({
 										className={styles.item}
 									>
 										<Select.Item item={item}>
-											{multiselectProps.multiple && <DsCheckbox checked={checked} disabled={item.disabled} />}
+											{multiselectProps.multiple && (
+												<DsCheckbox checked={checked} disabled={collection.getItemDisabled(item)} />
+											)}
 											{item.icon && (
 												<DsIcon className={styles.itemIcon} icon={item.icon} aria-hidden="true" />
 											)}

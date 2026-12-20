@@ -763,6 +763,25 @@ describe('DsSelect', () => {
 			expect(onValueChange).toHaveBeenLastCalledWith(['banana']);
 		});
 
+		it('should keep a selected disabled option when cleared with the clear button', async () => {
+			const onValueChange = vi.fn();
+
+			await page.render(
+				<DsSelect
+					options={optionsWithDisabled}
+					value={['banana', 'apple']}
+					onValueChange={onValueChange}
+					multiple
+					clearable
+				/>,
+			);
+
+			await page.getByRole('combobox').hover();
+			await page.getByRole('button', { name: 'Clear value' }).click();
+
+			expect(onValueChange).toHaveBeenLastCalledWith(['banana']);
+		});
+
 		it('should disable "All" when every option is disabled', async () => {
 			await page.render(
 				<DsSelect
@@ -777,9 +796,9 @@ describe('DsSelect', () => {
 
 			await page.getByRole('combobox').click();
 
-			await expect
-				.element(page.getByRole('option', { name: 'All' }))
-				.toHaveAttribute('aria-disabled', 'true');
+			const selectAll = page.getByRole('option', { name: 'All' });
+			await expect.element(selectAll).toHaveAttribute('aria-disabled', 'true');
+			await expect.element(selectAll.getByRole('checkbox')).toBeDisabled();
 		});
 	});
 
