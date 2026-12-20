@@ -42,8 +42,8 @@ export interface DsFilterOperator<TValue extends DsFilterOperatorValue = DsFilte
 	 */
 	label?: string;
 	/**
-	 * Compact form for chips and operator menus, for example `≠`. Overrides `locale.operators` for
-	 * this field only.
+	 * Compact form for chips and operator menus, for example `≠`. Operators with no common symbol,
+	 * such as `contains`, show their label. Overrides `locale.operators` for this field only.
 	 */
 	symbol?: string;
 }
@@ -646,7 +646,8 @@ export interface DsFilterOperatorLocale {
 	 */
 	label?: string;
 	/**
-	 * For chips and operator menus, for example `≠`
+	 * For chips and operator menus, for example `≠`. Operators with no common symbol, such as
+	 * `contains`, show their label.
 	 */
 	symbol?: string;
 }
@@ -782,8 +783,8 @@ export const defaultDsFiltersBarLocale: DsFiltersBarResolvedLocale = Object.free
 	pinned: Object.freeze({ label: 'Pinned' }),
 	operators: Object.freeze({
 		text: Object.freeze({
-			'~': Object.freeze({ label: 'contains', symbol: '~' }),
-			'!~': Object.freeze({ label: 'does not contain', symbol: '≁' }),
+			'~': Object.freeze({ label: 'contains', symbol: 'contains' }),
+			'!~': Object.freeze({ label: 'does not contain', symbol: 'does not contain' }),
 			'=': Object.freeze({ label: 'equals', symbol: '=' }),
 			'!=': Object.freeze({ label: 'not equals', symbol: '≠' }),
 		}),
