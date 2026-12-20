@@ -5,6 +5,7 @@
 $dialog-width: 400px;
 $dialog-max-width: 90vw;
 $tree-height: 320px;
+$path-border-width: 1px;
 
 // Figma's caption-to-chips gap has no spacing token.
 .dialog {
@@ -40,8 +41,9 @@ $tree-height: 320px;
 	align-items: center;
 	gap: var(--3xs);
 	max-inline-size: 100%;
-	padding: 0 0 0 var(--xs);
-	border: 1px solid var(--border-action-primary);
+	padding: calc(var(--3xs) - #{$path-border-width}) var(--3xs) calc(var(--3xs) - #{$path-border-width})
+		var(--xs);
+	border: $path-border-width solid var(--border-action-primary);
 	border-radius: 4px;
 	background: var(--background-secondary-hover);
 }
