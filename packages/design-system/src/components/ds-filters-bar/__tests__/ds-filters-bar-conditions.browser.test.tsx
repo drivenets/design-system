@@ -227,6 +227,7 @@ describe('DsFiltersBar filters view operator menu', () => {
 		await page.render(<ConditionsBar defaultValue={conditions(INPUT_NAME)} />);
 
 		await operatorButton('Input Name').click();
+		await expect.element(menuItem('does not contain')).toBeVisible();
 
 		const items = page.getByRole('menuitem').elements();
 
