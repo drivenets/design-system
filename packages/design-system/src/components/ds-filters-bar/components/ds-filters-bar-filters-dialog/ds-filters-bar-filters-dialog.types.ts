@@ -173,6 +173,11 @@ export interface DsFiltersBarFiltersDialogLocale {
 	 */
 	operatorOption?: (fieldLabel: string, operator: DsFilterResolvedOperator) => string;
 	/**
+	 * Accessible name of the operator select of a group part that offers several operators.
+	 * Receives the part label.
+	 */
+	partOperator?: (partLabel: string) => string;
+	/**
 	 * Text of the `between` operator option on number and date tabs. Receives the tab label.
 	 */
 	betweenOption?: (fieldLabel: string) => string;
@@ -247,6 +252,7 @@ export const defaultDsFiltersBarFiltersDialogLocale: Required<DsFiltersBarFilter
 		save: 'Save filters',
 		close: 'Close',
 		operator: 'Operator',
+		partOperator: (partLabel: string) => `${partLabel} operator`,
 		operatorOption: (fieldLabel: string, operator: DsFilterResolvedOperator) =>
 			operator.symbol === operator.label
 				? `${fieldLabel} ${operator.label}`

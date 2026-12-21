@@ -1212,7 +1212,7 @@ export const EmbeddedWorkflows: Story = {
 					type: 'single-select',
 					dependsOn: 'category',
 					loadOptions: (search, draft) => {
-						const { category = [] } = partsOf(draft);
+						const category = partsOf(draft).category?.value ?? [];
 						const categories = typeof category === 'string' ? [category] : category;
 
 						return Promise.resolve(
@@ -1228,7 +1228,7 @@ export const EmbeddedWorkflows: Story = {
 					type: 'enum',
 					dependsOn: 'name',
 					loadOptions: (search, draft) => {
-						const { name } = partsOf(draft);
+						const name = partsOf(draft).name?.value;
 						const versions = typeof name === 'string' ? (workflowVersions[name] ?? []) : [];
 
 						return Promise.resolve(
@@ -1271,10 +1271,10 @@ export const EmbeddedWorkflows: Story = {
 					field: 'workflows',
 					operator: '=',
 					value: {
-						depth: 'direct',
-						relationship: 'children',
-						category: ['security'],
-						name: 'firewall-audit',
+						depth: { operator: '=', value: 'direct' },
+						relationship: { operator: '=', value: 'children' },
+						category: { operator: '=', value: ['security'] },
+						name: { operator: '=', value: 'firewall-audit' },
 					},
 					options: [
 						{ value: 'direct', label: 'Direct', part: 'depth' },
@@ -1369,7 +1369,10 @@ export const GroupColumns: Story = {
 					id: 'last-edited-1',
 					field: 'lastEdited',
 					operator: '=',
-					value: { editor: ['blake-carter', 'dana-ellis'], time: 'week' },
+					value: {
+						editor: { operator: '=', value: ['blake-carter', 'dana-ellis'] },
+						time: { operator: '=', value: 'week' },
+					},
 					options: [
 						{ value: 'blake-carter', label: 'Blake Carter', part: 'editor' },
 						{ value: 'dana-ellis', label: 'Dana Ellis', part: 'editor' },
@@ -1388,6 +1391,79 @@ export const GroupColumns: Story = {
 				slotProps={{ conditions: { dialog: { style: { inlineSize: 'min(760px, 90vw)' } } } }}
 				onValueChange={setValue}
 			/>
+		);
+	},
+};
+
+/**
+ * A group part lists the `operators` it offers, like a scalar field; a part that lists none offers
+ * only `=`. Workflow name offers `=`, `!=`, `contains` and `does not contain`, and Category offers
+ * `=` and `!=`, so each shows an operator select next to its value in the filters dialog and the
+ * query builder. The chip shows each part with its operator.
+ */
+export const GroupPartOperators: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const workflows: DsFilterGroupField = {
+			type: 'group',
+			id: 'workflows',
+			label: 'Embedded workflows',
+			parts: [
+				{
+					id: 'depth',
+					label: 'Depth',
+					type: 'single-select',
+					required: true,
+					defaultValue: 'direct',
+					options: [
+						{ value: 'direct', label: 'Direct' },
+						{ value: 'all', label: 'All levels' },
+					],
+				},
+				{
+					id: 'category',
+					label: 'Category',
+					type: 'enum',
+					operators: ['=', '!='],
+					options: [
+						{ value: 'network', label: 'Network' },
+						{ value: 'security', label: 'Security' },
+						{ value: 'storage', label: 'Storage' },
+					],
+				},
+				{
+					id: 'name',
+					label: 'Workflow name',
+					type: 'text',
+					operators: ['=', '!=', '~', '!~'],
+				},
+			],
+		};
+
+		const [value, setValue] = useState<DsFilterDocument>({
+			conditions: [
+				{
+					kind: 'field',
+					id: 'workflows-1',
+					field: 'workflows',
+					operator: '=',
+					value: {
+						depth: { operator: '=', value: 'direct' },
+						category: { operator: '!=', value: ['storage'] },
+						name: { operator: '!~', value: 'audit' },
+					},
+					options: [
+						{ value: 'direct', label: 'Direct', part: 'depth' },
+						{ value: 'storage', label: 'Storage', part: 'category' },
+					],
+				},
+			],
+		});
+
+		return (
+			<DsFiltersBar {...args} fields={[workflows]} value={value} defaultExpanded onValueChange={setValue} />
 		);
 	},
 };
