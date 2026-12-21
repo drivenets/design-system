@@ -18,6 +18,12 @@ export interface DsSelectOption {
 	 * Optional icon to display next to the label
 	 */
 	icon?: IconName;
+	/**
+	 * Shows the option but blocks picking it. Keyboard navigation skips it. In multi select
+	 * mode a selected disabled option stays selected: "All", "Clear All", the clear button
+	 * and its chip cannot remove it.
+	 */
+	disabled?: boolean;
 }
 
 export type SelectOptionValue = string;
@@ -80,7 +86,8 @@ export type DsSelectProps = {
 			 */
 			clearable: true;
 			/**
-			 * Called when the user clicks the clear affordance.
+			 * Called when the user clicks the clear affordance. Not called when selected
+			 * disabled options stay selected after the clear.
 			 */
 			onClear?: () => void;
 	  }

@@ -20,6 +20,8 @@ export function SelectItemsChips({ showAll, onShowAll, onValueChange, count }: S
 	}
 
 	const itemsToShow = showAll ? selectedItems : selectedItems.slice(0, count);
+	const lockedItems = selectedItems.filter((v) => collection.find(v)?.disabled);
+	const hasRemovableItems = lockedItems.length < selectedItems.length;
 
 	return (
 		<div className={styles.multiSelectItemsContainer}>
@@ -36,22 +38,24 @@ export function SelectItemsChips({ showAll, onShowAll, onValueChange, count }: S
 					onValueChange?.(filteredValue);
 				};
 
-				return <DsChip key={itemValue} label={item.label} onDelete={onDelete} />;
+				return <DsChip key={itemValue} label={item.label} onDelete={item.disabled ? undefined : onDelete} />;
 			})}
 
 			{!showAll && selectedItems.length > count && (
 				<DsChip label={`+${String(selectedItems.length - count)}`} onClick={onShowAll} size="small" />
 			)}
 
-			<DsButton
-				design="v1.2"
-				buttonType="tertiary"
-				variant="ghost"
-				size="small"
-				onClick={() => onValueChange?.([])}
-			>
-				Clear All
-			</DsButton>
+			{hasRemovableItems && (
+				<DsButton
+					design="v1.2"
+					buttonType="tertiary"
+					variant="ghost"
+					size="small"
+					onClick={() => onValueChange?.(lockedItems)}
+				>
+					Clear All
+				</DsButton>
+			)}
 		</div>
 	);
 }

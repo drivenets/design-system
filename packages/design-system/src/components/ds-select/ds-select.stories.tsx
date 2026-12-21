@@ -117,6 +117,35 @@ export const WithIcons: Story = {
 };
 
 /**
+ * Set `disabled` on an option to show it without letting users pick it, for
+ * example a value that is already used elsewhere. Keyboard navigation skips it.
+ */
+export const WithDisabledOptions: Story = {
+	parameters: {
+		docs: {
+			source: { type: 'code' },
+		},
+	},
+	render: function Render() {
+		const [value, setValue] = useState('');
+
+		return (
+			<DsSelect
+				options={[
+					{ value: 'apple', label: 'Apple' },
+					{ value: 'banana', label: 'Banana', disabled: true },
+					{ value: 'cherry', label: 'Cherry' },
+					{ value: 'date', label: 'Date', disabled: true },
+					{ value: 'elderberry', label: 'Elderberry' },
+				]}
+				value={value}
+				onValueChange={setValue}
+			/>
+		);
+	},
+};
+
+/**
  * A searchable single-select. The filter input appears automatically once the
  * option list passes the search threshold (more than 13 options), so users can
  * narrow a long list by typing.
