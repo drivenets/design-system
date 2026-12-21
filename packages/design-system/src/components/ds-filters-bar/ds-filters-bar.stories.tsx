@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { DsButtonV3 } from '../ds-button-v3';
 import { DsDivider } from '../ds-divider';
-import { DsGrid, DsGridItem } from '../ds-grid';
 import { DsStack } from '../ds-stack';
 import { DsStatusBadgeV2 } from '../ds-status-badge-v2';
 import { DsTable, type DsColumnDef } from '../ds-table';
@@ -1239,16 +1238,28 @@ export const EmbeddedWorkflows: Story = {
 					},
 				},
 			],
-			renderParts: (parts) => (
-				<DsGrid columns={6} gutter="var(--md)" margin={0}>
-					<DsGridItem colSpan={3}>{parts.depth}</DsGridItem>
-					<DsGridItem colSpan={3}>{parts.relationship}</DsGridItem>
-					<DsGridItem colSpan="full">{parts.uuid}</DsGridItem>
-					<DsGridItem colSpan={2}>{parts.category}</DsGridItem>
-					<DsGridItem colSpan={2}>{parts.name}</DsGridItem>
-					<DsGridItem colSpan={2}>{parts.version}</DsGridItem>
-				</DsGrid>
-			),
+			renderParts: (parts) => {
+				const cell = (part: ReactNode) => (
+					<DsStack flex={1} style={{ minWidth: 0 }}>
+						{part}
+					</DsStack>
+				);
+
+				return (
+					<DsStack direction="column" gap="var(--md)">
+						<DsStack direction="row" gap="var(--md)">
+							{cell(parts.depth)}
+							{cell(parts.relationship)}
+						</DsStack>
+						{parts.uuid}
+						<DsStack direction="row" gap="var(--md)">
+							{cell(parts.category)}
+							{cell(parts.name)}
+							{cell(parts.version)}
+						</DsStack>
+					</DsStack>
+				);
+			},
 		};
 
 		const [value, setValue] = useState<DsFilterDocument>({

@@ -2286,7 +2286,15 @@ const TreeSideTree = function Render() {
       }]
     });
     return <DsStack direction="column" gap="var(--standard)">
-                <DsFiltersBar {...args} fields={[workflows]} value={value} defaultExpanded onValueChange={setValue} />
+                <DsFiltersBar {...args} fields={[workflows]} value={value} defaultExpanded slotProps={{
+        conditions: {
+          dialog: {
+            style: {
+              inlineSize: 'min(800px, 90vw)'
+            }
+          }
+        }
+      }} onValueChange={setValue} />
                 <DsTypography variant="body-sm-reg">Value: {JSON.stringify(partsOf(value))}</DsTypography>
             </DsStack>;
   }
@@ -2438,6 +2446,7 @@ const EmbeddedWorkflows = () => {
                 fields={[workflows]}
                 value={value}
                 defaultExpanded
+                slotProps={{ conditions: { dialog: { style: { inlineSize: 'min(800px, 90vw)' } } } }}
                 onValueChange={setValue} />
             <DsTypography variant="body-sm-reg">Value: {JSON.stringify(partsOf(value))}</DsTypography>
         </DsStack>
@@ -2489,9 +2498,17 @@ const EmbeddedWorkflows = () => {
         }]
       }],
       renderParts: parts => <DsStack direction="row" gap="var(--md)" alignItems="stretch">
-                    <DsStack flex={1}>{parts.editor}</DsStack>
+                    <DsStack flex={1} style={{
+          minWidth: 0
+        }}>
+                        {parts.editor}
+                    </DsStack>
                     <DsDivider orientation="vertical" />
-                    <DsStack flex={1}>{parts.time}</DsStack>
+                    <DsStack flex={1} style={{
+          minWidth: 0
+        }}>
+                        {parts.time}
+                    </DsStack>
                 </DsStack>
     };
     const [value, setValue] = useState<DsFilterDocument>({
@@ -2519,7 +2536,15 @@ const EmbeddedWorkflows = () => {
         }]
       }]
     });
-    return <DsFiltersBar {...args} fields={[lastEdited]} value={value} defaultExpanded onValueChange={setValue} />;
+    return <DsFiltersBar {...args} fields={[lastEdited]} value={value} defaultExpanded slotProps={{
+      conditions: {
+        dialog: {
+          style: {
+            inlineSize: 'min(760px, 90vw)'
+          }
+        }
+      }
+    }} onValueChange={setValue} />;
   }
 }
 
@@ -2563,9 +2588,13 @@ const GroupColumns = () => {
         ],
         renderParts: (parts) => (
             <DsStack direction="row" gap="var(--md)" alignItems="stretch">
-                <DsStack flex={1}>{parts.editor}</DsStack>
+                <DsStack flex={1} style={{ minWidth: 0 }}>
+                    {parts.editor}
+                </DsStack>
                 <DsDivider orientation="vertical" />
-                <DsStack flex={1}>{parts.time}</DsStack>
+                <DsStack flex={1} style={{ minWidth: 0 }}>
+                    {parts.time}
+                </DsStack>
             </DsStack>
         ),
     };
@@ -2592,6 +2621,7 @@ const GroupColumns = () => {
             fields={[lastEdited]}
             value={value}
             defaultExpanded
+            slotProps={{ conditions: { dialog: { style: { inlineSize: 'min(760px, 90vw)' } } } }}
             onValueChange={setValue} />
     );
 };
