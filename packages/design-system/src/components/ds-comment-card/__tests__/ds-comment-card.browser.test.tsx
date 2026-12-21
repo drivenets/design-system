@@ -84,6 +84,21 @@ describe('DsCommentCard', () => {
 		await expect.element(card).toBeDisabled();
 	});
 
+	it('should keep the actions hidden when a disabled card is hovered', async () => {
+		await page.render(
+			<DsCommentCard comment={createMockComment()} disabled onResolve={vi.fn()} onEdit={vi.fn()} />,
+		);
+
+		await page.getByRole('button', { name: /Comment #63/ }).hover();
+
+		await expect
+			.element(page.getByRole('button', { name: 'Resolve comment', includeHidden: true }))
+			.not.toBeVisible();
+		await expect
+			.element(page.getByRole('button', { name: 'More actions', includeHidden: true }))
+			.not.toBeVisible();
+	});
+
 	it('should render the full comment text when overflow is displayed', async () => {
 		await page.render(<DsCommentCard comment={createMockComment()} overflow="displayed" />);
 
