@@ -270,8 +270,8 @@ interface DsFilterGroupPartBase {
 export interface DsFilterGroupSingleSelectPart extends DsFilterGroupPartBase {
 	type: 'single-select';
 	/**
-	 * Takes its words from `locale.operators.enum`. With more than one, the part shows an operator
-	 * select next to its value.
+	 * `=` matches the chosen option, `!=` any other. Takes its words from `locale.operators.enum`.
+	 * With more than one, the part shows an operator select next to its value.
 	 * @default ['=']
 	 */
 	operators?: DsFilterOperators<DsFilterTreeOperator>;
@@ -324,9 +324,6 @@ export interface DsFilterGroupEnumPart extends DsFilterGroupPartBase {
 	defaultValue?: ReadonlyArray<string>;
 }
 
-/**
- * Free text
- */
 export interface DsFilterGroupTextPart extends DsFilterGroupPartBase {
 	type: 'text';
 	/**
@@ -477,10 +474,15 @@ export interface DsFilterRange<T> {
 export type DsFilterGroupPartValue = string | ReadonlyArray<string>;
 
 /**
+ * Operators a group part may offer: text parts all four, the others `=` and `!=`
+ */
+export type DsFilterGroupPartOperator = DsFilterTextOperator | DsFilterTreeOperator;
+
+/**
  * One part of a group condition: its operator, one of the part's `operators`, and its value
  */
 export interface DsFilterGroupPartCondition {
-	operator: DsFilterOperatorValue;
+	operator: DsFilterGroupPartOperator;
 	value: DsFilterGroupPartValue;
 }
 

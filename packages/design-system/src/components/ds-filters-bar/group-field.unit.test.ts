@@ -16,9 +16,6 @@ import {
 } from './group-field';
 import { resolveGroupField } from './resolve-fields';
 
-/**
- * A group value whose parts all use `=`
- */
 const eq = (parts: Readonly<Record<string, DsFilterGroupPartValue>>): DsFilterGroupValue =>
 	Object.fromEntries(Object.entries(parts).map(([id, value]) => [id, { operator: '=', value }]));
 

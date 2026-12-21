@@ -7,6 +7,7 @@ import {
 	type DsFilterResolvedField,
 	type DsFilterFieldCondition,
 	type DsFilterGroupPartValue,
+	type DsFilterGroupPartOperator,
 	type DsFilterGroupValue,
 	type DsFilterOperatorValue,
 	type DsFilterOption,
@@ -738,7 +739,7 @@ export const setBuilderGroupPartOperator = (
 	group: DsFilterResolvedGroupField,
 	draft: BuilderDraft,
 	partId: string,
-	operator: DsFilterOperatorValue,
+	operator: DsFilterGroupPartOperator,
 ): BuilderDraft => {
 	const groupValue = setGroupPartOperator(group, draft.groupValue, partId, operator);
 	const cleared = groupValue === draft.groupValue ? [] : groupDependents(group, partId);

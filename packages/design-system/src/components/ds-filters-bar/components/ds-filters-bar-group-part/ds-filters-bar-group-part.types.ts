@@ -3,7 +3,7 @@ import type {
 	DsFilterDocument,
 	DsFilterGroupPartValue,
 	DsFilterGroupValue,
-	DsFilterOperatorValue,
+	DsFilterGroupPartOperator,
 	DsFilterResolvedGroupField,
 	DsFilterResolvedGroupPart,
 	DsFilterTreeNode,
@@ -65,5 +65,5 @@ export interface GroupPartProps {
 	 * labels can be kept
 	 */
 	onValueChange: (value: DsFilterGroupPartValue | undefined, loaded: ReadonlyArray<DsFilterTreeNode>) => void;
-	onOperatorChange: (operator: DsFilterOperatorValue) => void;
+	onOperatorChange: (operator: DsFilterGroupPartOperator) => void;
 }

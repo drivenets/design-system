@@ -24,6 +24,7 @@ import {
 	removeBuilderGroupPart,
 	revisitBuilderStep,
 	setBuilderGroupPart,
+	setBuilderGroupPartOperator,
 	setBuilderInput,
 	toFieldCondition,
 } from './ds-filters-bar-builder.utils';
@@ -849,5 +850,68 @@ describe('group field in the query builder', () => {
 			groupOptions: [],
 			shownParts: [],
 		});
+	});
+});
+
+describe('group part operators in the query builder', () => {
+	const FIELDS = resolveFields([
+		{
+			type: 'group',
+			id: 'workflows',
+			label: 'Embedded workflows',
+			parts: [
+				{ id: 'depth', label: 'Depth', type: 'single-select', required: true, defaultValue: 'direct' },
+				{ id: 'category', label: 'Category', type: 'enum', operators: ['=', '!='] },
+				{ id: 'name', label: 'Workflow name', type: 'text', dependsOn: 'category', operators: ['=', '~'] },
+			],
+		},
+	]);
+	const [GROUP] = FIELDS;
+
+	if (GROUP?.type !== 'group') {
+		throw new Error('Expected a group field');
+	}
+
+	const filled = (): BuilderDraft => {
+		const opened = chooseBuilderOption(FIELDS, emptyBuilderDraft(), {
+			kind: 'field',
+			id: 'workflows',
+			label: 'Embedded workflows',
+		});
+		const withCategory = setBuilderGroupPart(GROUP, addBuilderGroupPart(opened, 'category'), 'category', [
+			'net',
+		]);
+
+		return setBuilderGroupPart(GROUP, addBuilderGroupPart(withCategory, 'name'), 'name', 'backup');
+	};
+
+	it('clears the dependents of a filled part whose operator changes, and drops their boxes', () => {
+		const changed = setBuilderGroupPartOperator(GROUP, filled(), 'category', '!=');
+
+		expect(changed.groupValue).toEqual({
+			depth: { operator: '=', value: 'direct' },
+			category: { operator: '!=', value: ['net'] },
+		});
+		expect(changed.shownParts).toEqual(['category']);
+	});
+
+	it('keeps the draft when the operator does not change', () => {
+		const draft = filled();
+		const same = setBuilderGroupPartOperator(GROUP, draft, 'category', '=');
+
+		expect(same.groupValue).toBe(draft.groupValue);
+		expect(same.shownParts).toEqual(draft.shownParts);
+	});
+
+	it('shows the operator in a box only for a part that offers several', () => {
+		const draft = setBuilderGroupPartOperator(GROUP, filled(), 'name', '~');
+
+		expect(describeBuilderGroup(GROUP, draft).boxes.map(({ part, operator }) => [part.id, operator])).toEqual(
+			[
+				['depth', ''],
+				['category', '='],
+				['name', 'contains'],
+			],
+		);
 	});
 });

@@ -30,6 +30,7 @@ export type {
 	DsFilterGroupField,
 	DsFilterGroupPart,
 	DsFilterGroupPartCondition,
+	DsFilterGroupPartOperator,
 	DsFilterGroupPartValue,
 	DsFilterGroupSingleSelectPart,
 	DsFilterGroupTextPart,

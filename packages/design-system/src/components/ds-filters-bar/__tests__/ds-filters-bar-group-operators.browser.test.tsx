@@ -34,7 +34,7 @@ const WORKFLOWS: DsFilterGroupField = {
 };
 
 const Harness = (props: Partial<DsFiltersBarProps>) => (
-	<DsFiltersBar fields={[WORKFLOWS]} defaultExpanded {...props} />
+	<DsFiltersBar fields={[WORKFLOWS]} defaultExpanded defaultView="filters" {...props} />
 );
 
 const button = (name: string) => page.getByRole('button', { name, exact: true });
@@ -107,6 +107,7 @@ describe('DsFiltersBar group part operators', () => {
 		await button('Add filter').click();
 		await button('Embedded workflows').click();
 		await expect.element(button('Depth: Direct')).toBeVisible();
+		await expect.element(operatorSelect('Depth')).not.toBeInTheDocument();
 
 		await button('Add Workflow name').click();
 		await pickOperator('Workflow name', 'contains');
@@ -124,5 +125,41 @@ describe('DsFiltersBar group part operators', () => {
 		await expect
 			.element(chip())
 			.toHaveAccessibleName('Embedded workflows Depth = Direct, Workflow name contains backup');
+	});
+
+	it.each([
+		['filters dialog', 'filters' as const],
+		['query builder', 'builder' as const],
+	])('opens a part with its stored operator in the %s', async (_name, view) => {
+		await page.render(
+			<Harness
+				defaultView={view}
+				defaultValue={{
+					conditions: [
+						{
+							kind: 'field',
+							id: 'workflows-1',
+							field: 'workflows',
+							operator: '=',
+							value: {
+								depth: { operator: '=', value: 'direct' },
+								name: { operator: '!~', value: 'audit' },
+							},
+						},
+					],
+				}}
+			/>,
+		);
+
+		await chip().getByText('Embedded workflows', { exact: true }).click();
+
+		if (view === 'builder') {
+			await button('Workflow name does not contain audit').click();
+		}
+
+		const dialog = page.getByRole('dialog', { name: view === 'builder' ? 'Query builder' : 'Filters' });
+
+		await expect.element(dialog.getByText('does not contain', { exact: true }).first()).toBeVisible();
+		await expect.element(nameInput()).toHaveValue('audit');
 	});
 });

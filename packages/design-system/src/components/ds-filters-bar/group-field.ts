@@ -4,7 +4,7 @@ import type {
 	DsFilterGroupPartCondition,
 	DsFilterGroupPartValue,
 	DsFilterGroupValue,
-	DsFilterOperatorValue,
+	DsFilterGroupPartOperator,
 	DsFilterOption,
 	DsFilterResolvedGroupField,
 	DsFilterResolvedGroupPart,
@@ -54,19 +54,13 @@ export const isSameGroupValue = (a: DsFilterGroupValue, b: DsFilterGroupValue): 
 	return [...keys].every((key) => isSamePart(a[key], b[key]));
 };
 
-/**
- * The operator a part starts with: its first
- */
-export const defaultPartOperator = (part: DsFilterResolvedGroupPart): DsFilterOperatorValue =>
+export const defaultPartOperator = (part: DsFilterResolvedGroupPart): DsFilterGroupPartOperator =>
 	part.operators[0]?.value ?? '=';
 
-/**
- * The part's operator in `value`, or the one it starts with
- */
 export const groupPartOperator = (
 	value: DsFilterGroupValue,
 	part: DsFilterResolvedGroupPart,
-): DsFilterOperatorValue => value[part.id]?.operator ?? defaultPartOperator(part);
+): DsFilterGroupPartOperator => value[part.id]?.operator ?? defaultPartOperator(part);
 
 const EMPTY_TEXT = '';
 const NO_VALUES: ReadonlyArray<string> = Object.freeze([]);
@@ -149,7 +143,7 @@ export const setGroupPartOperator = (
 	group: DsFilterResolvedGroupField,
 	value: DsFilterGroupValue,
 	partId: string,
-	operator: DsFilterOperatorValue,
+	operator: DsFilterGroupPartOperator,
 ): DsFilterGroupValue => {
 	const part = partOf(group, partId);
 
@@ -160,9 +154,6 @@ export const setGroupPartOperator = (
 	return withPart(group, value, partId, { operator, value: value[partId]?.value ?? emptyPartValue(part) });
 };
 
-/**
- * `value` without the part, and without the parts that depend on it
- */
 export const removeGroupPart = (
 	group: DsFilterResolvedGroupField,
 	value: DsFilterGroupValue,
@@ -226,10 +217,15 @@ export const cleanGroupValue = (
 
 	for (const part of group.parts) {
 		const condition = value[part.id];
-		const cleaned = isGroupPartFilled(condition) ? cleanPart(part, condition.value) : undefined;
 		const parent = groupParentOf(group, part);
 
-		if (condition && isPartValueFilled(cleaned) && (!parent || parent.id in clean)) {
+		if (!isGroupPartFilled(condition) || (parent && !(parent.id in clean))) {
+			continue;
+		}
+
+		const cleaned = cleanPart(part, condition.value);
+
+		if (isPartValueFilled(cleaned)) {
 			const offered = part.operators.some((operator) => operator.value === condition.operator);
 
 			clean[part.id] = {
@@ -313,9 +309,6 @@ export const groupSnapshot = (
 
 export interface DescribedGroupPart {
 	part: DsFilterResolvedGroupPart;
-	/**
-	 * The part's operator, with its words
-	 */
 	operator: DsFilterResolvedOperator;
 	/**
 	 * Option labels, the topmost fully checked nodes of a tree, or the text
@@ -349,7 +342,7 @@ const partNames = (
  */
 const resolvedPartOperator = (
 	part: DsFilterResolvedGroupPart,
-	operator: DsFilterOperatorValue,
+	operator: DsFilterGroupPartOperator,
 ): DsFilterResolvedOperator =>
 	part.operators.find((item) => item.value === operator) ?? {
 		value: operator,

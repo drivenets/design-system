@@ -53,7 +53,7 @@ const matches = (option: DsFilterOption, search: string) =>
  * The control of one group part, by its type: radios (a required part with a short fixed list) or
  * a select for single-select, a checkbox list
  * for enum, a text input, or a checkbox tree. A part that offers several operators gets an operator
- * select above its value. A part whose parent is empty is disabled and says so. Loaded lists show
+ * select next to its value. A part whose parent is empty is disabled and says so. Loaded lists show
  * their loading, empty and error states, and load again when a parent changes.
  */
 export const GroupPart = ({
