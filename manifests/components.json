@@ -2986,7 +2986,7 @@
           "description": "Every sub-component is optional — compose only the regions your page needs. Here, only the\nheader and a minimal content column are used."
         }
       ],
-      "import": "import {\n  DsAvatar,\n  DsBreadcrumb,\n  DsButtonV3,\n  DsCatalogLayout,\n  DsEmptyState,\n  DsIcon,\n  DsSmartTabs,\n  DsSplitButton,\n  DsTable,\n  DsTextInput,\n  DsTypography,\n} from '@drivenets/design-system';\nimport { RouterProvider } from '@tanstack/react-router';"
+      "import": "import {\n  DsAvatar,\n  DsBreadcrumb,\n  DsButtonV3,\n  DsCatalogLayout,\n  DsDapHeaderLogo,\n  DsEmptyState,\n  DsIcon,\n  DsSmartTabs,\n  DsSplitButton,\n  DsTable,\n  DsTextInput,\n  DsTypography,\n} from '@drivenets/design-system';\nimport { Link, RouterProvider } from '@tanstack/react-router';"
     },
     "components-checkbox": {
       "id": "components-checkbox",
@@ -38558,6 +38558,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 5966
+    "durationMs": 5689
   }
 }
