@@ -156,6 +156,7 @@ $transition-duration: 0.2s;
 	flex-direction: column;
 	flex-shrink: 0;
 	gap: var(--xs);
+	min-width: 0;
 }
 
 .optional {

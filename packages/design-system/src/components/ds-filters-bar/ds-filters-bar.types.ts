@@ -360,6 +360,14 @@ export interface DsFilterGroupField extends DsFilterFieldBase {
 	 * In display order. A part may only depend on a part listed before it.
 	 */
 	parts: ReadonlyArray<DsFilterGroupPart>;
+	/**
+	 * Lays out the parts in the filters dialog. Receives each part, with its label and control, by
+	 * part id; place them in rows, columns or any mix. Place every required part: a part left out
+	 * is not shown, but keeps its value and still counts for Save. Without it, the parts stack in
+	 * `parts` order. A wide layout may need a wider dialog: set its width in
+	 * `slotProps.conditions.dialog.style`.
+	 */
+	renderParts?: (parts: Readonly<Record<string, ReactNode>>) => ReactNode;
 }
 
 export type DsFilterField = DsFilterScalarField | DsFilterCompoundField | DsFilterGroupField;
@@ -944,7 +952,13 @@ export interface DsFiltersBarSearchSlotProps extends DsFiltersBarPartSlotProps<H
 
 export type DsFiltersBarViewSwitchSlotProps = DsFiltersBarPartSlotProps<HTMLDivElement>;
 
-export type DsFiltersBarConditionsSlotProps = DsFiltersBarPartSlotProps<HTMLDivElement>;
+export interface DsFiltersBarConditionsSlotProps extends DsFiltersBarPartSlotProps<HTMLDivElement> {
+	/**
+	 * Forwarded to the filters dialog. Set its width with `style.inlineSize`, for example for a group
+	 * whose `renderParts` needs more room.
+	 */
+	dialog?: Pick<DsFiltersBarPartSlotProps<HTMLDivElement>, 'className' | 'style'>;
+}
 
 export interface DsFiltersBarBuilderSlotProps extends DsFiltersBarPartSlotProps<HTMLDivElement> {
 	/**

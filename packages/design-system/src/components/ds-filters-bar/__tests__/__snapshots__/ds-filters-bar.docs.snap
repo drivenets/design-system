@@ -2244,7 +2244,24 @@ const TreeSideTree = function Render() {
             label: version
           })));
         }
-      }]
+      }],
+      renderParts: parts => {
+        const cell = (part: ReactNode) => <DsStack flex={1} className={styles.layoutCell}>
+                        {part}
+                    </DsStack>;
+        return <DsStack direction="column" gap="var(--md)">
+                        <DsStack direction="row" gap="var(--md)">
+                            {cell(parts.depth)}
+                            {cell(parts.relationship)}
+                        </DsStack>
+                        {parts.uuid}
+                        <DsStack direction="row" gap="var(--md)">
+                            {cell(parts.category)}
+                            {cell(parts.name)}
+                            {cell(parts.version)}
+                        </DsStack>
+                    </DsStack>;
+      }
     };
     const [value, setValue] = useState<DsFilterDocument>({
       conditions: [{
@@ -2278,7 +2295,15 @@ const TreeSideTree = function Render() {
       }]
     });
     return <DsStack direction="column" gap="var(--standard)">
-                <DsFiltersBar {...args} fields={[workflows]} value={value} defaultExpanded onValueChange={setValue} />
+                <DsFiltersBar {...args} fields={[workflows]} value={value} defaultExpanded slotProps={{
+        conditions: {
+          dialog: {
+            style: {
+              inlineSize: 'min(800px, 90vw)'
+            }
+          }
+        }
+      }} onValueChange={setValue} />
                 <DsTypography variant="body-sm-reg">Value: {JSON.stringify(partsOf(value))}</DsTypography>
             </DsStack>;
   }
@@ -2389,6 +2414,28 @@ const EmbeddedWorkflows = () => {
                 },
             },
         ],
+        renderParts: (parts) => {
+            const cell = (part: ReactNode) => (
+                <DsStack flex={1} className={styles.layoutCell}>
+                    {part}
+                </DsStack>
+            );
+
+            return (
+                <DsStack direction="column" gap="var(--md)">
+                    <DsStack direction="row" gap="var(--md)">
+                        {cell(parts.depth)}
+                        {cell(parts.relationship)}
+                    </DsStack>
+                    {parts.uuid}
+                    <DsStack direction="row" gap="var(--md)">
+                        {cell(parts.category)}
+                        {cell(parts.name)}
+                        {cell(parts.version)}
+                    </DsStack>
+                </DsStack>
+            );
+        },
     };
 
     const [value, setValue] = useState<DsFilterDocument>({
@@ -2420,9 +2467,179 @@ const EmbeddedWorkflows = () => {
                 fields={[workflows]}
                 value={value}
                 defaultExpanded
+                slotProps={{ conditions: { dialog: { style: { inlineSize: 'min(800px, 90vw)' } } } }}
                 onValueChange={setValue} />
             <DsTypography variant="body-sm-reg">Value: {JSON.stringify(partsOf(value))}</DsTypography>
         </DsStack>
+    );
+};
+
+## Group Columns
+
+### Show code
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  render: function Render(args) {
+    const lastEdited: DsFilterGroupField = {
+      type: 'group',
+      id: 'lastEdited',
+      label: 'Last edited',
+      parts: [{
+        id: 'editor',
+        label: 'Editor',
+        type: 'enum',
+        options: ['Alex Morgan', 'Blake Carter', 'Casey Brooks', 'Dana Ellis', 'Drew Foster', 'Emery Grant', 'Finley Hayes', 'Harper Irwin', 'Jordan Kemp', 'Morgan Lane'].map(name => ({
+          value: name.toLowerCase().replace(' ', '-'),
+          label: name
+        }))
+      }, {
+        id: 'time',
+        label: 'Time',
+        type: 'single-select',
+        required: true,
+        defaultValue: 'week',
+        options: [{
+          value: 'day',
+          label: 'Last 24 hours'
+        }, {
+          value: 'week',
+          label: 'Last 7 days'
+        }, {
+          value: 'month',
+          label: 'Last 30 days'
+        }, {
+          value: 'any',
+          label: 'Any time'
+        }]
+      }],
+      renderParts: parts => <DsStack direction="row" gap="var(--md)" alignItems="stretch">
+                    <DsStack flex={1} className={styles.layoutCell}>
+                        {parts.editor}
+                    </DsStack>
+                    <DsDivider orientation="vertical" />
+                    <DsStack flex={1} className={styles.layoutCell}>
+                        {parts.time}
+                    </DsStack>
+                </DsStack>
+    };
+    const [value, setValue] = useState<DsFilterDocument>({
+      conditions: [{
+        kind: 'field',
+        id: 'last-edited-1',
+        field: 'lastEdited',
+        operator: '=',
+        value: {
+          editor: ['blake-carter', 'dana-ellis'],
+          time: 'week'
+        },
+        options: [{
+          value: 'blake-carter',
+          label: 'Blake Carter',
+          part: 'editor'
+        }, {
+          value: 'dana-ellis',
+          label: 'Dana Ellis',
+          part: 'editor'
+        }, {
+          value: 'week',
+          label: 'Last 7 days',
+          part: 'time'
+        }]
+      }]
+    });
+    return <DsFiltersBar {...args} fields={[lastEdited]} value={value} defaultExpanded slotProps={{
+      conditions: {
+        dialog: {
+          style: {
+            inlineSize: 'min(760px, 90vw)'
+          }
+        }
+      }
+    }} onValueChange={setValue} />;
+  }
+}
+
+### MCP manifest
+const GroupColumns = () => {
+    const lastEdited: DsFilterGroupField = {
+        type: 'group',
+        id: 'lastEdited',
+        label: 'Last edited',
+        parts: [
+            {
+                id: 'editor',
+                label: 'Editor',
+                type: 'enum',
+                options: [
+                    'Alex Morgan',
+                    'Blake Carter',
+                    'Casey Brooks',
+                    'Dana Ellis',
+                    'Drew Foster',
+                    'Emery Grant',
+                    'Finley Hayes',
+                    'Harper Irwin',
+                    'Jordan Kemp',
+                    'Morgan Lane',
+                ].map((name) => ({ value: name.toLowerCase().replace(' ', '-'), label: name })),
+            },
+            {
+                id: 'time',
+                label: 'Time',
+                type: 'single-select',
+                required: true,
+                defaultValue: 'week',
+                options: [
+                    { value: 'day', label: 'Last 24 hours' },
+                    { value: 'week', label: 'Last 7 days' },
+                    { value: 'month', label: 'Last 30 days' },
+                    { value: 'any', label: 'Any time' },
+                ],
+            },
+        ],
+        renderParts: (parts) => (
+            <DsStack direction="row" gap="var(--md)" alignItems="stretch">
+                <DsStack flex={1} className={styles.layoutCell}>
+                    {parts.editor}
+                </DsStack>
+                <DsDivider orientation="vertical" />
+                <DsStack flex={1} className={styles.layoutCell}>
+                    {parts.time}
+                </DsStack>
+            </DsStack>
+        ),
+    };
+
+    const [value, setValue] = useState<DsFilterDocument>({
+        conditions: [
+            {
+                kind: 'field',
+                id: 'last-edited-1',
+                field: 'lastEdited',
+                operator: '=',
+                value: { editor: ['blake-carter', 'dana-ellis'], time: 'week' },
+                options: [
+                    { value: 'blake-carter', label: 'Blake Carter', part: 'editor' },
+                    { value: 'dana-ellis', label: 'Dana Ellis', part: 'editor' },
+                    { value: 'week', label: 'Last 7 days', part: 'time' },
+                ],
+            },
+        ],
+    });
+
+    return (
+        <DsFiltersBar
+            fields={[lastEdited]}
+            value={value}
+            defaultExpanded
+            slotProps={{ conditions: { dialog: { style: { inlineSize: 'min(760px, 90vw)' } } } }}
+            onValueChange={setValue} />
     );
 };
 
