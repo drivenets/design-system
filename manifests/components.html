@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">117 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">68/117 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/117 without API description</a><span class="filter-pill ok" aria-disabled="true">745 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/745 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">117 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">68/117 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/117 without API description</a><span class="filter-pill ok" aria-disabled="true">746 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/746 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.1s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.6s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -11015,7 +11015,7 @@ adapter.</div>
       <div class="badges">
         <label for="c-38-components-filtersbar-props" class="badge ok as-toggle">26 prop types</label>
         <label for="c-38-components-filtersbar-info" class="badge info as-toggle">1 info</label>
-        <label for="c-38-components-filtersbar-stories" class="badge ok as-toggle">18 stories</label>
+        <label for="c-38-components-filtersbar-stories" class="badge ok as-toggle">19 stories</label>
         
         
       </div>
@@ -11187,6 +11187,7 @@ views?: ReadonlyArray&lt;DsFiltersBarView&gt; = [&#39;filters&#39;, &#39;builder
                 </div>
                 <pre><code>import {
   DsButtonV3,
+  DsDivider,
   DsFiltersBar,
   DsStack,
   DsStatusBadgeV2,
@@ -12270,8 +12271,10 @@ builder with that part selected.
 
 Depth and Relationship are required. Workflow name loads its options for the checked
 categories, and Version for the chosen name, so changing Category clears both. In the filters
-dialog the parts stack in one panel; in the query builder each part is a box that can be
-edited, and the optional ones added (`+ Version`) or removed.</div>
+dialog `renderParts` places the parts: Depth and Relationship side by side, UUID on its own row,
+then Category, Workflow name and Version in three columns, in a dialog widened through
+`slotProps.conditions.dialog`. In the query builder each part is a box that can be edited, and the
+optional ones added (`+ Version`) or removed.</div>
               <pre><code>const EmbeddedWorkflows = () =&gt; {
     const workflowNames: Record&lt;string, DsFilterOption[]&gt; = {
         routing: [
@@ -12376,6 +12379,28 @@ edited, and the optional ones added (`+ Version`) or removed.</div>
                 },
             },
         ],
+        renderParts: (parts) =&gt; {
+            const cell = (part: ReactNode) =&gt; (
+                &lt;DsStack flex={1} className={styles.layoutCell}&gt;
+                    {part}
+                &lt;/DsStack&gt;
+            );
+
+            return (
+                &lt;DsStack direction=&quot;column&quot; gap=&quot;var(--md)&quot;&gt;
+                    &lt;DsStack direction=&quot;row&quot; gap=&quot;var(--md)&quot;&gt;
+                        {cell(parts.depth)}
+                        {cell(parts.relationship)}
+                    &lt;/DsStack&gt;
+                    {parts.uuid}
+                    &lt;DsStack direction=&quot;row&quot; gap=&quot;var(--md)&quot;&gt;
+                        {cell(parts.category)}
+                        {cell(parts.name)}
+                        {cell(parts.version)}
+                    &lt;/DsStack&gt;
+                &lt;/DsStack&gt;
+            );
+        },
     };
 
     const [value, setValue] = useState&lt;DsFilterDocument&gt;({
@@ -12407,9 +12432,98 @@ edited, and the optional ones added (`+ Version`) or removed.</div>
                 fields={[workflows]}
                 value={value}
                 defaultExpanded
+                slotProps={{ conditions: { dialog: { style: { inlineSize: &#39;min(800px, 90vw)&#39; } } } }}
                 onValueChange={setValue} /&gt;
             &lt;DsTypography variant=&quot;body-sm-reg&quot;&gt;Value: {JSON.stringify(partsOf(value))}&lt;/DsTypography&gt;
         &lt;/DsStack&gt;
+    );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Group Columns</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">`renderParts` lays out a group&#39;s parts in the filters dialog however the design needs. Here the
+two parts of **Last edited** sit side by side as columns, split by a divider: each keeps its
+title, and Editor searches and scrolls its own list. A part&#39;s label, control, value and
+dependencies stay with the bar; the layout only places them.</div>
+              <pre><code>const GroupColumns = () =&gt; {
+    const lastEdited: DsFilterGroupField = {
+        type: &#39;group&#39;,
+        id: &#39;lastEdited&#39;,
+        label: &#39;Last edited&#39;,
+        parts: [
+            {
+                id: &#39;editor&#39;,
+                label: &#39;Editor&#39;,
+                type: &#39;enum&#39;,
+                options: [
+                    &#39;Alex Morgan&#39;,
+                    &#39;Blake Carter&#39;,
+                    &#39;Casey Brooks&#39;,
+                    &#39;Dana Ellis&#39;,
+                    &#39;Drew Foster&#39;,
+                    &#39;Emery Grant&#39;,
+                    &#39;Finley Hayes&#39;,
+                    &#39;Harper Irwin&#39;,
+                    &#39;Jordan Kemp&#39;,
+                    &#39;Morgan Lane&#39;,
+                ].map((name) =&gt; ({ value: name.toLowerCase().replace(&#39; &#39;, &#39;-&#39;), label: name })),
+            },
+            {
+                id: &#39;time&#39;,
+                label: &#39;Time&#39;,
+                type: &#39;single-select&#39;,
+                required: true,
+                defaultValue: &#39;week&#39;,
+                options: [
+                    { value: &#39;day&#39;, label: &#39;Last 24 hours&#39; },
+                    { value: &#39;week&#39;, label: &#39;Last 7 days&#39; },
+                    { value: &#39;month&#39;, label: &#39;Last 30 days&#39; },
+                    { value: &#39;any&#39;, label: &#39;Any time&#39; },
+                ],
+            },
+        ],
+        renderParts: (parts) =&gt; (
+            &lt;DsStack direction=&quot;row&quot; gap=&quot;var(--md)&quot; alignItems=&quot;stretch&quot;&gt;
+                &lt;DsStack flex={1} className={styles.layoutCell}&gt;
+                    {parts.editor}
+                &lt;/DsStack&gt;
+                &lt;DsDivider orientation=&quot;vertical&quot; /&gt;
+                &lt;DsStack flex={1} className={styles.layoutCell}&gt;
+                    {parts.time}
+                &lt;/DsStack&gt;
+            &lt;/DsStack&gt;
+        ),
+    };
+
+    const [value, setValue] = useState&lt;DsFilterDocument&gt;({
+        conditions: [
+            {
+                kind: &#39;field&#39;,
+                id: &#39;last-edited-1&#39;,
+                field: &#39;lastEdited&#39;,
+                operator: &#39;=&#39;,
+                value: { editor: [&#39;blake-carter&#39;, &#39;dana-ellis&#39;], time: &#39;week&#39; },
+                options: [
+                    { value: &#39;blake-carter&#39;, label: &#39;Blake Carter&#39;, part: &#39;editor&#39; },
+                    { value: &#39;dana-ellis&#39;, label: &#39;Dana Ellis&#39;, part: &#39;editor&#39; },
+                    { value: &#39;week&#39;, label: &#39;Last 7 days&#39;, part: &#39;time&#39; },
+                ],
+            },
+        ],
+    });
+
+    return (
+        &lt;DsFiltersBar
+            fields={[lastEdited]}
+            value={value}
+            defaultExpanded
+            slotProps={{ conditions: { dialog: { style: { inlineSize: &#39;min(760px, 90vw)&#39; } } } }}
+            onValueChange={setValue} /&gt;
     );
 };</code></pre>
               
