@@ -32,7 +32,7 @@ import {
 	isGroupTab,
 	preferredOptions,
 } from '../../ds-filters-bar.utils';
-import { groupSnapshot, setGroupPart } from '../../group-field';
+import { groupSnapshot, setGroupPart, setGroupPartOperator } from '../../group-field';
 import { resolveScalarField } from '../../resolve-fields';
 import { filterTreeNames, filterTreeSnapshot } from '../../tree-field';
 import {
@@ -751,6 +751,15 @@ const GroupPanel = ({ tab, entry, open, draft, locale, onEntryChange }: GroupPan
 						...entry,
 						value,
 						selectedOptions: groupSnapshot(group, value, entry.selectedOptions, { [part.id]: loaded }),
+					});
+				}}
+				onOperatorChange={(operator) => {
+					const value = setGroupPartOperator(group, entry.value, part.id, operator);
+
+					onEntryChange({
+						...entry,
+						value,
+						selectedOptions: groupSnapshot(group, value, entry.selectedOptions),
 					});
 				}}
 			/>

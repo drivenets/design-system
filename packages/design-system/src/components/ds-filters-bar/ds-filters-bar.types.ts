@@ -270,6 +270,12 @@ interface DsFilterGroupPartBase {
 export interface DsFilterGroupSingleSelectPart extends DsFilterGroupPartBase {
 	type: 'single-select';
 	/**
+	 * `=` matches the chosen option, `!=` any other. Takes its words from `locale.operators.enum`.
+	 * With more than one, the part shows an operator select next to its value.
+	 * @default ['=']
+	 */
+	operators?: DsFilterOperators<DsFilterTreeOperator>;
+	/**
 	 * With `loadOptions`, these only name values in chips and the summary when a condition has no
 	 * snapshot of its options.
 	 * @default []
@@ -294,6 +300,13 @@ export interface DsFilterGroupSingleSelectPart extends DsFilterGroupPartBase {
 export interface DsFilterGroupEnumPart extends DsFilterGroupPartBase {
 	type: 'enum';
 	/**
+	 * `=` matches any of the checked options, `!=` none of them. Takes its words from
+	 * `locale.operators.enum`. With more than one, the part shows an operator select next to its
+	 * value.
+	 * @default ['=']
+	 */
+	operators?: DsFilterOperators<DsFilterTreeOperator>;
+	/**
 	 * With `loadOptions`, these only name values in chips and the summary when a condition has no
 	 * snapshot of its options.
 	 * @default []
@@ -311,11 +324,14 @@ export interface DsFilterGroupEnumPart extends DsFilterGroupPartBase {
 	defaultValue?: ReadonlyArray<string>;
 }
 
-/**
- * Free text, matched as `=`
- */
 export interface DsFilterGroupTextPart extends DsFilterGroupPartBase {
 	type: 'text';
+	/**
+	 * Takes its words from `locale.operators.text`. With more than one, the part shows an operator
+	 * select next to its value.
+	 * @default ['=']
+	 */
+	operators?: DsFilterOperators<DsFilterTextOperator>;
 	defaultValue?: string;
 }
 
@@ -324,6 +340,13 @@ export interface DsFilterGroupTextPart extends DsFilterGroupPartBase {
  */
 export interface DsFilterGroupTreePart extends DsFilterGroupPartBase {
 	type: 'tree';
+	/**
+	 * `=` matches any of the checked nodes, `!=` none of them. Takes its words from
+	 * `locale.operators.enum`. With more than one, the part shows an operator select next to its
+	 * value.
+	 * @default ['=']
+	 */
+	operators?: DsFilterOperators<DsFilterTreeOperator>;
 	/**
 	 * With `loadOptions`, these only name values in chips and the summary when a condition has no
 	 * snapshot of its nodes.
@@ -351,8 +374,8 @@ export type DsFilterGroupPart =
 
 /**
  * One filter made of parts that always go together, for example Depth, Relationship and Version
- * of an embedded workflow. A condition on it holds every filled part; the parts combine with AND,
- * and an empty optional part means "any".
+ * of an embedded workflow. A condition on it holds every filled part with its operator; the parts
+ * combine with AND, and an empty optional part means "any".
  */
 export interface DsFilterGroupField extends DsFilterFieldBase {
 	type: 'group';
@@ -406,14 +429,27 @@ export type DsFilterResolvedCompoundField = Omit<DsFilterCompoundField, 'subfiel
 	subfields: ReadonlyArray<DsFilterResolvedScalarField>;
 };
 
+type ResolvedPart<TPart extends DsFilterGroupPart, TValue extends DsFilterOperatorValue> = Omit<
+	TPart,
+	'operators'
+> & {
+	operators: ReadonlyArray<DsFilterResolvedOperator<TValue>>;
+};
+
 /**
- * Internal: a group part with its options or nodes filled in
+ * Internal: a group part with its operators, and its options or nodes, filled in
  */
 export type DsFilterResolvedGroupPart =
-	| (Omit<DsFilterGroupSingleSelectPart, 'options'> & { options: ReadonlyArray<DsFilterOption> })
-	| (Omit<DsFilterGroupEnumPart, 'options'> & { options: ReadonlyArray<DsFilterOption> })
-	| DsFilterGroupTextPart
-	| (Omit<DsFilterGroupTreePart, 'nodes'> & { nodes: ReadonlyArray<DsFilterTreeNode> });
+	| (Omit<ResolvedPart<DsFilterGroupSingleSelectPart, DsFilterTreeOperator>, 'options'> & {
+			options: ReadonlyArray<DsFilterOption>;
+	  })
+	| (Omit<ResolvedPart<DsFilterGroupEnumPart, DsFilterTreeOperator>, 'options'> & {
+			options: ReadonlyArray<DsFilterOption>;
+	  })
+	| ResolvedPart<DsFilterGroupTextPart, DsFilterTextOperator>
+	| (Omit<ResolvedPart<DsFilterGroupTreePart, DsFilterTreeOperator>, 'nodes'> & {
+			nodes: ReadonlyArray<DsFilterTreeNode>;
+	  });
 
 export type DsFilterResolvedGroupField = Omit<DsFilterGroupField, 'parts'> & {
 	parts: ReadonlyArray<DsFilterResolvedGroupPart>;
@@ -438,10 +474,23 @@ export interface DsFilterRange<T> {
 export type DsFilterGroupPartValue = string | ReadonlyArray<string>;
 
 /**
+ * Operators a group part may offer: text parts all four, the others `=` and `!=`
+ */
+export type DsFilterGroupPartOperator = DsFilterTextOperator | DsFilterTreeOperator;
+
+/**
+ * One part of a group condition: its operator, one of the part's `operators`, and its value
+ */
+export interface DsFilterGroupPartCondition {
+	operator: DsFilterGroupPartOperator;
+	value: DsFilterGroupPartValue;
+}
+
+/**
  * The value of a group condition: one entry per filled part, by part id. An empty optional part
  * has no entry.
  */
-export type DsFilterGroupValue = Readonly<Partial<Record<string, DsFilterGroupPartValue>>>;
+export type DsFilterGroupValue = Readonly<Partial<Record<string, DsFilterGroupPartCondition>>>;
 
 /**
  * The value shape depends on the field type:
@@ -450,10 +499,10 @@ export type DsFilterGroupValue = Readonly<Partial<Record<string, DsFilterGroupPa
  * - text: a string
  * - number: a number, or a range
  * - date: a preset value, an ISO 8601 date, or a range of ISO 8601 dates
- * - group: an object with one entry per filled part
+ * - group: an object with one entry per filled part, each with its own operator
  *
- * A range only goes with the `=` operator, meaning "within", both ends included. A group always
- * goes with `=`.
+ * A range only goes with the `=` operator, meaning "within", both ends included. A group
+ * condition's own operator is always `=`.
  */
 export type DsFilterValue =
 	| ReadonlyArray<string>

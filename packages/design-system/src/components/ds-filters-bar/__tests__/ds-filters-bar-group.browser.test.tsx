@@ -37,7 +37,7 @@ const workflowsOf = (draft: DsFilterDocument): DsFilterGroupValue => {
 };
 
 const loadNames = vi.fn<DsFilterOptionsLoader>((_search, draft) => {
-	const { category = [] } = workflowsOf(draft);
+	const category = workflowsOf(draft).category?.value ?? [];
 	const categories = typeof category === 'string' ? [category] : category;
 
 	return Promise.resolve(categories.flatMap((item) => NAMES_BY_CATEGORY[item] ?? []));
@@ -112,10 +112,10 @@ const TEAM_FIELD: DsFilterField = {
 };
 
 const SAVED_VALUE: DsFilterGroupValue = {
-	depth: 'direct',
-	relationship: 'children',
-	category: ['security'],
-	name: 'firewall-audit',
+	depth: { operator: '=', value: 'direct' },
+	relationship: { operator: '=', value: 'children' },
+	category: { operator: '=', value: ['security'] },
+	name: { operator: '=', value: 'firewall-audit' },
 };
 
 const SAVED_OPTIONS: ReadonlyArray<DsFilterConditionOption> = [
@@ -272,7 +272,9 @@ describe('DsFiltersBar group field', () => {
 				<DsFiltersBar
 					defaultExpanded
 					fields={[workflowsField()]}
-					defaultValue={conditions(workflowsCondition({ ...SAVED_VALUE, uuid: 'wf-0042' }))}
+					defaultValue={conditions(
+						workflowsCondition({ ...SAVED_VALUE, uuid: { operator: '=', value: 'wf-0042' } }),
+					)}
 				/>,
 			);
 
@@ -360,7 +362,7 @@ describe('DsFiltersBar group field', () => {
 					defaultExpanded
 					fields={[field]}
 					value={conditions(
-						workflowsCondition({ ...SAVED_VALUE, category: ['routing'] }, [
+						workflowsCondition({ ...SAVED_VALUE, category: { operator: '=', value: ['routing'] } }, [
 							...SAVED_OPTIONS,
 							{ value: 'routing', label: 'Routing', parent: 'network', part: 'category' },
 						]),
@@ -417,7 +419,11 @@ describe('DsFiltersBar group field', () => {
 					id: expect.any(String) as string,
 					field: 'workflows',
 					operator: '=',
-					value: { depth: 'direct', relationship: 'children', uuid: 'wf-0042' },
+					value: {
+						depth: { operator: '=', value: 'direct' },
+						relationship: { operator: '=', value: 'children' },
+						uuid: { operator: '=', value: 'wf-0042' },
+					},
 					options: [
 						{ value: 'direct', label: 'Direct', part: 'depth' },
 						{ value: 'children', label: 'Children', part: 'relationship' },
@@ -454,7 +460,7 @@ describe('DsFiltersBar group field', () => {
 				<ControlledBar
 					fields={[workflowsField()]}
 					initialValue={conditions(
-						workflowsCondition({ ...SAVED_VALUE, version: ['2.0'] }, [
+						workflowsCondition({ ...SAVED_VALUE, version: { operator: '=', value: ['2.0'] } }, [
 							...SAVED_OPTIONS,
 							{ value: '2.0', label: '2.0', part: 'version' },
 						]),
@@ -482,7 +488,12 @@ describe('DsFiltersBar group field', () => {
 			await saveButton().click();
 
 			expect(lastDocument(onValueChange)?.conditions).toEqual([
-				expect.objectContaining({ value: { depth: 'direct', relationship: 'children' } }),
+				expect.objectContaining({
+					value: {
+						depth: { operator: '=', value: 'direct' },
+						relationship: { operator: '=', value: 'children' },
+					},
+				}),
 			]);
 			await expect
 				.element(chip())
@@ -508,7 +519,11 @@ describe('DsFiltersBar group field', () => {
 					id: 'workflows-1',
 					field: 'workflows',
 					operator: '=',
-					value: { depth: 'direct', relationship: 'children', category: ['security'] },
+					value: {
+						depth: { operator: '=', value: 'direct' },
+						relationship: { operator: '=', value: 'children' },
+						category: { operator: '=', value: ['security'] },
+					},
 				}),
 			]);
 
@@ -521,7 +536,7 @@ describe('DsFiltersBar group field', () => {
 			const second = await server.request(1);
 			const reloaded = workflowsOf(second.draft);
 
-			expect(reloaded.category).toEqual(expect.arrayContaining(['network', 'security']));
+			expect(reloaded.category?.value).toEqual(expect.arrayContaining(['network', 'security']));
 			expect(reloaded).not.toHaveProperty('name');
 
 			second.resolve([ROUTE_AUDIT, FIREWALL_AUDIT, VPN_ROTATION]);
@@ -544,7 +559,7 @@ describe('DsFiltersBar group field', () => {
 				<ControlledBar
 					fields={[workflowsField()]}
 					initialValue={conditions(
-						workflowsCondition({ ...SAVED_VALUE, version: ['2.0'] }, [
+						workflowsCondition({ ...SAVED_VALUE, version: { operator: '=', value: ['2.0'] } }, [
 							...SAVED_OPTIONS,
 							{ value: '2.0', label: '2.0', part: 'version' },
 						]),
@@ -578,7 +593,11 @@ describe('DsFiltersBar group field', () => {
 
 			expect(lastDocument(onValueChange)?.conditions).toEqual([
 				expect.objectContaining({
-					value: { depth: 'direct', relationship: 'children', category: ['security'] },
+					value: {
+						depth: { operator: '=', value: 'direct' },
+						relationship: { operator: '=', value: 'children' },
+						category: { operator: '=', value: ['security'] },
+					},
 					options: [
 						{ value: 'direct', label: 'Direct', part: 'depth' },
 						{ value: 'children', label: 'Children', part: 'relationship' },
@@ -719,11 +738,11 @@ describe('DsFiltersBar group field', () => {
 
 			expect(onValueChange).toHaveBeenCalledOnce();
 			expect(workflowsOf(lastDocument(onValueChange) ?? emptyFilterDocument)).toEqual({
-				depth: 'all',
-				relationship: 'children',
-				uuid: 'wf-0042',
-				category: ['security'],
-				name: 'vpn-rotation',
+				depth: { operator: '=', value: 'all' },
+				relationship: { operator: '=', value: 'children' },
+				uuid: { operator: '=', value: 'wf-0042' },
+				category: { operator: '=', value: ['security'] },
+				name: { operator: '=', value: 'vpn-rotation' },
 			});
 		});
 

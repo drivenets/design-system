@@ -7,6 +7,7 @@ import {
 	type DsFilterResolvedField,
 	type DsFilterFieldCondition,
 	type DsFilterGroupPartValue,
+	type DsFilterGroupPartOperator,
 	type DsFilterGroupValue,
 	type DsFilterOperatorValue,
 	type DsFilterOption,
@@ -22,6 +23,7 @@ import {
 	defaultGroupValue,
 	describeGroupParts,
 	groupDependents,
+	groupPartOperator,
 	groupSnapshot,
 	isGroupPartBlocked,
 	isGroupPartFilled,
@@ -29,6 +31,8 @@ import {
 	isGroupValue,
 	isSameGroupValue,
 	setGroupPart,
+	setGroupPartOperator,
+	removeGroupPart,
 } from '../../group-field';
 import { filterTreeNames, filterTreeSnapshot, normalizeFilterTreeValue } from '../../tree-field';
 import { type OptionLoaderFn, treeOptionsLoader } from '../../use-option-loader';
@@ -632,6 +636,11 @@ export const builderGroup = (
 export interface BuilderPartBox {
 	part: DsFilterResolvedGroupPart;
 	/**
+	 * The operator's symbol, or its words when it has no symbol. Empty for a part that offers only
+	 * `=`.
+	 */
+	operator: string;
+	/**
 	 * The value in words, empty while the part is
 	 */
 	names: ReadonlyArray<string>;
@@ -672,6 +681,13 @@ export const describeBuilderGroup = (
 	const described = new Map(
 		describeGroupParts(group, groupValue, draft.groupOptions).map(({ part, names }) => [part.id, names]),
 	);
+	const operatorOf = (part: DsFilterResolvedGroupPart) => {
+		const value = groupPartOperator(groupValue, part);
+
+		return part.operators.length > 1
+			? (part.operators.find((operator) => operator.value === value)?.symbol ?? value)
+			: '';
+	};
 	const boxed = group.parts.filter((part) => hasPartBox(part, groupValue, shownParts));
 	const activeId = boxed.some((part) => part.id === draft.activePart)
 		? draft.activePart
@@ -680,6 +696,7 @@ export const describeBuilderGroup = (
 	return {
 		boxes: boxed.map((part) => ({
 			part,
+			operator: operatorOf(part),
 			names: described.get(part.id) ?? [],
 			missing: !!part.required && !described.has(part.id),
 		})),
@@ -715,6 +732,27 @@ export const setBuilderGroupPart = (
 };
 
 /**
+ * Sets the operator of a part of the draft's group. A change clears the parts that depend on it,
+ * and the cleared optional parts lose their box.
+ */
+export const setBuilderGroupPartOperator = (
+	group: DsFilterResolvedGroupField,
+	draft: BuilderDraft,
+	partId: string,
+	operator: DsFilterGroupPartOperator,
+): BuilderDraft => {
+	const groupValue = setGroupPartOperator(group, draft.groupValue, partId, operator);
+	const cleared = groupValue === draft.groupValue ? [] : groupDependents(group, partId);
+
+	return {
+		...draft,
+		groupValue,
+		groupOptions: groupSnapshot(group, groupValue, draft.groupOptions),
+		shownParts: draft.shownParts.filter((id) => !cleared.includes(id)),
+	};
+};
+
+/**
  * Removes an optional part and the parts that depend on it. The first required part becomes active.
  */
 export const removeBuilderGroupPart = (
@@ -722,7 +760,7 @@ export const removeBuilderGroupPart = (
 	draft: BuilderDraft,
 	partId: string,
 ): BuilderDraft => {
-	const groupValue = setGroupPart(group, draft.groupValue, partId, undefined);
+	const groupValue = removeGroupPart(group, draft.groupValue, partId);
 	const dropped = [partId, ...groupDependents(group, partId)];
 	const shownParts = draft.shownParts.filter((id) => !dropped.includes(id));
 
