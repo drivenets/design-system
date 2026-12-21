@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">117 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">68/117 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/117 without API description</a><span class="filter-pill ok" aria-disabled="true">746 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/746 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">117 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">68/117 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/117 without API description</a><span class="filter-pill ok" aria-disabled="true">747 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/747 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.6s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>5.7s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -11015,7 +11015,7 @@ adapter.</div>
       <div class="badges">
         <label for="c-38-components-filtersbar-props" class="badge ok as-toggle">26 prop types</label>
         <label for="c-38-components-filtersbar-info" class="badge info as-toggle">1 info</label>
-        <label for="c-38-components-filtersbar-stories" class="badge ok as-toggle">19 stories</label>
+        <label for="c-38-components-filtersbar-stories" class="badge ok as-toggle">20 stories</label>
         
         
       </div>
@@ -12352,7 +12352,7 @@ optional ones added (`+ Version`) or removed.</div>
                 type: &#39;single-select&#39;,
                 dependsOn: &#39;category&#39;,
                 loadOptions: (search, draft) =&gt; {
-                    const { category = [] } = partsOf(draft);
+                    const category = partsOf(draft).category?.value ?? [];
                     const categories = typeof category === &#39;string&#39; ? [category] : category;
 
                     return Promise.resolve(
@@ -12368,7 +12368,7 @@ optional ones added (`+ Version`) or removed.</div>
                 type: &#39;enum&#39;,
                 dependsOn: &#39;name&#39;,
                 loadOptions: (search, draft) =&gt; {
-                    const { name } = partsOf(draft);
+                    const name = partsOf(draft).name?.value;
                     const versions = typeof name === &#39;string&#39; ? (workflowVersions[name] ?? []) : [];
 
                     return Promise.resolve(
@@ -12411,10 +12411,10 @@ optional ones added (`+ Version`) or removed.</div>
                 field: &#39;workflows&#39;,
                 operator: &#39;=&#39;,
                 value: {
-                    depth: &#39;direct&#39;,
-                    relationship: &#39;children&#39;,
-                    category: [&#39;security&#39;],
-                    name: &#39;firewall-audit&#39;,
+                    depth: { operator: &#39;=&#39;, value: &#39;direct&#39; },
+                    relationship: { operator: &#39;=&#39;, value: &#39;children&#39; },
+                    category: { operator: &#39;=&#39;, value: [&#39;security&#39;] },
+                    name: { operator: &#39;=&#39;, value: &#39;firewall-audit&#39; },
                 },
                 options: [
                     { value: &#39;direct&#39;, label: &#39;Direct&#39;, part: &#39;depth&#39; },
@@ -12507,7 +12507,10 @@ dependencies stay with the bar; the layout only places them.</div>
                 id: &#39;last-edited-1&#39;,
                 field: &#39;lastEdited&#39;,
                 operator: &#39;=&#39;,
-                value: { editor: [&#39;blake-carter&#39;, &#39;dana-ellis&#39;], time: &#39;week&#39; },
+                value: {
+                    editor: { operator: &#39;=&#39;, value: [&#39;blake-carter&#39;, &#39;dana-ellis&#39;] },
+                    time: { operator: &#39;=&#39;, value: &#39;week&#39; },
+                },
                 options: [
                     { value: &#39;blake-carter&#39;, label: &#39;Blake Carter&#39;, part: &#39;editor&#39; },
                     { value: &#39;dana-ellis&#39;, label: &#39;Dana Ellis&#39;, part: &#39;editor&#39; },
@@ -12523,6 +12526,83 @@ dependencies stay with the bar; the layout only places them.</div>
             value={value}
             defaultExpanded
             slotProps={{ conditions: { dialog: { style: { inlineSize: &#39;min(760px, 90vw)&#39; } } } }}
+            onValueChange={setValue} /&gt;
+    );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Group Part Operators</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">A group part lists the `operators` it offers, like a scalar field; a part that lists none offers
+only `=`. Workflow name offers `=`, `!=`, `contains` and `does not contain`, and Category offers
+`=` and `!=`, so each shows an operator select next to its value in the filters dialog and the
+query builder. The chip shows each part with its operator.</div>
+              <pre><code>const GroupPartOperators = () =&gt; {
+    const workflows: DsFilterGroupField = {
+        type: &#39;group&#39;,
+        id: &#39;workflows&#39;,
+        label: &#39;Embedded workflows&#39;,
+        parts: [
+            {
+                id: &#39;depth&#39;,
+                label: &#39;Depth&#39;,
+                type: &#39;single-select&#39;,
+                required: true,
+                defaultValue: &#39;direct&#39;,
+                options: [
+                    { value: &#39;direct&#39;, label: &#39;Direct&#39; },
+                    { value: &#39;all&#39;, label: &#39;All levels&#39; },
+                ],
+            },
+            {
+                id: &#39;category&#39;,
+                label: &#39;Category&#39;,
+                type: &#39;enum&#39;,
+                operators: [&#39;=&#39;, &#39;!=&#39;],
+                options: [
+                    { value: &#39;network&#39;, label: &#39;Network&#39; },
+                    { value: &#39;security&#39;, label: &#39;Security&#39; },
+                    { value: &#39;storage&#39;, label: &#39;Storage&#39; },
+                ],
+            },
+            {
+                id: &#39;name&#39;,
+                label: &#39;Workflow name&#39;,
+                type: &#39;text&#39;,
+                operators: [&#39;=&#39;, &#39;!=&#39;, &#39;~&#39;, &#39;!~&#39;],
+            },
+        ],
+    };
+
+    const [value, setValue] = useState&lt;DsFilterDocument&gt;({
+        conditions: [
+            {
+                kind: &#39;field&#39;,
+                id: &#39;workflows-1&#39;,
+                field: &#39;workflows&#39;,
+                operator: &#39;=&#39;,
+                value: {
+                    depth: { operator: &#39;=&#39;, value: &#39;direct&#39; },
+                    category: { operator: &#39;!=&#39;, value: [&#39;storage&#39;] },
+                    name: { operator: &#39;!~&#39;, value: &#39;audit&#39; },
+                },
+                options: [
+                    { value: &#39;direct&#39;, label: &#39;Direct&#39;, part: &#39;depth&#39; },
+                    { value: &#39;storage&#39;, label: &#39;Storage&#39;, part: &#39;category&#39; },
+                ],
+            },
+        ],
+    });
+
+    return (
+        &lt;DsFiltersBar
+            fields={[workflows]}
+            value={value}
+            defaultExpanded
             onValueChange={setValue} /&gt;
     );
 };</code></pre>

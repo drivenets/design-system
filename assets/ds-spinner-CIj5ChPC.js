@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{n as t}from"./ds-spinner-D3A7e68F.js";function n(){return(n=e((()=>{t()})))()}export{n as t};
