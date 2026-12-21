@@ -782,6 +782,34 @@ describe('DsSelect', () => {
 			expect(onValueChange).toHaveBeenLastCalledWith(['banana']);
 		});
 
+		it('should not change the value on Enter when a selected disabled option is highlighted on open', async () => {
+			const onValueChange = vi.fn();
+
+			await page.render(
+				<DsSelect options={optionsWithDisabled} value={['banana']} onValueChange={onValueChange} multiple />,
+			);
+
+			await page.getByRole('combobox').click();
+
+			const disabledOption = page.getByRole('option', { name: 'Banana' });
+			await expect.element(disabledOption).toHaveAttribute('data-highlighted');
+
+			await userEvent.keyboard('{Enter}');
+
+			expect(onValueChange).not.toHaveBeenCalled();
+		});
+
+		it('should not give a highlighted disabled option the hover background', async () => {
+			await page.render(<DsSelect options={optionsWithDisabled} value={['banana']} multiple />);
+
+			await page.getByRole('combobox').click();
+
+			const disabledOption = page.getByRole('option', { name: 'Banana' });
+			await expect.element(disabledOption).toHaveAttribute('data-highlighted');
+
+			expect(getComputedStyle(disabledOption.element()).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+		});
+
 		it('should disable "All" when every option is disabled', async () => {
 			await page.render(
 				<DsSelect

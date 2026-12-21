@@ -49,7 +49,7 @@ $search-header-height: calc(#{input.$input-text-height-default} + 2 * var(--3xs)
 	cursor: pointer;
 	outline: none;
 
-	&[data-highlighted],
+	&[data-highlighted]:not([data-disabled]),
 	&:hover:not([data-disabled]) {
 		background: var(--background-secondary-hover);
 

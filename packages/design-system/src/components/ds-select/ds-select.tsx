@@ -108,8 +108,17 @@ const DsSelect = ({
 			// "Regular" multi select mode.
 			const newValueWithoutSelectAll = details.value.filter((val) => val !== SELECT_ALL_VALUE);
 			const droppedLockedValues = lockedValues.filter((val) => !newValueWithoutSelectAll.includes(val));
+			const newValues = [...newValueWithoutSelectAll, ...droppedLockedValues];
 
-			multiselectProps.onValueChange?.([...newValueWithoutSelectAll, ...droppedLockedValues]);
+			const isUnchanged =
+				newValues.length === normalizedValue.length &&
+				newValues.every((val) => normalizedValue.includes(val));
+
+			if (isUnchanged) {
+				return;
+			}
+
+			multiselectProps.onValueChange?.(newValues);
 		},
 	});
 
