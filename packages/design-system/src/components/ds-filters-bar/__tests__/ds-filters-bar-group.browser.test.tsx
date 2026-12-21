@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { isValidElement, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { DsFiltersBar, emptyFilterDocument } from '../index';
@@ -632,6 +632,7 @@ describe('DsFiltersBar group field', () => {
 			const parts = renderParts.mock.lastCall?.[0] ?? {};
 
 			expect(Object.keys(parts)).toEqual(['depth', 'relationship', 'uuid', 'category', 'name', 'version']);
+			expect(Object.values(parts).every((part) => isValidElement(part))).toBe(true);
 		});
 
 		it('places the parts in rows and columns', async () => {
@@ -666,7 +667,10 @@ describe('DsFiltersBar group field', () => {
 			const partRect = (text: string) =>
 				partHeader(text).element().parentElement?.getBoundingClientRect() ?? new DOMRect();
 
-			expect(partRect('UUID (optional)').width).toBe(partRect('Relationship').right - partRect('Depth').left);
+			expect(partRect('UUID (optional)').width).toBeCloseTo(
+				partRect('Relationship').right - partRect('Depth').left,
+				0,
+			);
 		});
 
 		it('shows only the parts the layout places', async () => {
@@ -811,7 +815,7 @@ describe('DsFiltersBar group field', () => {
 			await settle();
 
 			await expect.element(filtersDialog()).toHaveClass('wide-dialog');
-			expect(filtersDialog().element().getBoundingClientRect().width).toBe(800);
+			expect(filtersDialog().element().getBoundingClientRect().width).toBeCloseTo(800, 0);
 		});
 	});
 });

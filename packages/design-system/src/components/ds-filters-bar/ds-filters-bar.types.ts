@@ -954,8 +954,8 @@ export type DsFiltersBarViewSwitchSlotProps = DsFiltersBarPartSlotProps<HTMLDivE
 
 export interface DsFiltersBarConditionsSlotProps extends DsFiltersBarPartSlotProps<HTMLDivElement> {
 	/**
-	 * Forwarded to the filters dialog. Set its width through `style.inlineSize`, for example for a
-	 * group whose `renderParts` needs the room; the dialog's own width outranks a class.
+	 * Forwarded to the filters dialog. Set its width with `style.inlineSize`, for example for a group
+	 * whose `renderParts` needs more room.
 	 */
 	dialog?: Pick<DsFiltersBarPartSlotProps<HTMLDivElement>, 'className' | 'style'>;
 }
