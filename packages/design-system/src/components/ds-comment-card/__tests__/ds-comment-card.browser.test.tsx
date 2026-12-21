@@ -330,4 +330,21 @@ describe('DsCommentCard', () => {
 
 		await expect.element(card).toHaveAttribute('aria-current', 'true');
 	});
+
+	it('should keep the selected border when a selected card is hovered', async () => {
+		await page.render(<DsCommentCard comment={createMockComment()} selected />);
+
+		const card = page.getByRole('button', { name: /Comment #63/ });
+		const selectedBorderColor = getComputedStyle(card.element()).borderColor;
+
+		await card.hover();
+		await Promise.all(
+			card
+				.element()
+				.getAnimations()
+				.map((animation) => animation.finished),
+		);
+
+		expect(getComputedStyle(card.element()).borderColor).toBe(selectedBorderColor);
+	});
 });
