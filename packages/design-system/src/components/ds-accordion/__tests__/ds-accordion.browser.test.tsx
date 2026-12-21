@@ -338,6 +338,7 @@ describe('DsAccordion', () => {
 		await expect.element(page.getByTestId('accordion')).toBeInTheDocument();
 		await expect.element(page.getByTestId('item')).toBeInTheDocument();
 		await expect.element(page.getByTestId('content')).toHaveTextContent('First content');
+		await expect.element(page.getByRole('region', { name: 'Resource manager' })).toBeVisible();
 
 		const header = page.getByTestId('trigger');
 		await expect.element(header).toHaveAccessibleName('Resource manager');

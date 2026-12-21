@@ -1,6 +1,6 @@
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
 
-export interface DsAccordionProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue'> {
+export interface DsAccordionProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'id'> {
 	ref?: Ref<HTMLDivElement>;
 	/**
 	 * `DsAccordion.Item` elements.
@@ -47,7 +47,10 @@ export interface DsAccordionItemProps extends HTMLAttributes<HTMLDivElement> {
 	disabled?: boolean;
 }
 
-export interface DsAccordionTriggerProps extends HTMLAttributes<HTMLButtonElement> {
+export interface DsAccordionTriggerProps extends Omit<
+	HTMLAttributes<HTMLButtonElement>,
+	'id' | 'aria-controls' | 'aria-expanded'
+> {
 	ref?: Ref<HTMLButtonElement>;
 	/**
 	 * Header content. Kept on one line and truncated with an ellipsis. Must not contain interactive elements.
@@ -59,7 +62,10 @@ export interface DsAccordionTriggerProps extends HTMLAttributes<HTMLButtonElemen
 	endAdornment?: ReactNode;
 }
 
-export interface DsAccordionContentProps extends HTMLAttributes<HTMLDivElement> {
+export interface DsAccordionContentProps extends Omit<
+	HTMLAttributes<HTMLDivElement>,
+	'id' | 'role' | 'aria-labelledby'
+> {
 	ref?: Ref<HTMLDivElement>;
 	/**
 	 * Content shown under the header while the item is open. It is not rendered while the item is closed.

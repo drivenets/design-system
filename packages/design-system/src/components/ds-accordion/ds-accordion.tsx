@@ -119,7 +119,7 @@ export const DsAccordionTrigger = ({
 	const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
 		onKeyDown?.(event);
 
-		if (disabled) {
+		if (disabled && !event.defaultPrevented) {
 			moveFocusFromDisabledHeader(event);
 		}
 	};
