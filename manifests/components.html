@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">118 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">69/118 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/118 without API description</a><span class="filter-pill ok" aria-disabled="true">757 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/757 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">118 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">69/118 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/118 without API description</a><span class="filter-pill ok" aria-disabled="true">758 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/758 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>6.4s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>6.0s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -21435,7 +21435,7 @@ alternative to a toggle.</div>
       <div class="badges">
         <label for="c-72-components-select-props" class="badge ok as-toggle">9 prop types</label>
         <label for="c-72-components-select-info" class="badge info as-toggle">1 info</label>
-        <label for="c-72-components-select-stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-72-components-select-stories" class="badge ok as-toggle">7 stories</label>
         
         
       </div>
@@ -21582,6 +21582,33 @@ selected `value`; pass `clearable` with `onClear` to allow resetting it.</div>
                 { value: &#39;apple&#39;, label: &#39;Apple&#39;, icon: &#39;nutrition&#39; },
                 { value: &#39;banana&#39;, label: &#39;Banana&#39;, icon: &#39;nutrition&#39; },
                 { value: &#39;cherry&#39;, label: &#39;Cherry&#39;, icon: &#39;nutrition&#39; },
+            ]}
+            value={value}
+            onValueChange={setValue}
+        /&gt;
+    );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Disabled Options</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Set `disabled` on an option to show it without letting users pick it, for
+example a value that is already used elsewhere. Keyboard navigation skips it.</div>
+              <pre><code>const WithDisabledOptions = function Render() {
+    const [value, setValue] = useState(&#39;&#39;);
+
+    return (
+        &lt;DsSelect
+            options={[
+                { value: &#39;apple&#39;, label: &#39;Apple&#39; },
+                { value: &#39;banana&#39;, label: &#39;Banana&#39;, disabled: true },
+                { value: &#39;cherry&#39;, label: &#39;Cherry&#39; },
+                { value: &#39;date&#39;, label: &#39;Date&#39;, disabled: true },
+                { value: &#39;elderberry&#39;, label: &#39;Elderberry&#39; },
             ]}
             value={value}
             onValueChange={setValue}

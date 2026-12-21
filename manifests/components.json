@@ -14955,6 +14955,12 @@
           "description": "Attach an `icon` to each option to reinforce its meaning in the dropdown."
         },
         {
+          "id": "components-select--with-disabled-options",
+          "name": "With Disabled Options",
+          "snippet": "const WithDisabledOptions = function Render() {\n    const [value, setValue] = useState('');\n\n    return (\n        <DsSelect\n            options={[\n                { value: 'apple', label: 'Apple' },\n                { value: 'banana', label: 'Banana', disabled: true },\n                { value: 'cherry', label: 'Cherry' },\n                { value: 'date', label: 'Date', disabled: true },\n                { value: 'elderberry', label: 'Elderberry' },\n            ]}\n            value={value}\n            onValueChange={setValue}\n        />\n    );\n};",
+          "description": "Set `disabled` on an option to show it without letting users pick it, for\nexample a value that is already used elsewhere. Keyboard navigation skips it."
+        },
+        {
           "id": "components-select--with-search",
           "name": "With Search",
           "snippet": "const WithSearch = function Render() {\n    const [value, setValue] = useState('');\n\n    return (\n        <DsSelect\n            options={[\n                { value: 'apple', label: 'Apple' },\n                { value: 'banana', label: 'Banana' },\n                { value: 'cherry', label: 'Cherry' },\n                { value: 'date', label: 'Date' },\n                { value: 'elderberry', label: 'Elderberry' },\n                { value: 'fig', label: 'Fig' },\n                { value: 'grape', label: 'Grape' },\n                { value: 'honeydew', label: 'Honeydew' },\n                { value: 'kiwi', label: 'Kiwi' },\n                { value: 'lemon', label: 'Lemon' },\n                { value: 'mango', label: 'Mango' },\n                { value: 'nectarine', label: 'Nectarine' },\n                { value: 'orange', label: 'Orange' },\n                { value: 'papaya', label: 'Papaya' },\n                { value: 'quince', label: 'Quince' },\n            ]}\n            value={value}\n            onValueChange={setValue}\n        />\n    );\n};",
@@ -38552,6 +38558,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 6383
+    "durationMs": 5966
   }
 }
