@@ -711,8 +711,8 @@ interface GroupPanelProps {
 }
 
 /**
- * Every part of a group, stacked in schema order. A change to a part clears the parts that depend
- * on it.
+ * Every part of a group, stacked in schema order or placed by the group's `renderParts`. A change to
+ * a part clears the parts that depend on it.
  */
 const GroupPanel = ({ tab, entry, open, draft, locale, onEntryChange }: GroupPanelProps) => {
 	const group = groupOf(tab);
@@ -722,42 +722,46 @@ const GroupPanel = ({ tab, entry, open, draft, locale, onEntryChange }: GroupPan
 		draft.conditions.find((condition) => condition.kind === 'field' && condition.field === group.id)?.id ??
 		group.id;
 
+	const parts = group.parts.map((part) => (
+		<div key={part.id} className={styles.groupPart}>
+			<DsTypography variant="body-sm-semi-bold">
+				{part.label}
+				{!part.required && (
+					<>
+						{' '}
+						<DsTypography asChild variant="body-sm-reg" className={styles.optional}>
+							<span>{locale.optional}</span>
+						</DsTypography>
+					</>
+				)}
+			</DsTypography>
+			<GroupPart
+				group={group}
+				part={part}
+				value={entry.value}
+				selectedOptions={entry.selectedOptions}
+				enabled={open}
+				draft={draft}
+				conditionId={conditionId}
+				locale={partLocale}
+				onValueChange={(partValue, loaded) => {
+					const value = setGroupPart(group, entry.value, part.id, partValue);
+
+					onEntryChange({
+						...entry,
+						value,
+						selectedOptions: groupSnapshot(group, value, entry.selectedOptions, { [part.id]: loaded }),
+					});
+				}}
+			/>
+		</div>
+	));
+
 	return (
 		<div className={styles.groupParts}>
-			{group.parts.map((part) => (
-				<div key={part.id} className={styles.groupPart}>
-					<DsTypography variant="body-sm-semi-bold">
-						{part.label}
-						{!part.required && (
-							<>
-								{' '}
-								<DsTypography asChild variant="body-sm-reg" className={styles.optional}>
-									<span>{locale.optional}</span>
-								</DsTypography>
-							</>
-						)}
-					</DsTypography>
-					<GroupPart
-						group={group}
-						part={part}
-						value={entry.value}
-						selectedOptions={entry.selectedOptions}
-						enabled={open}
-						draft={draft}
-						conditionId={conditionId}
-						locale={partLocale}
-						onValueChange={(partValue, loaded) => {
-							const value = setGroupPart(group, entry.value, part.id, partValue);
-
-							onEntryChange({
-								...entry,
-								value,
-								selectedOptions: groupSnapshot(group, value, entry.selectedOptions, { [part.id]: loaded }),
-							});
-						}}
-					/>
-				</div>
-			))}
+			{group.renderParts
+				? group.renderParts(Object.fromEntries(group.parts.map((part, index) => [part.id, parts[index]])))
+				: parts}
 		</div>
 	);
 };

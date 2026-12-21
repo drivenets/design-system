@@ -1,11 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { DsButtonV3 } from '../ds-button-v3';
+import { DsDivider } from '../ds-divider';
 import { DsStack } from '../ds-stack';
 import { DsStatusBadgeV2 } from '../ds-status-badge-v2';
 import { DsTable, type DsColumnDef } from '../ds-table';
 import { DsTree, createDsTreeCollection, type DsTreeNode } from '../ds-tree';
 import { DsTypography } from '../ds-typography';
+import styles from './ds-filters-bar.stories.module.scss';
 import {
 	DsFiltersBar,
 	emptyFilterDocument,
@@ -482,6 +484,40 @@ export const Localized: Story = {
 				}}
 			/>
 		);
+	},
+};
+
+/**
+ * Chips show `=`, `≠`, `>`, `≥`, `<` and `≤` as symbols, and `contains` and `does not contain` in
+ * words. Set any operator's `symbol` through `locale.operators`, or with an operator object on the
+ * field.
+ */
+export const OperatorWords: Story = {
+	args: {
+		fields: [
+			{ type: 'text', id: 'name', label: 'Name' },
+			{ type: 'text', id: 'description', label: 'Description' },
+			{
+				type: 'enum',
+				id: 'status',
+				label: 'Status',
+				options: [
+					{ value: 'active', label: 'Active' },
+					{ value: 'deprecated', label: 'Deprecated' },
+				],
+			},
+			{ type: 'number', id: 'ports', label: 'Ports' },
+		],
+		defaultValue: {
+			conditions: [
+				{ kind: 'field', field: 'name', operator: '~', value: 'core' },
+				{ kind: 'field', field: 'description', operator: '!~', value: 'lab' },
+				{ kind: 'field', field: 'status', operator: '!=', value: ['deprecated'] },
+				{ kind: 'field', field: 'ports', operator: '>=', value: 24 },
+			],
+		},
+		defaultExpanded: true,
+		resultCount: 12,
 	},
 };
 
@@ -1090,8 +1126,10 @@ export const TreeSideTree: Story = {
  *
  * Depth and Relationship are required. Workflow name loads its options for the checked
  * categories, and Version for the chosen name, so changing Category clears both. In the filters
- * dialog the parts stack in one panel; in the query builder each part is a box that can be
- * edited, and the optional ones added (`+ Version`) or removed.
+ * dialog `renderParts` places the parts: Depth and Relationship side by side, UUID on its own row,
+ * then Category, Workflow name and Version in three columns, in a dialog widened through
+ * `slotProps.conditions.dialog`. In the query builder each part is a box that can be edited, and the
+ * optional ones added (`+ Version`) or removed.
  */
 export const EmbeddedWorkflows: Story = {
 	parameters: {
@@ -1201,6 +1239,28 @@ export const EmbeddedWorkflows: Story = {
 					},
 				},
 			],
+			renderParts: (parts) => {
+				const cell = (part: ReactNode) => (
+					<DsStack flex={1} className={styles.layoutCell}>
+						{part}
+					</DsStack>
+				);
+
+				return (
+					<DsStack direction="column" gap="var(--md)">
+						<DsStack direction="row" gap="var(--md)">
+							{cell(parts.depth)}
+							{cell(parts.relationship)}
+						</DsStack>
+						{parts.uuid}
+						<DsStack direction="row" gap="var(--md)">
+							{cell(parts.category)}
+							{cell(parts.name)}
+							{cell(parts.version)}
+						</DsStack>
+					</DsStack>
+				);
+			},
 		};
 
 		const [value, setValue] = useState<DsFilterDocument>({
@@ -1228,9 +1288,106 @@ export const EmbeddedWorkflows: Story = {
 
 		return (
 			<DsStack direction="column" gap="var(--standard)">
-				<DsFiltersBar {...args} fields={[workflows]} value={value} defaultExpanded onValueChange={setValue} />
+				<DsFiltersBar
+					{...args}
+					fields={[workflows]}
+					value={value}
+					defaultExpanded
+					slotProps={{ conditions: { dialog: { style: { inlineSize: 'min(800px, 90vw)' } } } }}
+					onValueChange={setValue}
+				/>
 				<DsTypography variant="body-sm-reg">Value: {JSON.stringify(partsOf(value))}</DsTypography>
 			</DsStack>
+		);
+	},
+};
+
+/**
+ * `renderParts` lays out a group's parts in the filters dialog however the design needs. Here the
+ * two parts of **Last edited** sit side by side as columns, split by a divider: each keeps its
+ * title, and Editor searches and scrolls its own list. A part's label, control, value and
+ * dependencies stay with the bar; the layout only places them.
+ */
+export const GroupColumns: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const lastEdited: DsFilterGroupField = {
+			type: 'group',
+			id: 'lastEdited',
+			label: 'Last edited',
+			parts: [
+				{
+					id: 'editor',
+					label: 'Editor',
+					type: 'enum',
+					options: [
+						'Alex Morgan',
+						'Blake Carter',
+						'Casey Brooks',
+						'Dana Ellis',
+						'Drew Foster',
+						'Emery Grant',
+						'Finley Hayes',
+						'Harper Irwin',
+						'Jordan Kemp',
+						'Morgan Lane',
+					].map((name) => ({ value: name.toLowerCase().replace(' ', '-'), label: name })),
+				},
+				{
+					id: 'time',
+					label: 'Time',
+					type: 'single-select',
+					required: true,
+					defaultValue: 'week',
+					options: [
+						{ value: 'day', label: 'Last 24 hours' },
+						{ value: 'week', label: 'Last 7 days' },
+						{ value: 'month', label: 'Last 30 days' },
+						{ value: 'any', label: 'Any time' },
+					],
+				},
+			],
+			renderParts: (parts) => (
+				<DsStack direction="row" gap="var(--md)" alignItems="stretch">
+					<DsStack flex={1} className={styles.layoutCell}>
+						{parts.editor}
+					</DsStack>
+					<DsDivider orientation="vertical" />
+					<DsStack flex={1} className={styles.layoutCell}>
+						{parts.time}
+					</DsStack>
+				</DsStack>
+			),
+		};
+
+		const [value, setValue] = useState<DsFilterDocument>({
+			conditions: [
+				{
+					kind: 'field',
+					id: 'last-edited-1',
+					field: 'lastEdited',
+					operator: '=',
+					value: { editor: ['blake-carter', 'dana-ellis'], time: 'week' },
+					options: [
+						{ value: 'blake-carter', label: 'Blake Carter', part: 'editor' },
+						{ value: 'dana-ellis', label: 'Dana Ellis', part: 'editor' },
+						{ value: 'week', label: 'Last 7 days', part: 'time' },
+					],
+				},
+			],
+		});
+
+		return (
+			<DsFiltersBar
+				{...args}
+				fields={[lastEdited]}
+				value={value}
+				defaultExpanded
+				slotProps={{ conditions: { dialog: { style: { inlineSize: 'min(760px, 90vw)' } } } }}
+				onValueChange={setValue}
+			/>
 		);
 	},
 };

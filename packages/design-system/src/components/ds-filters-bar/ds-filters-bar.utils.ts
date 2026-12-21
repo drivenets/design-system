@@ -1011,7 +1011,8 @@ export const normalizeFiltersDialogValue = (
 };
 
 /**
- * Each operator's words merged over its defaults
+ * Each operator's words merged over its defaults. An operator that shows its words in chips, such
+ * as `contains`, takes a new label as its symbol too.
  */
 const mergeOperatorWords = <TValue extends DsFilterOperatorValue>(
 	defaults: Readonly<Record<TValue, Required<DsFilterOperatorLocale>>>,
@@ -1024,7 +1025,12 @@ const mergeOperatorWords = <TValue extends DsFilterOperatorValue>(
 	const merged: Record<TValue, Required<DsFilterOperatorLocale>> = { ...defaults };
 
 	for (const value of Object.keys(overrides) as TValue[]) {
-		merged[value] = { ...defaults[value], ...overrides[value] };
+		const words = { ...defaults[value], ...overrides[value] };
+
+		merged[value] =
+			overrides[value]?.symbol === undefined && defaults[value].symbol === defaults[value].label
+				? { ...words, symbol: words.label }
+				: words;
 	}
 
 	return merged;

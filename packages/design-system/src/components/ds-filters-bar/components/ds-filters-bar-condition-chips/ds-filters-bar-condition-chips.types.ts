@@ -21,7 +21,8 @@ export interface DsFiltersBarConditionChipsLocale {
 	 */
 	operator?: (fieldLabel: string) => string;
 	/**
-	 * Operator menu item text, as in `≠ (not equals)`
+	 * Operator menu item text, as in `≠ (not equals)`, or the words alone when the operator has no
+	 * symbol, as in `contains`
 	 */
 	operatorOption?: (operator: DsFilterResolvedOperator) => string;
 }
@@ -31,7 +32,8 @@ export const defaultDsFiltersBarConditionChipsLocale: Required<DsFiltersBarCondi
 		addFilter: 'Add filter',
 		removeCondition: (condition: string) => `Remove filter: ${condition}`,
 		operator: (fieldLabel: string) => `${fieldLabel} operator`,
-		operatorOption: (operator: DsFilterResolvedOperator) => `${operator.symbol} (${operator.label})`,
+		operatorOption: (operator: DsFilterResolvedOperator) =>
+			operator.symbol === operator.label ? operator.label : `${operator.symbol} (${operator.label})`,
 	});
 
 export interface ConditionChipsProps {
