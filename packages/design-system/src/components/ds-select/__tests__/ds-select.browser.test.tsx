@@ -813,6 +813,17 @@ describe('DsSelect', () => {
 			expect(onClear).not.toHaveBeenCalled();
 		});
 
+		it('should hide the clear button when only disabled options are selected', async () => {
+			await page.render(
+				<DsSelect options={optionsWithDisabled} value={['banana']} onClear={vi.fn()} multiple clearable />,
+			);
+
+			await page.getByRole('combobox').hover();
+
+			await expect.element(page.getByRole('combobox')).toBeInTheDocument();
+			await expect.element(page.getByRole('button', { name: 'Clear value' })).not.toBeInTheDocument();
+		});
+
 		it('should not change the value on Enter when a selected disabled option is highlighted on open', async () => {
 			const onValueChange = vi.fn();
 

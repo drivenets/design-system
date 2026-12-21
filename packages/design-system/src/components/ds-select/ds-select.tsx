@@ -64,6 +64,11 @@ const DsSelect = ({
 		userOptions.some((opt) => opt.value === val && opt.disabled),
 	);
 
+	const isClearBlocked =
+		!!multiselectProps.multiple &&
+		normalizedValue.length > 0 &&
+		lockedValues.length === normalizedValue.length;
+
 	const select = useSelect({
 		collection,
 		disabled,
@@ -186,10 +191,7 @@ const DsSelect = ({
 					}
 
 					if (e.key === 'Backspace' || e.key === 'Delete') {
-						const hasOnlyLockedValues =
-							normalizedValue.length > 0 && lockedValues.length === normalizedValue.length;
-
-						if (multiselectProps.multiple && hasOnlyLockedValues) {
+						if (isClearBlocked) {
 							return;
 						}
 
@@ -218,7 +220,7 @@ const DsSelect = ({
 					</Select.Indicator>
 				</Select.Trigger>
 
-				{clearable && (
+				{clearable && !isClearBlocked && (
 					<Select.ClearTrigger className={styles.clearIcon} onClick={onClear}>
 						<DsIcon icon="close" size={size === 'small' ? 'small' : 'medium'} />
 					</Select.ClearTrigger>
