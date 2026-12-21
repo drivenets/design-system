@@ -1128,7 +1128,7 @@ export const TreeSideTree: Story = {
  * categories, and Version for the chosen name, so changing Category clears both. In the filters
  * dialog `renderParts` places the parts: Depth and Relationship side by side, UUID on its own row,
  * then Category, Workflow name and Version in three columns, in a dialog widened through
- * `slotProps.conditions`. In the query builder each part is a box that can be edited, and the
+ * `slotProps.conditions.dialog`. In the query builder each part is a box that can be edited, and the
  * optional ones added (`+ Version`) or removed.
  */
 export const EmbeddedWorkflows: Story = {
@@ -1281,7 +1281,7 @@ export const EmbeddedWorkflows: Story = {
 					fields={[workflows]}
 					value={value}
 					defaultExpanded
-					slotProps={{ conditions: { style: { inlineSize: 'min(800px, 90vw)' } } }}
+					slotProps={{ conditions: { dialog: { style: { inlineSize: 'min(800px, 90vw)' } } } }}
 					onValueChange={setValue}
 				/>
 				<DsTypography variant="body-sm-reg">Value: {JSON.stringify(partsOf(value))}</DsTypography>
@@ -1373,7 +1373,7 @@ export const GroupColumns: Story = {
 				fields={[lastEdited]}
 				value={value}
 				defaultExpanded
-				slotProps={{ conditions: { style: { inlineSize: 'min(760px, 90vw)' } } }}
+				slotProps={{ conditions: { dialog: { style: { inlineSize: 'min(760px, 90vw)' } } } }}
 				onValueChange={setValue}
 			/>
 		);

@@ -774,6 +774,24 @@ describe('DsFiltersBar group field', () => {
 			await expect.element(radio('Last 7 days')).toBeChecked();
 		});
 
+		it('forwards slotProps.conditions.dialog to the filters dialog', async () => {
+			await page.render(
+				<DsFiltersBar
+					defaultExpanded
+					fields={[laidOutField()]}
+					defaultValue={emptyFilterDocument}
+					slotProps={{ conditions: { dialog: { className: 'wide-dialog', style: { inlineSize: '800px' } } } }}
+				/>,
+			);
+
+			await button('Add filter').click();
+			await expect.element(filtersDialog()).toBeVisible();
+			await settle();
+
+			await expect.element(filtersDialog()).toHaveClass('wide-dialog');
+			expect(filtersDialog().element().getBoundingClientRect().width).toBe(800);
+		});
+
 		it('moves focus through the parts in layout order with Tab', async () => {
 			await page.render(
 				<DsFiltersBar
