@@ -53,11 +53,35 @@ describe('serializeFilterQuery', () => {
 				id: '1',
 				field: 'workflows',
 				operator: '=',
-				value: { depth: 'direct', version: ['v1', 'v2'], uuid: '' },
+				value: {
+					depth: { operator: '=', value: 'direct' },
+					version: { operator: '=', value: ['v1', 'v2'] },
+					uuid: { operator: '=', value: '' },
+				},
 			},
 			{ kind: 'field', id: '2', field: 'empty', operator: '=', value: {} },
 		]);
 
 		expect(text).toBe('workflows.depth = "direct" AND workflows.version IN ("v1", "v2") AND empty = ()');
+	});
+
+	it('writes each group part with its own operator', () => {
+		const text = serializeFilterQuery([
+			{
+				kind: 'field',
+				id: '1',
+				field: 'workflows',
+				operator: '=',
+				value: {
+					name: { operator: '!~', value: 'audit' },
+					depth: { operator: '!=', value: 'all' },
+					version: { operator: '!=', value: ['v1', 'v2'] },
+				},
+			},
+		]);
+
+		expect(text).toBe(
+			'workflows.name !~ "audit" AND workflows.depth != "all" AND workflows.version NOT IN ("v1", "v2")',
+		);
 	});
 });

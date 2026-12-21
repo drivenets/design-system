@@ -4,6 +4,7 @@ import {
 	type DsFilterCondition,
 	type DsFilterDocument,
 	type DsFilterFieldCondition,
+	type DsFilterGroupValue,
 	type DsFilterPin,
 	type DsFilterSearchCondition,
 } from './ds-filters-bar.types';
@@ -1301,7 +1302,11 @@ describe('group fields', () => {
 		id: 'c1',
 		field: 'workflows',
 		operator: '=',
-		value: { depth: 'direct', relationship: 'children', name: 'backup' },
+		value: {
+			depth: { operator: '=', value: 'direct' },
+			relationship: { operator: '=', value: 'children' },
+			name: { operator: '=', value: 'backup' },
+		},
 		options: [
 			{ value: 'direct', label: 'Direct', part: 'depth' },
 			{ value: 'backup', label: 'Nightly backup', part: 'name' },
@@ -1313,9 +1318,9 @@ describe('group fields', () => {
 			fieldPath: ['Embedded workflows'],
 			value: 'Direct, Children, Nightly backup',
 			groupParts: [
-				{ id: 'depth', label: 'Depth', value: 'Direct' },
-				{ id: 'relationship', label: 'Relationship', value: 'Children' },
-				{ id: 'name', label: 'Workflow name', value: 'Nightly backup' },
+				{ id: 'depth', label: 'Depth', operator: '=', value: 'Direct' },
+				{ id: 'relationship', label: 'Relationship', operator: '=', value: 'Children' },
+				{ id: 'name', label: 'Workflow name', operator: '=', value: 'Nightly backup' },
 			],
 		});
 	});
@@ -1334,19 +1339,28 @@ describe('group fields', () => {
 		expect(tab && emptyFiltersDialogEntry(tab)).toEqual({
 			type: 'group',
 			field: 'workflows',
-			value: { depth: 'direct' },
+			value: { depth: { operator: '=', value: 'direct' } },
 		});
 		expect(conditionDialogTab(condition, GROUP_FIELDS)).toBe('workflows');
 	});
 
 	it('is set only when every required part is filled', () => {
 		const [tab] = filtersDialogTabs(GROUP_FIELDS);
-		const entry = (value: Record<string, string>) => ({ type: 'group' as const, field: 'workflows', value });
+		const entry = (value: DsFilterGroupValue) => ({ type: 'group' as const, field: 'workflows', value });
 
-		expect(tab && isFiltersDialogEntrySet(tab, entry({ depth: 'direct' }))).toBe(false);
-		expect(tab && isFiltersDialogEntrySet(tab, entry({ depth: 'direct', relationship: 'children' }))).toBe(
-			true,
+		expect(tab && isFiltersDialogEntrySet(tab, entry({ depth: { operator: '=', value: 'direct' } }))).toBe(
+			false,
 		);
+		expect(
+			tab &&
+				isFiltersDialogEntrySet(
+					tab,
+					entry({
+						depth: { operator: '=', value: 'direct' },
+						relationship: { operator: '=', value: 'children' },
+					}),
+				),
+		).toBe(true);
 	});
 
 	it('seeds the entry from the condition and saves it back in place with its snapshot', () => {
@@ -1364,7 +1378,11 @@ describe('group fields', () => {
 				{
 					type: 'group',
 					field: 'workflows',
-					value: { depth: 'all', relationship: 'children', name: 'backup' },
+					value: {
+						depth: { operator: '=', value: 'all' },
+						relationship: { operator: '=', value: 'children' },
+						name: { operator: '=', value: 'backup' },
+					},
 				},
 			],
 		);
@@ -1375,7 +1393,11 @@ describe('group fields', () => {
 				id: 'c1',
 				field: 'workflows',
 				operator: '=',
-				value: { depth: 'all', relationship: 'children', name: 'backup' },
+				value: {
+					depth: { operator: '=', value: 'all' },
+					relationship: { operator: '=', value: 'children' },
+					name: { operator: '=', value: 'backup' },
+				},
 				options: [
 					{ value: 'all', label: 'All levels', part: 'depth' },
 					{ value: 'children', label: 'Children', part: 'relationship' },
