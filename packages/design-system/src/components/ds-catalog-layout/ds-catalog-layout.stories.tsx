@@ -6,6 +6,7 @@ import {
 	createRootRoute,
 	createRoute,
 	createRouter,
+	Link,
 	RouterProvider,
 } from '@tanstack/react-router';
 import DsCatalogLayout from './ds-catalog-layout';
@@ -19,6 +20,7 @@ import { DsAvatar } from '../ds-avatar';
 import { DsBreadcrumb, type DsBreadcrumbItem } from '../ds-breadcrumb';
 import { DsIcon, type IconType } from '../ds-icon';
 import { DsSmartTabs } from '../ds-smart-tabs';
+import { DsDapHeaderLogo } from '../ds-dap-header-logo';
 import styles from './ds-catalog-layout.stories.module.scss';
 
 const catalogBreadcrumbItems: DsBreadcrumbItem[] = [
@@ -133,7 +135,12 @@ type Story = StoryObj<typeof DsCatalogLayout>;
 const TopBarNavigation = () => (
 	<div className={styles.topBar}>
 		<div className={styles.topBarLeading}>
-			<div className={styles.topBarLogo} />
+			<div className={styles.topBarLogo}>
+				<Link to="/" aria-label="DAP home" className={styles.topBarHomeLink}>
+					<DsDapHeaderLogo />
+				</Link>
+				<DsButtonV3 variant="tertiary" color="light" size="large" icon="apps" aria-label="Apps" />
+			</div>
 			<div className={styles.topBarBreadcrumbs}>
 				<DsBreadcrumb items={catalogBreadcrumbItems} />
 			</div>
