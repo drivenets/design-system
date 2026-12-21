@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{t}from"./ds-icon-BWlutA8J.js";import{n}from"./ds-smart-tabs-a_f73ZCN.js";function r(){return(r=e((()=>{t()})))()}function i(){return(i=e((()=>{n(),r()})))()}export{i as t};
