@@ -1,5 +1,6 @@
 import { Accordion, useAccordionItemContext } from '@ark-ui/react/accordion';
 import classNames from 'classnames';
+import type { KeyboardEvent } from 'react';
 
 import { DsIcon } from '../ds-icon';
 import styles from './ds-accordion.module.scss';
@@ -69,6 +70,34 @@ export const DsAccordionItem = ({
 	</Accordion.Item>
 );
 
+const focusTargets: Record<string, (index: number, count: number) => number> = {
+	ArrowDown: (index, count) => (index + 1) % count,
+	ArrowUp: (index, count) => (index - 1 + count) % count,
+	Home: () => 0,
+	End: (_index, count) => count - 1,
+};
+
+// Zag ignores keys on a disabled header, which stays focusable here, so focus would get stuck on it.
+const moveFocusFromDisabledHeader = (event: KeyboardEvent<HTMLButtonElement>) => {
+	const target = focusTargets[event.key];
+	const header = event.currentTarget;
+	const ownerId = header.dataset.ownedby;
+
+	if (!target || !ownerId) {
+		return;
+	}
+
+	event.preventDefault();
+
+	const headers = Array.from(
+		header.ownerDocument.querySelectorAll<HTMLElement>(
+			`[data-controls][data-ownedby="${CSS.escape(ownerId)}"]`,
+		),
+	);
+
+	headers[target(headers.indexOf(header), headers.length)]?.focus();
+};
+
 /**
  * Header row of a `DsAccordion.Item`. Opens and closes the item's content.
  */
@@ -90,6 +119,7 @@ export const DsAccordionTrigger = ({
 			disabled={false}
 			aria-disabled={disabled || undefined}
 			data-disabled={disabled ? '' : undefined}
+			onKeyDown={disabled ? moveFocusFromDisabledHeader : undefined}
 		>
 			<span className={styles.title}>{children}</span>
 			{endAdornment && <span className={styles.endAdornment}>{endAdornment}</span>}

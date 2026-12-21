@@ -67,6 +67,10 @@ $transition-duration: 0.2s;
 	gap: var(--xs);
 	margin-inline-end: var(--xs);
 	color: var(--font-secondary);
+
+	.header[data-disabled] & {
+		color: var(--font-disabled);
+	}
 }
 
 .chevron {

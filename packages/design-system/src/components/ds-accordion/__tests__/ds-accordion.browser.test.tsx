@@ -202,6 +202,54 @@ describe('DsAccordion', () => {
 		await expect.element(packages).toHaveAttribute('aria-expanded', 'true');
 	});
 
+	it('moves focus on from a disabled header with the arrow keys, Home and End', async () => {
+		await page.render(
+			<DsAccordion>
+				<DsAccordion.Item value="resource-manager">
+					<DsAccordion.Trigger>Resource manager</DsAccordion.Trigger>
+					<DsAccordion.Content>First content</DsAccordion.Content>
+				</DsAccordion.Item>
+				<DsAccordion.Item value="scheduler" disabled>
+					<DsAccordion.Trigger>Scheduler</DsAccordion.Trigger>
+					<DsAccordion.Content>Second content</DsAccordion.Content>
+				</DsAccordion.Item>
+				<DsAccordion.Item value="telemetry">
+					<DsAccordion.Trigger>Telemetry collector</DsAccordion.Trigger>
+					<DsAccordion.Content>Third content</DsAccordion.Content>
+				</DsAccordion.Item>
+			</DsAccordion>,
+		);
+
+		const first = page.getByRole('button', { name: 'Resource manager' });
+		const disabled = page.getByRole('button', { name: 'Scheduler', disabled: true });
+		const last = page.getByRole('button', { name: 'Telemetry collector' });
+
+		await userEvent.tab();
+		await userEvent.keyboard('{ArrowDown}');
+		await expect.element(disabled).toHaveFocus();
+
+		await userEvent.keyboard('{ArrowDown}');
+		await expect.element(last).toHaveFocus();
+
+		await userEvent.keyboard('{ArrowUp}');
+		await expect.element(disabled).toHaveFocus();
+
+		await userEvent.keyboard('{ArrowUp}');
+		await expect.element(first).toHaveFocus();
+
+		await userEvent.keyboard('{ArrowDown}');
+		await userEvent.keyboard('{End}');
+		await expect.element(last).toHaveFocus();
+
+		await userEvent.keyboard('{ArrowUp}');
+		await userEvent.keyboard('{Home}');
+		await expect.element(first).toHaveFocus();
+
+		await userEvent.keyboard('{End}');
+		await userEvent.keyboard('{Enter}');
+		await expect.element(page.getByText('Third content')).toBeVisible();
+	});
+
 	it('keeps a disabled header focusable but does not toggle it', async () => {
 		const onValueChange = vi.fn();
 		await page.render(
