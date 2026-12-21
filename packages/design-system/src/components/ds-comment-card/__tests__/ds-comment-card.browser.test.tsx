@@ -331,11 +331,11 @@ describe('DsCommentCard', () => {
 		await expect.element(card).toHaveAttribute('aria-current', 'true');
 	});
 
-	it('should keep the selected border when a selected card is hovered', async () => {
+	it('should keep the selected border and ring when a selected card is hovered', async () => {
 		await page.render(<DsCommentCard comment={createMockComment()} selected />);
 
 		const card = page.getByRole('button', { name: /Comment #63/ });
-		const selectedBorderColor = getComputedStyle(card.element()).borderColor;
+		const { borderColor, boxShadow } = getComputedStyle(card.element());
 
 		await card.hover();
 		await Promise.all(
@@ -345,6 +345,9 @@ describe('DsCommentCard', () => {
 				.map((animation) => animation.finished),
 		);
 
-		expect(getComputedStyle(card.element()).borderColor).toBe(selectedBorderColor);
+		const hovered = getComputedStyle(card.element());
+
+		expect(hovered.borderColor).toBe(borderColor);
+		expect(hovered.boxShadow).toBe(boxShadow);
 	});
 });
