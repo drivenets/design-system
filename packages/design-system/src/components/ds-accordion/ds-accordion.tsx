@@ -29,8 +29,10 @@ const DsAccordion = ({
 	multiple = true,
 	disabled = false,
 	onValueChange,
+	...rest
 }: DsAccordionProps) => (
 	<Accordion.Root
+		{...rest}
 		ref={ref}
 		className={classNames(styles.root, className)}
 		style={style}
@@ -58,8 +60,10 @@ export const DsAccordionItem = ({
 	children,
 	value,
 	disabled,
+	...rest
 }: DsAccordionItemProps) => (
 	<Accordion.Item
+		{...rest}
 		ref={ref}
 		className={classNames(styles.item, className)}
 		style={style}
@@ -107,11 +111,22 @@ export const DsAccordionTrigger = ({
 	style,
 	children,
 	endAdornment,
+	onKeyDown,
+	...rest
 }: DsAccordionTriggerProps) => {
 	const { disabled } = useAccordionItemContext();
 
+	const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+		onKeyDown?.(event);
+
+		if (disabled) {
+			moveFocusFromDisabledHeader(event);
+		}
+	};
+
 	return (
 		<Accordion.ItemTrigger
+			{...rest}
 			ref={ref}
 			className={classNames(styles.header, className)}
 			style={style}
@@ -119,7 +134,7 @@ export const DsAccordionTrigger = ({
 			disabled={false}
 			aria-disabled={disabled || undefined}
 			data-disabled={disabled ? '' : undefined}
-			onKeyDown={disabled ? moveFocusFromDisabledHeader : undefined}
+			onKeyDown={handleKeyDown}
 		>
 			<span className={styles.title}>{children}</span>
 			{endAdornment && <span className={styles.endAdornment}>{endAdornment}</span>}
@@ -131,8 +146,8 @@ export const DsAccordionTrigger = ({
 /**
  * Content of a `DsAccordion.Item`, shown while the item is open.
  */
-export const DsAccordionContent = ({ ref, className, style, children }: DsAccordionContentProps) => (
-	<Accordion.ItemContent ref={ref} className={classNames(styles.content, className)} style={style}>
+export const DsAccordionContent = ({ ref, className, style, children, ...rest }: DsAccordionContentProps) => (
+	<Accordion.ItemContent {...rest} ref={ref} className={classNames(styles.content, className)} style={style}>
 		{children}
 	</Accordion.ItemContent>
 );

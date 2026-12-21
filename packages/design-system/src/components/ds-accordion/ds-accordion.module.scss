@@ -92,7 +92,6 @@ $transition-duration: 0.2s;
 
 	box-sizing: border-box;
 	padding-block: var(--xs);
-	overflow: hidden;
 	color: var(--font-main);
 
 	&[data-state='open'] {
@@ -118,12 +117,14 @@ $transition-duration: 0.2s;
 	from {
 		height: 0;
 		padding-block: 0;
+		overflow: hidden;
 		opacity: 0;
 	}
 
 	to {
 		height: var(--height);
 		padding-block: var(--xs);
+		overflow: hidden;
 		opacity: 1;
 	}
 }
@@ -132,12 +133,14 @@ $transition-duration: 0.2s;
 	from {
 		height: var(--height);
 		padding-block: var(--xs);
+		overflow: hidden;
 		opacity: 1;
 	}
 
 	to {
 		height: 0;
 		padding-block: 0;
+		overflow: hidden;
 		opacity: 0;
 	}
 }

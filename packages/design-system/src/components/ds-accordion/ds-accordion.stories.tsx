@@ -109,7 +109,7 @@ export const WithEndAdornment: Story = {
 				<DsAccordion.Trigger
 					endAdornment={
 						<>
-							<DsIcon icon="deployed_code" size="small" />
+							<DsIcon icon="deployed_code" size="small" aria-hidden="true" />
 							1.0.4
 						</>
 					}

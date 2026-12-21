@@ -18,7 +18,9 @@ const title = titleText.type === 'TEXT' ? titleText.textContent : 'Title';
 const body = instance.findInstance('Part_AccordionContent');
 const content = body.type === 'INSTANCE' ? body.getSlot('content slot') : undefined;
 
-const icon = hasIcon ? figma.code`<DsIcon icon="deployed_code" size="small" />` : undefined;
+const icon = hasIcon
+	? figma.code`<DsIcon icon="deployed_code" size="small" aria-hidden="true" />`
+	: undefined;
 const endAdornment = icon || meta ? figma.code` endAdornment={<>${icon}${meta}</>}` : undefined;
 const defaultValue = open ? " defaultValue={['item']}" : '';
 

@@ -320,4 +320,42 @@ describe('DsAccordion', () => {
 		await header.click();
 		await expect.element(header).toHaveAttribute('aria-expanded', 'false');
 	});
+
+	it('passes other HTML attributes and handlers to every part', async () => {
+		const onClick = vi.fn();
+		const onKeyDown = vi.fn();
+		await page.render(
+			<DsAccordion data-testid="accordion" defaultValue={['resource-manager']}>
+				<DsAccordion.Item value="resource-manager" data-testid="item">
+					<DsAccordion.Trigger data-testid="trigger" onClick={onClick} onKeyDown={onKeyDown}>
+						Resource manager
+					</DsAccordion.Trigger>
+					<DsAccordion.Content data-testid="content">First content</DsAccordion.Content>
+				</DsAccordion.Item>
+			</DsAccordion>,
+		);
+
+		await expect.element(page.getByTestId('accordion')).toBeInTheDocument();
+		await expect.element(page.getByTestId('item')).toBeInTheDocument();
+		await expect.element(page.getByTestId('content')).toHaveTextContent('First content');
+
+		const header = page.getByTestId('trigger');
+		await expect.element(header).toHaveAccessibleName('Resource manager');
+
+		await header.click();
+		expect(onClick).toHaveBeenCalledOnce();
+		await expect.element(header).toHaveAttribute('aria-expanded', 'false');
+
+		await userEvent.keyboard('{Enter}');
+		expect(onKeyDown).toHaveBeenCalledWith(expect.objectContaining({ key: 'Enter' }));
+		await expect.element(header).toHaveAttribute('aria-expanded', 'true');
+	});
+
+	it('does not clip the open content once it has opened', async () => {
+		await page.render(<Sections defaultValue={['resource-manager']} />);
+
+		const content = page.getByRole('region', { name: 'Resource manager' });
+		await expect.element(content).toBeVisible();
+		expect(getComputedStyle(content.element()).overflow).toBe('visible');
+	});
 });

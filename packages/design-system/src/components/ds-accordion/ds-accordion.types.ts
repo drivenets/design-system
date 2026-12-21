@@ -1,9 +1,7 @@
-import type { CSSProperties, ReactNode, Ref } from 'react';
+import type { HTMLAttributes, ReactNode, Ref } from 'react';
 
-export interface DsAccordionProps {
+export interface DsAccordionProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue'> {
 	ref?: Ref<HTMLDivElement>;
-	className?: string;
-	style?: CSSProperties;
 	/**
 	 * `DsAccordion.Item` elements.
 	 */
@@ -32,10 +30,8 @@ export interface DsAccordionProps {
 	onValueChange?: (value: string[]) => void;
 }
 
-export interface DsAccordionItemProps {
+export interface DsAccordionItemProps extends HTMLAttributes<HTMLDivElement> {
 	ref?: Ref<HTMLDivElement>;
-	className?: string;
-	style?: CSSProperties;
 	/**
 	 * A `DsAccordion.Trigger` followed by a `DsAccordion.Content`.
 	 */
@@ -51,10 +47,8 @@ export interface DsAccordionItemProps {
 	disabled?: boolean;
 }
 
-export interface DsAccordionTriggerProps {
+export interface DsAccordionTriggerProps extends HTMLAttributes<HTMLButtonElement> {
 	ref?: Ref<HTMLButtonElement>;
-	className?: string;
-	style?: CSSProperties;
 	/**
 	 * Header content. Kept on one line and truncated with an ellipsis. Must not contain interactive elements.
 	 */
@@ -65,10 +59,8 @@ export interface DsAccordionTriggerProps {
 	endAdornment?: ReactNode;
 }
 
-export interface DsAccordionContentProps {
+export interface DsAccordionContentProps extends HTMLAttributes<HTMLDivElement> {
 	ref?: Ref<HTMLDivElement>;
-	className?: string;
-	style?: CSSProperties;
 	/**
 	 * Content shown under the header while the item is open. It is not rendered while the item is closed.
 	 */
