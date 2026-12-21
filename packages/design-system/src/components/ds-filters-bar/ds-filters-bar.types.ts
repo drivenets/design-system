@@ -363,7 +363,8 @@ export interface DsFilterGroupField extends DsFilterFieldBase {
 	/**
 	 * Lays out the parts in the filters dialog. Receives each part, with its label and control, by
 	 * part id; place them in rows, columns or any mix. A part left out is not shown. Without it,
-	 * the parts stack in `parts` order.
+	 * the parts stack in `parts` order. A wide layout may need a wider dialog: set its width in
+	 * `slotProps.conditions.style`.
 	 */
 	renderParts?: (parts: Readonly<Record<string, ReactNode>>) => ReactNode;
 }

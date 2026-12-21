@@ -1127,8 +1127,9 @@ export const TreeSideTree: Story = {
  * Depth and Relationship are required. Workflow name loads its options for the checked
  * categories, and Version for the chosen name, so changing Category clears both. In the filters
  * dialog `renderParts` places the parts: Depth and Relationship side by side, UUID on its own row,
- * then Category, Workflow name and Version in three columns. In the query builder each part is a
- * box that can be edited, and the optional ones added (`+ Version`) or removed.
+ * then Category, Workflow name and Version in three columns, in a dialog widened through
+ * `slotProps.conditions`. In the query builder each part is a box that can be edited, and the
+ * optional ones added (`+ Version`) or removed.
  */
 export const EmbeddedWorkflows: Story = {
 	parameters: {
@@ -1275,7 +1276,14 @@ export const EmbeddedWorkflows: Story = {
 
 		return (
 			<DsStack direction="column" gap="var(--standard)">
-				<DsFiltersBar {...args} fields={[workflows]} value={value} defaultExpanded onValueChange={setValue} />
+				<DsFiltersBar
+					{...args}
+					fields={[workflows]}
+					value={value}
+					defaultExpanded
+					slotProps={{ conditions: { style: { inlineSize: 'min(800px, 90vw)' } } }}
+					onValueChange={setValue}
+				/>
 				<DsTypography variant="body-sm-reg">Value: {JSON.stringify(partsOf(value))}</DsTypography>
 			</DsStack>
 		);
@@ -1331,9 +1339,13 @@ export const GroupColumns: Story = {
 			],
 			renderParts: (parts) => (
 				<DsStack direction="row" gap="var(--md)" alignItems="stretch">
-					<DsStack flex={1}>{parts.editor}</DsStack>
+					<DsStack flex={1} style={{ minWidth: 0 }}>
+						{parts.editor}
+					</DsStack>
 					<DsDivider orientation="vertical" />
-					<DsStack flex={1}>{parts.time}</DsStack>
+					<DsStack flex={1} style={{ minWidth: 0 }}>
+						{parts.time}
+					</DsStack>
 				</DsStack>
 			),
 		};
@@ -1356,7 +1368,14 @@ export const GroupColumns: Story = {
 		});
 
 		return (
-			<DsFiltersBar {...args} fields={[lastEdited]} value={value} defaultExpanded onValueChange={setValue} />
+			<DsFiltersBar
+				{...args}
+				fields={[lastEdited]}
+				value={value}
+				defaultExpanded
+				slotProps={{ conditions: { style: { inlineSize: 'min(760px, 90vw)' } } }}
+				onValueChange={setValue}
+			/>
 		);
 	},
 };
