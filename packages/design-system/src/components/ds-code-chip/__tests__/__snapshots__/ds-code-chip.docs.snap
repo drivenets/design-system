@@ -3,13 +3,10 @@
 ## Default
 
 ### Show code
-<DsCodeChip
-  type="variable"
-  value="{{order.id}}"
-/>
+<DsCodeChip value="{{order.id}}" />
 
 ### MCP manifest
-const Default = () => <DsCodeChip value="{{order.id}}" type="variable" />;
+const Default = () => <DsCodeChip value="{{order.id}}" />;
 
 ## Literal
 

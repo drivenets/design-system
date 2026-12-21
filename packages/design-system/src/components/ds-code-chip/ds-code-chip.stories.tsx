@@ -47,7 +47,6 @@ type Story = StoryObj<typeof DsCodeChip>;
 export const Default: Story = {
 	args: {
 		value: '{{order.id}}',
-		type: 'variable',
 	},
 };
 
@@ -170,8 +169,8 @@ const ExpressionChips = ({ children }: { children: ReactNode }) => {
  * any field. A layer under it draws the same text and turns every `{{name}}` into
  * a variable chip, or into a literal chip when a backslash comes before it. A chip
  * appears when its closing braces are typed and goes away when the pattern is broken.
- * The layer is passed to the input as `slots.inputWrapper`. It is a story-only demo,
- * so it has no Show code.
+ * The layer is passed to the input as `slots.inputWrapper`. It is not part of
+ * `DsCodeChip`; build it in your app.
  */
 export const InTextInput: Story = {
 	tags: ['!manifest'],
