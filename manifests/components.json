@@ -1,6 +1,387 @@
 {
   "v": 0,
   "components": {
+    "components-accordion": {
+      "id": "components-accordion",
+      "name": "DsAccordion",
+      "path": "./src/components/ds-accordion/ds-accordion.stories.tsx",
+      "jsDocTags": {
+        "summary": [
+          "A list of header rows that each show or hide the content below them Use it to reveal secondary content on demand, or to group related items under titled rows. Compose it from `DsAccordion.Item`, `DsAccordion.Trigger` and `DsAccordion.Content`. Items open independently unless `multiple` is `false`, and an accordion placed in the content of an item is nested under it."
+        ]
+      },
+      "description": "",
+      "summary": "A list of header rows that each show or hide the content below them Use it to reveal secondary content on demand, or to group related items under titled rows. Compose it from `DsAccordion.Item`, `DsAccordion.Trigger` and `DsAccordion.Content`. Items open independently unless `multiple` is `false`, and an accordion placed in the content of an item is nested under it.",
+      "reactDocgen": {
+        "description": "@summary A list of header rows that each show or hide the content below them\n\nUse it to reveal secondary content on demand, or to group related items\nunder titled rows. Compose it from `DsAccordion.Item`, `DsAccordion.Trigger`\nand `DsAccordion.Content`. Items open independently unless `multiple` is\n`false`, and an accordion placed in the content of an item is nested under it.",
+        "methods": [
+          {
+            "name": "Item",
+            "docblock": null,
+            "modifiers": [
+              "static"
+            ],
+            "params": [
+              {
+                "name": "{\n\tref,\n\tclassName,\n\tstyle,\n\tchildren,\n\tvalue,\n\tdisabled,\n\t...rest\n}: DsAccordionItemProps",
+                "optional": false,
+                "type": {
+                  "name": "DsAccordionItemProps",
+                  "alias": "DsAccordionItemProps"
+                }
+              }
+            ],
+            "returns": null
+          },
+          {
+            "name": "Trigger",
+            "docblock": null,
+            "modifiers": [
+              "static"
+            ],
+            "params": [
+              {
+                "name": "{\n\tref,\n\tclassName,\n\tstyle,\n\tchildren,\n\tendAdornment,\n\tonKeyDown,\n\t...rest\n}: DsAccordionTriggerProps",
+                "optional": false,
+                "type": {
+                  "name": "DsAccordionTriggerProps",
+                  "alias": "DsAccordionTriggerProps"
+                }
+              }
+            ],
+            "returns": null
+          },
+          {
+            "name": "Content",
+            "docblock": null,
+            "modifiers": [
+              "static"
+            ],
+            "params": [
+              {
+                "name": "{ ref, className, style, children, ...rest }: DsAccordionContentProps",
+                "optional": false,
+                "type": {
+                  "name": "DsAccordionContentProps",
+                  "alias": "DsAccordionContentProps"
+                }
+              }
+            ],
+            "returns": null
+          }
+        ],
+        "displayName": "DsAccordion",
+        "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-accordion/ds-accordion.tsx",
+        "actualName": "DsAccordion",
+        "exportName": "default",
+        "props": {
+          "ref": {
+            "required": false,
+            "tsType": {
+              "name": "Ref",
+              "elements": [
+                {
+                  "name": "HTMLDivElement"
+                }
+              ],
+              "raw": "Ref<HTMLDivElement>"
+            },
+            "description": ""
+          },
+          "children": {
+            "required": false,
+            "tsType": {
+              "name": "ReactNode"
+            },
+            "description": "`DsAccordion.Item` elements."
+          },
+          "value": {
+            "required": false,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "string"
+                }
+              ],
+              "raw": "string[]"
+            },
+            "description": "Values of the open items (controlled). Pair with `onValueChange`."
+          },
+          "defaultValue": {
+            "required": false,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "string"
+                }
+              ],
+              "raw": "string[]"
+            },
+            "description": "Values of the items that are open on first render (uncontrolled)."
+          },
+          "multiple": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Lets several items be open at once. Set to `false` so that opening an item closes the one that was open.\n@default true",
+            "defaultValue": {
+              "value": "true",
+              "computed": false
+            }
+          },
+          "disabled": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Keeps every item in its current state: the headers cannot be toggled.\n@default false",
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            }
+          },
+          "onValueChange": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(value: string[]) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "Array",
+                      "elements": [
+                        {
+                          "name": "string"
+                        }
+                      ],
+                      "raw": "string[]"
+                    },
+                    "name": "value"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Called with the values of the open items when the user opens or closes an item."
+          }
+        },
+        "composes": [
+          "Omit"
+        ]
+      },
+      "subcomponents": {
+        "DsAccordion.Item": {
+          "name": "DsAccordion.Item",
+          "path": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-accordion/index.ts",
+          "description": "One section of a `DsAccordion`: a header and the content it shows or hides.",
+          "import": "import { DsAccordion } from '@drivenets/design-system';",
+          "jsDocTags": {},
+          "reactDocgen": {
+            "description": "One section of a `DsAccordion`: a header and the content it shows or hides.",
+            "methods": [],
+            "displayName": "DsAccordion.Item",
+            "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-accordion/ds-accordion.tsx",
+            "actualName": "DsAccordionItem",
+            "exportName": "DsAccordionItem",
+            "props": {
+              "ref": {
+                "required": false,
+                "tsType": {
+                  "name": "Ref",
+                  "elements": [
+                    {
+                      "name": "HTMLDivElement"
+                    }
+                  ],
+                  "raw": "Ref<HTMLDivElement>"
+                },
+                "description": ""
+              },
+              "children": {
+                "required": false,
+                "tsType": {
+                  "name": "ReactNode"
+                },
+                "description": "A `DsAccordion.Trigger` followed by a `DsAccordion.Content`."
+              },
+              "value": {
+                "required": true,
+                "tsType": {
+                  "name": "string"
+                },
+                "description": "Identifies the item in `value` and `defaultValue` of `DsAccordion`. Must be unique within the accordion."
+              },
+              "disabled": {
+                "required": false,
+                "tsType": {
+                  "name": "boolean"
+                },
+                "description": "Keeps the item in its current state: the header stays focusable but cannot be toggled.\nWhen not set, the item follows `disabled` of `DsAccordion`."
+              }
+            },
+            "composes": [
+              "HTMLAttributes"
+            ]
+          }
+        },
+        "DsAccordion.Trigger": {
+          "name": "DsAccordion.Trigger",
+          "path": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-accordion/index.ts",
+          "description": "Header row of a `DsAccordion.Item`. Opens and closes the item's content.",
+          "import": "import { DsAccordion } from '@drivenets/design-system';",
+          "jsDocTags": {},
+          "reactDocgen": {
+            "description": "Header row of a `DsAccordion.Item`. Opens and closes the item's content.",
+            "methods": [],
+            "displayName": "DsAccordion.Trigger",
+            "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-accordion/ds-accordion.tsx",
+            "actualName": "DsAccordionTrigger",
+            "exportName": "DsAccordionTrigger",
+            "props": {
+              "ref": {
+                "required": false,
+                "tsType": {
+                  "name": "Ref",
+                  "elements": [
+                    {
+                      "name": "HTMLButtonElement"
+                    }
+                  ],
+                  "raw": "Ref<HTMLButtonElement>"
+                },
+                "description": ""
+              },
+              "children": {
+                "required": false,
+                "tsType": {
+                  "name": "ReactNode"
+                },
+                "description": "Header content. Kept on one line and truncated with an ellipsis. Must not contain interactive elements."
+              },
+              "endAdornment": {
+                "required": false,
+                "tsType": {
+                  "name": "ReactNode"
+                },
+                "description": "Status or short meta shown before the chevron, such as an icon or a version label. Must not contain interactive elements."
+              }
+            },
+            "composes": [
+              "Omit"
+            ]
+          }
+        },
+        "DsAccordion.Content": {
+          "name": "DsAccordion.Content",
+          "path": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-accordion/index.ts",
+          "description": "Content of a `DsAccordion.Item`, shown while the item is open.",
+          "import": "import { DsAccordion } from '@drivenets/design-system';",
+          "jsDocTags": {},
+          "reactDocgen": {
+            "description": "Content of a `DsAccordion.Item`, shown while the item is open.",
+            "methods": [],
+            "displayName": "DsAccordion.Content",
+            "definedInFile": "/home/runner/work/design-system/design-system/packages/design-system/src/components/ds-accordion/ds-accordion.tsx",
+            "actualName": "DsAccordionContent",
+            "exportName": "DsAccordionContent",
+            "props": {
+              "ref": {
+                "required": false,
+                "tsType": {
+                  "name": "Ref",
+                  "elements": [
+                    {
+                      "name": "HTMLDivElement"
+                    }
+                  ],
+                  "raw": "Ref<HTMLDivElement>"
+                },
+                "description": ""
+              },
+              "children": {
+                "required": false,
+                "tsType": {
+                  "name": "ReactNode"
+                },
+                "description": "Content shown under the header while the item is open. It is not rendered while the item is closed."
+              }
+            },
+            "composes": [
+              "Omit"
+            ]
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "components-accordion--default",
+          "name": "Default",
+          "snippet": "const Default = () => <DsAccordion>\n    <DsAccordion.Item value=\"resource-manager\">\n        <DsAccordion.Trigger>Resource manager</DsAccordion.Trigger>\n        <DsAccordion.Content>Allocates compute, memory and storage to the services that run on the cluster.\n                            </DsAccordion.Content>\n    </DsAccordion.Item>\n</DsAccordion>;"
+        },
+        {
+          "id": "components-accordion--default-open",
+          "name": "Default Open",
+          "snippet": "const DefaultOpen = () => <DsAccordion defaultValue={['resource-manager']}>\n    <DsAccordion.Item value=\"resource-manager\">\n        <DsAccordion.Trigger>Resource manager</DsAccordion.Trigger>\n        <DsAccordion.Content>Allocates compute, memory and storage to the services that run on the cluster.\n                            </DsAccordion.Content>\n    </DsAccordion.Item>\n</DsAccordion>;",
+          "description": "List an item in `defaultValue` to start it open, when its content is what\nmost users come for and collapsing it is the exception."
+        },
+        {
+          "id": "components-accordion--with-end-adornment",
+          "name": "With End Adornment",
+          "snippet": "const WithEndAdornment = () => <DsAccordion>\n    <DsAccordion.Item value=\"resource-manager\">\n        <DsAccordion.Trigger\n            endAdornment={\n                <>\n                    <DsIcon icon=\"deployed_code\" size=\"small\" aria-hidden=\"true\" />\n                    1.0.4\n                </>\n            }>Resource manager\n                            </DsAccordion.Trigger>\n        <DsAccordion.Content>Allocates compute, memory and storage to the services that run on the cluster.\n                            </DsAccordion.Content>\n    </DsAccordion.Item>\n</DsAccordion>;",
+          "description": "Show a status icon or a short label, such as a version, before the chevron.\nThe adornment is part of the header button, so keep it free of actions."
+        },
+        {
+          "id": "components-accordion--long-title",
+          "name": "Long Title",
+          "snippet": "const LongTitle = () => <DsAccordion>\n    <DsAccordion.Item value=\"resource-manager\">\n        <DsAccordion.Trigger endAdornment=\"1.0.4\">Resource manager for the services that run on the primary and the standby cluster\n                            </DsAccordion.Trigger>\n        <DsAccordion.Content>Allocates compute, memory and storage to the services that run on the cluster.\n                            </DsAccordion.Content>\n    </DsAccordion.Item>\n</DsAccordion>;",
+          "description": "A long title stays on one line and ends with an ellipsis, so the header keeps its height."
+        },
+        {
+          "id": "components-accordion--disabled",
+          "name": "Disabled",
+          "snippet": "const Disabled = () => <DsAccordion>\n    <DsAccordion.Item value=\"resource-manager\" disabled>\n        <DsAccordion.Trigger>Resource manager</DsAccordion.Trigger>\n        <DsAccordion.Content>Allocates compute, memory and storage to the services that run on the cluster.\n                            </DsAccordion.Content>\n    </DsAccordion.Item>\n</DsAccordion>;",
+          "description": "Disable an item for a section that exists but cannot be opened right now.\nIts header stays focusable, so keyboard and screen reader users can still find it.\nSet `disabled` on `DsAccordion` to disable every item."
+        },
+        {
+          "id": "components-accordion--disabled-open",
+          "name": "Disabled Open",
+          "snippet": "const DisabledOpen = () => <DsAccordion defaultValue={['resource-manager']}>\n    <DsAccordion.Item value=\"resource-manager\" disabled>\n        <DsAccordion.Trigger>Resource manager</DsAccordion.Trigger>\n        <DsAccordion.Content>Allocates compute, memory and storage to the services that run on the cluster.\n                            </DsAccordion.Content>\n    </DsAccordion.Item>\n</DsAccordion>;",
+          "description": "A disabled item that is open keeps its content visible and cannot be closed."
+        },
+        {
+          "id": "components-accordion--controlled",
+          "name": "Controlled",
+          "snippet": "const Controlled = function Render() {\n    const [value, setValue] = useState<string[]>([]);\n\n    return (\n        <>\n            <DsButtonV3 variant=\"secondary\" size=\"small\" onClick={() => setValue(['resource-manager'])}>\n                Show resource manager\n            </DsButtonV3>\n            <DsAccordion value={value} onValueChange={setValue}>\n                <DsAccordion.Item value=\"resource-manager\">\n                    <DsAccordion.Trigger>Resource manager</DsAccordion.Trigger>\n                    <DsAccordion.Content>\n                        Allocates compute, memory and storage to the services that run on the cluster.\n                    </DsAccordion.Content>\n                </DsAccordion.Item>\n            </DsAccordion>\n        </>\n    );\n};",
+          "description": "Control the open items with `value` and `onValueChange` when something else\non the page needs to know them, or needs to open an item."
+        },
+        {
+          "id": "components-accordion--stacked",
+          "name": "Stacked",
+          "snippet": "const Stacked = () => <DsAccordion defaultValue={['resource-manager']}>\n    <DsAccordion.Item value=\"resource-manager\">\n        <DsAccordion.Trigger endAdornment=\"1.0.4\">Resource manager</DsAccordion.Trigger>\n        <DsAccordion.Content>Allocates compute, memory and storage to the services that run on the cluster.\n                            </DsAccordion.Content>\n    </DsAccordion.Item>\n    <DsAccordion.Item value=\"scheduler\">\n        <DsAccordion.Trigger endAdornment=\"2.3.0\">Scheduler</DsAccordion.Trigger>\n        <DsAccordion.Content>Decides when and where each job runs.</DsAccordion.Content>\n    </DsAccordion.Item>\n    <DsAccordion.Item value=\"telemetry-collector\">\n        <DsAccordion.Trigger endAdornment=\"0.9.1\">Telemetry collector</DsAccordion.Trigger>\n        <DsAccordion.Content>Gathers metrics and logs from every node.</DsAccordion.Content>\n    </DsAccordion.Item>\n</DsAccordion>;",
+          "description": "Add several items to build a list of sections. Each one opens and closes on\nits own, so opening a section does not close the others. Arrow Up, Arrow\nDown, Home and End move focus between the headers."
+        },
+        {
+          "id": "components-accordion--single-open",
+          "name": "Single Open",
+          "snippet": "const SingleOpen = () => <DsAccordion multiple={false} defaultValue={['resource-manager']}>\n    <DsAccordion.Item value=\"resource-manager\">\n        <DsAccordion.Trigger endAdornment=\"1.0.4\">Resource manager</DsAccordion.Trigger>\n        <DsAccordion.Content>Allocates compute, memory and storage to the services that run on the cluster.\n                            </DsAccordion.Content>\n    </DsAccordion.Item>\n    <DsAccordion.Item value=\"scheduler\">\n        <DsAccordion.Trigger endAdornment=\"2.3.0\">Scheduler</DsAccordion.Trigger>\n        <DsAccordion.Content>Decides when and where each job runs.</DsAccordion.Content>\n    </DsAccordion.Item>\n    <DsAccordion.Item value=\"telemetry-collector\">\n        <DsAccordion.Trigger endAdornment=\"0.9.1\">Telemetry collector</DsAccordion.Trigger>\n        <DsAccordion.Content>Gathers metrics and logs from every node.</DsAccordion.Content>\n    </DsAccordion.Item>\n</DsAccordion>;",
+          "description": "Set `multiple` to `false` when the sections compete for the same space, so\nthat opening one closes the one that was open."
+        },
+        {
+          "id": "components-accordion--nested",
+          "name": "Nested",
+          "snippet": "const Nested = () => <DsAccordion defaultValue={['packages']}>\n    <DsAccordion.Item value=\"packages\">\n        <DsAccordion.Trigger>Packages</DsAccordion.Trigger>\n        <DsAccordion.Content>\n            <DsAccordion defaultValue={['resource-manager']}>\n                <DsAccordion.Item value=\"resource-manager\">\n                    <DsAccordion.Trigger endAdornment=\"1.0.4\">Resource manager</DsAccordion.Trigger>\n                    <DsAccordion.Content>Allocates compute, memory and storage to the services that run on the cluster.\n                                                    </DsAccordion.Content>\n                </DsAccordion.Item>\n                <DsAccordion.Item value=\"scheduler\">\n                    <DsAccordion.Trigger endAdornment=\"2.3.0\">Scheduler</DsAccordion.Trigger>\n                    <DsAccordion.Content>Decides when and where each job runs.</DsAccordion.Content>\n                </DsAccordion.Item>\n            </DsAccordion>\n        </DsAccordion.Content>\n    </DsAccordion.Item>\n</DsAccordion>;",
+          "description": "Place an accordion in the content of an item to show a second level. The\nnested accordion is indented under its parent."
+        }
+      ],
+      "import": "import { DsAccordion, DsButtonV3, DsIcon } from '@drivenets/design-system';"
+    },
     "components-alertbanner": {
       "id": "components-alertbanner",
       "name": "DsAlertBanner",
@@ -38171,6 +38552,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 5727
+    "durationMs": 6383
   }
 }
