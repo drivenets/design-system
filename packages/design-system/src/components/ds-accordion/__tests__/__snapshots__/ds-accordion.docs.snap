@@ -55,7 +55,7 @@ const DefaultOpen = () => <DsAccordion defaultValue={['resource-manager']}>
 ### Show code
 <DsAccordion>
   <DsAccordion.Item value="resource-manager">
-    <DsAccordion.Trigger endAdornment={<><DsIcon icon="deployed_code" size="small"/>1.0.4</>}>
+    <DsAccordion.Trigger endAdornment={<><DsIcon aria-hidden="true" icon="deployed_code" size="small"/>1.0.4</>}>
       Resource manager
     </DsAccordion.Trigger>
     <DsAccordion.Content>
@@ -70,7 +70,7 @@ const WithEndAdornment = () => <DsAccordion>
         <DsAccordion.Trigger
             endAdornment={
                 <>
-                    <DsIcon icon="deployed_code" size="small" />
+                    <DsIcon icon="deployed_code" size="small" aria-hidden="true" />
                     1.0.4
                 </>
             }>Resource manager
