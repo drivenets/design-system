@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { type Locator, page } from 'vitest/browser';
 import { DsCommentCard } from '../index';
 import type { CommentData } from '../ds-comment-card.types';
 
@@ -54,6 +54,16 @@ const createMockComment = (overrides: Partial<CommentData> = {}): CommentData =>
 	...overrides,
 });
 
+const hoverAndSettle = async (locator: Locator) => {
+	await locator.hover();
+	await Promise.all(
+		locator
+			.element()
+			.getAnimations({ subtree: true })
+			.map((animation) => animation.finished),
+	);
+};
+
 describe('DsCommentCard', () => {
 	it('should render the card button with an aria-label, comment text, and reply count', async () => {
 		await page.render(<DsCommentCard comment={createMockComment()} overflow="hidden" />);
@@ -84,13 +94,21 @@ describe('DsCommentCard', () => {
 		await expect.element(card).toBeDisabled();
 	});
 
-	it('should keep the actions hidden when a disabled card is hovered', async () => {
+	it('should keep the resting styles and hidden actions when a disabled card is hovered', async () => {
 		await page.render(
 			<DsCommentCard comment={createMockComment()} disabled onResolve={vi.fn()} onEdit={vi.fn()} />,
 		);
 
-		await page.getByRole('button', { name: /Comment #63/ }).hover();
+		const card = page.getByRole('button', { name: /Comment #63/ });
+		const { backgroundColor, borderColor, boxShadow } = getComputedStyle(card.element());
 
+		await hoverAndSettle(card);
+
+		const hovered = getComputedStyle(card.element());
+
+		expect(hovered.backgroundColor).toBe(backgroundColor);
+		expect(hovered.borderColor).toBe(borderColor);
+		expect(hovered.boxShadow).toBe(boxShadow);
 		await expect
 			.element(page.getByRole('button', { name: 'Resolve comment', includeHidden: true }))
 			.not.toBeVisible();
@@ -337,13 +355,7 @@ describe('DsCommentCard', () => {
 		const card = page.getByRole('button', { name: /Comment #63/ });
 		const { borderColor, boxShadow } = getComputedStyle(card.element());
 
-		await card.hover();
-		await Promise.all(
-			card
-				.element()
-				.getAnimations()
-				.map((animation) => animation.finished),
-		);
+		await hoverAndSettle(card);
 
 		const hovered = getComputedStyle(card.element());
 
