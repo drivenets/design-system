@@ -45,6 +45,7 @@ import {
 	removeBuilderGroupPart,
 	revisitBuilderStep,
 	setBuilderGroupPart,
+	setBuilderGroupPartOperator,
 	setBuilderInput,
 	toFieldCondition,
 	withLoadedOptions,
@@ -132,7 +133,13 @@ interface PartBoxProps {
 	onRemove: () => void;
 }
 
-const PartBox = ({ box: { part, names, missing }, active, locale, onActivate, onRemove }: PartBoxProps) => (
+const PartBox = ({
+	box: { part, operator, names, missing },
+	active,
+	locale,
+	onActivate,
+	onRemove,
+}: PartBoxProps) => (
 	<div
 		className={classNames(styles.partBox, {
 			[styles.activePartBox]: active,
@@ -142,7 +149,9 @@ const PartBox = ({ box: { part, names, missing }, active, locale, onActivate, on
 		<button type="button" className={styles.partBoxButton} aria-pressed={active} onClick={onActivate}>
 			<DsTypography asChild variant="body-sm-reg">
 				<span className={styles.partBoxText}>
-					<span className={styles.partLabel}>{`${part.label}: `}</span>
+					<span className={styles.partLabel}>
+						{operator ? `${part.label} ${operator} ` : `${part.label}: `}
+					</span>
 					<span className={styles.partValue}>{names.length ? names.join(', ') : locale.emptyPart}</span>
 				</span>
 			</DsTypography>
@@ -416,6 +425,9 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 							className={styles.groupPart}
 							onValueChange={(partValue, loaded) =>
 								update(setBuilderGroupPart(group, draft, activePart.id, partValue, loaded))
+							}
+							onOperatorChange={(operator) =>
+								update(setBuilderGroupPartOperator(group, draft, activePart.id, operator))
 							}
 						/>
 					)}

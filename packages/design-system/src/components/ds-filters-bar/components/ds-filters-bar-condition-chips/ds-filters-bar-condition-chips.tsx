@@ -72,10 +72,9 @@ const OperatorMenu = ({ value, symbol, operators, label, locale, onValueChange }
 
 type GroupPart = NonNullable<DsFilterConditionDescription['groupParts']>[number];
 
-const GROUP_PART_OPERATOR = '=';
 const GROUP_PART_SEPARATOR = ', ';
 
-const groupPartText = (part: GroupPart) => `${part.label} ${GROUP_PART_OPERATOR} ${part.value}`;
+const groupPartText = (part: GroupPart) => `${part.label} ${part.operator} ${part.value}`;
 
 interface GroupPartSegmentProps {
 	part: GroupPart;
@@ -85,7 +84,7 @@ interface GroupPartSegmentProps {
 const GroupPartSegment = ({ part, onEdit }: GroupPartSegmentProps) => {
 	const content = (
 		<>
-			<span className={styles.groupPartLabel}>{part.label}</span> {GROUP_PART_OPERATOR} {part.value}
+			<span className={styles.groupPartLabel}>{part.label}</span> {part.operator} {part.value}
 		</>
 	);
 

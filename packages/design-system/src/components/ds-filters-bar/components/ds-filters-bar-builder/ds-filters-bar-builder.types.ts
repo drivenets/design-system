@@ -36,6 +36,11 @@ export interface DsFiltersBarBuilderLocale {
 	searchOperator?: string;
 	selectOperator?: string;
 	/**
+	 * Accessible name of the operator select of a group part that offers several operators.
+	 * Receives the part label.
+	 */
+	partOperator?: (partLabel: string) => string;
+	/**
 	 * Placeholder while searching the options of an enum field or the nodes of a tree field
 	 */
 	searchValue?: string;
@@ -104,6 +109,7 @@ export const defaultDsFiltersBarBuilderLocale: Required<DsFiltersBarBuilderLocal
 	selectSubfield: 'Select a subfield',
 	searchOperator: 'Search operator',
 	selectOperator: 'Select an operator',
+	partOperator: (partLabel) => `${partLabel} operator`,
 	searchValue: 'Search value',
 	selectValue: 'Select a value',
 	valuePlaceholder: 'Value',

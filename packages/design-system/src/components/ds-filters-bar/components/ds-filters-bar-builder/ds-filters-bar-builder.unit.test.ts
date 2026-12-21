@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { DsFilterCondition, DsFilterFieldCondition } from '../../ds-filters-bar.types';
+import type {
+	DsFilterCondition,
+	DsFilterFieldCondition,
+	DsFilterGroupValue,
+} from '../../ds-filters-bar.types';
 import { resolveFields, resolveScalarField } from '../../resolve-fields';
 import { defaultDsFiltersBarBuilderLocale } from './ds-filters-bar-builder.types';
 import {
@@ -20,6 +24,7 @@ import {
 	removeBuilderGroupPart,
 	revisitBuilderStep,
 	setBuilderGroupPart,
+	setBuilderGroupPartOperator,
 	setBuilderInput,
 	toFieldCondition,
 } from './ds-filters-bar-builder.utils';
@@ -653,7 +658,12 @@ describe('group field in the query builder', () => {
 		{ value: 'backup', label: 'Backup' },
 		{ value: 'restore', label: 'Restore' },
 	];
-	const FILLED_VALUE = { depth: 'all', relationship: 'children', category: 'network', name: 'backup' };
+	const FILLED_VALUE: DsFilterGroupValue = {
+		depth: { operator: '=', value: 'all' },
+		relationship: { operator: '=', value: 'children' },
+		category: { operator: '=', value: 'network' },
+		name: { operator: '=', value: 'backup' },
+	};
 	const FILLED: DsFilterFieldCondition = {
 		kind: 'field',
 		id: 'c1',
@@ -689,7 +699,7 @@ describe('group field in the query builder', () => {
 		expect(draft).toMatchObject({
 			fieldId: 'workflows',
 			operator: '=',
-			groupValue: { depth: 'direct' },
+			groupValue: { depth: { operator: '=', value: 'direct' } },
 			groupOptions: [{ value: 'direct', label: 'Direct', part: 'depth' }],
 			shownParts: [],
 			activePart: 'depth',
@@ -723,7 +733,10 @@ describe('group field in the query builder', () => {
 			kind: 'field',
 			field: 'workflows',
 			operator: '=',
-			value: { depth: 'direct', relationship: 'children' },
+			value: {
+				depth: { operator: '=', value: 'direct' },
+				relationship: { operator: '=', value: 'children' },
+			},
 			options: [
 				{ value: 'direct', label: 'Direct', part: 'depth' },
 				{ value: 'children', label: 'Children', part: 'relationship' },
@@ -731,7 +744,11 @@ describe('group field in the query builder', () => {
 		});
 		expect(
 			toFieldCondition(GROUP_FIELDS, setBuilderGroupPart(GROUP, complete, 'uuid', '  42  '))?.value,
-		).toEqual({ depth: 'direct', relationship: 'children', uuid: '42' });
+		).toEqual({
+			depth: { operator: '=', value: 'direct' },
+			relationship: { operator: '=', value: 'children' },
+			uuid: { operator: '=', value: '42' },
+		});
 	});
 
 	it('opens a group condition with its parts, its filled optional parts shown and the first required part active', () => {
@@ -762,7 +779,11 @@ describe('group field in the query builder', () => {
 
 		const changed = setBuilderGroupPart(GROUP, withVersion, 'category', 'security');
 
-		expect(changed.groupValue).toEqual({ depth: 'all', relationship: 'children', category: 'security' });
+		expect(changed.groupValue).toEqual({
+			depth: { operator: '=', value: 'all' },
+			relationship: { operator: '=', value: 'children' },
+			category: { operator: '=', value: 'security' },
+		});
 		expect(changed.shownParts).toEqual(['category']);
 		expect(changed.groupOptions.map(({ value }) => value)).toEqual(['all', 'children', 'security']);
 	});
@@ -796,7 +817,10 @@ describe('group field in the query builder', () => {
 		const removed = removeBuilderGroupPart(GROUP, { ...opened, query: 'net' }, 'category');
 
 		expect(removed).toMatchObject({
-			groupValue: { depth: 'all', relationship: 'children' },
+			groupValue: {
+				depth: { operator: '=', value: 'all' },
+				relationship: { operator: '=', value: 'children' },
+			},
 			shownParts: [],
 			activePart: 'depth',
 			query: '',
@@ -811,7 +835,10 @@ describe('group field in the query builder', () => {
 	it('follows a group condition as normalizeDraft changed it', () => {
 		const draft = builderDraftFromCondition(GROUP_FIELDS, FILLED);
 		const built = { ...FILLED, value: { ...FILLED_VALUE } };
-		const changed = { ...FILLED, value: { depth: 'direct', relationship: 'parents' } };
+		const changed: DsFilterFieldCondition = {
+			...FILLED,
+			value: { depth: { operator: '=', value: 'direct' }, relationship: { operator: '=', value: 'parents' } },
+		};
 
 		expect(normalizeBuilderDraft(GROUP_FIELDS, draft, built, [built])).toBe(draft);
 		expect(normalizeBuilderDraft(GROUP_FIELDS, draft, built, [changed])).toEqual(
@@ -823,5 +850,68 @@ describe('group field in the query builder', () => {
 			groupOptions: [],
 			shownParts: [],
 		});
+	});
+});
+
+describe('group part operators in the query builder', () => {
+	const FIELDS = resolveFields([
+		{
+			type: 'group',
+			id: 'workflows',
+			label: 'Embedded workflows',
+			parts: [
+				{ id: 'depth', label: 'Depth', type: 'single-select', required: true, defaultValue: 'direct' },
+				{ id: 'category', label: 'Category', type: 'enum', operators: ['=', '!='] },
+				{ id: 'name', label: 'Workflow name', type: 'text', dependsOn: 'category', operators: ['=', '~'] },
+			],
+		},
+	]);
+	const [GROUP] = FIELDS;
+
+	if (GROUP?.type !== 'group') {
+		throw new Error('Expected a group field');
+	}
+
+	const filled = (): BuilderDraft => {
+		const opened = chooseBuilderOption(FIELDS, emptyBuilderDraft(), {
+			kind: 'field',
+			id: 'workflows',
+			label: 'Embedded workflows',
+		});
+		const withCategory = setBuilderGroupPart(GROUP, addBuilderGroupPart(opened, 'category'), 'category', [
+			'net',
+		]);
+
+		return setBuilderGroupPart(GROUP, addBuilderGroupPart(withCategory, 'name'), 'name', 'backup');
+	};
+
+	it('clears the dependents of a filled part whose operator changes, and drops their boxes', () => {
+		const changed = setBuilderGroupPartOperator(GROUP, filled(), 'category', '!=');
+
+		expect(changed.groupValue).toEqual({
+			depth: { operator: '=', value: 'direct' },
+			category: { operator: '!=', value: ['net'] },
+		});
+		expect(changed.shownParts).toEqual(['category']);
+	});
+
+	it('keeps the draft when the operator does not change', () => {
+		const draft = filled();
+		const same = setBuilderGroupPartOperator(GROUP, draft, 'category', '=');
+
+		expect(same.groupValue).toBe(draft.groupValue);
+		expect(same.shownParts).toEqual(draft.shownParts);
+	});
+
+	it('shows the operator in a box only for a part that offers several', () => {
+		const draft = setBuilderGroupPartOperator(GROUP, filled(), 'name', '~');
+
+		expect(describeBuilderGroup(GROUP, draft).boxes.map(({ part, operator }) => [part.id, operator])).toEqual(
+			[
+				['depth', ''],
+				['category', '='],
+				['name', 'contains'],
+			],
+		);
 	});
 });

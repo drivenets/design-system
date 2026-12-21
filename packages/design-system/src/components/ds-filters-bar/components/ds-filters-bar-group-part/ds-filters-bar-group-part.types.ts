@@ -3,6 +3,7 @@ import type {
 	DsFilterDocument,
 	DsFilterGroupPartValue,
 	DsFilterGroupValue,
+	DsFilterGroupPartOperator,
 	DsFilterResolvedGroupField,
 	DsFilterResolvedGroupPart,
 	DsFilterTreeNode,
@@ -20,6 +21,11 @@ export interface GroupPartLocale extends LoadStateLocale {
 	 * Helper text of a part whose parent is empty. Receives the parent's label.
 	 */
 	selectParentFirst: (parentLabel: string) => string;
+	/**
+	 * Accessible name of the operator select of a part that offers several operators. Receives the
+	 * part label.
+	 */
+	partOperator: (partLabel: string) => string;
 }
 
 export interface GroupPartProps {
@@ -59,4 +65,5 @@ export interface GroupPartProps {
 	 * labels can be kept
 	 */
 	onValueChange: (value: DsFilterGroupPartValue | undefined, loaded: ReadonlyArray<DsFilterTreeNode>) => void;
+	onOperatorChange: (operator: DsFilterGroupPartOperator) => void;
 }
