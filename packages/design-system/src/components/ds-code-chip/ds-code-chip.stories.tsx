@@ -71,17 +71,17 @@ export const Literal: Story = {
  * removes the leading backslash of the stored value, and `type` follows from it.
  */
 export const TypeToggle: Story = {
-	parameters: {
-		docs: {
-			source: { type: 'code' },
-		},
+	argTypes: {
+		value: { control: false },
+		type: { control: false },
 	},
-	render: function Render() {
+	render: function Render(args) {
 		const [value, setValue] = useState('{{order.id}}');
 		const type = value.startsWith('\\') ? 'literal' : 'variable';
 
 		return (
 			<DsCodeChip
+				{...args}
 				value={value}
 				type={type}
 				onTypeChange={(nextType) => setValue(nextType === 'literal' ? `\\${value}` : value.slice(1))}
@@ -99,9 +99,7 @@ export const InText: Story = {
 	},
 	render: (args) => (
 		<>
-			<DsCodeChip {...args} />
-			{' - '}
-			<DsCodeChip value="\{{vendor}}" type="literal" />
+			Order <DsCodeChip {...args} />, vendor <DsCodeChip value="\{{vendor}}" type="literal" />
 		</>
 	),
 	decorators: [
@@ -172,8 +170,8 @@ const ExpressionChips = ({ children }: { children: ReactNode }) => {
  * any field. A layer under it draws the same text and turns every `{{name}}` into
  * a variable chip, or into a literal chip when a backslash comes before it. A chip
  * appears when its closing braces are typed and goes away when the pattern is broken.
- * The layer is passed to the input as `slots.inputWrapper`; see the story source
- * for the styles that keep the two aligned.
+ * The layer is passed to the input as `slots.inputWrapper`. It is a story-only demo,
+ * so it has no Show code.
  */
 export const InTextInput: Story = {
 	tags: ['!manifest'],
@@ -227,17 +225,17 @@ export const LongValue: Story = {
  * screen readers hear after the value, or to word them in your product's terms.
  */
 export const Localized: Story = {
-	parameters: {
-		docs: {
-			source: { type: 'code' },
-		},
+	argTypes: {
+		value: { control: false },
+		type: { control: false },
 	},
-	render: function Render() {
+	render: function Render(args) {
 		const [value, setValue] = useState('{{order.id}}');
 		const type = value.startsWith('\\') ? 'literal' : 'variable';
 
 		return (
 			<DsCodeChip
+				{...args}
 				value={value}
 				type={type}
 				locale={{
