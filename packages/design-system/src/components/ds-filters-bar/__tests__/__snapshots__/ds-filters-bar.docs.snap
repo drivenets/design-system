@@ -868,31 +868,34 @@ const Localized = function Render() {
 />
 
 ### MCP manifest
-const OperatorWords = () => <DsFiltersBar
+const OperatorWords = () => (
+  <DsFiltersBar
     fields={[
-        { type: 'text', id: 'name', label: 'Name' },
-        { type: 'text', id: 'description', label: 'Description' },
-        {
-            type: 'enum',
-            id: 'status',
-            label: 'Status',
-            options: [
-                { value: 'active', label: 'Active' },
-                { value: 'deprecated', label: 'Deprecated' },
-            ],
-        },
-        { type: 'number', id: 'ports', label: 'Ports' },
+    	{ type: 'text', id: 'name', label: 'Name' },
+    	{ type: 'text', id: 'description', label: 'Description' },
+    	{
+    		type: 'enum',
+    		id: 'status',
+    		label: 'Status',
+    		options: [
+    			{ value: 'active', label: 'Active' },
+    			{ value: 'deprecated', label: 'Deprecated' },
+    		],
+    	},
+    	{ type: 'number', id: 'ports', label: 'Ports' },
     ]}
     defaultValue={{
-        conditions: [
-            { kind: 'field', field: 'name', operator: '~', value: 'core' },
-            { kind: 'field', field: 'description', operator: '!~', value: 'lab' },
-            { kind: 'field', field: 'status', operator: '!=', value: ['deprecated'] },
-            { kind: 'field', field: 'ports', operator: '>=', value: 24 },
-        ],
+    	conditions: [
+    		{ kind: 'field', field: 'name', operator: '~', value: 'core' },
+    		{ kind: 'field', field: 'description', operator: '!~', value: 'lab' },
+    		{ kind: 'field', field: 'status', operator: '!=', value: ['deprecated'] },
+    		{ kind: 'field', field: 'ports', operator: '>=', value: 24 },
+    	],
     }}
     defaultExpanded
-    resultCount={12} />;
+    resultCount={12}
+  />
+);
 
 ## Collapsed
 
