@@ -7,6 +7,7 @@ import { DsStatusBadgeV2 } from '../ds-status-badge-v2';
 import { DsTable, type DsColumnDef } from '../ds-table';
 import { DsTree, createDsTreeCollection, type DsTreeNode } from '../ds-tree';
 import { DsTypography } from '../ds-typography';
+import styles from './ds-filters-bar.stories.module.scss';
 import {
 	DsFiltersBar,
 	emptyFilterDocument,
@@ -1240,7 +1241,7 @@ export const EmbeddedWorkflows: Story = {
 			],
 			renderParts: (parts) => {
 				const cell = (part: ReactNode) => (
-					<DsStack flex={1} style={{ minWidth: 0 }}>
+					<DsStack flex={1} className={styles.layoutCell}>
 						{part}
 					</DsStack>
 				);
@@ -1350,11 +1351,11 @@ export const GroupColumns: Story = {
 			],
 			renderParts: (parts) => (
 				<DsStack direction="row" gap="var(--md)" alignItems="stretch">
-					<DsStack flex={1} style={{ minWidth: 0 }}>
+					<DsStack flex={1} className={styles.layoutCell}>
 						{parts.editor}
 					</DsStack>
 					<DsDivider orientation="vertical" />
-					<DsStack flex={1} style={{ minWidth: 0 }}>
+					<DsStack flex={1} className={styles.layoutCell}>
 						{parts.time}
 					</DsStack>
 				</DsStack>

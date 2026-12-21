@@ -217,6 +217,14 @@ const categoryNode = (name: string) =>
 	page.getByRole('tree', { name: 'Category' }).getByRole('checkbox', { name, exact: true });
 const saveButton = () => button('Save filters');
 
+const settle = () =>
+	Promise.all(
+		filtersDialog()
+			.element()
+			.getAnimations({ subtree: true })
+			.map((animation) => animation.finished),
+	);
+
 const openFromChip = async () => {
 	await chip().getByText('Embedded workflows', { exact: true }).click();
 	await expect.element(filtersDialog()).toBeVisible();
@@ -590,7 +598,7 @@ describe('DsFiltersBar group field', () => {
 		const laidOutField = (overrides: Partial<DsFilterGroupField> = {}): DsFilterGroupField => ({
 			...workflowsField(),
 			renderParts: (parts) => (
-				<div data-testid="layout">
+				<div>
 					<div style={{ display: 'flex', gap: 16 }}>
 						<div style={{ flex: 1 }}>{parts.depth}</div>
 						<div style={{ flex: 1 }}>{parts.relationship}</div>
@@ -607,13 +615,6 @@ describe('DsFiltersBar group field', () => {
 		});
 
 		const rectOf = (text: string) => partHeader(text).element().getBoundingClientRect();
-		const settle = () =>
-			Promise.all(
-				filtersDialog()
-					.element()
-					.getAnimations({ subtree: true })
-					.map((animation) => animation.finished),
-			);
 
 		it('passes every part, rendered, by part id', async () => {
 			const renderParts = vi.fn<NonNullable<DsFilterGroupField['renderParts']>>(() => null);
@@ -643,7 +644,7 @@ describe('DsFiltersBar group field', () => {
 			);
 
 			await openFromChip();
-			await expect.element(filtersDialog().getByTestId('layout')).toBeVisible();
+			await expect.element(partHeader('Depth')).toBeVisible();
 			await settle();
 
 			const depth = rectOf('Depth');
@@ -662,10 +663,10 @@ describe('DsFiltersBar group field', () => {
 			expect(category.left).toBeLessThan(name.left);
 			expect(name.left).toBeLessThan(version.left);
 
-			const uuidPart = partHeader('UUID (optional)').element().parentElement;
-			const layout = filtersDialog().getByTestId('layout').element();
+			const partRect = (text: string) =>
+				partHeader(text).element().parentElement?.getBoundingClientRect() ?? new DOMRect();
 
-			expect(uuidPart?.getBoundingClientRect().width).toBe(layout.getBoundingClientRect().width);
+			expect(partRect('UUID (optional)').width).toBe(partRect('Relationship').right - partRect('Depth').left);
 		});
 
 		it('shows only the parts the layout places', async () => {
@@ -774,24 +775,6 @@ describe('DsFiltersBar group field', () => {
 			await expect.element(radio('Last 7 days')).toBeChecked();
 		});
 
-		it('forwards slotProps.conditions.dialog to the filters dialog', async () => {
-			await page.render(
-				<DsFiltersBar
-					defaultExpanded
-					fields={[laidOutField()]}
-					defaultValue={emptyFilterDocument}
-					slotProps={{ conditions: { dialog: { className: 'wide-dialog', style: { inlineSize: '800px' } } } }}
-				/>,
-			);
-
-			await button('Add filter').click();
-			await expect.element(filtersDialog()).toBeVisible();
-			await settle();
-
-			await expect.element(filtersDialog()).toHaveClass('wide-dialog');
-			expect(filtersDialog().element().getBoundingClientRect().width).toBe(800);
-		});
-
 		it('moves focus through the parts in layout order with Tab', async () => {
 			await page.render(
 				<DsFiltersBar
@@ -809,6 +792,26 @@ describe('DsFiltersBar group field', () => {
 
 			await userEvent.tab();
 			await expect.element(filtersDialog().getByRole('textbox', { name: 'UUID', exact: true })).toHaveFocus();
+		});
+	});
+
+	describe('slotProps.conditions.dialog', () => {
+		it('forwards slotProps.conditions.dialog to the filters dialog', async () => {
+			await page.render(
+				<DsFiltersBar
+					defaultExpanded
+					fields={[workflowsField()]}
+					defaultValue={emptyFilterDocument}
+					slotProps={{ conditions: { dialog: { className: 'wide-dialog', style: { inlineSize: '800px' } } } }}
+				/>,
+			);
+
+			await button('Add filter').click();
+			await expect.element(filtersDialog()).toBeVisible();
+			await settle();
+
+			await expect.element(filtersDialog()).toHaveClass('wide-dialog');
+			expect(filtersDialog().element().getBoundingClientRect().width).toBe(800);
 		});
 	});
 });
