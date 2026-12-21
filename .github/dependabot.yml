@@ -24,7 +24,7 @@ updates:
         versions: ['>0.23.4']
       - dependency-name: '@tsdown/css'
         versions: ['>0.23.4']
-      # Vite only supports sass-embedded 1.x; drop once its peer range allows 2.x.
+      # Vite only supports sass-embedded 1.x; drop once its peer range allows 2.x (see #1033).
       - dependency-name: 'sass-embedded'
         update-types: ['version-update:semver-major']
 
