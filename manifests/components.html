@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">117 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">68/117 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/117 without API description</a><span class="filter-pill ok" aria-disabled="true">744 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/744 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">117 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">68/117 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/117 without API description</a><span class="filter-pill ok" aria-disabled="true">745 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/745 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>6.0s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.9s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -11015,7 +11015,7 @@ adapter.</div>
       <div class="badges">
         <label for="c-38-components-filtersbar-props" class="badge ok as-toggle">26 prop types</label>
         <label for="c-38-components-filtersbar-info" class="badge info as-toggle">1 info</label>
-        <label for="c-38-components-filtersbar-stories" class="badge ok as-toggle">17 stories</label>
+        <label for="c-38-components-filtersbar-stories" class="badge ok as-toggle">18 stories</label>
         
         
       </div>
@@ -11616,6 +11616,42 @@ words go in `locale.operators` by field type, and built-in date preset labels in
         /&gt;
     );
 };</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Operator Words</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Chips show `=`, `≠`, `&gt;`, `≥`, `&lt;` and `≤` as symbols, and `contains` and `does not contain` in
+words. Set any operator&#39;s `symbol` through `locale.operators`, or with an operator object on the
+field.</div>
+              <pre><code>const OperatorWords = () =&gt; &lt;DsFiltersBar
+    fields={[
+        { type: &#39;text&#39;, id: &#39;name&#39;, label: &#39;Name&#39; },
+        { type: &#39;text&#39;, id: &#39;description&#39;, label: &#39;Description&#39; },
+        {
+            type: &#39;enum&#39;,
+            id: &#39;status&#39;,
+            label: &#39;Status&#39;,
+            options: [
+                { value: &#39;active&#39;, label: &#39;Active&#39; },
+                { value: &#39;deprecated&#39;, label: &#39;Deprecated&#39; },
+            ],
+        },
+        { type: &#39;number&#39;, id: &#39;ports&#39;, label: &#39;Ports&#39; },
+    ]}
+    defaultValue={{
+        conditions: [
+            { kind: &#39;field&#39;, field: &#39;name&#39;, operator: &#39;~&#39;, value: &#39;core&#39; },
+            { kind: &#39;field&#39;, field: &#39;description&#39;, operator: &#39;!~&#39;, value: &#39;lab&#39; },
+            { kind: &#39;field&#39;, field: &#39;status&#39;, operator: &#39;!=&#39;, value: [&#39;deprecated&#39;] },
+            { kind: &#39;field&#39;, field: &#39;ports&#39;, operator: &#39;&gt;=&#39;, value: 24 },
+        ],
+    }}
+    defaultExpanded
+    resultCount={12} /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
