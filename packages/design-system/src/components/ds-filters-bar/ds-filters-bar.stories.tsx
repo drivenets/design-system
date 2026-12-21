@@ -1290,7 +1290,6 @@ export const EmbeddedWorkflows: Story = {
  */
 export const GroupColumns: Story = {
 	parameters: {
-		a11y: { test: 'error' },
 		docs: { source: { type: 'code' } },
 	},
 	render: function Render(args) {

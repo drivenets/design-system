@@ -2244,7 +2244,15 @@ const TreeSideTree = function Render() {
             label: version
           })));
         }
-      }]
+      }],
+      renderParts: parts => <DsGrid columns={6} gutter="var(--md)" margin={0}>
+                    <DsGridItem colSpan={3}>{parts.depth}</DsGridItem>
+                    <DsGridItem colSpan={3}>{parts.relationship}</DsGridItem>
+                    <DsGridItem colSpan="full">{parts.uuid}</DsGridItem>
+                    <DsGridItem colSpan={2}>{parts.category}</DsGridItem>
+                    <DsGridItem colSpan={2}>{parts.name}</DsGridItem>
+                    <DsGridItem colSpan={2}>{parts.version}</DsGridItem>
+                </DsGrid>
     };
     const [value, setValue] = useState<DsFilterDocument>({
       conditions: [{
@@ -2389,6 +2397,16 @@ const EmbeddedWorkflows = () => {
                 },
             },
         ],
+        renderParts: (parts) => (
+            <DsGrid columns={6} gutter="var(--md)" margin={0}>
+                <DsGridItem colSpan={3}>{parts.depth}</DsGridItem>
+                <DsGridItem colSpan={3}>{parts.relationship}</DsGridItem>
+                <DsGridItem colSpan="full">{parts.uuid}</DsGridItem>
+                <DsGridItem colSpan={2}>{parts.category}</DsGridItem>
+                <DsGridItem colSpan={2}>{parts.name}</DsGridItem>
+                <DsGridItem colSpan={2}>{parts.version}</DsGridItem>
+            </DsGrid>
+        ),
     };
 
     const [value, setValue] = useState<DsFilterDocument>({
@@ -2423,6 +2441,158 @@ const EmbeddedWorkflows = () => {
                 onValueChange={setValue} />
             <DsTypography variant="body-sm-reg">Value: {JSON.stringify(partsOf(value))}</DsTypography>
         </DsStack>
+    );
+};
+
+## Group Columns
+
+### Show code
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  render: function Render(args) {
+    const lastEdited: DsFilterGroupField = {
+      type: 'group',
+      id: 'lastEdited',
+      label: 'Last edited',
+      parts: [{
+        id: 'editor',
+        label: 'Editor',
+        type: 'enum',
+        options: ['Alex Morgan', 'Blake Carter', 'Casey Brooks', 'Dana Ellis', 'Drew Foster', 'Emery Grant', 'Finley Hayes', 'Harper Irwin', 'Jordan Kemp', 'Morgan Lane'].map(name => ({
+          value: name.toLowerCase().replace(' ', '-'),
+          label: name
+        }))
+      }, {
+        id: 'time',
+        label: 'Time',
+        type: 'single-select',
+        required: true,
+        defaultValue: 'week',
+        options: [{
+          value: 'day',
+          label: 'Last 24 hours'
+        }, {
+          value: 'week',
+          label: 'Last 7 days'
+        }, {
+          value: 'month',
+          label: 'Last 30 days'
+        }, {
+          value: 'any',
+          label: 'Any time'
+        }]
+      }],
+      renderParts: parts => <DsStack direction="row" gap="var(--md)" alignItems="stretch">
+                    <DsStack flex={1}>{parts.editor}</DsStack>
+                    <DsDivider orientation="vertical" />
+                    <DsStack flex={1}>{parts.time}</DsStack>
+                </DsStack>
+    };
+    const [value, setValue] = useState<DsFilterDocument>({
+      conditions: [{
+        kind: 'field',
+        id: 'last-edited-1',
+        field: 'lastEdited',
+        operator: '=',
+        value: {
+          editor: ['blake-carter', 'dana-ellis'],
+          time: 'week'
+        },
+        options: [{
+          value: 'blake-carter',
+          label: 'Blake Carter',
+          part: 'editor'
+        }, {
+          value: 'dana-ellis',
+          label: 'Dana Ellis',
+          part: 'editor'
+        }, {
+          value: 'week',
+          label: 'Last 7 days',
+          part: 'time'
+        }]
+      }]
+    });
+    return <DsFiltersBar {...args} fields={[lastEdited]} value={value} defaultExpanded onValueChange={setValue} />;
+  }
+}
+
+### MCP manifest
+const GroupColumns = () => {
+    const lastEdited: DsFilterGroupField = {
+        type: 'group',
+        id: 'lastEdited',
+        label: 'Last edited',
+        parts: [
+            {
+                id: 'editor',
+                label: 'Editor',
+                type: 'enum',
+                options: [
+                    'Alex Morgan',
+                    'Blake Carter',
+                    'Casey Brooks',
+                    'Dana Ellis',
+                    'Drew Foster',
+                    'Emery Grant',
+                    'Finley Hayes',
+                    'Harper Irwin',
+                    'Jordan Kemp',
+                    'Morgan Lane',
+                ].map((name) => ({ value: name.toLowerCase().replace(' ', '-'), label: name })),
+            },
+            {
+                id: 'time',
+                label: 'Time',
+                type: 'single-select',
+                required: true,
+                defaultValue: 'week',
+                options: [
+                    { value: 'day', label: 'Last 24 hours' },
+                    { value: 'week', label: 'Last 7 days' },
+                    { value: 'month', label: 'Last 30 days' },
+                    { value: 'any', label: 'Any time' },
+                ],
+            },
+        ],
+        renderParts: (parts) => (
+            <DsStack direction="row" gap="var(--md)" alignItems="stretch">
+                <DsStack flex={1}>{parts.editor}</DsStack>
+                <DsDivider orientation="vertical" />
+                <DsStack flex={1}>{parts.time}</DsStack>
+            </DsStack>
+        ),
+    };
+
+    const [value, setValue] = useState<DsFilterDocument>({
+        conditions: [
+            {
+                kind: 'field',
+                id: 'last-edited-1',
+                field: 'lastEdited',
+                operator: '=',
+                value: { editor: ['blake-carter', 'dana-ellis'], time: 'week' },
+                options: [
+                    { value: 'blake-carter', label: 'Blake Carter', part: 'editor' },
+                    { value: 'dana-ellis', label: 'Dana Ellis', part: 'editor' },
+                    { value: 'week', label: 'Last 7 days', part: 'time' },
+                ],
+            },
+        ],
+    });
+
+    return (
+        <DsFiltersBar
+            fields={[lastEdited]}
+            value={value}
+            defaultExpanded
+            onValueChange={setValue} />
     );
 };
 
