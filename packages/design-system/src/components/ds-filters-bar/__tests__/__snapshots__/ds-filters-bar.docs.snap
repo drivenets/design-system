@@ -2246,9 +2246,7 @@ const TreeSideTree = function Render() {
         }
       }],
       renderParts: parts => {
-        const cell = (part: ReactNode) => <DsStack flex={1} style={{
-          minWidth: 0
-        }}>
+        const cell = (part: ReactNode) => <DsStack flex={1} className={styles.layoutCell}>
                         {part}
                     </DsStack>;
         return <DsStack direction="column" gap="var(--md)">
@@ -2418,7 +2416,7 @@ const EmbeddedWorkflows = () => {
         ],
         renderParts: (parts) => {
             const cell = (part: ReactNode) => (
-                <DsStack flex={1} style={{ minWidth: 0 }}>
+                <DsStack flex={1} className={styles.layoutCell}>
                     {part}
                 </DsStack>
             );
@@ -2521,15 +2519,11 @@ const EmbeddedWorkflows = () => {
         }]
       }],
       renderParts: parts => <DsStack direction="row" gap="var(--md)" alignItems="stretch">
-                    <DsStack flex={1} style={{
-          minWidth: 0
-        }}>
+                    <DsStack flex={1} className={styles.layoutCell}>
                         {parts.editor}
                     </DsStack>
                     <DsDivider orientation="vertical" />
-                    <DsStack flex={1} style={{
-          minWidth: 0
-        }}>
+                    <DsStack flex={1} className={styles.layoutCell}>
                         {parts.time}
                     </DsStack>
                 </DsStack>
@@ -2611,11 +2605,11 @@ const GroupColumns = () => {
         ],
         renderParts: (parts) => (
             <DsStack direction="row" gap="var(--md)" alignItems="stretch">
-                <DsStack flex={1} style={{ minWidth: 0 }}>
+                <DsStack flex={1} className={styles.layoutCell}>
                     {parts.editor}
                 </DsStack>
                 <DsDivider orientation="vertical" />
-                <DsStack flex={1} style={{ minWidth: 0 }}>
+                <DsStack flex={1} className={styles.layoutCell}>
                     {parts.time}
                 </DsStack>
             </DsStack>
