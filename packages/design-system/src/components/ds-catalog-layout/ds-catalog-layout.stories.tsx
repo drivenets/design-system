@@ -18,9 +18,9 @@ import { DsSplitButton } from '../ds-split-button';
 import { DsTable, type DsColumnDef } from '../ds-table';
 import { DsAvatar } from '../ds-avatar';
 import { DsBreadcrumb, type DsBreadcrumbItem } from '../ds-breadcrumb';
+import { DsDapHeaderLogo } from '../ds-dap-header-logo';
 import { DsIcon, type IconType } from '../ds-icon';
 import { DsSmartTabs } from '../ds-smart-tabs';
-import { DsDapHeaderLogo } from '../ds-dap-header-logo';
 import styles from './ds-catalog-layout.stories.module.scss';
 
 const catalogBreadcrumbItems: DsBreadcrumbItem[] = [
