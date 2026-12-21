@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { type Locator, page, userEvent } from 'vitest/browser';
 import DsSelect from '../ds-select';
 import type { DsSelectOption } from '../ds-select.types';
@@ -638,6 +638,270 @@ describe('DsSelect', () => {
 
 		await searchInput.clear();
 		await userEvent.keyboard('{Escape}');
+	});
+
+	describe('disabled options', () => {
+		const optionsWithDisabled: DsSelectOption[] = [
+			{ value: 'apple', label: 'Apple' },
+			{ value: 'banana', label: 'Banana', disabled: true },
+			{ value: 'cherry', label: 'Cherry' },
+		];
+
+		it('should mark a disabled option and not select it on click', async () => {
+			await page.render(<ControlledSelectHarness options={optionsWithDisabled} style={{ width: '200px' }} />);
+
+			const trigger = page.getByRole('combobox');
+
+			await trigger.click();
+
+			const disabledOption = page.getByRole('option', { name: 'Banana' });
+			await expect.element(disabledOption).toHaveAttribute('aria-disabled', 'true');
+			await expect.element(page.getByRole('option', { name: 'Apple' })).not.toHaveAttribute('aria-disabled');
+
+			await disabledOption.click({ force: true });
+
+			await expect.element(trigger).toMatchTextContent(PLACEHOLDER);
+		});
+
+		it('should skip a disabled option with the keyboard', async () => {
+			await page.render(<ControlledSelectHarness options={optionsWithDisabled} style={{ width: '200px' }} />);
+
+			const trigger = page.getByRole('combobox');
+
+			await trigger.click();
+			await userEvent.keyboard('{Home}');
+			await expect.element(page.getByRole('option', { name: 'Apple' })).toHaveAttribute('data-highlighted');
+
+			await userEvent.keyboard('{ArrowDown}');
+			await expect.element(page.getByRole('option', { name: 'Cherry' })).toHaveAttribute('data-highlighted');
+
+			await userEvent.keyboard('{Enter}');
+			await expect.element(trigger).toMatchTextContent('Cherry');
+		});
+
+		it('should leave disabled options out of "All" in multi select mode', async () => {
+			const onValueChange = vi.fn();
+
+			await page.render(
+				<DsSelect options={optionsWithDisabled} value={[]} onValueChange={onValueChange} multiple />,
+			);
+
+			await page.getByRole('combobox').click();
+			await page.getByRole('option', { name: 'All' }).click();
+
+			expect(onValueChange).toHaveBeenLastCalledWith(['apple', 'cherry']);
+		});
+
+		it('should keep a selected disabled option when "All" is toggled in multi select mode', async () => {
+			const onValueChange = vi.fn();
+
+			const { rerender } = await page.render(
+				<DsSelect options={optionsWithDisabled} value={['banana']} onValueChange={onValueChange} multiple />,
+			);
+
+			await page.getByRole('combobox').click();
+			await page.getByRole('option', { name: 'All' }).click();
+
+			expect(onValueChange).toHaveBeenLastCalledWith(['banana', 'apple', 'cherry']);
+
+			await rerender(
+				<DsSelect
+					options={optionsWithDisabled}
+					value={['banana', 'apple', 'cherry']}
+					onValueChange={onValueChange}
+					multiple
+				/>,
+			);
+
+			await page.getByRole('option', { name: 'All' }).click();
+
+			expect(onValueChange).toHaveBeenLastCalledWith(['banana']);
+		});
+
+		it('should keep a selected disabled option on "Clear All" and give its chip no delete button', async () => {
+			const onValueChange = vi.fn();
+
+			await page.render(
+				<DsSelect
+					options={optionsWithDisabled}
+					value={['banana', 'apple']}
+					onValueChange={onValueChange}
+					multiple
+				/>,
+			);
+
+			await page.getByRole('combobox').click();
+
+			const enabledChip = page.getByRole('button', { name: exactAriaName('Apple') });
+			await expect.element(enabledChip.getByRole('button', { name: 'Delete chip' })).toBeInTheDocument();
+			await expect
+				.element(page.getByRole('button', { name: exactAriaName('Banana') }))
+				.not.toBeInTheDocument();
+			expect(page.getByRole('button', { name: 'Delete chip' }).elements()).toHaveLength(1);
+
+			await page.getByRole('button', { name: 'Clear All' }).click();
+
+			expect(onValueChange).toHaveBeenLastCalledWith(['banana']);
+		});
+
+		it('should keep a selected disabled option and skip onClear when cleared with Backspace', async () => {
+			const onValueChange = vi.fn();
+			const onClear = vi.fn();
+
+			await page.render(
+				<DsSelect
+					options={optionsWithDisabled}
+					value={['banana', 'apple']}
+					onValueChange={onValueChange}
+					onClear={onClear}
+					multiple
+					clearable
+				/>,
+			);
+
+			(page.getByRole('combobox').element() as HTMLElement).focus();
+			await userEvent.keyboard('{Backspace}');
+
+			expect(onValueChange).toHaveBeenLastCalledWith(['banana']);
+			expect(onClear).not.toHaveBeenCalled();
+		});
+
+		it('should keep a selected disabled option and skip onClear when cleared with the clear button', async () => {
+			const onValueChange = vi.fn();
+			const onClear = vi.fn();
+
+			await page.render(
+				<DsSelect
+					options={optionsWithDisabled}
+					value={['banana', 'apple']}
+					onValueChange={onValueChange}
+					onClear={onClear}
+					multiple
+					clearable
+				/>,
+			);
+
+			await page.getByRole('combobox').hover();
+			await page.getByRole('button', { name: 'Clear value' }).click();
+
+			expect(onValueChange).toHaveBeenLastCalledWith(['banana']);
+			expect(onClear).not.toHaveBeenCalled();
+		});
+
+		it('should clear a selected disabled option and call onClear in single select mode', async () => {
+			const onValueChange = vi.fn();
+			const onClear = vi.fn();
+
+			await page.render(
+				<DsSelect
+					options={optionsWithDisabled}
+					value="banana"
+					onValueChange={onValueChange}
+					onClear={onClear}
+					clearable
+				/>,
+			);
+
+			(page.getByRole('combobox').element() as HTMLElement).focus();
+			await userEvent.keyboard('{Backspace}');
+
+			expect(onValueChange).toHaveBeenLastCalledWith('');
+			expect(onClear).toHaveBeenCalledTimes(1);
+
+			await page.getByRole('combobox').hover();
+			await page.getByRole('button', { name: 'Clear value' }).click();
+
+			expect(onClear).toHaveBeenCalledTimes(2);
+		});
+
+		it('should hide "Clear All" when only disabled options are selected', async () => {
+			await page.render(<DsSelect options={optionsWithDisabled} value={['banana']} multiple />);
+
+			await page.getByRole('combobox').click();
+
+			await expect.element(page.getByRole('option', { name: 'Banana' })).toBeInTheDocument();
+			await expect.element(page.getByRole('button', { name: 'Clear All' })).not.toBeInTheDocument();
+		});
+
+		it('should not clear on Backspace when only disabled options are selected', async () => {
+			const onValueChange = vi.fn();
+			const onClear = vi.fn();
+
+			await page.render(
+				<DsSelect
+					options={optionsWithDisabled}
+					value={['banana']}
+					onValueChange={onValueChange}
+					onClear={onClear}
+					multiple
+					clearable
+				/>,
+			);
+
+			(page.getByRole('combobox').element() as HTMLElement).focus();
+			await userEvent.keyboard('{Backspace}');
+
+			expect(onValueChange).not.toHaveBeenCalled();
+			expect(onClear).not.toHaveBeenCalled();
+		});
+
+		it('should hide the clear button when only disabled options are selected', async () => {
+			await page.render(
+				<DsSelect options={optionsWithDisabled} value={['banana']} onClear={vi.fn()} multiple clearable />,
+			);
+
+			await page.getByRole('combobox').hover();
+
+			await expect.element(page.getByRole('combobox')).toBeInTheDocument();
+			await expect.element(page.getByRole('button', { name: 'Clear value' })).not.toBeInTheDocument();
+		});
+
+		it('should not change the value on Enter when a selected disabled option is highlighted on open', async () => {
+			const onValueChange = vi.fn();
+
+			await page.render(
+				<DsSelect options={optionsWithDisabled} value={['banana']} onValueChange={onValueChange} multiple />,
+			);
+
+			await page.getByRole('combobox').click();
+
+			const disabledOption = page.getByRole('option', { name: 'Banana' });
+			await expect.element(disabledOption).toHaveAttribute('data-highlighted');
+
+			await userEvent.keyboard('{Enter}');
+
+			expect(onValueChange).not.toHaveBeenCalled();
+		});
+
+		it('should not give a highlighted disabled option the hover background', async () => {
+			await page.render(<DsSelect options={optionsWithDisabled} value={['banana']} multiple />);
+
+			await page.getByRole('combobox').click();
+
+			const disabledOption = page.getByRole('option', { name: 'Banana' });
+			await expect.element(disabledOption).toHaveAttribute('data-highlighted');
+
+			expect(getComputedStyle(disabledOption.element()).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+		});
+
+		it('should disable "All" when every option is disabled', async () => {
+			await page.render(
+				<DsSelect
+					options={[
+						{ value: 'apple', label: 'Apple', disabled: true },
+						{ value: 'banana', label: 'Banana', disabled: true },
+					]}
+					value={[]}
+					multiple
+				/>,
+			);
+
+			await page.getByRole('combobox').click();
+
+			const selectAll = page.getByRole('option', { name: 'All' });
+			await expect.element(selectAll).toHaveAttribute('aria-disabled', 'true');
+			await expect.element(selectAll.getByRole('checkbox')).toBeDisabled();
+		});
 	});
 
 	// DsModal aria-hides everything outside itself each time it opens, so a listbox
