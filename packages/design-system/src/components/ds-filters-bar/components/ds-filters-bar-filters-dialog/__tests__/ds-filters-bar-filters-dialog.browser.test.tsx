@@ -493,6 +493,30 @@ describe('DsFiltersBar.FiltersDialog other field types', () => {
 		]);
 	});
 
+	it('words the operators that have no common symbol once', async () => {
+		await page.render(
+			<Harness
+				tabs={[
+					{
+						...INPUT_NAME,
+						schema: { type: 'text', id: 'name', label: 'Name', operators: ['~', '!~', '='] },
+					},
+				]}
+			/>,
+		);
+
+		await expect.element(operatorSelect()).toMatchTextContent('Input › Name contains');
+
+		await operatorSelect().click();
+
+		await expect
+			.element(page.getByRole('option', { name: 'Input › Name does not contain', exact: true }))
+			.toBeVisible();
+		await expect
+			.element(page.getByRole('option', { name: 'Input › Name = (equals)', exact: true }))
+			.toBeVisible();
+	});
+
 	it('edits a number with one input, and a range after picking between', async () => {
 		const onChange = vi.fn();
 		await page.render(<Harness tabs={[PARENTS]} onChange={onChange} />);

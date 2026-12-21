@@ -27,7 +27,8 @@ export type DsFilterFieldsLocale = Pick<DsFiltersBarResolvedLocale, 'operators' 
 
 /**
  * An operator listed as a plain value takes its words from `words`; an object keeps the words it
- * sets. Omitted operators mean every operator of the type.
+ * sets, and an operator that shows its words in chips takes the object's label as its symbol.
+ * Omitted operators mean every operator of the type.
  */
 const resolveOperators = <TValue extends DsFilterOperatorValue>(
 	operators: DsFilterOperators<TValue> | undefined,
@@ -37,12 +38,10 @@ const resolveOperators = <TValue extends DsFilterOperatorValue>(
 	(operators ?? allowed).map((operator) => {
 		const written: DsFilterOperator<TValue> = typeof operator === 'object' ? operator : { value: operator };
 		const word = words[written.value];
+		const label = written.label ?? word.label;
+		const symbol = word.symbol === word.label ? label : word.symbol;
 
-		return {
-			value: written.value,
-			label: written.label ?? word.label,
-			symbol: written.symbol ?? word.symbol,
-		};
+		return { value: written.value, label, symbol: written.symbol ?? symbol };
 	});
 
 const resolvePresets = (

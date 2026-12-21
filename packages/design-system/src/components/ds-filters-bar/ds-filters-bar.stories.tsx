@@ -486,6 +486,40 @@ export const Localized: Story = {
 };
 
 /**
+ * Chips show `=`, `≠`, `>`, `≥`, `<` and `≤` as symbols, and `contains` and `does not contain` in
+ * words. Set any operator's `symbol` through `locale.operators`, or with an operator object on the
+ * field.
+ */
+export const OperatorWords: Story = {
+	args: {
+		fields: [
+			{ type: 'text', id: 'name', label: 'Name' },
+			{ type: 'text', id: 'description', label: 'Description' },
+			{
+				type: 'enum',
+				id: 'status',
+				label: 'Status',
+				options: [
+					{ value: 'active', label: 'Active' },
+					{ value: 'deprecated', label: 'Deprecated' },
+				],
+			},
+			{ type: 'number', id: 'ports', label: 'Ports' },
+		],
+		defaultValue: {
+			conditions: [
+				{ kind: 'field', field: 'name', operator: '~', value: 'core' },
+				{ kind: 'field', field: 'description', operator: '!~', value: 'lab' },
+				{ kind: 'field', field: 'status', operator: '!=', value: ['deprecated'] },
+				{ kind: 'field', field: 'ports', operator: '>=', value: 24 },
+			],
+		},
+		defaultExpanded: true,
+		resultCount: 12,
+	},
+};
+
+/**
  * Collapsed, the bar reads as one line: each condition as `Label operator: value;`, the search as
  * `Search: text;` (or `Scope: text;` with scopes), then `resultCount`. It starts collapsed unless
  * `defaultExpanded` is set.
