@@ -28,6 +28,7 @@ import {
 	type BuilderDraft,
 	type BuilderPartBox,
 	type BuilderPathSegment,
+	type BuilderRevisitStep,
 	activateBuilderGroupPart,
 	addBuilderGroupPart,
 	builderDraftConditions,
@@ -42,6 +43,7 @@ import {
 	heldOptionValues,
 	normalizeBuilderDraft,
 	removeBuilderGroupPart,
+	revisitBuilderStep,
 	setBuilderGroupPart,
 	setBuilderInput,
 	toFieldCondition,
@@ -49,51 +51,78 @@ import {
 } from './ds-filters-bar-builder.utils';
 import styles from './ds-filters-bar-builder.module.scss';
 
+type Locale = Required<DsFiltersBarBuilderLocale>;
+
+const segmentName = (step: BuilderRevisitStep, text: string, locale: Locale): string => {
+	switch (step) {
+		case 'field':
+			return locale.changeField(text);
+		case 'subfield':
+			return locale.changeSubfield(text);
+		case 'operator':
+			return locale.changeOperator(text);
+	}
+};
+
 interface SelectionPathProps {
 	segments: ReadonlyArray<BuilderPathSegment>;
-	clearLabel: string;
+	revisit: BuilderRevisitStep | null;
+	locale: Locale;
+	onRevisit: (step: BuilderRevisitStep) => void;
 	onClear: () => void;
 }
 
-const SelectionPath = ({ segments, clearLabel, onClear }: SelectionPathProps) => {
+const SelectionPath = ({ segments, revisit, locale, onRevisit, onClear }: SelectionPathProps) => {
 	if (segments.length === 0) {
 		return null;
 	}
 
 	return (
 		<div className={styles.pathRow}>
-			<DsTag
-				selected
-				label={
+			<div className={styles.pathBox}>
+				<DsTypography asChild variant="body-sm-reg">
 					<span className={styles.path}>
-						{segments.map((segment, index) => (
-							<span key={segment.key} className={styles.segment}>
-								{index > 0 && (
-									<>
-										<span className={styles.visuallyHidden}>, </span>
+						{segments.map((segment, index) => {
+							const step = segment.key === 'value' ? null : segment.key;
+							const isRevisited = !!step && step === revisit;
+
+							return (
+								<span key={segment.key} className={styles.segment}>
+									{index > 0 && (
 										<DsIcon
 											icon="keyboard_arrow_right"
 											size="tiny"
 											aria-hidden
 											className={styles.separator}
 										/>
-									</>
-								)}
-								<span className={segment.emphasized ? styles.pathValue : undefined}>{segment.text}</span>
-							</span>
-						))}
+									)}
+									{step ? (
+										<button
+											type="button"
+											className={classNames(styles.segmentButton, {
+												[styles.revisitedSegment]: isRevisited,
+											})}
+											aria-label={segmentName(step, segment.text, locale)}
+											aria-current={isRevisited ? 'step' : undefined}
+											onClick={() => onRevisit(step)}
+										>
+											{segment.text}
+										</button>
+									) : (
+										<span className={segment.emphasized ? styles.pathValue : undefined}>{segment.text}</span>
+									)}
+								</span>
+							);
+						})}
 					</span>
-				}
-				locale={{ deleteAriaLabel: clearLabel }}
-				onDelete={onClear}
-			/>
+				</DsTypography>
+				<DsButtonV3 variant="tertiary" size="tiny" icon="close" aria-label={locale.clear} onClick={onClear} />
+			</div>
 		</div>
 	);
 };
 
 const MAX_ADD_TAGS = 2;
-
-type Locale = Required<DsFiltersBarBuilderLocale>;
 
 interface PartBoxProps {
 	box: BuilderPartBox;
@@ -176,8 +205,9 @@ const AddParts = ({ parts, locale, onAdd }: AddPartsProps) => {
  * operator, then value; enum: value; group: one box per part, with the active part's control
  * below and Confirm in place of Save. Date presets and enum options are offered on the value step,
  * a tree field shows its tree there. A condition the dialog cannot hold, such as several enum
- * values or a range, opens at its value step with the value empty. Save and close keep the builder
- * view.
+ * values or a range, opens at its value step with the value empty. The field, subfield and operator in
+ * the selection path go back to that step; a new subfield or operator keeps the later steps that
+ * still fit, a new field starts over. Save and close keep the builder view.
  *
  * Owns the dialog and its draft: empty when opened from the add button, filled from the condition
  * when opened from a field chip. On open and on each change, the conditions Save would leave pass
@@ -328,7 +358,9 @@ export const Builder = ({ suggestedFields, ref, className, style }: DsFiltersBar
 				<DsModal.Body className={styles.body}>
 					<SelectionPath
 						segments={view.path}
-						clearLabel={locale.clear}
+						revisit={draft.revisit}
+						locale={locale}
+						onRevisit={(step) => update(revisitBuilderStep(draft, step))}
 						onClear={() => update(emptyBuilderDraft())}
 					/>
 

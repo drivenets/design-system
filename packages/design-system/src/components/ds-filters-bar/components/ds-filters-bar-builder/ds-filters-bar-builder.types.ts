@@ -15,6 +15,20 @@ export interface DsFiltersBarBuilderLocale {
 	 * Accessible name of the control that clears the selection in progress
 	 */
 	clear?: string;
+	/**
+	 * Accessible name of the path segment that goes back to the field step. Receives the field label.
+	 */
+	changeField?: (fieldLabel: string) => string;
+	/**
+	 * Accessible name of the path segment that goes back to the subfield step. Receives the subfield
+	 * label.
+	 */
+	changeSubfield?: (subfieldLabel: string) => string;
+	/**
+	 * Accessible name of the path segment that goes back to the operator step. Receives the operator
+	 * label.
+	 */
+	changeOperator?: (operatorLabel: string) => string;
 	searchField?: string;
 	selectField?: string;
 	searchSubfield?: string;
@@ -81,6 +95,9 @@ export const defaultDsFiltersBarBuilderLocale: Required<DsFiltersBarBuilderLocal
 	title: 'Query builder',
 	close: 'Close',
 	clear: 'Clear selection',
+	changeField: (fieldLabel) => `Change field: ${fieldLabel}`,
+	changeSubfield: (subfieldLabel) => `Change subfield: ${subfieldLabel}`,
+	changeOperator: (operatorLabel) => `Change operator: ${operatorLabel}`,
 	searchField: 'Search field',
 	selectField: 'Select a field',
 	searchSubfield: 'Search subfield',

@@ -23,6 +23,16 @@ const FIELDS: ReadonlyArray<DsFilterField> = [
 					{ value: '=', label: 'Equal' },
 				],
 			},
+			{
+				type: 'text',
+				id: 'vendor',
+				label: 'Vendor',
+				operators: [
+					{ value: '~', label: 'Contains' },
+					{ value: '=', label: 'Equal' },
+				],
+			},
+			{ type: 'number', id: 'size', label: 'Size', operators: [{ value: '>', label: 'greater than' }] },
 		],
 	},
 	{ type: 'text', id: 'output', label: 'Output', operators: [{ value: '=', label: 'Equal' }] },
@@ -344,6 +354,137 @@ describe('DsFiltersBar builder editing a condition', () => {
 		await chip('owner').click();
 
 		await expect.element(dialog()).not.toBeInTheDocument();
+	});
+});
+
+describe('DsFiltersBar builder changing a step from the path', () => {
+	const segmentButton = (name: string) => dialog().getByRole('button', { name, exact: true });
+	const caption = (text: string) => dialog().getByText(text, { exact: true });
+
+	const openInputChip = async (onValueChange = vi.fn()) => {
+		await page.render(<Harness defaultValue={conditions(INPUT_NAME)} onValueChange={onValueChange} />);
+		await chip('Input › Name').getByText('Input › Name', { exact: true }).click();
+		await expect.element(dialog()).toBeVisible();
+
+		return onValueChange;
+	};
+
+	it('changes the subfield of a chip, keeps the operator and value, and replaces the chip on save', async () => {
+		const onValueChange = await openInputChip();
+
+		await segmentButton('Change subfield: Name').click();
+
+		await expect.element(caption('Select a subfield')).toBeVisible();
+		await expect.element(segmentButton('Change subfield: Name')).toHaveAttribute('aria-current', 'step');
+		await expect.element(choice('Name')).toHaveAttribute('aria-pressed', 'true');
+
+		await choice('Vendor').click();
+
+		await expect.element(segmentButton('Change subfield: Vendor')).not.toHaveAttribute('aria-current');
+		await expect.element(segmentButton('Change operator: Contains')).toBeVisible();
+		await expect.element(valueInput()).toHaveValue('AAA');
+
+		await choice('Save query').click();
+
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(conditions({ ...INPUT_NAME, subfield: 'vendor' }));
+		await expect.element(chip('Input › Vendor').getByText('AAA', { exact: true })).toBeVisible();
+		expect(page.getByRole('button', { name: /^Remove filter: / }).elements()).toHaveLength(1);
+	});
+
+	it('changes the operator and keeps the value', async () => {
+		const onValueChange = await openInputChip();
+
+		await segmentButton('Change operator: Contains').click();
+
+		await expect.element(caption('Select an operator')).toBeVisible();
+
+		await choice('Equal').click();
+
+		await expect.element(valueInput()).toHaveValue('AAA');
+
+		await choice('Save query').click();
+
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(conditions({ ...INPUT_NAME, operator: '=' }));
+	});
+
+	it('drops the operator and value for a subfield of another type', async () => {
+		await openInputChip();
+
+		await segmentButton('Change subfield: Name').click();
+		await choice('Size').click();
+
+		await expect.element(caption('Select an operator')).toBeVisible();
+		await expect.element(pathSegment('AAA')).not.toBeInTheDocument();
+		await expect.element(choice('Save query')).toBeDisabled();
+	});
+
+	it('starts over from a different top field', async () => {
+		const onValueChange = await openInputChip();
+
+		await segmentButton('Change field: Input').click();
+
+		await expect.element(caption('Select a field')).toBeVisible();
+		await expect.element(choice('Input')).toHaveAttribute('aria-pressed', 'true');
+		await expect.element(choice('Save query')).toBeEnabled();
+
+		await choice('Status').click();
+
+		await expect.element(segmentButton('Change subfield: Name')).not.toBeInTheDocument();
+		await expect.element(pathSegment('AAA')).not.toBeInTheDocument();
+		await expect.element(caption('Select a value')).toBeVisible();
+		await expect.element(choice('Save query')).toBeDisabled();
+		expect(onValueChange).not.toHaveBeenCalled();
+	});
+
+	it('goes back to the value step with everything kept when the same choice is made', async () => {
+		await openInputChip();
+
+		await segmentButton('Change subfield: Name').click();
+		await choice('Name').click();
+
+		await expect.element(valueInput()).toHaveValue('AAA');
+		await expect.element(segmentButton('Change subfield: Name')).not.toHaveAttribute('aria-current');
+	});
+
+	it('reaches the segments with Tab and opens a step with Enter or Space', async () => {
+		await openInputChip();
+
+		(segmentButton('Change field: Input').element() as HTMLElement).focus();
+
+		await userEvent.tab();
+		await expect.element(segmentButton('Change subfield: Name')).toHaveFocus();
+		await userEvent.tab();
+		await expect.element(segmentButton('Change operator: Contains')).toHaveFocus();
+		await userEvent.tab();
+		await expect.element(segmentButton('Clear selection')).toHaveFocus();
+
+		await userEvent.tab({ shift: true });
+		await userEvent.keyboard('{Enter}');
+		await expect.element(caption('Select an operator')).toBeVisible();
+
+		(segmentButton('Change subfield: Name').element() as HTMLElement).focus();
+		await userEvent.keyboard(' ');
+		await expect.element(caption('Select a subfield')).toBeVisible();
+	});
+
+	it('names the segments through locale.builder', async () => {
+		await page.render(
+			<Harness
+				defaultValue={conditions(INPUT_NAME)}
+				locale={{
+					builder: {
+						changeField: (label) => `Edit ${label}`,
+						changeSubfield: (label) => `Edit sub ${label}`,
+						changeOperator: (label) => `Edit op ${label}`,
+					},
+				}}
+			/>,
+		);
+		await chip('Input › Name').getByText('Input › Name', { exact: true }).click();
+
+		for (const name of ['Edit Input', 'Edit sub Name', 'Edit op Contains']) {
+			await expect.element(segmentButton(name)).toBeVisible();
+		}
 	});
 });
 
