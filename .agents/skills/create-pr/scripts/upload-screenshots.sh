@@ -1,16 +1,11 @@
 #!/usr/bin/env bash
-# Usage: upload-screenshots.sh [--repo owner/name] [--branch name] AR-1234 before-x.png after-x.png [...]
-# --repo: the fork to push to when it isn't origin (Routines, whose origin is drivenets/design-system).
+# Usage: upload-screenshots.sh [--branch name] AR-1234 before-x.png after-x.png [...]
 set -euo pipefail
 
+slug=drivenets/design-system
 branch=pr-screenshots
-repo=
 while [ $# -gt 0 ]; do
 	case $1 in
-		--repo)
-			repo=$2
-			shift 2
-			;;
 		--branch)
 			branch=$2
 			shift 2
@@ -20,27 +15,15 @@ while [ $# -gt 0 ]; do
 done
 
 if [ $# -lt 2 ]; then
-	echo "Usage: $0 [--repo owner/name] [--branch name] AR-XXXX <file.png> [file.png ...]" >&2
+	echo "Usage: $0 [--branch name] AR-XXXX <file.png> [file.png ...]" >&2
 	exit 1
 fi
 
 ticket=$1
 shift
 origin_url=$(git remote get-url origin)
-
-if [ -n "$repo" ]; then
-	slug=$repo
-	# Same host and auth as origin, other repo: works for SSH, HTTPS and the cloud git proxy.
-	remote=$(sed -E "s#[^/:]+/[^/]+\$#${repo}#" <<<"$origin_url")
-else
-	slug=$(gh repo view "$origin_url" --json nameWithOwner -q .nameWithOwner)
-	remote=origin
-fi
-
-if [ "$slug" = drivenets/design-system ]; then
-	echo "target is upstream; push screenshots to your fork (Routines: pass --repo)" >&2
-	exit 1
-fi
+# Same host and auth as origin (SSH, HTTPS or the cloud git proxy), also when origin is a fork.
+remote=$(sed -E "s#[^/:]+/[^/]+/?\$#${slug}#" <<<"$origin_url")
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

@@ -10,6 +10,9 @@ import { DsTagFilter, type TagFilterItem } from '../ds-tag-filter';
 import { initialFilterState, applyFilters, filtersToTags, removeTag } from './comments-filters';
 import { CommentsFilterModal } from './components/comments-filter-modal';
 
+const withCommentId = <R,>(callback: ((commentId: string) => R) | undefined, commentId: string) =>
+	callback && (() => callback(commentId));
+
 export const DsCommentsDrawer = ({
 	open,
 	onOpenChange,
@@ -18,8 +21,11 @@ export const DsCommentsDrawer = ({
 	onShowResolvedChange,
 	searchQuery = '',
 	onSearchChange,
+	selectedCommentId,
 	onCommentClick,
 	onResolveComment,
+	onUnresolveComment,
+	onEdit,
 	onToggleActionRequired,
 	onForward,
 	onMarkUnread,
@@ -181,13 +187,16 @@ export const DsCommentsDrawer = ({
 								key={comment.id}
 								comment={comment}
 								overflow="displayed"
+								selected={comment.id === selectedCommentId}
 								onClick={() => onCommentClick?.(comment)}
-								onResolve={() => onResolveComment?.(comment.id)}
-								onToggleActionRequired={() => onToggleActionRequired?.(comment.id)}
-								onForward={() => onForward?.(comment.id)}
-								onMarkUnread={() => onMarkUnread?.(comment.id)}
-								onCopyLink={() => onCopyLink?.(comment.id)}
-								onDelete={() => onDelete?.(comment.id)}
+								onResolve={withCommentId(onResolveComment, comment.id)}
+								onUnresolve={withCommentId(onUnresolveComment, comment.id)}
+								onEdit={withCommentId(onEdit, comment.id)}
+								onToggleActionRequired={withCommentId(onToggleActionRequired, comment.id)}
+								onForward={withCommentId(onForward, comment.id)}
+								onMarkUnread={withCommentId(onMarkUnread, comment.id)}
+								onCopyLink={withCommentId(onCopyLink, comment.id)}
+								onDelete={withCommentId(onDelete, comment.id)}
 							/>
 						))
 					)}

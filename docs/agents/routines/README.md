@@ -56,7 +56,7 @@ Rules for every run, on top of its instructions file:
 
 - **Worktree:** the run works only in its own worktree, which starts detached at `main` of `drivenets/design-system`. Never switch, commit or stash in another checkout. Branches for PRs start from that commit.
 - **Setup:** the worktree has no `node_modules`. Run `pnpm install --frozen-lockfile` before the first `pnpm` command (`.claude/hooks/cloud-setup.sh` does nothing locally). Before browser tests or screenshots, run `pnpm --filter @drivenets/design-system exec playwright install chromium`, so the Chromium build matches the lockfile.
-- **GitHub:** use `gh`, logged in as the owner. Push PR branches with `git push -u <drivenets remote> HEAD` and open PRs with `gh pr create -R drivenets/design-system --base main --head <branch>`. For Routines, this replaces the `origin` push in [`create-pr`](../../../.agents/skills/create-pr/SKILL.md) and the fork rule in [AGENTS.md](../../../AGENTS.md#git--prs), so teammates can push to the branch. Only the Request triage [Screenshots](request-triage.md#settings) branch goes to the owner's fork.
+- **GitHub:** use `gh`, logged in as the owner. Push PR branches to `drivenets/design-system` and open PRs there, as [`create-pr`](../../../.agents/skills/create-pr/SKILL.md) says.
 - **Docker:** visual tests (`storybook-visual`) need Docker Desktop running. When `docker info` fails, skip them and say so in the run's report.
 - **Auto-fix:** after opening a PR, turn on Auto-fix for it with the app's PR tools, so the app wakes the session on CI failures, review comments and the merge. A wake-up only happens while the app is open; the next run's follow-up step covers what was missed.
 - **Missed runs:** a run due while the computer is asleep or the app is closed starts at the next launch. Nothing else catches up, so the instructions must cope with a late or skipped run (the Weekly release skips a late run).
@@ -99,16 +99,16 @@ Otherwise run the weekly Design System release for the drivenets/design-system r
 
 ## Request triage
 
-| Field        | Value                                                                                                                   |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| Task ID      | `request-triage`                                                                                                        |
-| Title        | `Request triage (design-system)`                                                                                        |
-| Schedule     | `0 7-18 * * 0-5`                                                                                                        |
-| Model        | Opus 5.5 (`claude-opus-5-5`): in shadow tests Sonnet stopped after writing a failing test, Opus finished the fix        |
-| Folder       | The owner's checkout of `drivenets/design-system`, worktree on                                                          |
-| Connectors   | Atlassian (Jira), Figma, Slack. GitHub through `gh`; screenshots go to the owner's fork (`iromanchuk-dn/design-system`) |
-| Instructions | [request-triage.md](request-triage.md)                                                                                  |
-| Output       | Comments and `ds-bot*` labels on DS Bug tickets, `claude/ar-*` PRs labeled `ds-bot`, `#design-system-ai-notifications`  |
+| Field        | Value                                                                                                                  |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Task ID      | `request-triage`                                                                                                       |
+| Title        | `Request triage (design-system)`                                                                                       |
+| Schedule     | `0 7-18 * * 0-5`                                                                                                       |
+| Model        | Opus 5.5 (`claude-opus-5-5`): in shadow tests Sonnet stopped after writing a failing test, Opus finished the fix       |
+| Folder       | The owner's checkout of `drivenets/design-system`, worktree on                                                         |
+| Connectors   | Atlassian (Jira), Figma, Slack. GitHub through `gh`                                                                    |
+| Instructions | [request-triage.md](request-triage.md)                                                                                 |
+| Output       | Comments and `ds-bot*` labels on DS Bug tickets, `claude/ar-*` PRs labeled `ds-bot`, `#design-system-ai-notifications` |
 
 Stored prompt: the [check](#routine-switch) with `Request triage` and `request-triage.md`, then:
 
@@ -116,14 +116,14 @@ Stored prompt: the [check](#routine-switch) with `Request triage` and `request-t
 Otherwise run the hourly request triage for the drivenets/design-system repository and follow the file exactly. It is the source of truth for which Jira tickets to pick up, what to ask reporters, what to implement and how to open PRs. Its Mode setting decides whether you may write anything.
 ```
 
-Extra setup for this Routine: the owner needs a Figma Dev or Full seat in the Drivenets Figma org (a View seat allows only a few MCP calls a month), and the `ds-bot` label must exist in the GitHub repo (`gh label create ds-bot -R drivenets/design-system --description "Opened by the Request triage Routine"`). PR screenshots go to the owner's fork: put its name in the Screenshots setting of [request-triage.md](request-triage.md#settings). To test changes, set the Mode to `shadow` in a PR and use **Run now**: it processes only the shadow tickets and writes nothing.
+Extra setup for this Routine: the owner needs a Figma Dev or Full seat in the Drivenets Figma org (a View seat allows only a few MCP calls a month), and the `ds-bot` label must exist in the GitHub repo (`gh label create ds-bot -R drivenets/design-system --description "Opened by the Request triage Routine"`). To test changes, set the Mode to `shadow` in a PR and use **Run now**: it processes only the shadow tickets and writes nothing.
 
 ## Creating or taking over a Routine
 
 Do this when setting a Routine up for the first time, or when its owner leaves and someone else takes it over. The new owner needs:
 
 - The Claude desktop app, open on a computer that is awake during the Routine's schedule.
-- A checkout of `drivenets/design-system` with a remote that points to it, and `gh` logged in with write access to the repo.
+- A checkout of `drivenets/design-system` whose `origin` points to it (from a fork checkout, point `origin` at the main repo first, as the [README](../../../README.md#development-workflow) says), and `gh` logged in with write access to the repo.
 - The Atlassian and Slack connectors (and Figma for Request triage) connected in the app.
 - Membership in `#design-system-ai-notifications` (a private channel), so their Slack connector can post there.
 

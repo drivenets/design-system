@@ -3,4 +3,4 @@
 '@drivenets/design-system-mcp': patch
 ---
 
-Update dependencies
+Update Radix, Zag, TanStack Virtual and cachified dependencies.

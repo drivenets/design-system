@@ -28,6 +28,7 @@ const COMPONENTS = [
 	'comment-card',
 	'comment-indicator',
 	'comments-drawer',
+	'content-indication',
 	'dap-header-logo',
 	'dap-icon',
 	'date-picker',

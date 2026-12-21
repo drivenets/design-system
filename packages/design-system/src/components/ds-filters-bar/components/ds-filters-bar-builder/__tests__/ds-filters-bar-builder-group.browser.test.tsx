@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { DsFiltersBar } from '../../../ds-filters-bar';
 import type {
 	DsFilterConditionOption,
@@ -9,6 +9,7 @@ import type {
 	DsFilterGroupValue,
 	DsFilterOption,
 	DsFilterOptionsLoader,
+	DsFilterTreeNode,
 	DsFiltersBarProps,
 } from '../../../ds-filters-bar.types';
 
@@ -119,7 +120,7 @@ const Harness = (props: DsFiltersBarProps) => (
 
 const dialog = () => page.getByRole('dialog', { name: 'Query builder' });
 const button = (name: string) => page.getByRole('button', { name, exact: true });
-const chip = () => button('Embedded workflows');
+const chip = () => page.getByRole('button', { name: /^Embedded workflows / });
 const chipRemoveButtons = () => page.getByRole('button', { name: /^Remove filter: / });
 const partBox = (text: string) => dialog().getByRole('button', { name: text, exact: true });
 const confirmButton = () => button('Confirm');
@@ -136,6 +137,30 @@ const openGroupStep = async () => {
 	await button('Add filter').click();
 	await button('Embedded workflows').click();
 	await expect.element(partBox('Depth: Direct')).toBeVisible();
+};
+
+const segment = (text: string) => chip().getByText(text, { exact: true });
+
+const MANY_NODES: ReadonlyArray<DsFilterTreeNode> = Array.from({ length: 40 }, (_, index) => ({
+	value: `category-${String(index)}`,
+	label: `Category ${String(index)}`,
+}));
+
+const withManyCategories = (field: DsFilterGroupField): DsFilterGroupField => ({
+	...field,
+	parts: field.parts.map((part) =>
+		part.type === 'tree' ? { ...part, nodes: [...(part.nodes ?? []), ...MANY_NODES] } : part,
+	),
+});
+
+const scrollParent = (element: Element): HTMLElement => {
+	const parent = element.parentElement;
+
+	if (!parent) {
+		throw new Error('No scroll container');
+	}
+
+	return getComputedStyle(parent).overflowY === 'auto' ? parent : scrollParent(parent);
 };
 
 const openFromChip = async () => {
@@ -184,7 +209,9 @@ describe('DsFiltersBar builder group step', () => {
 			),
 		);
 		await expect.element(dialog()).not.toBeInTheDocument();
-		await expect.element(chip().getByText('Direct, Children', { exact: true })).toBeVisible();
+		await expect
+			.element(chip())
+			.toHaveAccessibleName('Embedded workflows Depth = Direct, Relationship = Children');
 		expect(chipRemoveButtons().elements()).toHaveLength(1);
 	});
 
@@ -284,8 +311,10 @@ describe('DsFiltersBar builder group step', () => {
 		);
 		await expect.element(dialog()).not.toBeInTheDocument();
 		await expect
-			.element(chip().getByText('Direct, Parents, Security, Firewall audit', { exact: true }))
-			.toBeVisible();
+			.element(chip())
+			.toHaveAccessibleName(
+				'Embedded workflows Depth = Direct, Relationship = Parents, Category = Security, Workflow name = Firewall audit',
+			);
 		expect(chipRemoveButtons().elements()).toHaveLength(1);
 	});
 
@@ -356,7 +385,9 @@ describe('DsFiltersBar builder group step', () => {
 				}) as DsFilterFieldCondition,
 			),
 		);
-		await expect.element(chip().getByText('Direct, Children', { exact: true })).toBeVisible();
+		await expect
+			.element(chip())
+			.toHaveAccessibleName('Embedded workflows Depth = Direct, Relationship = Children');
 	});
 
 	it('edits a text part in a text input without the value search', async () => {
@@ -391,5 +422,88 @@ describe('DsFiltersBar builder group step', () => {
 				}) as DsFilterFieldCondition,
 			),
 		);
+	});
+
+	describe('opening from a chip', () => {
+		it('opens with the part active whose segment was clicked', async () => {
+			const onValueChange = vi.fn();
+
+			await page.render(
+				<Harness defaultValue={conditions(workflowsCondition())} onValueChange={onValueChange} />,
+			);
+
+			await segment('Category = Security').click();
+
+			await expect.element(dialog()).toBeVisible();
+			await expect.element(partBox('Category: Security')).toHaveAttribute('aria-pressed', 'true');
+			await expect.element(partBox('Depth: Direct')).toHaveAttribute('aria-pressed', 'false');
+			await expect.element(categoryNode('Security')).toBeChecked();
+			expect(onValueChange).not.toHaveBeenCalled();
+
+			await button('Close').click();
+			await segment('Relationship = Children').click();
+
+			await expect.element(partBox('Relationship: Children')).toHaveAttribute('aria-pressed', 'true');
+			await expect.element(radio('Relationship', 'Children')).toBeChecked();
+
+			await pickRadio('Relationship', 'Parents');
+			await confirmButton().click();
+
+			expect(savedDocument(onValueChange)).toEqual(
+				conditions(
+					expect.objectContaining({
+						id: 'workflows-1',
+						value: { ...SAVED_VALUE, relationship: 'parents' },
+					}) as DsFilterFieldCondition,
+				),
+			);
+		});
+
+		it('opens with the first required part active from the group label', async () => {
+			await page.render(<Harness defaultValue={conditions(workflowsCondition())} />);
+
+			await openFromChip();
+
+			await expect.element(partBox('Depth: Direct')).toHaveAttribute('aria-pressed', 'true');
+			await expect.element(partBox('Category: Security')).toHaveAttribute('aria-pressed', 'false');
+		});
+
+		it('adds no tab stop per segment and opens the group from the keyboard', async () => {
+			await page.render(<Harness defaultValue={conditions(workflowsCondition())} />);
+
+			chip().element().focus();
+			await userEvent.tab();
+
+			await expect
+				.element(page.getByRole('button', { name: /^Remove filter: Embedded workflows / }))
+				.toHaveFocus();
+
+			chip().element().focus();
+			await userEvent.keyboard('{Enter}');
+
+			await expect.element(dialog()).toBeVisible();
+			await expect.element(partBox('Depth: Direct')).toHaveAttribute('aria-pressed', 'true');
+		});
+
+		it('scrolls a long tree part inside the part, keeping the dialog height', async () => {
+			await page.render(
+				<Harness
+					fields={[withManyCategories(workflowsField())]}
+					defaultValue={conditions(workflowsCondition())}
+				/>,
+			);
+
+			await segment('Category = Security').click();
+
+			const tree = dialog().getByRole('tree', { name: 'Category' });
+
+			await expect.element(tree).toBeVisible();
+
+			const scroller = scrollParent(tree.element());
+			const dialogElement = dialog().element();
+
+			expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+			expect(dialogElement.scrollHeight).toBeLessThanOrEqual(dialogElement.clientHeight);
+		});
 	});
 });
