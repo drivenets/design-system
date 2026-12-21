@@ -25,9 +25,8 @@ export type GroupLoadedOptions = Readonly<Partial<Record<string, ReadonlyArray<D
 export const isGroupValue = (value: DsFilterValue): value is DsFilterGroupValue =>
 	typeof value === 'object' && !Array.isArray(value) && !('from' in value && 'to' in value);
 
-export const isPartValueFilled = (
-	value: DsFilterGroupPartValue | undefined,
-): value is DsFilterGroupPartValue => (typeof value === 'string' ? value.trim() !== '' : !!value?.length);
+const isPartValueFilled = (value: DsFilterGroupPartValue | undefined): value is DsFilterGroupPartValue =>
+	typeof value === 'string' ? value.trim() !== '' : !!value?.length;
 
 /**
  * Whether the part holds a value. While a dialog edits it, a part may hold only the operator the
@@ -54,7 +53,7 @@ export const isSameGroupValue = (a: DsFilterGroupValue, b: DsFilterGroupValue): 
 	return [...keys].every((key) => isSamePart(a[key], b[key]));
 };
 
-export const defaultPartOperator = (part: DsFilterResolvedGroupPart): DsFilterGroupPartOperator =>
+const defaultPartOperator = (part: DsFilterResolvedGroupPart): DsFilterGroupPartOperator =>
 	part.operators[0]?.value ?? '=';
 
 export const groupPartOperator = (
