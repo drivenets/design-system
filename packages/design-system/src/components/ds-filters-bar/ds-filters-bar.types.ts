@@ -360,6 +360,12 @@ export interface DsFilterGroupField extends DsFilterFieldBase {
 	 * In display order. A part may only depend on a part listed before it.
 	 */
 	parts: ReadonlyArray<DsFilterGroupPart>;
+	/**
+	 * Lays out the parts in the filters dialog. Receives each part, with its label and control, by
+	 * part id; place them in rows, columns or any mix. A part left out is not shown. Without it,
+	 * the parts stack in `parts` order.
+	 */
+	renderParts?: (parts: Readonly<Record<string, ReactNode>>) => ReactNode;
 }
 
 export type DsFilterField = DsFilterScalarField | DsFilterCompoundField | DsFilterGroupField;

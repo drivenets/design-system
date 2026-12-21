@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { DsFiltersBar, emptyFilterDocument } from '../index';
 import type {
 	DsFilterConditionOption,
@@ -583,6 +583,214 @@ describe('DsFiltersBar group field', () => {
 				.toHaveAccessibleName(
 					'Embedded workflows Depth = Direct, Relationship = Children, Category = Security',
 				);
+		});
+	});
+
+	describe('with renderParts', () => {
+		const laidOutField = (overrides: Partial<DsFilterGroupField> = {}): DsFilterGroupField => ({
+			...workflowsField(),
+			renderParts: (parts) => (
+				<div data-testid="layout">
+					<div style={{ display: 'flex', gap: 16 }}>
+						<div style={{ flex: 1 }}>{parts.depth}</div>
+						<div style={{ flex: 1 }}>{parts.relationship}</div>
+					</div>
+					{parts.uuid}
+					<div style={{ display: 'flex', gap: 16 }}>
+						<div style={{ flex: 1 }}>{parts.category}</div>
+						<div style={{ flex: 1 }}>{parts.name}</div>
+						<div style={{ flex: 1 }}>{parts.version}</div>
+					</div>
+				</div>
+			),
+			...overrides,
+		});
+
+		const rectOf = (text: string) => partHeader(text).element().getBoundingClientRect();
+		const settle = () =>
+			Promise.all(
+				filtersDialog()
+					.element()
+					.getAnimations({ subtree: true })
+					.map((animation) => animation.finished),
+			);
+
+		it('passes every part, rendered, by part id', async () => {
+			const renderParts = vi.fn<NonNullable<DsFilterGroupField['renderParts']>>(() => null);
+			await page.render(
+				<DsFiltersBar
+					defaultExpanded
+					fields={[laidOutField({ renderParts })]}
+					defaultValue={emptyFilterDocument}
+				/>,
+			);
+
+			await button('Add filter').click();
+			await expect.element(filtersDialog()).toBeVisible();
+
+			const parts = renderParts.mock.lastCall?.[0] ?? {};
+
+			expect(Object.keys(parts)).toEqual(['depth', 'relationship', 'uuid', 'category', 'name', 'version']);
+		});
+
+		it('places the parts in rows and columns', async () => {
+			await page.render(
+				<DsFiltersBar
+					defaultExpanded
+					fields={[laidOutField()]}
+					defaultValue={conditions(workflowsCondition())}
+				/>,
+			);
+
+			await openFromChip();
+			await expect.element(filtersDialog().getByTestId('layout')).toBeVisible();
+			await settle();
+
+			const depth = rectOf('Depth');
+			const relationship = rectOf('Relationship');
+			const uuid = rectOf('UUID (optional)');
+			const category = rectOf('Category (optional)');
+			const name = rectOf('Workflow name (optional)');
+			const version = rectOf('Version (optional)');
+
+			expect(relationship.top).toBe(depth.top);
+			expect(relationship.left).toBeGreaterThan(depth.left);
+			expect(uuid.top).toBeGreaterThan(depth.top);
+			expect(uuid.left).toBe(depth.left);
+			expect(category.top).toBeGreaterThan(uuid.top);
+			expect([name.top, version.top]).toEqual([category.top, category.top]);
+			expect(category.left).toBeLessThan(name.left);
+			expect(name.left).toBeLessThan(version.left);
+
+			const uuidPart = partHeader('UUID (optional)').element().parentElement;
+			const layout = filtersDialog().getByTestId('layout').element();
+
+			expect(uuidPart?.getBoundingClientRect().width).toBe(layout.getBoundingClientRect().width);
+		});
+
+		it('shows only the parts the layout places', async () => {
+			const field = laidOutField({
+				renderParts: (parts) => (
+					<>
+						{parts.depth}
+						{parts.relationship}
+					</>
+				),
+			});
+			await page.render(<DsFiltersBar defaultExpanded fields={[field]} defaultValue={emptyFilterDocument} />);
+
+			await button('Add filter').click();
+
+			await expect.element(radio('Direct')).toBeVisible();
+			await expect.element(radio('Children')).toBeVisible();
+			await expect
+				.element(filtersDialog().getByRole('textbox', { name: 'UUID', exact: true }))
+				.not.toBeInTheDocument();
+			await expect.element(filtersDialog().getByRole('tree', { name: 'Category' })).not.toBeInTheDocument();
+		});
+
+		it('applies the values of the laid-out parts together, and keeps their dependencies', async () => {
+			const onValueChange = vi.fn();
+			await page.render(
+				<ControlledBar
+					fields={[laidOutField()]}
+					initialValue={conditions(workflowsCondition())}
+					onValueChange={onValueChange}
+				/>,
+			);
+
+			await openFromChip();
+
+			await radioLabel('All levels').click();
+			await filtersDialog().getByRole('textbox', { name: 'UUID', exact: true }).fill('wf-0042');
+			await categoryNode('Security').click();
+
+			await expect.element(workflowName()).toBeDisabled();
+
+			await categoryNode('Security').click();
+			await workflowName().click();
+			await option('VPN key rotation').click();
+			await saveButton().click();
+
+			expect(onValueChange).toHaveBeenCalledOnce();
+			expect(workflowsOf(lastDocument(onValueChange) ?? emptyFilterDocument)).toEqual({
+				depth: 'all',
+				relationship: 'children',
+				uuid: 'wf-0042',
+				category: ['security'],
+				name: 'vpn-rotation',
+			});
+		});
+
+		it('lays parts out as columns, each scrolling its own list', async () => {
+			const field: DsFilterGroupField = {
+				type: 'group',
+				id: 'lastEdited',
+				label: 'Last edited',
+				parts: [
+					{
+						id: 'editor',
+						label: 'Editor',
+						type: 'enum',
+						options: Array.from({ length: 20 }, (_, index) => ({
+							value: `editor-${String(index)}`,
+							label: `Editor ${String(index)}`,
+						})),
+					},
+					{
+						id: 'time',
+						label: 'Time',
+						type: 'single-select',
+						required: true,
+						defaultValue: 'week',
+						options: [
+							{ value: 'day', label: 'Last 24 hours' },
+							{ value: 'week', label: 'Last 7 days' },
+						],
+					},
+				],
+				renderParts: (parts) => (
+					<div style={{ display: 'flex', gap: 16 }}>
+						<div style={{ flex: 1 }}>{parts.editor}</div>
+						<div style={{ flex: 1 }}>{parts.time}</div>
+					</div>
+				),
+			};
+			await page.render(<DsFiltersBar defaultExpanded fields={[field]} defaultValue={emptyFilterDocument} />);
+
+			await button('Add filter').click();
+			await expect.element(filtersDialog()).toBeVisible();
+			await settle();
+
+			const editor = rectOf('Editor (optional)');
+			const time = rectOf('Time');
+
+			expect(time.top).toBe(editor.top);
+			expect(time.left).toBeGreaterThan(editor.left);
+
+			const list = filtersDialog().getByRole('group', { name: 'Editor' }).element();
+
+			expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+			await expect.element(radio('Last 7 days')).toBeChecked();
+		});
+
+		it('moves focus through the parts in layout order with Tab', async () => {
+			await page.render(
+				<DsFiltersBar
+					defaultExpanded
+					fields={[laidOutField()]}
+					defaultValue={conditions(workflowsCondition())}
+				/>,
+			);
+
+			await openFromChip();
+			radio('Direct').element().focus();
+
+			await userEvent.tab();
+			await expect.element(radio('Children')).toHaveFocus();
+
+			await userEvent.tab();
+			await expect.element(filtersDialog().getByRole('textbox', { name: 'UUID', exact: true })).toHaveFocus();
 		});
 	});
 });
