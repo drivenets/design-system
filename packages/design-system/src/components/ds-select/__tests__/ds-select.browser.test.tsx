@@ -788,6 +788,32 @@ describe('DsSelect', () => {
 			expect(onClear).not.toHaveBeenCalled();
 		});
 
+		it('should clear a selected disabled option and call onClear in single select mode', async () => {
+			const onValueChange = vi.fn();
+			const onClear = vi.fn();
+
+			await page.render(
+				<DsSelect
+					options={optionsWithDisabled}
+					value="banana"
+					onValueChange={onValueChange}
+					onClear={onClear}
+					clearable
+				/>,
+			);
+
+			(page.getByRole('combobox').element() as HTMLElement).focus();
+			await userEvent.keyboard('{Backspace}');
+
+			expect(onValueChange).toHaveBeenLastCalledWith('');
+			expect(onClear).toHaveBeenCalledTimes(1);
+
+			await page.getByRole('combobox').hover();
+			await page.getByRole('button', { name: 'Clear value' }).click();
+
+			expect(onClear).toHaveBeenCalledTimes(2);
+		});
+
 		it('should hide "Clear All" when only disabled options are selected', async () => {
 			await page.render(<DsSelect options={optionsWithDisabled} value={['banana']} multiple />);
 

@@ -64,6 +64,8 @@ const DsSelect = ({
 		userOptions.some((opt) => opt.value === val && opt.disabled),
 	);
 
+	const keepsLockedValues = !!multiselectProps.multiple && lockedValues.length > 0;
+
 	const isClearBlocked =
 		!!multiselectProps.multiple &&
 		normalizedValue.length > 0 &&
@@ -201,7 +203,7 @@ const DsSelect = ({
 							multiselectProps.onValueChange?.('');
 						}
 
-						if (!lockedValues.length) {
+						if (!keepsLockedValues) {
 							onClear?.();
 						}
 					}
@@ -223,10 +225,7 @@ const DsSelect = ({
 				</Select.Trigger>
 
 				{clearable && !isClearBlocked && (
-					<Select.ClearTrigger
-						className={styles.clearIcon}
-						onClick={lockedValues.length ? undefined : onClear}
-					>
+					<Select.ClearTrigger className={styles.clearIcon} onClick={keepsLockedValues ? undefined : onClear}>
 						<DsIcon icon="close" size={size === 'small' ? 'small' : 'medium'} />
 					</Select.ClearTrigger>
 				)}
