@@ -782,6 +782,37 @@ describe('DsSelect', () => {
 			expect(onValueChange).toHaveBeenLastCalledWith(['banana']);
 		});
 
+		it('should hide "Clear All" when only disabled options are selected', async () => {
+			await page.render(<DsSelect options={optionsWithDisabled} value={['banana']} multiple />);
+
+			await page.getByRole('combobox').click();
+
+			await expect.element(page.getByRole('option', { name: 'Banana' })).toBeInTheDocument();
+			await expect.element(page.getByRole('button', { name: 'Clear All' })).not.toBeInTheDocument();
+		});
+
+		it('should not clear on Backspace when only disabled options are selected', async () => {
+			const onValueChange = vi.fn();
+			const onClear = vi.fn();
+
+			await page.render(
+				<DsSelect
+					options={optionsWithDisabled}
+					value={['banana']}
+					onValueChange={onValueChange}
+					onClear={onClear}
+					multiple
+					clearable
+				/>,
+			);
+
+			(page.getByRole('combobox').element() as HTMLElement).focus();
+			await userEvent.keyboard('{Backspace}');
+
+			expect(onValueChange).not.toHaveBeenCalled();
+			expect(onClear).not.toHaveBeenCalled();
+		});
+
 		it('should not change the value on Enter when a selected disabled option is highlighted on open', async () => {
 			const onValueChange = vi.fn();
 

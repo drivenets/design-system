@@ -186,6 +186,13 @@ const DsSelect = ({
 					}
 
 					if (e.key === 'Backspace' || e.key === 'Delete') {
+						const hasOnlyLockedValues =
+							normalizedValue.length > 0 && lockedValues.length === normalizedValue.length;
+
+						if (multiselectProps.multiple && hasOnlyLockedValues) {
+							return;
+						}
+
 						if (multiselectProps.multiple) {
 							multiselectProps.onValueChange?.(lockedValues);
 						} else {
