@@ -86,7 +86,8 @@ export type DsSelectProps = {
 			 */
 			clearable: true;
 			/**
-			 * Called when the user clicks the clear affordance.
+			 * Called when the user clicks the clear affordance. Not called when selected
+			 * disabled options stay selected after the clear.
 			 */
 			onClear?: () => void;
 	  }

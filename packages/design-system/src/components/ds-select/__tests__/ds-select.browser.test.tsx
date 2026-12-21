@@ -744,14 +744,16 @@ describe('DsSelect', () => {
 			expect(onValueChange).toHaveBeenLastCalledWith(['banana']);
 		});
 
-		it('should keep a selected disabled option when cleared with Backspace', async () => {
+		it('should keep a selected disabled option and skip onClear when cleared with Backspace', async () => {
 			const onValueChange = vi.fn();
+			const onClear = vi.fn();
 
 			await page.render(
 				<DsSelect
 					options={optionsWithDisabled}
 					value={['banana', 'apple']}
 					onValueChange={onValueChange}
+					onClear={onClear}
 					multiple
 					clearable
 				/>,
@@ -761,16 +763,19 @@ describe('DsSelect', () => {
 			await userEvent.keyboard('{Backspace}');
 
 			expect(onValueChange).toHaveBeenLastCalledWith(['banana']);
+			expect(onClear).not.toHaveBeenCalled();
 		});
 
-		it('should keep a selected disabled option when cleared with the clear button', async () => {
+		it('should keep a selected disabled option and skip onClear when cleared with the clear button', async () => {
 			const onValueChange = vi.fn();
+			const onClear = vi.fn();
 
 			await page.render(
 				<DsSelect
 					options={optionsWithDisabled}
 					value={['banana', 'apple']}
 					onValueChange={onValueChange}
+					onClear={onClear}
 					multiple
 					clearable
 				/>,
@@ -780,6 +785,7 @@ describe('DsSelect', () => {
 			await page.getByRole('button', { name: 'Clear value' }).click();
 
 			expect(onValueChange).toHaveBeenLastCalledWith(['banana']);
+			expect(onClear).not.toHaveBeenCalled();
 		});
 
 		it('should hide "Clear All" when only disabled options are selected', async () => {

@@ -201,7 +201,9 @@ const DsSelect = ({
 							multiselectProps.onValueChange?.('');
 						}
 
-						onClear?.();
+						if (!lockedValues.length) {
+							onClear?.();
+						}
 					}
 				}}
 			>
@@ -221,7 +223,10 @@ const DsSelect = ({
 				</Select.Trigger>
 
 				{clearable && !isClearBlocked && (
-					<Select.ClearTrigger className={styles.clearIcon} onClick={onClear}>
+					<Select.ClearTrigger
+						className={styles.clearIcon}
+						onClick={lockedValues.length ? undefined : onClear}
+					>
 						<DsIcon icon="close" size={size === 'small' ? 'small' : 'medium'} />
 					</Select.ClearTrigger>
 				)}
