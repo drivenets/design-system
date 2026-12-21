@@ -797,6 +797,103 @@ const Localized = function Render() {
 	);
 };
 
+## Operator Words
+
+### Show code
+<DsFiltersBar
+  defaultExpanded
+  defaultValue={{
+    conditions: [
+      {
+        field: 'name',
+        kind: 'field',
+        operator: '~',
+        value: 'core'
+      },
+      {
+        field: 'description',
+        kind: 'field',
+        operator: '!~',
+        value: 'lab'
+      },
+      {
+        field: 'status',
+        kind: 'field',
+        operator: '!=',
+        value: [
+          'deprecated'
+        ]
+      },
+      {
+        field: 'ports',
+        kind: 'field',
+        operator: '>=',
+        value: 24
+      }
+    ]
+  }}
+  fields={[
+    {
+      id: 'name',
+      label: 'Name',
+      type: 'text'
+    },
+    {
+      id: 'description',
+      label: 'Description',
+      type: 'text'
+    },
+    {
+      id: 'status',
+      label: 'Status',
+      options: [
+        {
+          label: 'Active',
+          value: 'active'
+        },
+        {
+          label: 'Deprecated',
+          value: 'deprecated'
+        }
+      ],
+      type: 'enum'
+    },
+    {
+      id: 'ports',
+      label: 'Ports',
+      type: 'number'
+    }
+  ]}
+  resultCount={12}
+/>
+
+### MCP manifest
+const OperatorWords = () => <DsFiltersBar
+    fields={[
+        { type: 'text', id: 'name', label: 'Name' },
+        { type: 'text', id: 'description', label: 'Description' },
+        {
+            type: 'enum',
+            id: 'status',
+            label: 'Status',
+            options: [
+                { value: 'active', label: 'Active' },
+                { value: 'deprecated', label: 'Deprecated' },
+            ],
+        },
+        { type: 'number', id: 'ports', label: 'Ports' },
+    ]}
+    defaultValue={{
+        conditions: [
+            { kind: 'field', field: 'name', operator: '~', value: 'core' },
+            { kind: 'field', field: 'description', operator: '!~', value: 'lab' },
+            { kind: 'field', field: 'status', operator: '!=', value: ['deprecated'] },
+            { kind: 'field', field: 'ports', operator: '>=', value: 24 },
+        ],
+    }}
+    defaultExpanded
+    resultCount={12} />;
+
 ## Collapsed
 
 ### Show code

@@ -1,5 +1,5 @@
 import baseConfig from '../../eslint.config.base';
-import { defineConfig, type Config } from 'eslint/config';
+import { defineConfig } from 'eslint/config';
 import { fixupPluginRules } from '@eslint/compat';
 import _react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
@@ -32,7 +32,7 @@ export default defineConfig(
 
 	jsxA11y.flatConfigs.recommended,
 
-	storybook.configs['flat/recommended'] as Config,
+	storybook.configs['flat/recommended'],
 
 	{
 		name: 'design-system/storybook-main-overrides',
