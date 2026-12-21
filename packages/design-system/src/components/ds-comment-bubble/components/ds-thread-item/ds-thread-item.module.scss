@@ -1,17 +1,18 @@
-$avatar-size: 24px;
-$avatar-fallback-font-size: 10px;
 $header-height: 24px;
 $dropdown-min-width: 180px;
-$border-radius-circle: 50%;
 $transition-duration: 0.2s;
 
 .threadItem {
 	display: flex;
+	align-items: flex-start;
 	gap: var(--lg);
 	padding: var(--sm) var(--standard);
 	position: relative;
+	transition: background-color $transition-duration ease;
 
 	&:hover {
+		background: var(--background-action-hover-weak);
+
 		.actions {
 			opacity: 1;
 		}
@@ -24,35 +25,14 @@ $transition-duration: 0.2s;
 			align-items: flex-end;
 		}
 
+		.avatar {
+			order: 1;
+		}
+
 		.message {
 			text-align: right;
 		}
 	}
-}
-
-.avatarWrapper {
-	flex-shrink: 0;
-}
-
-.avatar {
-	width: $avatar-size;
-	height: $avatar-size;
-	border-radius: $border-radius-circle;
-	object-fit: cover;
-}
-
-.avatarFallback {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: $avatar-size;
-	height: $avatar-size;
-	border-radius: $border-radius-circle;
-	background: var(--background-tertiary);
-	font-size: $avatar-fallback-font-size;
-	font-weight: var(--font-weight-semi-bold);
-	color: var(--font-main);
-	text-transform: uppercase;
 }
 
 .content {

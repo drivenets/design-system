@@ -103,12 +103,9 @@ export const DsThreadItem = ({
 				className,
 			)}
 		>
-			<div className={styles.avatarWrapper}>
-				<DsAvatar name={author.name} src={author.avatarSrc} size="sm" />
-			</div>
-
 			<div className={styles.content}>
 				<div className={styles.header}>
+					<DsAvatar className={styles.avatar} name={author.name} src={author.avatarSrc} size="sm" />
 					<span className={styles.authorName}>{author.name}</span>
 					<span className={styles.timestamp}>{formatRelativeTime(createdAt)}</span>
 				</div>
