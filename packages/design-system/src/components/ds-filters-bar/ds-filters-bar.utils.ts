@@ -182,9 +182,10 @@ export interface DsFilterConditionDescription {
 	 */
 	valueNames?: ReadonlyArray<string>;
 	/**
-	 * Every filled part in schema order, for a group condition only
+	 * Every filled part in schema order, for a group condition only. `operator` is the part
+	 * operator's symbol, or its words when it has no symbol.
 	 */
-	groupParts?: ReadonlyArray<{ id: string; label: string; value: string }>;
+	groupParts?: ReadonlyArray<{ id: string; label: string; operator: string; value: string }>;
 }
 
 const RANGE_SEPARATOR = ' – ';
@@ -246,11 +247,14 @@ export const describeCondition = (
 
 	if (field?.type === 'group') {
 		const groupValue = isGroupValue(condition.value) ? condition.value : {};
-		const groupParts = describeGroupParts(field, groupValue, condition.options).map(({ part, names }) => ({
-			id: part.id,
-			label: part.label,
-			value: names.join(VALUE_SEPARATOR),
-		}));
+		const groupParts = describeGroupParts(field, groupValue, condition.options).map(
+			({ part, operator, names }) => ({
+				id: part.id,
+				label: part.label,
+				operator: operator.symbol,
+				value: names.join(VALUE_SEPARATOR),
+			}),
+		);
 
 		return {
 			fieldPath: [field.label],
@@ -487,7 +491,7 @@ export const isGroupTab = (tab: DsFiltersBarFiltersDialogTab): tab is GroupTab =
 const schemaOf = (tab: ScalarTab) => resolveScalarField(tab.schema);
 
 /**
- * The tab's group with every part's options or nodes filled in
+ * The tab's group with every part's operators, and its options or nodes, filled in
  */
 export const groupOf = (tab: GroupTab) => resolveGroupField(tab.schema);
 

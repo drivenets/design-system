@@ -211,8 +211,8 @@ const matchesInterval = (actual: number, operator: DsFilterOperatorValue, interv
 	interval !== null && compareToInterval(actual, operator, interval);
 
 /**
- * AND of the filled parts. A single-select or enum part matches like an enum field, a tree part
- * like a tree field, and a text part like a text field's `=`.
+ * AND of the filled parts, each with its own operator. A single-select or enum part matches like an
+ * enum field, a tree part like a tree field, and a text part like a text field.
  */
 const matchesGroup = <TRow extends object>(
 	row: TRow,
@@ -221,21 +221,22 @@ const matchesGroup = <TRow extends object>(
 	context: MatchContext<TRow>,
 ) =>
 	group.parts.every((part) => {
-		const expected = value[part.id];
+		const condition = value[part.id];
 
-		if (!isGroupPartFilled(expected)) {
+		if (!isGroupPartFilled(condition)) {
 			return true;
 		}
 
+		const { operator, value: expected } = condition;
 		const actual = context.getValue(row, group.id, part.id);
 
-		if (typeof expected === 'string') {
-			return part.type === 'text'
-				? typeof actual === 'string' && matchesText(actual, '=', expected)
-				: matchesEnum(actual, '=', [expected]);
+		if (part.type === 'text') {
+			return (
+				typeof actual === 'string' && typeof expected === 'string' && matchesText(actual, operator, expected)
+			);
 		}
 
-		return matchesEnum(actual, 'IN', expected);
+		return matchesEnum(actual, operator, typeof expected === 'string' ? [expected] : expected);
 	});
 
 const matchesClause = <TRow extends object>(row: TRow, clause: FieldClause, context: MatchContext<TRow>) => {
