@@ -205,10 +205,49 @@ describe('DsFiltersBar filters view operator menu', () => {
 		expect(onValueChange).not.toHaveBeenCalled();
 	});
 
-	it('shows the operator token when the operator has no symbol', async () => {
+	it('shows words for the operators that have no common symbol', async () => {
+		await page.render(
+			<ConditionsBar defaultValue={conditions(INPUT_NAME, { ...PARENTS, operator: '=' }, STATUS)} />,
+		);
+
+		await expect.element(operatorButton('Input Name').getByText('contains', { exact: true })).toBeVisible();
+		await expect.element(operatorButton('Parents').getByText('=', { exact: true })).toBeVisible();
+		await expect.element(operatorButton('Status').getByText('≠', { exact: true })).toBeVisible();
+	});
+
+	it('shows words for does not contain', async () => {
+		await page.render(<ConditionsBar defaultValue={conditions({ ...INPUT_NAME, operator: '!~' })} />);
+
+		await expect
+			.element(operatorButton('Input Name').getByText('does not contain', { exact: true }))
+			.toBeVisible();
+	});
+
+	it('lists the words of an operator with no common symbol once', async () => {
 		await page.render(<ConditionsBar defaultValue={conditions(INPUT_NAME)} />);
 
+		await operatorButton('Input Name').click();
+		await expect.element(menuItem('does not contain')).toBeVisible();
+
+		const items = page.getByRole('menuitem').elements();
+
+		expect(items.map((element) => element.firstChild?.textContent)).toEqual(['contains', 'does not contain']);
+	});
+
+	it('keeps a symbol that locale.operators sets for contains', async () => {
+		await page.render(
+			<ConditionsBar
+				defaultValue={conditions(INPUT_NAME)}
+				locale={{ operators: { text: { '~': { symbol: '~' } } } }}
+			/>,
+		);
+
 		await expect.element(operatorButton('Input Name').getByText('~', { exact: true })).toBeVisible();
+
+		await operatorButton('Input Name').click();
+
+		await expect.element(menuItem('~ (contains)')).toBeVisible();
+		await expect.element(menuItem('does not contain')).toBeVisible();
 	});
 
 	it('edits a compound subfield operator, named by the field path', async () => {
@@ -217,7 +256,7 @@ describe('DsFiltersBar filters view operator menu', () => {
 		await page.render(<ConditionsBar defaultValue={conditions(INPUT_NAME)} onValueChange={onValueChange} />);
 
 		await operatorButton('Input Name').click();
-		await page.getByRole('menuitem', { name: '≁ (does not contain)' }).click();
+		await page.getByRole('menuitem', { name: 'does not contain' }).click();
 
 		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(conditions({ ...INPUT_NAME, operator: '!~' }));
 	});

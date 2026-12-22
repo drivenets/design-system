@@ -168,9 +168,15 @@ export interface DsFiltersBarFiltersDialogLocale {
 	 */
 	operator?: string;
 	/**
-	 * Operator option text, as in `Status = (equals)`. Receives the tab label and the operator.
+	 * Operator option text, as in `Status = (equals)`, or `Name contains` when the operator has no
+	 * symbol. Receives the tab label and the operator.
 	 */
 	operatorOption?: (fieldLabel: string, operator: DsFilterResolvedOperator) => string;
+	/**
+	 * Accessible name of the operator select of a group part that offers several operators.
+	 * Receives the part label.
+	 */
+	partOperator?: (partLabel: string) => string;
 	/**
 	 * Text of the `between` operator option on number and date tabs. Receives the tab label.
 	 */
@@ -246,8 +252,11 @@ export const defaultDsFiltersBarFiltersDialogLocale: Required<DsFiltersBarFilter
 		save: 'Save filters',
 		close: 'Close',
 		operator: 'Operator',
+		partOperator: (partLabel: string) => `${partLabel} operator`,
 		operatorOption: (fieldLabel: string, operator: DsFilterResolvedOperator) =>
-			`${fieldLabel} ${operator.symbol} (${operator.label})`,
+			operator.symbol === operator.label
+				? `${fieldLabel} ${operator.label}`
+				: `${fieldLabel} ${operator.symbol} (${operator.label})`,
 		betweenOption: (fieldLabel: string) => `${fieldLabel} (between)`,
 		search: (fieldLabel: string) => `Search ${fieldLabel}`,
 		searchPlaceholder: (fieldLabel: string) => `Search ${fieldLabel}`,

@@ -7,7 +7,7 @@ trustPolicy: 'no-downgrade'
 blockExoticSubdeps: true
 
 catalog:
-  '@arethetypeswrong/cli': ^0.18.5
+  '@arethetypeswrong/cli': ^0.18.6
   '@eslint/core': ^1.1.1
   '@typescript/native': 'npm:typescript@^7.0.2'
   '@vitest/coverage-v8': ^5.1.2
@@ -45,6 +45,7 @@ overrides:
   string.prototype.repeat: 'npm:@nolyfill/string.prototype.repeat@^1'
   eslint: 'catalog:'
   typescript: 'catalog:'
-  semver: '^7.7.4'
+  semver: '^7.8.6'
   chokidar: '^5.0.0'
   esbuild: '^0.28.2'
+  parse5@7: '^8.1.1'

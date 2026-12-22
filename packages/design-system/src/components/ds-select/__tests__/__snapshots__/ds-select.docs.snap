@@ -99,6 +99,59 @@ const WithIcons = function Render() {
     );
 };
 
+## With Disabled Options
+
+### Show code
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  render: function Render() {
+    const [value, setValue] = useState('');
+    return <DsSelect options={[{
+      value: 'apple',
+      label: 'Apple'
+    }, {
+      value: 'banana',
+      label: 'Banana',
+      disabled: true
+    }, {
+      value: 'cherry',
+      label: 'Cherry'
+    }, {
+      value: 'date',
+      label: 'Date',
+      disabled: true
+    }, {
+      value: 'elderberry',
+      label: 'Elderberry'
+    }]} value={value} onValueChange={setValue} />;
+  }
+}
+
+### MCP manifest
+const WithDisabledOptions = function Render() {
+    const [value, setValue] = useState('');
+
+    return (
+        <DsSelect
+            options={[
+                { value: 'apple', label: 'Apple' },
+                { value: 'banana', label: 'Banana', disabled: true },
+                { value: 'cherry', label: 'Cherry' },
+                { value: 'date', label: 'Date', disabled: true },
+                { value: 'elderberry', label: 'Elderberry' },
+            ]}
+            value={value}
+            onValueChange={setValue}
+        />
+    );
+};
+
 ## With Search
 
 ### Show code

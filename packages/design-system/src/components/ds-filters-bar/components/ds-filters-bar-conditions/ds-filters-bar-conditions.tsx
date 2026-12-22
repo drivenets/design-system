@@ -27,7 +27,7 @@ const EMPTY_DRAFT: DsFiltersBarFiltersDialogValue = Object.freeze([]);
  * `normalizeDraft` on open and on every change, written back only on Save, and dropped on any other
  * close.
  */
-export const Conditions = ({ ref, className, style }: DsFiltersBarConditionsSlotProps) => {
+export const Conditions = ({ ref, className, style, dialog }: DsFiltersBarConditionsSlotProps) => {
 	const { fields, document, conditions, pins, views, locale, normalizeDraft, setConditions, setPins } =
 		useDsFiltersBarContext();
 
@@ -94,6 +94,8 @@ export const Conditions = ({ ref, className, style }: DsFiltersBarConditionsSlot
 			onEdit={(condition) => handleOpen(conditionDialogTab(condition, fields))}
 		>
 			<FiltersDialog
+				className={dialog?.className}
+				style={dialog?.style}
 				open={open}
 				tabs={filtersDialogTabs(fields)}
 				value={draft}

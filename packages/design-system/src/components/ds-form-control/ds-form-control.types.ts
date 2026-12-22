@@ -45,6 +45,11 @@ export interface DsFormControlProps extends React.PropsWithChildren {
 	 */
 	messageIcon?: IconType;
 	/**
+	 * Keeps room for one line of message under the control, so showing or clearing it doesn't move the layout
+	 * @default false
+	 */
+	reserveMessageSpace?: boolean;
+	/**
 	 * Additional CSS class names
 	 */
 	className?: string;

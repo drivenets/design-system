@@ -21,7 +21,8 @@ export interface DsFiltersBarConditionChipsLocale {
 	 */
 	operator?: (fieldLabel: string) => string;
 	/**
-	 * Operator menu item text, as in `≠ (not equals)`
+	 * Operator menu item text, as in `≠ (not equals)`, or the words alone when the operator has no
+	 * symbol, as in `contains`
 	 */
 	operatorOption?: (operator: DsFilterResolvedOperator) => string;
 }
@@ -31,7 +32,8 @@ export const defaultDsFiltersBarConditionChipsLocale: Required<DsFiltersBarCondi
 		addFilter: 'Add filter',
 		removeCondition: (condition: string) => `Remove filter: ${condition}`,
 		operator: (fieldLabel: string) => `${fieldLabel} operator`,
-		operatorOption: (operator: DsFilterResolvedOperator) => `${operator.symbol} (${operator.label})`,
+		operatorOption: (operator: DsFilterResolvedOperator) =>
+			operator.symbol === operator.label ? operator.label : `${operator.symbol} (${operator.label})`,
 	});
 
 export interface ConditionChipsProps {
@@ -53,5 +55,8 @@ export interface ConditionChipsProps {
 	 * Whether clicking this field chip edits it. A chip that cannot be edited is not clickable.
 	 */
 	canEdit: (condition: DsFilterFieldCondition) => boolean;
-	onEdit: (condition: DsFilterFieldCondition) => void;
+	/**
+	 * Called on a chip click. A click on a part of a group chip also passes that part's id.
+	 */
+	onEdit: (condition: DsFilterFieldCondition, partId?: string) => void;
 }

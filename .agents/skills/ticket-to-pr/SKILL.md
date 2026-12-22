@@ -28,7 +28,7 @@ A Jira key (`AR-1234`), a Jira URL, or a path to a markdown ticket. Nothing give
 
 ## Step 2 — Branch
 
-Branch off upstream `main` per [AGENTS.md#git--prs](../../../AGENTS.md#git--prs). On a branch for this key already → keep it. Unrelated uncommitted changes → stop and ask.
+Branch off `origin/main` per [AGENTS.md#git--prs](../../../AGENTS.md#git--prs). On a branch for this key already → keep it. Unrelated uncommitted changes → stop and ask.
 
 Jira → `In Progress`, and the Story's Epic → `In Development`.
 

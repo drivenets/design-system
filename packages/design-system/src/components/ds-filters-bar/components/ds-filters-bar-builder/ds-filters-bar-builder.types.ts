@@ -15,12 +15,31 @@ export interface DsFiltersBarBuilderLocale {
 	 * Accessible name of the control that clears the selection in progress
 	 */
 	clear?: string;
+	/**
+	 * Accessible name of the path segment that goes back to the field step. Receives the field label.
+	 */
+	changeField?: (fieldLabel: string) => string;
+	/**
+	 * Accessible name of the path segment that goes back to the subfield step. Receives the subfield
+	 * label.
+	 */
+	changeSubfield?: (subfieldLabel: string) => string;
+	/**
+	 * Accessible name of the path segment that goes back to the operator step. Receives the operator
+	 * label.
+	 */
+	changeOperator?: (operatorLabel: string) => string;
 	searchField?: string;
 	selectField?: string;
 	searchSubfield?: string;
 	selectSubfield?: string;
 	searchOperator?: string;
 	selectOperator?: string;
+	/**
+	 * Accessible name of the operator select of a group part that offers several operators.
+	 * Receives the part label.
+	 */
+	partOperator?: (partLabel: string) => string;
 	/**
 	 * Placeholder while searching the options of an enum field or the nodes of a tree field
 	 */
@@ -81,12 +100,16 @@ export const defaultDsFiltersBarBuilderLocale: Required<DsFiltersBarBuilderLocal
 	title: 'Query builder',
 	close: 'Close',
 	clear: 'Clear selection',
+	changeField: (fieldLabel) => `Change field: ${fieldLabel}`,
+	changeSubfield: (subfieldLabel) => `Change subfield: ${subfieldLabel}`,
+	changeOperator: (operatorLabel) => `Change operator: ${operatorLabel}`,
 	searchField: 'Search field',
 	selectField: 'Select a field',
 	searchSubfield: 'Search subfield',
 	selectSubfield: 'Select a subfield',
 	searchOperator: 'Search operator',
 	selectOperator: 'Select an operator',
+	partOperator: (partLabel) => `${partLabel} operator`,
 	searchValue: 'Search value',
 	selectValue: 'Select a value',
 	valuePlaceholder: 'Value',

@@ -21,8 +21,8 @@ describe('resolveFields', () => {
 			[
 				{ value: '=', label: 'equals', symbol: '=' },
 				{ value: '!=', label: 'not equals', symbol: '≠' },
-				{ value: '~', label: 'contains', symbol: '~' },
-				{ value: '!~', label: 'does not contain', symbol: '≁' },
+				{ value: '~', label: 'contains', symbol: 'contains' },
+				{ value: '!~', label: 'does not contain', symbol: 'does not contain' },
 			],
 			[
 				{ value: '=', label: 'is', symbol: '=' },
@@ -52,7 +52,7 @@ describe('resolveFields', () => {
 	it('keeps only the listed operators, in the listed order', () => {
 		expect(operatorsOf([{ type: 'text', id: 'name', label: 'Name', operators: ['~', '='] }])).toEqual([
 			[
-				{ value: '~', label: 'contains', symbol: '~' },
+				{ value: '~', label: 'contains', symbol: 'contains' },
 				{ value: '=', label: 'equals', symbol: '=' },
 			],
 		]);
@@ -96,6 +96,28 @@ describe('resolveFields', () => {
 				{ value: '>', label: 'later than', symbol: '»' },
 				{ value: '<', label: 'vor', symbol: '<' },
 			],
+		]);
+	});
+
+	it('shows the words of an operator with no common symbol, overridden labels included', () => {
+		const locale = resolveLocale({
+			operators: { text: { '~': { label: 'holds' }, '!~': { symbol: '!~' } } },
+		});
+		const fields: ReadonlyArray<DsFilterField> = [
+			{ type: 'text', id: 'name', label: 'Name', operators: ['~', '!~'] },
+			{ type: 'text', id: 'model', label: 'Model', operators: [{ value: '~', label: 'includes' }] },
+			{ type: 'text', id: 'vendor', label: 'Vendor', operators: [{ value: '~', symbol: '⊃' }] },
+		];
+
+		expect(
+			resolveFields(fields, locale).flatMap((field) => ('operators' in field ? [field.operators] : [])),
+		).toEqual([
+			[
+				{ value: '~', label: 'holds', symbol: 'holds' },
+				{ value: '!~', label: 'does not contain', symbol: '!~' },
+			],
+			[{ value: '~', label: 'includes', symbol: 'includes' }],
+			[{ value: '~', label: 'holds', symbol: '⊃' }],
 		]);
 	});
 
@@ -155,7 +177,7 @@ describe('resolveFields', () => {
 				type: 'text',
 				id: 'model',
 				label: 'Model',
-				operators: [{ value: '~', label: 'contains', symbol: '~' }],
+				operators: [{ value: '~', label: 'contains', symbol: 'contains' }],
 			},
 		]);
 	});

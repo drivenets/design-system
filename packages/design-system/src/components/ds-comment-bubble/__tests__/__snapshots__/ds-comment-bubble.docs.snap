@@ -133,6 +133,9 @@ const HiddenActionRequired = () => <DsCommentBubble
   }}
   onActionRequiredChange={() => {}}
   onClose={() => {}}
+  onDelete={() => {}}
+  onEdit={() => {}}
+  onResolve={() => {}}
   onSend={() => {}}
   onValueChange={() => {}}
   referenceTag="Resource allocation"
@@ -145,6 +148,9 @@ const Thread = () => <DsCommentBubble
     onClose={fn()}
     onValueChange={fn()}
     onActionRequiredChange={fn()}
+    onResolve={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
     currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}
     comment={{
         id: 'comment-1',
@@ -205,6 +211,9 @@ const Thread = () => <DsCommentBubble
   }}
   onActionRequiredChange={() => {}}
   onClose={() => {}}
+  onDelete={() => {}}
+  onEdit={() => {}}
+  onResolve={() => {}}
   onSend={() => {}}
   onValueChange={() => {}}
   referenceTag="Resource allocation"
@@ -217,6 +226,9 @@ const ThreadWithActionRequired = () => <DsCommentBubble
     onClose={fn()}
     onValueChange={fn()}
     onActionRequiredChange={fn()}
+    onResolve={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
     actionRequired
     currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}
     comment={{

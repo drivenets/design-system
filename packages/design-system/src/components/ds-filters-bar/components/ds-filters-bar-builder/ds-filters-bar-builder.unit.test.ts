@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { DsFilterCondition, DsFilterFieldCondition } from '../../ds-filters-bar.types';
+import type {
+	DsFilterCondition,
+	DsFilterFieldCondition,
+	DsFilterGroupValue,
+} from '../../ds-filters-bar.types';
 import { resolveFields, resolveScalarField } from '../../resolve-fields';
 import { defaultDsFiltersBarBuilderLocale } from './ds-filters-bar-builder.types';
 import {
@@ -18,7 +22,9 @@ import {
 	heldOptionValues,
 	normalizeBuilderDraft,
 	removeBuilderGroupPart,
+	revisitBuilderStep,
 	setBuilderGroupPart,
+	setBuilderGroupPartOperator,
 	setBuilderInput,
 	toFieldCondition,
 } from './ds-filters-bar-builder.utils';
@@ -157,6 +163,148 @@ describe('query builder draft', () => {
 
 		expect(draft.query).toBe('');
 		expect(viewOf(draft).placeholder).toBe('Search value');
+	});
+});
+
+describe('revisiting a step from the selection path', () => {
+	const nameContains = builderDraftFromCondition(FIELDS, {
+		kind: 'field',
+		id: 'c1',
+		field: 'input',
+		subfield: 'name',
+		operator: '~',
+		value: 'AAA',
+	});
+	const vendorEquals = builderDraftFromCondition(FIELDS, {
+		kind: 'field',
+		id: 'c1',
+		field: 'input',
+		subfield: 'vendor',
+		operator: '=',
+		value: 'AAA',
+	});
+
+	it('shows the revisited step with the current choice selected and keeps the path', () => {
+		const draft = revisitBuilderStep(nameContains, 'subfield');
+		const view = viewOf(draft);
+
+		expect(view.caption).toBe('Select a subfield');
+		expect(view.selectedChoiceId).toBe('name');
+		expect(view.inputValue).toBe('');
+		expect(view.path.map((segment) => segment.text)).toEqual(['Input', 'Name', 'Contains', 'AAA']);
+		expect(toFieldCondition(FIELDS, draft)).toEqual(toFieldCondition(FIELDS, nameContains));
+	});
+
+	it.each(['field', 'subfield', 'operator'] as const)(
+		'returns to the value step when the same %s is chosen again',
+		(step) => {
+			const draft = revisitBuilderStep(nameContains, step);
+			const id = viewOf(draft).selectedChoiceId ?? '';
+
+			expect(choose(draft, id)).toEqual(nameContains);
+		},
+	);
+
+	it('keeps the operator and value when the new subfield supports them', () => {
+		const draft = choose(revisitBuilderStep(vendorEquals, 'subfield'), 'name');
+
+		expect(draft.revisit).toBeNull();
+		expect(toFieldCondition(FIELDS, draft)).toEqual({
+			kind: 'field',
+			field: 'input',
+			subfield: 'name',
+			operator: '=',
+			value: 'AAA',
+		});
+	});
+
+	it('drops the operator and value when the new subfield does not offer the operator', () => {
+		const draft = choose(revisitBuilderStep(nameContains, 'subfield'), 'vendor');
+
+		expect(draft).toMatchObject({ subfieldId: 'vendor', operator: null, valueText: '' });
+		expect(viewOf(draft).caption).toBe('Select an operator');
+	});
+
+	it('keeps the value when the operator changes', () => {
+		const draft = choose(revisitBuilderStep(nameContains, 'operator'), '=');
+
+		expect(toFieldCondition(FIELDS, draft)).toMatchObject({ operator: '=', value: 'AAA' });
+	});
+
+	it('starts over from a different top field', () => {
+		const draft = choose(revisitBuilderStep(nameContains, 'field'), 'status');
+
+		expect(draft).toEqual({ ...emptyBuilderDraft(), fieldId: 'status', operator: '=' });
+	});
+
+	describe('with subfields of other types', () => {
+		const DEVICE = resolveFields([
+			{
+				type: 'compound',
+				id: 'device',
+				label: 'Device',
+				subfields: [
+					{
+						type: 'enum',
+						id: 'kind',
+						label: 'Kind',
+						options: [
+							{ value: 'router', label: 'Router' },
+							{ value: 'switch', label: 'Switch' },
+						],
+					},
+					{
+						type: 'enum',
+						id: 'model',
+						label: 'Model',
+						options: [{ value: 'router', label: 'Router' }],
+					},
+					{ type: 'number', id: 'ports', label: 'Ports' },
+				],
+			},
+		]);
+		const deviceKind = (value: string) =>
+			builderDraftFromCondition(DEVICE, {
+				kind: 'field',
+				id: 'd1',
+				field: 'device',
+				subfield: 'kind',
+				operator: '!=',
+				value: [value],
+			});
+		const chooseSubfield = (draft: BuilderDraft, id: string) =>
+			chooseBuilderOption(DEVICE, revisitBuilderStep(draft, 'subfield'), {
+				kind: 'subfield',
+				id,
+				label: id,
+			});
+
+		it('keeps an enum option the new subfield lists, with its operator', () => {
+			expect(toFieldCondition(DEVICE, chooseSubfield(deviceKind('router'), 'model'))).toEqual({
+				kind: 'field',
+				field: 'device',
+				subfield: 'model',
+				operator: '!=',
+				value: ['router'],
+				options: [{ value: 'router', label: 'Router' }],
+			});
+		});
+
+		it('drops an enum option the new subfield does not list', () => {
+			expect(chooseSubfield(deviceKind('switch'), 'model')).toMatchObject({
+				operator: '!=',
+				optionValue: null,
+			});
+		});
+
+		it('drops the operator and value for a subfield of another type', () => {
+			expect(chooseSubfield(deviceKind('router'), 'ports')).toMatchObject({
+				subfieldId: 'ports',
+				operator: null,
+				optionValue: null,
+				valueText: '',
+			});
+		});
 	});
 });
 
@@ -510,7 +658,12 @@ describe('group field in the query builder', () => {
 		{ value: 'backup', label: 'Backup' },
 		{ value: 'restore', label: 'Restore' },
 	];
-	const FILLED_VALUE = { depth: 'all', relationship: 'children', category: 'network', name: 'backup' };
+	const FILLED_VALUE: DsFilterGroupValue = {
+		depth: { operator: '=', value: 'all' },
+		relationship: { operator: '=', value: 'children' },
+		category: { operator: '=', value: 'network' },
+		name: { operator: '=', value: 'backup' },
+	};
 	const FILLED: DsFilterFieldCondition = {
 		kind: 'field',
 		id: 'c1',
@@ -546,7 +699,7 @@ describe('group field in the query builder', () => {
 		expect(draft).toMatchObject({
 			fieldId: 'workflows',
 			operator: '=',
-			groupValue: { depth: 'direct' },
+			groupValue: { depth: { operator: '=', value: 'direct' } },
 			groupOptions: [{ value: 'direct', label: 'Direct', part: 'depth' }],
 			shownParts: [],
 			activePart: 'depth',
@@ -580,7 +733,10 @@ describe('group field in the query builder', () => {
 			kind: 'field',
 			field: 'workflows',
 			operator: '=',
-			value: { depth: 'direct', relationship: 'children' },
+			value: {
+				depth: { operator: '=', value: 'direct' },
+				relationship: { operator: '=', value: 'children' },
+			},
 			options: [
 				{ value: 'direct', label: 'Direct', part: 'depth' },
 				{ value: 'children', label: 'Children', part: 'relationship' },
@@ -588,7 +744,11 @@ describe('group field in the query builder', () => {
 		});
 		expect(
 			toFieldCondition(GROUP_FIELDS, setBuilderGroupPart(GROUP, complete, 'uuid', '  42  '))?.value,
-		).toEqual({ depth: 'direct', relationship: 'children', uuid: '42' });
+		).toEqual({
+			depth: { operator: '=', value: 'direct' },
+			relationship: { operator: '=', value: 'children' },
+			uuid: { operator: '=', value: '42' },
+		});
 	});
 
 	it('opens a group condition with its parts, its filled optional parts shown and the first required part active', () => {
@@ -619,7 +779,11 @@ describe('group field in the query builder', () => {
 
 		const changed = setBuilderGroupPart(GROUP, withVersion, 'category', 'security');
 
-		expect(changed.groupValue).toEqual({ depth: 'all', relationship: 'children', category: 'security' });
+		expect(changed.groupValue).toEqual({
+			depth: { operator: '=', value: 'all' },
+			relationship: { operator: '=', value: 'children' },
+			category: { operator: '=', value: 'security' },
+		});
 		expect(changed.shownParts).toEqual(['category']);
 		expect(changed.groupOptions.map(({ value }) => value)).toEqual(['all', 'children', 'security']);
 	});
@@ -653,7 +817,10 @@ describe('group field in the query builder', () => {
 		const removed = removeBuilderGroupPart(GROUP, { ...opened, query: 'net' }, 'category');
 
 		expect(removed).toMatchObject({
-			groupValue: { depth: 'all', relationship: 'children' },
+			groupValue: {
+				depth: { operator: '=', value: 'all' },
+				relationship: { operator: '=', value: 'children' },
+			},
 			shownParts: [],
 			activePart: 'depth',
 			query: '',
@@ -668,7 +835,10 @@ describe('group field in the query builder', () => {
 	it('follows a group condition as normalizeDraft changed it', () => {
 		const draft = builderDraftFromCondition(GROUP_FIELDS, FILLED);
 		const built = { ...FILLED, value: { ...FILLED_VALUE } };
-		const changed = { ...FILLED, value: { depth: 'direct', relationship: 'parents' } };
+		const changed: DsFilterFieldCondition = {
+			...FILLED,
+			value: { depth: { operator: '=', value: 'direct' }, relationship: { operator: '=', value: 'parents' } },
+		};
 
 		expect(normalizeBuilderDraft(GROUP_FIELDS, draft, built, [built])).toBe(draft);
 		expect(normalizeBuilderDraft(GROUP_FIELDS, draft, built, [changed])).toEqual(
@@ -680,5 +850,68 @@ describe('group field in the query builder', () => {
 			groupOptions: [],
 			shownParts: [],
 		});
+	});
+});
+
+describe('group part operators in the query builder', () => {
+	const FIELDS = resolveFields([
+		{
+			type: 'group',
+			id: 'workflows',
+			label: 'Embedded workflows',
+			parts: [
+				{ id: 'depth', label: 'Depth', type: 'single-select', required: true, defaultValue: 'direct' },
+				{ id: 'category', label: 'Category', type: 'enum', operators: ['=', '!='] },
+				{ id: 'name', label: 'Workflow name', type: 'text', dependsOn: 'category', operators: ['=', '~'] },
+			],
+		},
+	]);
+	const [GROUP] = FIELDS;
+
+	if (GROUP?.type !== 'group') {
+		throw new Error('Expected a group field');
+	}
+
+	const filled = (): BuilderDraft => {
+		const opened = chooseBuilderOption(FIELDS, emptyBuilderDraft(), {
+			kind: 'field',
+			id: 'workflows',
+			label: 'Embedded workflows',
+		});
+		const withCategory = setBuilderGroupPart(GROUP, addBuilderGroupPart(opened, 'category'), 'category', [
+			'net',
+		]);
+
+		return setBuilderGroupPart(GROUP, addBuilderGroupPart(withCategory, 'name'), 'name', 'backup');
+	};
+
+	it('clears the dependents of a filled part whose operator changes, and drops their boxes', () => {
+		const changed = setBuilderGroupPartOperator(GROUP, filled(), 'category', '!=');
+
+		expect(changed.groupValue).toEqual({
+			depth: { operator: '=', value: 'direct' },
+			category: { operator: '!=', value: ['net'] },
+		});
+		expect(changed.shownParts).toEqual(['category']);
+	});
+
+	it('keeps the draft when the operator does not change', () => {
+		const draft = filled();
+		const same = setBuilderGroupPartOperator(GROUP, draft, 'category', '=');
+
+		expect(same.groupValue).toBe(draft.groupValue);
+		expect(same.shownParts).toEqual(draft.shownParts);
+	});
+
+	it('shows the operator in a box only for a part that offers several', () => {
+		const draft = setBuilderGroupPartOperator(GROUP, filled(), 'name', '~');
+
+		expect(describeBuilderGroup(GROUP, draft).boxes.map(({ part, operator }) => [part.id, operator])).toEqual(
+			[
+				['depth', ''],
+				['category', '='],
+				['name', 'contains'],
+			],
+		);
 	});
 });

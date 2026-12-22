@@ -3,7 +3,7 @@ import { type UseSelectReturn, Select, createListCollection, useSelect } from '@
 import { Portal } from '@ark-ui/react/portal';
 import classNames from 'classnames';
 import styles from './ds-select.module.scss';
-import type { DsSelectOption, DsSelectProps } from './ds-select.types';
+import type { DsSelectOption, DsSelectProps, SelectOptionValue } from './ds-select.types';
 import { DsIcon } from '../ds-icon';
 import { type DsCheckboxProps, DsCheckbox } from '../ds-checkbox';
 import { SelectItemsChips } from './select-items-chips';
@@ -43,17 +43,33 @@ const DsSelect = ({
 	const hasSearch = userOptions.length > SEARCH_THRESHOLD;
 	const internalOptions = multiselectProps.multiple ? [SELECT_ALL_OPTION, ...userOptions] : userOptions;
 
+	const enabledValues = userOptions.filter((option) => !option.disabled).map((option) => option.value);
+
 	// Keep every option in the collection so selected values still resolve while searching,
 	// but disable the hidden ones so keyboard navigation skips them.
 	const collection = createListCollection({
 		items: internalOptions,
 		itemToValue: (item) => item.value,
-		isItemDisabled: (item) => !matchesSearch(item, searchTerm),
+		isItemDisabled: (item) =>
+			!!item.disabled ||
+			(item.value === SELECT_ALL_VALUE && !enabledValues.length) ||
+			!matchesSearch(item, searchTerm),
 	});
 
 	const filteredOptions = internalOptions.filter((option) => matchesSearch(option, searchTerm));
 
 	const normalizedValue = Array.isArray(value) ? value : [value].filter((value) => !!value);
+
+	const lockedValues = normalizedValue.filter((val) =>
+		userOptions.some((opt) => opt.value === val && opt.disabled),
+	);
+
+	const keepsLockedValues = !!multiselectProps.multiple && lockedValues.length > 0;
+
+	const isClearBlocked =
+		!!multiselectProps.multiple &&
+		normalizedValue.length > 0 &&
+		lockedValues.length === normalizedValue.length;
 
 	const select = useSelect({
 		collection,
@@ -84,9 +100,12 @@ const DsSelect = ({
 			const isSelectAllClicked = details.value.includes(SELECT_ALL_VALUE);
 
 			if (isSelectAllClicked) {
-				const areAllOptionsSelected = select.selectedItems.length === userOptions.length;
+				const currentValues = normalizedValue.filter((val) => val !== SELECT_ALL_VALUE);
+				const areAllEnabledSelected = enabledValues.every((val) => currentValues.includes(val));
 
-				const newValues = areAllOptionsSelected ? [] : userOptions.map((opt) => opt.value);
+				const keptValues = currentValues.filter((val) => !enabledValues.includes(val));
+
+				const newValues = areAllEnabledSelected ? keptValues : [...keptValues, ...enabledValues];
 
 				multiselectProps.onValueChange?.(newValues);
 
@@ -95,8 +114,18 @@ const DsSelect = ({
 
 			// "Regular" multi select mode.
 			const newValueWithoutSelectAll = details.value.filter((val) => val !== SELECT_ALL_VALUE);
+			const droppedLockedValues = lockedValues.filter((val) => !newValueWithoutSelectAll.includes(val));
+			const newValues = [...newValueWithoutSelectAll, ...droppedLockedValues];
 
-			multiselectProps.onValueChange?.(newValueWithoutSelectAll);
+			const isUnchanged =
+				newValues.length === normalizedValue.length &&
+				newValues.every((val) => normalizedValue.includes(val));
+
+			if (isUnchanged) {
+				return;
+			}
+
+			multiselectProps.onValueChange?.(newValues);
 		},
 	});
 
@@ -164,13 +193,19 @@ const DsSelect = ({
 					}
 
 					if (e.key === 'Backspace' || e.key === 'Delete') {
+						if (isClearBlocked) {
+							return;
+						}
+
 						if (multiselectProps.multiple) {
-							multiselectProps.onValueChange?.([]);
+							multiselectProps.onValueChange?.(lockedValues);
 						} else {
 							multiselectProps.onValueChange?.('');
 						}
 
-						onClear?.();
+						if (!keepsLockedValues) {
+							onClear?.();
+						}
 					}
 				}}
 			>
@@ -189,8 +224,8 @@ const DsSelect = ({
 					</Select.Indicator>
 				</Select.Trigger>
 
-				{clearable && (
-					<Select.ClearTrigger className={styles.clearIcon} onClick={onClear}>
+				{clearable && !isClearBlocked && (
+					<Select.ClearTrigger className={styles.clearIcon} onClick={keepsLockedValues ? undefined : onClear}>
 						<DsIcon icon="close" size={size === 'small' ? 'small' : 'medium'} />
 					</Select.ClearTrigger>
 				)}
@@ -245,7 +280,7 @@ const DsSelect = ({
 						{/* Focus the list, not the first chip, so screen readers announce `aria-activedescendant`. */}
 						<Select.List id={listId} data-autofocus={hasSearch ? undefined : ''}>
 							{filteredOptions.map((item) => {
-								const checked = getItemCheckedState({ item, select, options: internalOptions });
+								const checked = getItemCheckedState({ item, select, enabledValues });
 
 								return (
 									<DsTypography
@@ -255,7 +290,9 @@ const DsSelect = ({
 										className={styles.item}
 									>
 										<Select.Item item={item}>
-											{multiselectProps.multiple && <DsCheckbox checked={checked} />}
+											{multiselectProps.multiple && (
+												<DsCheckbox checked={checked} disabled={collection.getItemDisabled(item)} />
+											)}
 											{item.icon && (
 												<DsIcon className={styles.itemIcon} icon={item.icon} aria-hidden="true" />
 											)}
@@ -283,11 +320,11 @@ const DsSelect = ({
 function getItemCheckedState({
 	item,
 	select,
-	options,
+	enabledValues,
 }: {
 	item: DsSelectOption;
 	select: UseSelectReturn<DsSelectOption>;
-	options: DsSelectOption[];
+	enabledValues: SelectOptionValue[];
 }): DsCheckboxProps['checked'] {
 	const isRegularItem = item.value !== SELECT_ALL_VALUE;
 
@@ -295,14 +332,14 @@ function getItemCheckedState({
 		return select.getItemState({ item }).selected;
 	}
 
-	// Doing -1 since it contains the "Select All" option itself.
-	const allSelected = select.selectedItems.length === options.length - 1;
+	const selectedValues = select.value;
+	const allSelected = enabledValues.length > 0 && enabledValues.every((val) => selectedValues.includes(val));
 
 	if (allSelected) {
 		return true;
 	}
 
-	const someSelected = select.hasSelectedItems;
+	const someSelected = enabledValues.some((val) => selectedValues.includes(val));
 
 	return someSelected ? 'indeterminate' : false;
 }

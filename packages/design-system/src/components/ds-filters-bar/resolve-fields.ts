@@ -27,7 +27,8 @@ export type DsFilterFieldsLocale = Pick<DsFiltersBarResolvedLocale, 'operators' 
 
 /**
  * An operator listed as a plain value takes its words from `words`; an object keeps the words it
- * sets. Omitted operators mean every operator of the type.
+ * sets, and an operator that shows its words in chips takes the object's label as its symbol.
+ * Omitted operators mean every operator of the type.
  */
 const resolveOperators = <TValue extends DsFilterOperatorValue>(
 	operators: DsFilterOperators<TValue> | undefined,
@@ -37,12 +38,10 @@ const resolveOperators = <TValue extends DsFilterOperatorValue>(
 	(operators ?? allowed).map((operator) => {
 		const written: DsFilterOperator<TValue> = typeof operator === 'object' ? operator : { value: operator };
 		const word = words[written.value];
+		const label = written.label ?? word.label;
+		const symbol = word.symbol === word.label ? label : word.symbol;
 
-		return {
-			value: written.value,
-			label: written.label ?? word.label,
-			symbol: written.symbol ?? word.symbol,
-		};
+		return { value: written.value, label, symbol: written.symbol ?? symbol };
 	});
 
 const resolvePresets = (
@@ -97,11 +96,17 @@ export const resolveScalarField = (
 
 const RANGE_KEYS = ['from', 'to'];
 
+const EQUALS_ONLY = ['='] as const;
+
 /**
- * The group with every part's options or nodes filled in. Throws for a group with both a `from` and
- * a `to` part, whose value would read as a range.
+ * The group with every part's operators, and its options or nodes, filled in. A part that lists no
+ * operators offers only `=`. Throws for a group with both a `from` and a `to` part, whose value
+ * would read as a range.
  */
-export const resolveGroupField = (field: DsFilterGroupField): DsFilterResolvedGroupField => {
+export const resolveGroupField = (
+	field: DsFilterGroupField,
+	locale: DsFilterFieldsLocale = defaultDsFiltersBarLocale,
+): DsFilterResolvedGroupField => {
 	const ids = new Set(field.parts.map((part) => part.id));
 
 	if (RANGE_KEYS.every((key) => ids.has(key))) {
@@ -116,11 +121,34 @@ export const resolveGroupField = (field: DsFilterGroupField): DsFilterResolvedGr
 			switch (part.type) {
 				case 'single-select':
 				case 'enum':
-					return { ...part, options: part.options ?? [] };
+					return {
+						...part,
+						options: part.options ?? [],
+						operators: resolveOperators(
+							part.operators ?? EQUALS_ONLY,
+							treeFilterOperators,
+							locale.operators.enum,
+						),
+					};
 				case 'tree':
-					return { ...part, nodes: part.nodes ?? NO_NODES };
+					return {
+						...part,
+						nodes: part.nodes ?? NO_NODES,
+						operators: resolveOperators(
+							part.operators ?? EQUALS_ONLY,
+							treeFilterOperators,
+							locale.operators.enum,
+						),
+					};
 				case 'text':
-					return part;
+					return {
+						...part,
+						operators: resolveOperators(
+							part.operators ?? EQUALS_ONLY,
+							textFilterOperators,
+							locale.operators.text,
+						),
+					};
 			}
 		}),
 	};
@@ -142,7 +170,7 @@ export const resolveFields = (
 					subfields: field.subfields.map((subfield) => resolveScalarField(subfield, locale)),
 				};
 			case 'group':
-				return resolveGroupField(field);
+				return resolveGroupField(field, locale);
 			default:
 				return resolveScalarField(field, locale);
 		}

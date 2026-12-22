@@ -61,6 +61,16 @@ import { SpecialFiberCircuit } from './special-fiber-circuit';
 import { SpecialNetgen } from './special-netgen';
 import { SpecialNetgenS } from './special-netgen-s';
 
+// Layout & Canvas icons
+import { SpecialLayoutBottom } from './special-layout-bottom';
+import { SpecialLayoutLeft } from './special-layout-left';
+import { SpecialOrderCenter } from './special-order-center';
+import { SpecialOrderRight } from './special-order-right';
+import { SpecialOrderJustify } from './special-order-justify';
+import { SpecialOrderLeft } from './special-order-left';
+import { SpecialCanvasOn } from './special-canvas-on';
+import { SpecialCanvasOff } from './special-canvas-off';
+
 // Active state icons
 import { SpecialFilterListActive } from './special-filter-list-active';
 import { SpecialCachedActive } from './special-cached-active';
@@ -132,6 +142,16 @@ export const customIcons = {
 	'special-fiber-circuit': SpecialFiberCircuit,
 	'special-netgen': SpecialNetgen,
 	'special-netgen-s': SpecialNetgenS,
+
+	// Layout & Canvas
+	'special-layout-bottom': SpecialLayoutBottom,
+	'special-layout-left': SpecialLayoutLeft,
+	'special-order-center': SpecialOrderCenter,
+	'special-order-right': SpecialOrderRight,
+	'special-order-justify': SpecialOrderJustify,
+	'special-order-left': SpecialOrderLeft,
+	'special-canvas-on': SpecialCanvasOn,
+	'special-canvas-off': SpecialCanvasOff,
 
 	// Active state
 	'special-filter-list-active': SpecialFilterListActive,

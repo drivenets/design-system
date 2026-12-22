@@ -32,20 +32,21 @@ const serializeList = (path: string, operator: string, value: ReadonlyArray<stri
 };
 
 /**
- * One clause per filled part, as if each part were a subfield
+ * One clause per filled part with its operator, as if each part were a subfield
  */
 const serializeGroup = (field: string, value: DsFilterGroupValue): string => {
-	const clauses = Object.entries(value).flatMap(([part, partValue]) => {
-		if (!isGroupPartFilled(partValue)) {
+	const clauses = Object.entries(value).flatMap(([part, condition]) => {
+		if (!isGroupPartFilled(condition)) {
 			return [];
 		}
 
 		const path = `${field}.${part}`;
+		const { operator, value: partValue } = condition;
 
 		return [
 			typeof partValue === 'string'
-				? `${path} = ${formatAtom(partValue)}`
-				: serializeList(path, '=', partValue),
+				? `${path} ${operator} ${formatAtom(partValue)}`
+				: serializeList(path, operator, partValue),
 		];
 	});
 

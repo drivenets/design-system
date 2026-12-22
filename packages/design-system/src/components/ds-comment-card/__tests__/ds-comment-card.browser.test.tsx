@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { type Locator, page } from 'vitest/browser';
 import { DsCommentCard } from '../index';
 import type { CommentData } from '../ds-comment-card.types';
 
@@ -54,6 +54,16 @@ const createMockComment = (overrides: Partial<CommentData> = {}): CommentData =>
 	...overrides,
 });
 
+const hoverAndSettle = async (locator: Locator) => {
+	await locator.hover();
+	await Promise.all(
+		locator
+			.element()
+			.getAnimations({ subtree: true })
+			.map((animation) => animation.finished),
+	);
+};
+
 describe('DsCommentCard', () => {
 	it('should render the card button with an aria-label, comment text, and reply count', async () => {
 		await page.render(<DsCommentCard comment={createMockComment()} overflow="hidden" />);
@@ -82,6 +92,29 @@ describe('DsCommentCard', () => {
 		const card = page.getByRole('button', { name: /Comment #/i });
 
 		await expect.element(card).toBeDisabled();
+	});
+
+	it('should keep the resting styles and hidden actions when a disabled card is hovered', async () => {
+		await page.render(
+			<DsCommentCard comment={createMockComment()} disabled onResolve={vi.fn()} onEdit={vi.fn()} />,
+		);
+
+		const card = page.getByRole('button', { name: /Comment #63/ });
+		const { backgroundColor, borderColor, boxShadow } = getComputedStyle(card.element());
+
+		await hoverAndSettle(card);
+
+		const hovered = getComputedStyle(card.element());
+
+		expect(hovered.backgroundColor).toBe(backgroundColor);
+		expect(hovered.borderColor).toBe(borderColor);
+		expect(hovered.boxShadow).toBe(boxShadow);
+		await expect
+			.element(page.getByRole('button', { name: 'Resolve comment', includeHidden: true }))
+			.not.toBeVisible();
+		await expect
+			.element(page.getByRole('button', { name: 'More actions', includeHidden: true }))
+			.not.toBeVisible();
 	});
 
 	it('should render the full comment text when overflow is displayed', async () => {
@@ -187,5 +220,146 @@ describe('DsCommentCard', () => {
 
 		expect(cardText).toMatch(/\d{4}/);
 		expect(cardText).not.toMatch(/ago/i);
+	});
+
+	it('should call onResolve, not onClick, when the resolve button is clicked', async () => {
+		const onResolve = vi.fn();
+		const onClick = vi.fn();
+
+		await page.render(
+			<DsCommentCard comment={createMockComment()} onResolve={onResolve} onClick={onClick} />,
+		);
+
+		await page.getByRole('button', { name: /Comment #63/ }).hover();
+		await page.getByRole('button', { name: 'Resolve comment' }).click();
+
+		expect(onResolve).toHaveBeenCalledOnce();
+		expect(onClick).not.toHaveBeenCalled();
+	});
+
+	it('should call onUnresolve from the resolve button of a resolved comment', async () => {
+		const onResolve = vi.fn();
+		const onUnresolve = vi.fn();
+
+		await page.render(
+			<DsCommentCard
+				comment={createMockComment({ isResolved: true })}
+				onResolve={onResolve}
+				onUnresolve={onUnresolve}
+			/>,
+		);
+
+		await page.getByRole('button', { name: /Comment #63/ }).hover();
+		await page.getByRole('button', { name: 'Unresolve comment' }).click();
+
+		expect(onUnresolve).toHaveBeenCalledOnce();
+		expect(onResolve).not.toHaveBeenCalled();
+	});
+
+	it('should fall back to onResolve to unresolve when onUnresolve is omitted', async () => {
+		const onResolve = vi.fn();
+
+		await page.render(
+			<DsCommentCard comment={createMockComment({ isResolved: true })} onResolve={onResolve} />,
+		);
+
+		await page.getByRole('button', { name: /Comment #63/ }).hover();
+		await page.getByRole('button', { name: 'Unresolve comment' }).click();
+
+		expect(onResolve).toHaveBeenCalledOnce();
+	});
+
+	it('should show a tooltip naming the resolve action on hover', async () => {
+		await page.render(
+			<DsCommentCard comment={createMockComment({ isResolved: true })} onUnresolve={vi.fn()} />,
+		);
+
+		await page.getByRole('button', { name: /Comment #63/ }).hover();
+		await page.getByRole('button', { name: 'Unresolve comment' }).hover();
+
+		await expect.element(page.getByRole('tooltip')).toHaveTextContent('Unresolve');
+	});
+
+	it('should disable the resolve button while the promise from onResolve is pending', async () => {
+		let settle: () => void = () => undefined;
+		const onResolve = vi.fn(
+			() =>
+				new Promise<void>((resolve) => {
+					settle = resolve;
+				}),
+		);
+
+		await page.render(<DsCommentCard comment={createMockComment()} onResolve={onResolve} />);
+
+		await page.getByRole('button', { name: /Comment #63/ }).hover();
+		const resolveButton = page.getByRole('button', { name: 'Resolve comment' });
+
+		await resolveButton.click();
+		await expect.element(resolveButton).toBeDisabled();
+		await expect.element(resolveButton).toHaveAttribute('aria-busy', 'true');
+
+		await resolveButton.click({ force: true });
+		expect(onResolve).toHaveBeenCalledOnce();
+
+		settle();
+		await expect.element(resolveButton).toBeEnabled();
+	});
+
+	it('should not render the resolve button or the menu without callbacks', async () => {
+		await page.render(<DsCommentCard comment={createMockComment()} />);
+
+		await expect.element(page.getByRole('button', { name: /resolve comment/i })).not.toBeInTheDocument();
+		await expect.element(page.getByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
+	});
+
+	it('should render only the menu items whose callbacks are passed', async () => {
+		const onEdit = vi.fn();
+
+		await page.render(<DsCommentCard comment={createMockComment()} onEdit={onEdit} onDelete={vi.fn()} />);
+
+		await page.getByRole('button', { name: /Comment #63/ }).hover();
+		await page.getByRole('button', { name: 'More actions' }).click();
+
+		await expect.element(page.getByRole('menuitem', { name: 'Delete' })).toBeInTheDocument();
+		await expect.element(page.getByRole('menuitem', { name: 'Forward' })).not.toBeInTheDocument();
+		await expect.element(page.getByRole('menuitem', { name: /require action/i })).not.toBeInTheDocument();
+
+		await page.getByRole('menuitem', { name: 'Edit' }).click();
+
+		expect(onEdit).toHaveBeenCalledOnce();
+	});
+
+	it('should announce a resolved comment in the card name', async () => {
+		await page.render(<DsCommentCard comment={createMockComment({ isResolved: true })} />);
+
+		await expect
+			.element(page.getByRole('button', { name: 'Comment #63 by Karen J., resolved' }))
+			.toBeInTheDocument();
+	});
+
+	it('should mark the selected card as current', async () => {
+		const { rerender } = await page.render(<DsCommentCard comment={createMockComment()} />);
+
+		const card = page.getByRole('button', { name: /Comment #63/ });
+
+		await expect.element(card).not.toHaveAttribute('aria-current');
+
+		await rerender(<DsCommentCard comment={createMockComment()} selected />);
+
+		await expect.element(card).toHaveAttribute('aria-current', 'true');
+	});
+
+	it('should keep the selected border and ring when a selected card is hovered', async () => {
+		await page.render(<DsCommentCard comment={createMockComment()} selected />);
+
+		const card = page.getByRole('button', { name: /Comment #63/ });
+		const { borderColor, boxShadow } = getComputedStyle(card.element());
+
+		await hoverAndSettle(card);
+
+		const hovered = getComputedStyle(card.element());
+
+		expect(hovered.borderColor).toBe(borderColor);
+		expect(hovered.boxShadow).toBe(boxShadow);
 	});
 });

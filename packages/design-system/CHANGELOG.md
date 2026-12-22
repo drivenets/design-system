@@ -1,5 +1,20 @@
 # @drivenets/design-system
 
+## 0.32.0
+
+### Minor Changes
+
+- b42d1ef: Add `DsContentIndication`, a status dot that shows whether a content area is empty, valid or has an error.
+- 5768e7c: Add `DsSelectionSummary`, a row that shows a label, the number of selected values, a button that opens the full list, and the selected values as `DsTag` children.
+- 55cc3eb: Add `initialSorting` to `DsTable` to start with a saved sort, and `setSorting` and `getSorting` to the `DsTable` `ref` API to set or read the sort of a mounted table.
+- 868e4ca: Add `getDisabledReason` to `DsFiltersBar` fields to disable a field's filters dialog tab with a tooltip saying why, and keep a disabled `DsVerticalTabs.Tab` wrapped in `DsTooltip` focusable so its tooltip can explain why.
+- efe52a0: Show a filter icon on the `DsFiltersBar` add button when the filters view is the only view
+
+### Patch Changes
+
+- 5108f21: Update dependencies
+- 07031e4: Update dependencies
+
 ## 0.31.0
 
 ### Minor Changes

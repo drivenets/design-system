@@ -9,6 +9,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 const packageRoot = path.resolve(dirname, '../../');
 
 const COMPONENTS = [
+	'accordion',
 	'alert-banner',
 	'autocomplete',
 	'avatar',
@@ -28,6 +29,7 @@ const COMPONENTS = [
 	'comment-card',
 	'comment-indicator',
 	'comments-drawer',
+	'content-indication',
 	'dap-header-logo',
 	'dap-icon',
 	'date-picker',
