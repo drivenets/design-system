@@ -2,4 +2,4 @@
 '@drivenets/design-system': patch
 ---
 
-Update the `--background-light-*`, `--background-secondary-subtle-light-*` and `--border-light` colors to the translucent white values from the "DAP uses" library.
+Match the `--background-light-*`, `--background-secondary-subtle-light-*` and `--border-light` tokens, and the light primary `DsButtonV3`, to the DAP design.
