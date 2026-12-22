@@ -25,6 +25,23 @@ describe('DsIcon', () => {
 		await expect.element(svg).toBeInTheDocument();
 	});
 
+	it.each([
+		'special-layout-bottom',
+		'special-layout-left',
+		'special-order-center',
+		'special-order-right',
+		'special-order-justify',
+		'special-order-left',
+		'special-canvas-on',
+		'special-canvas-off',
+	] as const)('should render the "%s" layout and canvas icon', async (icon) => {
+		const { container } = await page.render(<DsIcon icon={icon} />);
+
+		const path = container.querySelector('svg path');
+		expect(path).not.toBeNull();
+		expect(path?.getAttribute('fill')).toBe('currentColor');
+	});
+
 	it('should render an inline SVG component', async () => {
 		await page.render(<DsIcon icon={TestSvg} />);
 
