@@ -17,15 +17,23 @@
 }
 
 .topBarLogo {
+	display: flex;
 	flex-shrink: 0;
+	gap: var(--sm);
+	align-items: center;
+	justify-content: center;
 	width: 174px;
 	height: 54px;
-	background: radial-gradient(
-		ellipse at 28% 40%,
-		rgba(1, 75, 253, 1) 0%,
-		rgba(10, 60, 194, 1) 46%,
-		rgba(21, 42, 126, 1) 100%
-	);
+	background: var(--background-primary);
+}
+
+.topBarHomeLink {
+	display: flex;
+
+	&:focus-visible {
+		outline: 2px solid var(--border-inverse);
+		outline-offset: 2px;
+	}
 }
 
 .topBarBreadcrumbs {

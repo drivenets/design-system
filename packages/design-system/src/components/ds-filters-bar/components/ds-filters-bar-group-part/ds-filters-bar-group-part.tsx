@@ -13,7 +13,13 @@ import type {
 	DsFilterResolvedGroupPart,
 	DsFilterTreeNode,
 } from '../../ds-filters-bar.types';
-import { groupLoaderDraft, groupParentOf, groupPartScope, isGroupPartBlocked } from '../../group-field';
+import {
+	groupLoaderDraft,
+	groupParentOf,
+	groupPartOperator,
+	groupPartScope,
+	isGroupPartBlocked,
+} from '../../group-field';
 import {
 	type OptionLoaderFn,
 	treeOptionsLoader,
@@ -46,8 +52,9 @@ const matches = (option: DsFilterOption, search: string) =>
 /**
  * The control of one group part, by its type: radios (a required part with a short fixed list) or
  * a select for single-select, a checkbox list
- * for enum, a text input, or a checkbox tree. A part whose parent is empty is disabled and says so.
- * Loaded lists show their loading, empty and error states, and load again when a parent changes.
+ * for enum, a text input, or a checkbox tree. A part that offers several operators gets an operator
+ * select next to its value. A part whose parent is empty is disabled and says so. Loaded lists show
+ * their loading, empty and error states, and load again when a parent changes.
  */
 export const GroupPart = ({
 	group,
@@ -61,6 +68,7 @@ export const GroupPart = ({
 	locale,
 	className,
 	onValueChange,
+	onOperatorChange,
 }: GroupPartProps) => {
 	const id = useId();
 	const [ownSearch, setOwnSearch] = useState('');
@@ -84,14 +92,41 @@ export const GroupPart = ({
 		draft: groupLoaderDraft(draft, group, conditionId, value, part.id),
 		scope: groupPartScope(group, part, value),
 	});
-	const partValue = value[part.id];
+	const partValue = value[part.id]?.value;
 	const values = typeof partValue === 'string' ? [partValue] : (partValue ?? NO_VALUES);
+	const operator = groupPartOperator(value, part);
 	const change = (next: DsFilterGroupPartValue | undefined) => onValueChange(next, loader.items);
 
 	const helper = blocked && parent && (
 		<DsTypography variant="body-xs-reg" className={styles.helper}>
 			{locale.selectParentFirst(parent.label)}
 		</DsTypography>
+	);
+
+	const operatorSelect = part.operators.length > 1 && (
+		<>
+			<label htmlFor={`${id}-operator`} className={styles.visuallyHidden}>
+				{locale.partOperator(part.label)}
+			</label>
+			<DsSelect
+				id={`${id}-operator`}
+				size="small"
+				className={styles.control}
+				options={part.operators.map((item) => ({
+					value: item.value,
+					label: item.symbol === item.label ? item.label : `${item.symbol} (${item.label})`,
+				}))}
+				value={operator}
+				disabled={blocked}
+				onValueChange={(next) => {
+					const picked = part.operators.find((item) => item.value === next);
+
+					if (picked && picked.value !== operator) {
+						onOperatorChange(picked.value);
+					}
+				}}
+			/>
+		</>
 	);
 
 	const searchInput = searchProp === undefined && (part.type === 'enum' || part.type === 'tree') && (
@@ -237,6 +272,7 @@ export const GroupPart = ({
 
 	return (
 		<div className={classNames(styles.root, className)}>
+			{operatorSelect}
 			{searchInput}
 			{renderControl()}
 			{helper}

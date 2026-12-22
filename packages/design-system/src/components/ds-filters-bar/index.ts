@@ -29,6 +29,8 @@ export type {
 	DsFilterGroupEnumPart,
 	DsFilterGroupField,
 	DsFilterGroupPart,
+	DsFilterGroupPartCondition,
+	DsFilterGroupPartOperator,
 	DsFilterGroupPartValue,
 	DsFilterGroupSingleSelectPart,
 	DsFilterGroupTextPart,

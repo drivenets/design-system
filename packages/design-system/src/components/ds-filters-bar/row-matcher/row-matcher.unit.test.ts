@@ -5,6 +5,8 @@ import {
 	type DsFilterCondition,
 	type DsFilterField,
 	type DsFilterOperatorValue,
+	type DsFilterGroupPartValue,
+	type DsFilterGroupValue,
 	type DsFilterValue,
 } from '../ds-filters-bar.types';
 import { filterRows, type DsFilterRowsOptions } from './index';
@@ -660,8 +662,8 @@ describe('filterRows on a group field', () => {
 					type: 'tree',
 					nodes: [{ value: 'network', label: 'Network', children: [{ value: 'routing', label: 'Routing' }] }],
 				},
-				{ id: 'version', label: 'Version', type: 'enum' },
-				{ id: 'uuid', label: 'UUID', type: 'text' },
+				{ id: 'version', label: 'Version', type: 'enum', operators: ['=', '!='] },
+				{ id: 'uuid', label: 'UUID', type: 'text', operators: ['=', '!=', '~', '!~'] },
 			],
 		},
 	];
@@ -672,11 +674,14 @@ describe('filterRows on a group field', () => {
 		{ name: 'Audit', embedded: { depth: 'all', category: 'security', version: 'v1', uuid: 'ab-3' } },
 	];
 
-	const namesFor = (value: DsFilterValue) =>
+	const namesWith = (value: DsFilterGroupValue) =>
 		filterRows(WORKFLOWS, {
 			fields: WORKFLOW_FIELDS,
 			value: { conditions: [{ kind: 'field', field: 'embedded', operator: '=', value }] },
 		}).rows.map((row) => row.name);
+
+	const namesFor = (parts: Readonly<Record<string, DsFilterGroupPartValue>>) =>
+		namesWith(Object.fromEntries(Object.entries(parts).map(([id, value]) => [id, { operator: '=', value }])));
 
 	it('matches the AND of the filled parts', () => {
 		expect(namesFor({ depth: 'direct' })).toEqual(['Backup', 'Restore']);
@@ -689,6 +694,16 @@ describe('filterRows on a group field', () => {
 		expect(namesFor({})).toEqual(['Backup', 'Restore', 'Audit']);
 	});
 
+	it("applies each part's operator", () => {
+		expect(namesWith({ uuid: { operator: '~', value: 'AB-' } })).toEqual(['Backup', 'Restore', 'Audit']);
+		expect(namesWith({ uuid: { operator: '!~', value: 'ab-1' } })).toEqual(['Restore', 'Audit']);
+		expect(namesWith({ uuid: { operator: '!=', value: 'ab-2' } })).toEqual(['Backup', 'Audit']);
+		expect(namesWith({ depth: { operator: '!=', value: 'direct' } })).toEqual(['Audit']);
+		expect(
+			namesWith({ depth: { operator: '=', value: 'direct' }, version: { operator: '!=', value: ['v1'] } }),
+		).toEqual(['Restore']);
+	});
+
 	it('reads each part through getValue, with the part as the subfield', () => {
 		const getValue = vi.fn((row: Workflow, _field: string, part?: string) =>
 			part === 'depth' ? row.embedded.depth : undefined,
@@ -696,7 +711,16 @@ describe('filterRows on a group field', () => {
 
 		filterRows(WORKFLOWS, {
 			fields: WORKFLOW_FIELDS,
-			value: { conditions: [{ kind: 'field', field: 'embedded', operator: '=', value: { depth: 'all' } }] },
+			value: {
+				conditions: [
+					{
+						kind: 'field',
+						field: 'embedded',
+						operator: '=',
+						value: { depth: { operator: '=', value: 'all' } },
+					},
+				],
+			},
 			getValue,
 		});
 

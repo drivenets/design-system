@@ -84,10 +84,10 @@ const workflowsField = (): DsFilterGroupField => ({
 });
 
 const SAVED_VALUE: DsFilterGroupValue = {
-	depth: 'direct',
-	relationship: 'children',
-	category: ['security'],
-	name: 'firewall-audit',
+	depth: { operator: '=', value: 'direct' },
+	relationship: { operator: '=', value: 'children' },
+	category: { operator: '=', value: ['security'] },
+	name: { operator: '=', value: 'firewall-audit' },
 };
 
 const SAVED_OPTIONS: ReadonlyArray<DsFilterConditionOption> = [
@@ -204,7 +204,10 @@ describe('DsFiltersBar builder group step', () => {
 					kind: 'field',
 					field: 'workflows',
 					operator: '=',
-					value: { depth: 'direct', relationship: 'children' },
+					value: {
+						depth: { operator: '=', value: 'direct' },
+						relationship: { operator: '=', value: 'children' },
+					},
 				}) as DsFilterFieldCondition,
 			),
 		);
@@ -305,7 +308,7 @@ describe('DsFiltersBar builder group step', () => {
 				expect.objectContaining({
 					id: 'workflows-1',
 					field: 'workflows',
-					value: { ...SAVED_VALUE, relationship: 'parents' },
+					value: { ...SAVED_VALUE, relationship: { operator: '=', value: 'parents' } },
 				}) as DsFilterFieldCondition,
 			),
 		);
@@ -324,7 +327,7 @@ describe('DsFiltersBar builder group step', () => {
 		await page.render(
 			<Harness
 				defaultValue={conditions(
-					workflowsCondition({ ...SAVED_VALUE, version: ['1.0'] }, [
+					workflowsCondition({ ...SAVED_VALUE, version: { operator: '=', value: ['1.0'] } }, [
 						...SAVED_OPTIONS,
 						{ value: '1.0', label: '1.0', part: 'version' },
 					]),
@@ -353,9 +356,9 @@ describe('DsFiltersBar builder group step', () => {
 		const [condition] = savedDocument(onValueChange).conditions as DsFilterFieldCondition[];
 
 		expect(condition?.value).toEqual({
-			depth: 'direct',
-			relationship: 'children',
-			category: ['network', 'routing', 'switching'],
+			depth: { operator: '=', value: 'direct' },
+			relationship: { operator: '=', value: 'children' },
+			category: { operator: '=', value: ['network', 'routing', 'switching'] },
 		});
 	});
 
@@ -381,7 +384,10 @@ describe('DsFiltersBar builder group step', () => {
 			conditions(
 				expect.objectContaining({
 					id: 'workflows-1',
-					value: { depth: 'direct', relationship: 'children' },
+					value: {
+						depth: { operator: '=', value: 'direct' },
+						relationship: { operator: '=', value: 'children' },
+					},
 				}) as DsFilterFieldCondition,
 			),
 		);
@@ -418,7 +424,7 @@ describe('DsFiltersBar builder group step', () => {
 			conditions(
 				expect.objectContaining({
 					id: 'workflows-1',
-					value: { ...SAVED_VALUE, uuid: 'wf-0042' },
+					value: { ...SAVED_VALUE, uuid: { operator: '=', value: 'wf-0042' } },
 				}) as DsFilterFieldCondition,
 			),
 		);
@@ -453,7 +459,7 @@ describe('DsFiltersBar builder group step', () => {
 				conditions(
 					expect.objectContaining({
 						id: 'workflows-1',
-						value: { ...SAVED_VALUE, relationship: 'parents' },
+						value: { ...SAVED_VALUE, relationship: { operator: '=', value: 'parents' } },
 					}) as DsFilterFieldCondition,
 				),
 			);

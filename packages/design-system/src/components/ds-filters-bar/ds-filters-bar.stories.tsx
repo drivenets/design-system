@@ -1,11 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { DsButtonV3 } from '../ds-button-v3';
+import { DsDivider } from '../ds-divider';
 import { DsStack } from '../ds-stack';
 import { DsStatusBadgeV2 } from '../ds-status-badge-v2';
 import { DsTable, type DsColumnDef } from '../ds-table';
 import { DsTree, createDsTreeCollection, type DsTreeNode } from '../ds-tree';
 import { DsTypography } from '../ds-typography';
+import styles from './ds-filters-bar.stories.module.scss';
 import {
 	DsFiltersBar,
 	emptyFilterDocument,
@@ -1124,8 +1126,10 @@ export const TreeSideTree: Story = {
  *
  * Depth and Relationship are required. Workflow name loads its options for the checked
  * categories, and Version for the chosen name, so changing Category clears both. In the filters
- * dialog the parts stack in one panel; in the query builder each part is a box that can be
- * edited, and the optional ones added (`+ Version`) or removed.
+ * dialog `renderParts` places the parts: Depth and Relationship side by side, UUID on its own row,
+ * then Category, Workflow name and Version in three columns, in a dialog widened through
+ * `slotProps.conditions.dialog`. In the query builder each part is a box that can be edited, and the
+ * optional ones added (`+ Version`) or removed.
  */
 export const EmbeddedWorkflows: Story = {
 	parameters: {
@@ -1208,7 +1212,7 @@ export const EmbeddedWorkflows: Story = {
 					type: 'single-select',
 					dependsOn: 'category',
 					loadOptions: (search, draft) => {
-						const { category = [] } = partsOf(draft);
+						const category = partsOf(draft).category?.value ?? [];
 						const categories = typeof category === 'string' ? [category] : category;
 
 						return Promise.resolve(
@@ -1224,7 +1228,7 @@ export const EmbeddedWorkflows: Story = {
 					type: 'enum',
 					dependsOn: 'name',
 					loadOptions: (search, draft) => {
-						const { name } = partsOf(draft);
+						const name = partsOf(draft).name?.value;
 						const versions = typeof name === 'string' ? (workflowVersions[name] ?? []) : [];
 
 						return Promise.resolve(
@@ -1235,6 +1239,28 @@ export const EmbeddedWorkflows: Story = {
 					},
 				},
 			],
+			renderParts: (parts) => {
+				const cell = (part: ReactNode) => (
+					<DsStack flex={1} className={styles.layoutCell}>
+						{part}
+					</DsStack>
+				);
+
+				return (
+					<DsStack direction="column" gap="var(--md)">
+						<DsStack direction="row" gap="var(--md)">
+							{cell(parts.depth)}
+							{cell(parts.relationship)}
+						</DsStack>
+						{parts.uuid}
+						<DsStack direction="row" gap="var(--md)">
+							{cell(parts.category)}
+							{cell(parts.name)}
+							{cell(parts.version)}
+						</DsStack>
+					</DsStack>
+				);
+			},
 		};
 
 		const [value, setValue] = useState<DsFilterDocument>({
@@ -1245,10 +1271,10 @@ export const EmbeddedWorkflows: Story = {
 					field: 'workflows',
 					operator: '=',
 					value: {
-						depth: 'direct',
-						relationship: 'children',
-						category: ['security'],
-						name: 'firewall-audit',
+						depth: { operator: '=', value: 'direct' },
+						relationship: { operator: '=', value: 'children' },
+						category: { operator: '=', value: ['security'] },
+						name: { operator: '=', value: 'firewall-audit' },
 					},
 					options: [
 						{ value: 'direct', label: 'Direct', part: 'depth' },
@@ -1262,9 +1288,182 @@ export const EmbeddedWorkflows: Story = {
 
 		return (
 			<DsStack direction="column" gap="var(--standard)">
-				<DsFiltersBar {...args} fields={[workflows]} value={value} defaultExpanded onValueChange={setValue} />
+				<DsFiltersBar
+					{...args}
+					fields={[workflows]}
+					value={value}
+					defaultExpanded
+					slotProps={{ conditions: { dialog: { style: { inlineSize: 'min(800px, 90vw)' } } } }}
+					onValueChange={setValue}
+				/>
 				<DsTypography variant="body-sm-reg">Value: {JSON.stringify(partsOf(value))}</DsTypography>
 			</DsStack>
+		);
+	},
+};
+
+/**
+ * `renderParts` lays out a group's parts in the filters dialog however the design needs. Here the
+ * two parts of **Last edited** sit side by side as columns, split by a divider: each keeps its
+ * title, and Editor searches and scrolls its own list. A part's label, control, value and
+ * dependencies stay with the bar; the layout only places them.
+ */
+export const GroupColumns: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const lastEdited: DsFilterGroupField = {
+			type: 'group',
+			id: 'lastEdited',
+			label: 'Last edited',
+			parts: [
+				{
+					id: 'editor',
+					label: 'Editor',
+					type: 'enum',
+					options: [
+						'Alex Morgan',
+						'Blake Carter',
+						'Casey Brooks',
+						'Dana Ellis',
+						'Drew Foster',
+						'Emery Grant',
+						'Finley Hayes',
+						'Harper Irwin',
+						'Jordan Kemp',
+						'Morgan Lane',
+					].map((name) => ({ value: name.toLowerCase().replace(' ', '-'), label: name })),
+				},
+				{
+					id: 'time',
+					label: 'Time',
+					type: 'single-select',
+					required: true,
+					defaultValue: 'week',
+					options: [
+						{ value: 'day', label: 'Last 24 hours' },
+						{ value: 'week', label: 'Last 7 days' },
+						{ value: 'month', label: 'Last 30 days' },
+						{ value: 'any', label: 'Any time' },
+					],
+				},
+			],
+			renderParts: (parts) => (
+				<DsStack direction="row" gap="var(--md)" alignItems="stretch">
+					<DsStack flex={1} className={styles.layoutCell}>
+						{parts.editor}
+					</DsStack>
+					<DsDivider orientation="vertical" />
+					<DsStack flex={1} className={styles.layoutCell}>
+						{parts.time}
+					</DsStack>
+				</DsStack>
+			),
+		};
+
+		const [value, setValue] = useState<DsFilterDocument>({
+			conditions: [
+				{
+					kind: 'field',
+					id: 'last-edited-1',
+					field: 'lastEdited',
+					operator: '=',
+					value: {
+						editor: { operator: '=', value: ['blake-carter', 'dana-ellis'] },
+						time: { operator: '=', value: 'week' },
+					},
+					options: [
+						{ value: 'blake-carter', label: 'Blake Carter', part: 'editor' },
+						{ value: 'dana-ellis', label: 'Dana Ellis', part: 'editor' },
+						{ value: 'week', label: 'Last 7 days', part: 'time' },
+					],
+				},
+			],
+		});
+
+		return (
+			<DsFiltersBar
+				{...args}
+				fields={[lastEdited]}
+				value={value}
+				defaultExpanded
+				slotProps={{ conditions: { dialog: { style: { inlineSize: 'min(760px, 90vw)' } } } }}
+				onValueChange={setValue}
+			/>
+		);
+	},
+};
+
+/**
+ * A group part lists the `operators` it offers, like a scalar field; a part that lists none offers
+ * only `=`. Workflow name offers `=`, `!=`, `contains` and `does not contain`, and Category offers
+ * `=` and `!=`, so each shows an operator select next to its value in the filters dialog and the
+ * query builder. The chip shows each part with its operator.
+ */
+export const GroupPartOperators: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const workflows: DsFilterGroupField = {
+			type: 'group',
+			id: 'workflows',
+			label: 'Embedded workflows',
+			parts: [
+				{
+					id: 'depth',
+					label: 'Depth',
+					type: 'single-select',
+					required: true,
+					defaultValue: 'direct',
+					options: [
+						{ value: 'direct', label: 'Direct' },
+						{ value: 'all', label: 'All levels' },
+					],
+				},
+				{
+					id: 'category',
+					label: 'Category',
+					type: 'enum',
+					operators: ['=', '!='],
+					options: [
+						{ value: 'network', label: 'Network' },
+						{ value: 'security', label: 'Security' },
+						{ value: 'storage', label: 'Storage' },
+					],
+				},
+				{
+					id: 'name',
+					label: 'Workflow name',
+					type: 'text',
+					operators: ['=', '!=', '~', '!~'],
+				},
+			],
+		};
+
+		const [value, setValue] = useState<DsFilterDocument>({
+			conditions: [
+				{
+					kind: 'field',
+					id: 'workflows-1',
+					field: 'workflows',
+					operator: '=',
+					value: {
+						depth: { operator: '=', value: 'direct' },
+						category: { operator: '!=', value: ['storage'] },
+						name: { operator: '!~', value: 'audit' },
+					},
+					options: [
+						{ value: 'direct', label: 'Direct', part: 'depth' },
+						{ value: 'storage', label: 'Storage', part: 'category' },
+					],
+				},
+			],
+		});
+
+		return (
+			<DsFiltersBar {...args} fields={[workflows]} value={value} defaultExpanded onValueChange={setValue} />
 		);
 	},
 };

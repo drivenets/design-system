@@ -45,6 +45,7 @@ overrides:
   string.prototype.repeat: 'npm:@nolyfill/string.prototype.repeat@^1'
   eslint: 'catalog:'
   typescript: 'catalog:'
-  semver: '^7.7.4'
+  semver: '^7.8.6'
   chokidar: '^5.0.0'
   esbuild: '^0.28.2'
+  parse5@7: '^8.1.1'
