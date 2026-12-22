@@ -1,5 +1,13 @@
 # @drivenets/design-system-mcp
 
+## 0.2.2
+
+### Patch Changes
+
+- bfcbf67: Update dependencies
+- da453fe: Update Radix, Zag, TanStack Virtual and cachified dependencies.
+- 57dc0d6: Update `@storybook/mcp` to 11.0.5.
+
 ## 0.2.1
 
 ### Patch Changes
