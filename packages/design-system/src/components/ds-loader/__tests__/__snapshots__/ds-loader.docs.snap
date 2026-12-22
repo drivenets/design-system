@@ -20,16 +20,18 @@ const Pulsing = () => <DsLoader variant="pulsing" />;
 
 ### Show code
 {
-  render: () => <DsStack alignItems="center" gap="var(--sm)">
-            <DsLoader />
-            <DsTypography variant="body-md-reg">Loading...</DsTypography>
-        </DsStack>
+	render: () => (
+		<DsStack alignItems="center" gap="var(--sm)">
+			<DsLoader />
+			<DsTypography variant="body-md-reg">Loading...</DsTypography>
+		</DsStack>
+	),
 }
 
 ### MCP manifest
 const InlineWithText = () => (
-    <DsStack alignItems="center" gap="var(--sm)">
-        <DsLoader />
-        <DsTypography variant="body-md-reg">Loading...</DsTypography>
-    </DsStack>
+	<DsStack alignItems="center" gap="var(--sm)">
+		<DsLoader />
+		<DsTypography variant="body-md-reg">Loading...</DsTypography>
+	</DsStack>
 );

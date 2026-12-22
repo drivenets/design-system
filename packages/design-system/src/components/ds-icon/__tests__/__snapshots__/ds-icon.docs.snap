@@ -36,7 +36,9 @@ const Filled = () => <DsIcon icon="favorite" size="medium" filled />;
 />
 
 ### MCP manifest
-const Rounded = () => <DsIcon icon="settings" size="medium" variant="rounded" />;
+const Rounded = () => (
+  <DsIcon icon="settings" size="medium" variant="rounded" />
+);
 
 ## Colored
 
@@ -49,7 +51,9 @@ const Rounded = () => <DsIcon icon="settings" size="medium" variant="rounded" />
 />
 
 ### MCP manifest
-const Colored = () => <DsIcon icon="check_circle" size="medium" color="success" />;
+const Colored = () => (
+  <DsIcon icon="check_circle" size="medium" color="success" />
+);
 
 ## Custom Icon
 

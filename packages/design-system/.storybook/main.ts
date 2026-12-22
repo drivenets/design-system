@@ -1,5 +1,6 @@
 import type { StorybookConfig } from '@storybook/react-vite';
 import type { Plugin, PluginOption } from 'vite';
+import { fileURLToPath } from 'node:url';
 import { vitePluginDesignSystem } from '@drivenets/vite-plugin-design-system';
 import remarkGfm from 'remark-gfm';
 
@@ -41,6 +42,17 @@ function skipFilesDocgenCannotParse(plugin: Plugin) {
 
 const config: StorybookConfig = {
 	stories: ['../src/**/!(*.docs).mdx', '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
+	storySorts: [
+		{
+			order: [
+				'Overview',
+				'Guidelines',
+				['Colors', 'Typography', 'Layouts', 'Forms', 'Token Migration'],
+				'Components',
+				'*',
+			],
+		},
+	],
 	addons: [
 		'@storybook/addon-vitest',
 		'@storybook/addon-a11y',
@@ -55,9 +67,15 @@ const config: StorybookConfig = {
 			},
 		},
 		'@storybook/addon-mcp',
-		'@github-ui/storybook-addon-performance-panel',
+		'@github-ui/storybook-addon-performance-panel/react',
 	],
 	framework: '@storybook/react-vite',
+	// Docs, Show code and the MCP manifest are built on react-docgen output; server docgen changes all three.
+	features: { docgenServer: false },
+	previewAnnotations: (entries = []) =>
+		process.env.DS_VISUAL_TESTS && process.env.VITEST
+			? [...entries, fileURLToPath(new URL('vitest.visual.setup.ts', import.meta.url))]
+			: entries,
 	managerHead: (head = '') => `${head}\n${createFontLinksHtml()}\n${createChunkReloadNoticeHead()}`,
 	previewHead: (head = '') => `${head}\n${createChunkReloadNoticeHead()}`,
 	viteFinal: async (viteConfig, { configType }) => {

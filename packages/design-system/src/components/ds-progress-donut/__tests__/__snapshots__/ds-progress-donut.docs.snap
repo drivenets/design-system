@@ -38,7 +38,11 @@ const Error = () => <DsProgressDonut variant="error" value={50} />;
 </DsProgressDonut>
 
 ### MCP manifest
-const CustomIcon = () => <DsProgressDonut value={80}><DsIcon icon="warning" size="small" /></DsProgressDonut>;
+const CustomIcon = () => (
+  <DsProgressDonut value={80}>
+    <DsIcon icon="warning" size="small" />
+  </DsProgressDonut>
+);
 
 ## Zero Progress
 

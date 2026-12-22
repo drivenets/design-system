@@ -180,13 +180,16 @@
 />
 
 ### MCP manifest
-const Loading = () => <DsTable
+const Loading = () => (
+  <DsTable
     columns={columns}
     data={defaultData}
     stickyHeader
     bordered
     fullWidth
-    loading />;
+    loading
+  />
+);
 
 ## Custom Loading Cell
 
@@ -369,12 +372,15 @@ const Loading = () => <DsTable
 />
 
 ### MCP manifest
-const CustomLoadingCell = () => <DsTable
+const CustomLoadingCell = () => (
+  <DsTable
     columns={columns.map((column, index) =>
-        index === 0 ? Object.assign({}, column, { loadingCell: () => <DsSkeleton.Circle size="sm" /> }) : column,
+    	index === 0 ? Object.assign({}, column, { loadingCell: () => <DsSkeleton.Circle size="sm" /> }) : column,
     )}
     data={defaultData}
     stickyHeader
     bordered
     fullWidth
-    loading />;
+    loading
+  />
+);

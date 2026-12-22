@@ -1,8 +1,6 @@
-import * as a11yAddonAnnotations from '@storybook/addon-a11y/preview';
-import { setProjectAnnotations, type Preview } from '@storybook/react-vite';
+import type { Preview } from '@storybook/react-vite';
 import { expect } from 'vitest';
 import { page } from 'vitest/browser';
-import * as projectAnnotations from './preview';
 
 // Pinned fonts instead of the unversioned Google Fonts links, so upstream font updates never change baselines.
 import '@fontsource/roboto/100.css';
@@ -38,7 +36,6 @@ interface ChromaticParameters {
 
 // `@storybook/addon-vitest` resets the viewport before each story, so it is pinned per story.
 const VIEWPORT = { width: 1280, height: 800 } as const;
-const GOOGLE_FONTS_HOST = 'fonts.googleapis.com';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -47,16 +44,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * knobs as Chromatic, so stories carry over unchanged when we migrate.
  */
 const visualAnnotations: Preview = {
-	parameters: {
-		a11y: { test: 'off' },
-	},
 	beforeEach: async () => {
-		// `main.ts` drops the Google Fonts links only when `DS_VISUAL_TESTS` is set; without it they'd load
-		// on top of the pinned fonts and baselines would mismatch for non-obvious reasons.
-		if (document.querySelector(`link[href*="${GOOGLE_FONTS_HOST}"]`)) {
-			throw new Error('Visual tests need DS_VISUAL_TESTS=1. Run them via `pnpm test:visual`.');
-		}
-
 		await page.viewport(VIEWPORT.width, VIEWPORT.height);
 	},
 	afterEach: async ({ parameters }) => {
@@ -76,4 +64,4 @@ const visualAnnotations: Preview = {
 	},
 };
 
-setProjectAnnotations([a11yAddonAnnotations, projectAnnotations, visualAnnotations]);
+export const { beforeEach, afterEach } = visualAnnotations;

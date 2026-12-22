@@ -19,9 +19,15 @@
 </DsAlertBanner>
 
 ### MCP manifest
-const Default = () => <DsAlertBanner open onOpenChange={fn()} inline variant="info-blue" icon="info">
-    <DsAlertBanner.Title>Information</DsAlertBanner.Title>
-    <DsAlertBanner.Body>This is a blue informational alert message.</DsAlertBanner.Body>
+const Default = () => <DsAlertBanner
+  open
+  onOpenChange={fn()}
+  inline
+  variant="info-blue"
+  icon="info"
+>
+	<DsAlertBanner.Title>Information</DsAlertBanner.Title>
+	<DsAlertBanner.Body>This is a blue informational alert message.</DsAlertBanner.Body>
 </DsAlertBanner>;
 
 ## Info Neutral
@@ -43,9 +49,15 @@ const Default = () => <DsAlertBanner open onOpenChange={fn()} inline variant="in
 </DsAlertBanner>
 
 ### MCP manifest
-const InfoNeutral = () => <DsAlertBanner open onOpenChange={fn()} inline variant="info-neutral" icon="info">
-    <DsAlertBanner.Title>Information</DsAlertBanner.Title>
-    <DsAlertBanner.Body>This is an informational alert message.</DsAlertBanner.Body>
+const InfoNeutral = () => <DsAlertBanner
+  open
+  onOpenChange={fn()}
+  inline
+  variant="info-neutral"
+  icon="info"
+>
+	<DsAlertBanner.Title>Information</DsAlertBanner.Title>
+	<DsAlertBanner.Body>This is an informational alert message.</DsAlertBanner.Body>
 </DsAlertBanner>;
 
 ## Warning
@@ -67,9 +79,15 @@ const InfoNeutral = () => <DsAlertBanner open onOpenChange={fn()} inline variant
 </DsAlertBanner>
 
 ### MCP manifest
-const Warning = () => <DsAlertBanner open onOpenChange={fn()} inline variant="warning" icon="warning">
-    <DsAlertBanner.Title>Warning</DsAlertBanner.Title>
-    <DsAlertBanner.Body>This is a warning alert message. Please pay attention.</DsAlertBanner.Body>
+const Warning = () => <DsAlertBanner
+  open
+  onOpenChange={fn()}
+  inline
+  variant="warning"
+  icon="warning"
+>
+	<DsAlertBanner.Title>Warning</DsAlertBanner.Title>
+	<DsAlertBanner.Body>This is a warning alert message. Please pay attention.</DsAlertBanner.Body>
 </DsAlertBanner>;
 
 ## Error
@@ -91,9 +109,15 @@ const Warning = () => <DsAlertBanner open onOpenChange={fn()} inline variant="wa
 </DsAlertBanner>
 
 ### MCP manifest
-const Error = () => <DsAlertBanner open onOpenChange={fn()} inline variant="error" icon="error">
-    <DsAlertBanner.Title>Error</DsAlertBanner.Title>
-    <DsAlertBanner.Body>Something went wrong. Please try again.</DsAlertBanner.Body>
+const Error = () => <DsAlertBanner
+  open
+  onOpenChange={fn()}
+  inline
+  variant="error"
+  icon="error"
+>
+	<DsAlertBanner.Title>Error</DsAlertBanner.Title>
+	<DsAlertBanner.Body>Something went wrong. Please try again.</DsAlertBanner.Body>
 </DsAlertBanner>;
 
 ## Success
@@ -115,25 +139,33 @@ const Error = () => <DsAlertBanner open onOpenChange={fn()} inline variant="erro
 </DsAlertBanner>
 
 ### MCP manifest
-const Success = () => <DsAlertBanner open onOpenChange={fn()} inline variant="success" icon="check_circle">
-    <DsAlertBanner.Title>Success</DsAlertBanner.Title>
-    <DsAlertBanner.Body>Your action was completed successfully!</DsAlertBanner.Body>
+const Success = () => <DsAlertBanner
+  open
+  onOpenChange={fn()}
+  inline
+  variant="success"
+  icon="check_circle"
+>
+	<DsAlertBanner.Title>Success</DsAlertBanner.Title>
+	<DsAlertBanner.Body>Your action was completed successfully!</DsAlertBanner.Body>
 </DsAlertBanner>;
 
 ## Global
 
 ### Show code
 {
-  render: () => <DsAlertBanner inline={false} variant="info-blue" icon="info" closable open onOpenChange={() => {}}>
-            <DsAlertBanner.Body>A new version is available. Refresh to update.</DsAlertBanner.Body>
-        </DsAlertBanner>
+	render: () => (
+		<DsAlertBanner inline={false} variant="info-blue" icon="info" closable open onOpenChange={() => {}}>
+			<DsAlertBanner.Body>A new version is available. Refresh to update.</DsAlertBanner.Body>
+		</DsAlertBanner>
+	),
 }
 
 ### MCP manifest
 const Global = () => (
-    <DsAlertBanner inline={false} variant="info-blue" icon="info" closable open onOpenChange={() => {}}>
-        <DsAlertBanner.Body>A new version is available. Refresh to update.</DsAlertBanner.Body>
-    </DsAlertBanner>
+	<DsAlertBanner inline={false} variant="info-blue" icon="info" closable open onOpenChange={() => {}}>
+		<DsAlertBanner.Body>A new version is available. Refresh to update.</DsAlertBanner.Body>
+	</DsAlertBanner>
 );
 
 ## Closable
@@ -157,14 +189,15 @@ const Global = () => (
 
 ### MCP manifest
 const Closable = () => <DsAlertBanner
-    open
-    onOpenChange={fn()}
-    inline
-    variant="info-neutral"
-    icon="info"
-    closable>
-    <DsAlertBanner.Title>Dismissible</DsAlertBanner.Title>
-    <DsAlertBanner.Body>You can close this banner with the button on the right.</DsAlertBanner.Body>
+  open
+  onOpenChange={fn()}
+  inline
+  variant="info-neutral"
+  icon="info"
+  closable
+>
+	<DsAlertBanner.Title>Dismissible</DsAlertBanner.Title>
+	<DsAlertBanner.Body>You can close this banner with the button on the right.</DsAlertBanner.Body>
 </DsAlertBanner>;
 
 ## With Actions
@@ -200,16 +233,25 @@ const Closable = () => <DsAlertBanner
 </DsAlertBanner>
 
 ### MCP manifest
-const WithActions = () => <DsAlertBanner open onOpenChange={fn()} inline variant="warning" icon="warning">
-    <DsAlertBanner.Title>Attention needed</DsAlertBanner.Title>
-    <DsAlertBanner.Body>You successfully read this important alert message. Choose how you want to proceed.
-                    </DsAlertBanner.Body>
-    <DsAlertBanner.Actions>
-        <DsButtonV3 variant="secondary" size="small">Proceed
-                            </DsButtonV3>
-        <DsButtonV3 variant="tertiary" size="small">Skip
-                            </DsButtonV3>
-    </DsAlertBanner.Actions>
+const WithActions = () => <DsAlertBanner
+  open
+  onOpenChange={fn()}
+  inline
+  variant="warning"
+  icon="warning"
+>
+	<DsAlertBanner.Title>Attention needed</DsAlertBanner.Title>
+	<DsAlertBanner.Body>
+		You successfully read this important alert message. Choose how you want to proceed.
+	</DsAlertBanner.Body>
+	<DsAlertBanner.Actions>
+		<DsButtonV3 variant="secondary" size="small">
+			Proceed
+		</DsButtonV3>
+		<DsButtonV3 variant="tertiary" size="small">
+			Skip
+		</DsButtonV3>
+	</DsAlertBanner.Actions>
 </DsAlertBanner>;
 
 ## Without Title
@@ -229,63 +271,65 @@ const WithActions = () => <DsAlertBanner open onOpenChange={fn()} inline variant
 </DsAlertBanner>
 
 ### MCP manifest
-const WithoutTitle = () => <DsAlertBanner open onOpenChange={fn()} inline variant="error" icon="error" closable>
-    <DsAlertBanner.Body>Something went wrong. Please try again.</DsAlertBanner.Body>
+const WithoutTitle = () => <DsAlertBanner
+  open
+  onOpenChange={fn()}
+  inline
+  variant="error"
+  icon="error"
+  closable
+>
+	<DsAlertBanner.Body>Something went wrong. Please try again.</DsAlertBanner.Body>
 </DsAlertBanner>;
 
 ## Controlled
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: args => {
-    const [open, setOpen] = useState(false);
-    return <DsStack direction="column" alignItems="flex-start" gap="var(--standard)" width="400px">
-                <DsButtonV3 variant="secondary" size="small" onClick={() => setOpen(true)}>
-                    Show alert banner
-                </DsButtonV3>
-                <DsAlertBanner {...args} open={open} onOpenChange={setOpen}>
-                    <DsAlertBanner.Title>Attention needed</DsAlertBanner.Title>
-                    <DsAlertBanner.Body>Close this banner and use the button to bring it back.</DsAlertBanner.Body>
-                </DsAlertBanner>
-            </DsStack>;
-  },
-  args: {
-    inline: true,
-    variant: 'warning',
-    icon: 'warning',
-    closable: true
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	render: (args) => {
+		const [open, setOpen] = useState(false);
+
+		return (
+			<DsStack direction="column" alignItems="flex-start" gap="var(--standard)" width="400px">
+				<DsButtonV3 variant="secondary" size="small" onClick={() => setOpen(true)}>
+					Show alert banner
+				</DsButtonV3>
+				<DsAlertBanner {...args} open={open} onOpenChange={setOpen}>
+					<DsAlertBanner.Title>Attention needed</DsAlertBanner.Title>
+					<DsAlertBanner.Body>Close this banner and use the button to bring it back.</DsAlertBanner.Body>
+				</DsAlertBanner>
+			</DsStack>
+		);
+	},
+	args: {
+		inline: true,
+		variant: 'warning',
+		icon: 'warning',
+		closable: true,
+	},
 }
 
 ### MCP manifest
 const Controlled = () => {
-    const [open, setOpen] = useState(false);
+	const [open, setOpen] = useState(false);
 
-    return (
-        <DsStack
-            direction="column"
-            alignItems="flex-start"
-            gap="var(--standard)"
-            width="400px">
-            <DsButtonV3 variant="secondary" size="small" onClick={() => setOpen(true)}>Show alert banner
-                                </DsButtonV3>
-            <DsAlertBanner
-                inline
-                variant="warning"
-                icon="warning"
-                closable
-                open={open}
-                onOpenChange={setOpen}>
-                <DsAlertBanner.Title>Attention needed</DsAlertBanner.Title>
-                <DsAlertBanner.Body>Close this banner and use the button to bring it back.</DsAlertBanner.Body>
-            </DsAlertBanner>
-        </DsStack>
-    );
+	return (
+		<DsStack direction="column" alignItems="flex-start" gap="var(--standard)" width="400px">
+			<DsButtonV3 variant="secondary" size="small" onClick={() => setOpen(true)}>
+				Show alert banner
+			</DsButtonV3>
+			<DsAlertBanner
+			  inline
+			  variant="warning"
+			  icon="warning"
+			  closable
+			  open={open}
+			  onOpenChange={setOpen}
+			>
+				<DsAlertBanner.Title>Attention needed</DsAlertBanner.Title>
+				<DsAlertBanner.Body>Close this banner and use the button to bring it back.</DsAlertBanner.Body>
+			</DsAlertBanner>
+		</DsStack>
+	);
 };

@@ -33,4 +33,6 @@ const Ghost = () => <DsStatusBadge icon="check_circle" status="active" ghost />;
 />
 
 ### MCP manifest
-const Small = () => <DsStatusBadge icon="check_circle" status="active" size="small" />;
+const Small = () => (
+  <DsStatusBadge icon="check_circle" status="active" size="small" />
+);

@@ -18,7 +18,13 @@ const Default = () => <DsAvatar name="John Doe" />;
 />
 
 ### MCP manifest
-const WithImage = () => <DsAvatar name="Jane Smith" src="https://i.pravatar.cc/150?u=jane" alt="Jane Smith" />;
+const WithImage = () => (
+  <DsAvatar
+    name="Jane Smith"
+    src="https://i.pravatar.cc/150?u=jane"
+    alt="Jane Smith"
+  />
+);
 
 ## Image Fallback
 
@@ -29,7 +35,9 @@ const WithImage = () => <DsAvatar name="Jane Smith" src="https://i.pravatar.cc/1
 />
 
 ### MCP manifest
-const ImageFallback = () => <DsAvatar name="Ada Lovelace" src="https://invalid.example/missing.png" />;
+const ImageFallback = () => (
+  <DsAvatar name="Ada Lovelace" src="https://invalid.example/missing.png" />
+);
 
 ## Rounded
 

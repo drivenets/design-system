@@ -181,331 +181,362 @@
 />
 
 ### MCP manifest
-const WithProgressInfographic = () => <DsTable
+const WithProgressInfographic = () => (
+  <DsTable
     columns={columns.map((col) => {
-        if ('accessorKey' in col && col.accessorKey === 'progress') {
-            return {
-                ...col,
-                header: 'Profile Progress',
-                cell: (info) => <ProgressInfographic value={info.getValue() as number} />,
-            };
-        } else if ('accessorKey' in col && col.accessorKey === 'status') {
-            return {
-                ...col,
-                header: 'Status',
-                cell: (info) => (
-                    <span
-                        className={classnames(styles.statusCell, styles[`statusCell--${info.getValue() as Status}`])}
-                    >
-                        {info.getValue() as string}
-                    </span>
-                ),
-            };
-        }
-        return col;
+    	if ('accessorKey' in col && col.accessorKey === 'progress') {
+    		return {
+    			...col,
+    			header: 'Profile Progress',
+    			cell: (info) => <ProgressInfographic value={info.getValue() as number} />,
+    		};
+    	} else if ('accessorKey' in col && col.accessorKey === 'status') {
+    		return {
+    			...col,
+    			header: 'Status',
+    			cell: (info) => (
+    				<span
+    					className={classnames(styles.statusCell, styles[`statusCell--${info.getValue() as Status}`])}
+    				>
+    					{info.getValue() as string}
+    				</span>
+    			),
+    		};
+    	}
+    	return col;
     })}
     data={defaultData}
     stickyHeader
     bordered
     fullWidth
     expandable={false}
-    onRowClick={fn()} />;
+    onRowClick={fn()}
+  />
+);
 
 ## Cell content
 
 ### Show code
 {
-  name: 'Cell content',
-  render: () => <DsTable bordered fullWidth rowSize="large" columns={[{
-    accessorKey: 'description',
-    header: 'Plain text',
-    cell: info => info.getValue(),
-    size: 220
-  }, {
-    accessorKey: 'owner',
-    header: 'Icon and label',
-    cell: info => <span className={columnsStyles.nowrapLabel}>
-                            <DsIcon icon="person" size="tiny" /> {info.getValue<string>()}
-                        </span>,
-    size: 180
-  }, {
-    accessorKey: 'status',
-    header: 'Flex layout',
-    cell: info => <div className={columnsStyles.iconLabel}>
-                            <DsIcon icon="schedule" size="small" />
-                            <span>{info.getValue<string>()}</span>
-                        </div>,
-    size: 200
-  }, {
-    accessorKey: 'notes',
-    header: 'Clamped typography',
-    cell: info => <DsTypography variant="body-sm-reg" truncate={2}>
-                            {info.getValue<string>()}
-                        </DsTypography>,
-    size: 220
-  }]} data={[{
-    id: '1',
-    description: 'Weekly backup of the core routers, kept for ninety days in the primary data center',
-    owner: 'Network operations center',
-    status: 'Waiting for approval',
-    notes: 'Runs every Sunday at midnight and pauses during maintenance windows announced in advance'
-  }, {
-    id: '2',
-    description: 'Firmware rollout',
-    owner: 'Platform team',
-    status: 'Scheduled for the next maintenance window',
-    notes: 'Staged rollout'
-  }]} />
+	name: 'Cell content',
+	render: () => (
+		<DsTable
+			bordered
+			fullWidth
+			rowSize="large"
+			columns={[
+				{ accessorKey: 'description', header: 'Plain text', cell: (info) => info.getValue(), size: 220 },
+				{
+					accessorKey: 'owner',
+					header: 'Icon and label',
+					cell: (info) => (
+						<span className={columnsStyles.nowrapLabel}>
+							<DsIcon icon="person" size="tiny" /> {info.getValue<string>()}
+						</span>
+					),
+					size: 180,
+				},
+				{
+					accessorKey: 'status',
+					header: 'Flex layout',
+					cell: (info) => (
+						<div className={columnsStyles.iconLabel}>
+							<DsIcon icon="schedule" size="small" />
+							<span>{info.getValue<string>()}</span>
+						</div>
+					),
+					size: 200,
+				},
+				{
+					accessorKey: 'notes',
+					header: 'Clamped typography',
+					cell: (info) => (
+						<DsTypography variant="body-sm-reg" truncate={2}>
+							{info.getValue<string>()}
+						</DsTypography>
+					),
+					size: 220,
+				},
+			]}
+			data={[
+				{
+					id: '1',
+					description: 'Weekly backup of the core routers, kept for ninety days in the primary data center',
+					owner: 'Network operations center',
+					status: 'Waiting for approval',
+					notes: 'Runs every Sunday at midnight and pauses during maintenance windows announced in advance',
+				},
+				{
+					id: '2',
+					description: 'Firmware rollout',
+					owner: 'Platform team',
+					status: 'Scheduled for the next maintenance window',
+					notes: 'Staged rollout',
+				},
+			]}
+		/>
+	),
 }
 
 ### MCP manifest
 const CellContent = () => (
-    <DsTable
-        bordered
-        fullWidth
-        rowSize="large"
-        columns={[
-            { accessorKey: 'description', header: 'Plain text', cell: (info) => info.getValue(), size: 220 },
-            {
-                accessorKey: 'owner',
-                header: 'Icon and label',
-                cell: (info) => (
-                    <span className={columnsStyles.nowrapLabel}>
-                        <DsIcon icon="person" size="tiny" /> {info.getValue<string>()}
-                    </span>
-                ),
-                size: 180,
-            },
-            {
-                accessorKey: 'status',
-                header: 'Flex layout',
-                cell: (info) => (
-                    <div className={columnsStyles.iconLabel}>
-                        <DsIcon icon="schedule" size="small" />
-                        <span>{info.getValue<string>()}</span>
-                    </div>
-                ),
-                size: 200,
-            },
-            {
-                accessorKey: 'notes',
-                header: 'Clamped typography',
-                cell: (info) => (
-                    <DsTypography variant="body-sm-reg" truncate={2}>
-                        {info.getValue<string>()}
-                    </DsTypography>
-                ),
-                size: 220,
-            },
-        ]}
-        data={[
-            {
-                id: '1',
-                description: 'Weekly backup of the core routers, kept for ninety days in the primary data center',
-                owner: 'Network operations center',
-                status: 'Waiting for approval',
-                notes: 'Runs every Sunday at midnight and pauses during maintenance windows announced in advance',
-            },
-            {
-                id: '2',
-                description: 'Firmware rollout',
-                owner: 'Platform team',
-                status: 'Scheduled for the next maintenance window',
-                notes: 'Staged rollout',
-            },
-        ]}
-    />
+	<DsTable
+		bordered
+		fullWidth
+		rowSize="large"
+		columns={[
+			{ accessorKey: 'description', header: 'Plain text', cell: (info) => info.getValue(), size: 220 },
+			{
+				accessorKey: 'owner',
+				header: 'Icon and label',
+				cell: (info) => (
+					<span className={columnsStyles.nowrapLabel}>
+						<DsIcon icon="person" size="tiny" /> {info.getValue<string>()}
+					</span>
+				),
+				size: 180,
+			},
+			{
+				accessorKey: 'status',
+				header: 'Flex layout',
+				cell: (info) => (
+					<div className={columnsStyles.iconLabel}>
+						<DsIcon icon="schedule" size="small" />
+						<span>{info.getValue<string>()}</span>
+					</div>
+				),
+				size: 200,
+			},
+			{
+				accessorKey: 'notes',
+				header: 'Clamped typography',
+				cell: (info) => (
+					<DsTypography variant="body-sm-reg" truncate={2}>
+						{info.getValue<string>()}
+					</DsTypography>
+				),
+				size: 220,
+			},
+		]}
+		data={[
+			{
+				id: '1',
+				description: 'Weekly backup of the core routers, kept for ninety days in the primary data center',
+				owner: 'Network operations center',
+				status: 'Waiting for approval',
+				notes: 'Runs every Sunday at midnight and pauses during maintenance windows announced in advance',
+			},
+			{
+				id: '2',
+				description: 'Firmware rollout',
+				owner: 'Platform team',
+				status: 'Scheduled for the next maintenance window',
+				notes: 'Staged rollout',
+			},
+		]}
+	/>
 );
 
 ## Auto row height
 
 ### Show code
 {
-  name: 'Auto row height',
-  render: () => <DsTable bordered fullWidth rowSize="auto" columns={[{
-    accessorKey: 'description',
-    header: 'Description',
-    cell: info => info.getValue(),
-    size: 220
-  }, {
-    accessorKey: 'owner',
-    header: 'Owner',
-    cell: info => <span className={columnsStyles.nowrapLabel}>
-                            <DsIcon icon="person" size="tiny" /> {info.getValue<string>()}
-                        </span>,
-    size: 180
-  }, {
-    accessorKey: 'steps',
-    header: 'Steps',
-    cell: info => <div>
-                            {info.getValue<string[]>().map(step => <div key={step}>{step}</div>)}
-                        </div>,
-    size: 220
-  }, {
-    accessorKey: 'notes',
-    header: 'Notes',
-    cell: info => info.getValue(),
-    size: 220
-  }]} data={[{
-    id: '1',
-    description: 'Weekly backup of the core routers, kept for ninety days in the primary data center',
-    owner: 'Network operations center',
-    steps: ['Pause monitoring', 'Copy configuration', 'Verify checksums', 'Resume monitoring'],
-    notes: 'Runs every Sunday at midnight and pauses during maintenance windows announced in advance'
-  }, {
-    id: '2',
-    description: 'Firmware rollout',
-    owner: 'Platform team',
-    steps: ['Staged rollout'],
-    notes: 'On schedule'
-  }]} />
+	name: 'Auto row height',
+	render: () => (
+		<DsTable
+			bordered
+			fullWidth
+			rowSize="auto"
+			columns={[
+				{ accessorKey: 'description', header: 'Description', cell: (info) => info.getValue(), size: 220 },
+				{
+					accessorKey: 'owner',
+					header: 'Owner',
+					cell: (info) => (
+						<span className={columnsStyles.nowrapLabel}>
+							<DsIcon icon="person" size="tiny" /> {info.getValue<string>()}
+						</span>
+					),
+					size: 180,
+				},
+				{
+					accessorKey: 'steps',
+					header: 'Steps',
+					cell: (info) => (
+						<div>
+							{info.getValue<string[]>().map((step) => (
+								<div key={step}>{step}</div>
+							))}
+						</div>
+					),
+					size: 220,
+				},
+				{ accessorKey: 'notes', header: 'Notes', cell: (info) => info.getValue(), size: 220 },
+			]}
+			data={[
+				{
+					id: '1',
+					description: 'Weekly backup of the core routers, kept for ninety days in the primary data center',
+					owner: 'Network operations center',
+					steps: ['Pause monitoring', 'Copy configuration', 'Verify checksums', 'Resume monitoring'],
+					notes: 'Runs every Sunday at midnight and pauses during maintenance windows announced in advance',
+				},
+				{
+					id: '2',
+					description: 'Firmware rollout',
+					owner: 'Platform team',
+					steps: ['Staged rollout'],
+					notes: 'On schedule',
+				},
+			]}
+		/>
+	),
 }
 
 ### MCP manifest
 const AutoRowHeight = () => (
-    <DsTable
-        bordered
-        fullWidth
-        rowSize="auto"
-        columns={[
-            { accessorKey: 'description', header: 'Description', cell: (info) => info.getValue(), size: 220 },
-            {
-                accessorKey: 'owner',
-                header: 'Owner',
-                cell: (info) => (
-                    <span className={columnsStyles.nowrapLabel}>
-                        <DsIcon icon="person" size="tiny" /> {info.getValue<string>()}
-                    </span>
-                ),
-                size: 180,
-            },
-            {
-                accessorKey: 'steps',
-                header: 'Steps',
-                cell: (info) => (
-                    <div>
-                        {info.getValue<string[]>().map((step) => (
-                            <div key={step}>{step}</div>
-                        ))}
-                    </div>
-                ),
-                size: 220,
-            },
-            { accessorKey: 'notes', header: 'Notes', cell: (info) => info.getValue(), size: 220 },
-        ]}
-        data={[
-            {
-                id: '1',
-                description: 'Weekly backup of the core routers, kept for ninety days in the primary data center',
-                owner: 'Network operations center',
-                steps: ['Pause monitoring', 'Copy configuration', 'Verify checksums', 'Resume monitoring'],
-                notes: 'Runs every Sunday at midnight and pauses during maintenance windows announced in advance',
-            },
-            {
-                id: '2',
-                description: 'Firmware rollout',
-                owner: 'Platform team',
-                steps: ['Staged rollout'],
-                notes: 'On schedule',
-            },
-        ]}
-    />
+	<DsTable
+		bordered
+		fullWidth
+		rowSize="auto"
+		columns={[
+			{ accessorKey: 'description', header: 'Description', cell: (info) => info.getValue(), size: 220 },
+			{
+				accessorKey: 'owner',
+				header: 'Owner',
+				cell: (info) => (
+					<span className={columnsStyles.nowrapLabel}>
+						<DsIcon icon="person" size="tiny" /> {info.getValue<string>()}
+					</span>
+				),
+				size: 180,
+			},
+			{
+				accessorKey: 'steps',
+				header: 'Steps',
+				cell: (info) => (
+					<div>
+						{info.getValue<string[]>().map((step) => (
+							<div key={step}>{step}</div>
+						))}
+					</div>
+				),
+				size: 220,
+			},
+			{ accessorKey: 'notes', header: 'Notes', cell: (info) => info.getValue(), size: 220 },
+		]}
+		data={[
+			{
+				id: '1',
+				description: 'Weekly backup of the core routers, kept for ninety days in the primary data center',
+				owner: 'Network operations center',
+				steps: ['Pause monitoring', 'Copy configuration', 'Verify checksums', 'Resume monitoring'],
+				notes: 'Runs every Sunday at midnight and pauses during maintenance windows announced in advance',
+			},
+			{
+				id: '2',
+				description: 'Firmware rollout',
+				owner: 'Platform team',
+				steps: ['Staged rollout'],
+				notes: 'On schedule',
+			},
+		]}
+	/>
 );
 
 ## Column Hiding
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render(args) {
-    const columnsToToggle = [{
-      id: 'age',
-      label: 'Age'
-    }, {
-      id: 'visits',
-      label: 'Visits'
-    }, {
-      id: 'status',
-      label: 'Status'
-    }, {
-      id: 'progress',
-      label: 'Profile Progress'
-    }];
-    const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({
-      age: true,
-      visits: true,
-      status: true,
-      progress: true
-    });
-    const toggleColumn = (columnId: string) => {
-      setColumnVisibility(prev => ({
-        ...prev,
-        [columnId]: !prev[columnId]
-      }));
-    };
-    return <DsStack direction="column" gap={16}>
-                <DsStack direction="row" gap={16} flexWrap="wrap">
-                    {columnsToToggle.map(column => <DsCheckbox key={column.id} label={column.label} checked={columnVisibility[column.id]} onCheckedChange={() => toggleColumn(column.id)} />)}
-                </DsStack>
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const columnsToToggle = [
+			{ id: 'age', label: 'Age' },
+			{ id: 'visits', label: 'Visits' },
+			{ id: 'status', label: 'Status' },
+			{ id: 'progress', label: 'Profile Progress' },
+		];
+		const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({
+			age: true,
+			visits: true,
+			status: true,
+			progress: true,
+		});
 
-                <DsTable {...args} columnVisibility={columnVisibility} onColumnVisibilityChange={setColumnVisibility} />
-            </DsStack>;
-  }
+		const toggleColumn = (columnId: string) => {
+			setColumnVisibility((prev) => ({
+				...prev,
+				[columnId]: !prev[columnId],
+			}));
+		};
+
+		return (
+			<DsStack direction="column" gap={16}>
+				<DsStack direction="row" gap={16} flexWrap="wrap">
+					{columnsToToggle.map((column) => (
+						<DsCheckbox
+							key={column.id}
+							label={column.label}
+							checked={columnVisibility[column.id]}
+							onCheckedChange={() => toggleColumn(column.id)}
+						/>
+					))}
+				</DsStack>
+
+				<DsTable
+					{...args}
+					columnVisibility={columnVisibility}
+					onColumnVisibilityChange={setColumnVisibility}
+				/>
+			</DsStack>
+		);
+	},
 }
 
 ### MCP manifest
 const ColumnHiding = () => {
-    const columnsToToggle = [
-        { id: 'age', label: 'Age' },
-        { id: 'visits', label: 'Visits' },
-        { id: 'status', label: 'Status' },
-        { id: 'progress', label: 'Profile Progress' },
-    ];
-    const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({
-        age: true,
-        visits: true,
-        status: true,
-        progress: true,
-    });
+	const columnsToToggle = [
+		{ id: 'age', label: 'Age' },
+		{ id: 'visits', label: 'Visits' },
+		{ id: 'status', label: 'Status' },
+		{ id: 'progress', label: 'Profile Progress' },
+	];
+	const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({
+		age: true,
+		visits: true,
+		status: true,
+		progress: true,
+	});
 
-    const toggleColumn = (columnId: string) => {
-        setColumnVisibility((prev) => ({
-            ...prev,
-            [columnId]: !prev[columnId],
-        }));
-    };
+	const toggleColumn = (columnId: string) => {
+		setColumnVisibility((prev) => ({
+			...prev,
+			[columnId]: !prev[columnId],
+		}));
+	};
 
-    return (
-        <DsStack direction="column" gap={16}>
-            <DsStack direction="row" gap={16} flexWrap="wrap">
-                {columnsToToggle.map((column) => (
-                    <DsCheckbox
-                        key={column.id}
-                        label={column.label}
-                        checked={columnVisibility[column.id]}
-                        onCheckedChange={() => toggleColumn(column.id)}
-                    />
-                ))}
-            </DsStack>
+	return (
+		<DsStack direction="column" gap={16}>
+			<DsStack direction="row" gap={16} flexWrap="wrap">
+				{columnsToToggle.map((column) => (
+					<DsCheckbox
+						key={column.id}
+						label={column.label}
+						checked={columnVisibility[column.id]}
+						onCheckedChange={() => toggleColumn(column.id)}
+					/>
+				))}
+			</DsStack>
 
-            <DsTable
-                columns={columns}
-                data={defaultData}
-                stickyHeader
-                bordered
-                fullWidth
-                expandable={false}
-                onRowClick={fn()}
-                columnVisibility={columnVisibility}
-                onColumnVisibilityChange={setColumnVisibility} />
-        </DsStack>
-    );
+			<DsTable
+				columns={columns} data={defaultData} stickyHeader bordered fullWidth expandable={false} onRowClick={fn()}
+				columnVisibility={columnVisibility}
+				onColumnVisibilityChange={setColumnVisibility}
+			/>
+		</DsStack>
+	);
 };
 
 ## Column Display
@@ -690,7 +721,8 @@ const ColumnHiding = () => {
 />
 
 ### MCP manifest
-const ColumnDisplay = () => <DsTable
+const ColumnDisplay = () => (
+  <DsTable
     columns={columns}
     data={defaultData}
     stickyHeader
@@ -698,180 +730,180 @@ const ColumnDisplay = () => <DsTable
     fullWidth
     expandable={false}
     onRowClick={fn()}
-    columnDisplay />;
+    columnDisplay
+  />
+);
 
 ## Column Display Controlled
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render(args) {
-    const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({
-      age: false,
-      visits: false
-    });
-    return <DsStack direction="column" gap={16}>
-                <DsStack direction="row">
-                    <DsButtonV3 variant="secondary" size="small" onClick={() => setColumnVisibility({})}>
-                        Show all columns
-                    </DsButtonV3>
-                </DsStack>
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({
+			age: false,
+			visits: false,
+		});
 
-                <DsTable {...args} columnDisplay columnVisibility={columnVisibility} onColumnVisibilityChange={setColumnVisibility} />
-            </DsStack>;
-  }
+		return (
+			<DsStack direction="column" gap={16}>
+				<DsStack direction="row">
+					<DsButtonV3 variant="secondary" size="small" onClick={() => setColumnVisibility({})}>
+						Show all columns
+					</DsButtonV3>
+				</DsStack>
+
+				<DsTable
+					{...args}
+					columnDisplay
+					columnVisibility={columnVisibility}
+					onColumnVisibilityChange={setColumnVisibility}
+				/>
+			</DsStack>
+		);
+	},
 }
 
 ### MCP manifest
 const ColumnDisplayControlled = () => {
-    const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({
-        age: false,
-        visits: false,
-    });
+	const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({
+		age: false,
+		visits: false,
+	});
 
-    return (
-        <DsStack direction="column" gap={16}>
-            <DsStack direction="row">
-                <DsButtonV3 variant="secondary" size="small" onClick={() => setColumnVisibility({})}>Show all columns
-                                        </DsButtonV3>
-            </DsStack>
+	return (
+		<DsStack direction="column" gap={16}>
+			<DsStack direction="row">
+				<DsButtonV3 variant="secondary" size="small" onClick={() => setColumnVisibility({})}>
+					Show all columns
+				</DsButtonV3>
+			</DsStack>
 
-            <DsTable
-                columns={columns}
-                data={defaultData}
-                stickyHeader
-                bordered
-                fullWidth
-                expandable={false}
-                onRowClick={fn()}
-                columnDisplay
-                columnVisibility={columnVisibility}
-                onColumnVisibilityChange={setColumnVisibility} />
-        </DsStack>
-    );
+			<DsTable
+				columns={columns} data={defaultData} stickyHeader bordered fullWidth expandable={false} onRowClick={fn()}
+				columnDisplay
+				columnVisibility={columnVisibility}
+				onColumnVisibilityChange={setColumnVisibility}
+			/>
+		</DsStack>
+	);
 };
 
 ## Column Reorder
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render(args) {
-    const [columnOrder, setColumnOrder] = useState<string[]>([]);
-    const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({
-      left: ['identity']
-    });
-    const [reorderColumns] = useState<DsColumnDef<Person>[]>(() => [{
-      id: 'identity',
-      header: 'Identity',
-      columns: [{
-        accessorKey: 'firstName',
-        header: 'First Name',
-        enableHiding: false
-      }, {
-        accessorKey: 'lastName',
-        header: 'Last Name'
-      }]
-    }, {
-      id: 'activity',
-      header: 'Activity',
-      columns: [{
-        id: 'engagement',
-        header: 'Engagement',
-        columns: [{
-          accessorKey: 'visits',
-          header: 'Visits'
-        }, {
-          accessorKey: 'progress',
-          header: 'Profile Progress'
-        }]
-      }, {
-        accessorKey: 'status',
-        header: 'Status'
-      }]
-    }, {
-      accessorKey: 'age',
-      header: 'Age'
-    }]);
-    return <DsStack direction="column" gap={16}>
-                <DsStack direction="row">
-                    <DsButtonV3 variant="secondary" size="small" onClick={() => setColumnOrder([])}>
-                        Reset column order
-                    </DsButtonV3>
-                </DsStack>
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const [columnOrder, setColumnOrder] = useState<string[]>([]);
+		const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({ left: ['identity'] });
 
-                <DsTable {...args} columns={reorderColumns} columnDisplay reorderableColumns columnOrder={columnOrder} onColumnOrderChange={setColumnOrder} stickyColumns={stickyColumns} onStickyColumnsChange={setStickyColumns} />
-            </DsStack>;
-  }
+		const [reorderColumns] = useState<DsColumnDef<Person>[]>(() => [
+			{
+				id: 'identity',
+				header: 'Identity',
+				columns: [
+					{ accessorKey: 'firstName', header: 'First Name', enableHiding: false },
+					{ accessorKey: 'lastName', header: 'Last Name' },
+				],
+			},
+			{
+				id: 'activity',
+				header: 'Activity',
+				columns: [
+					{
+						id: 'engagement',
+						header: 'Engagement',
+						columns: [
+							{ accessorKey: 'visits', header: 'Visits' },
+							{ accessorKey: 'progress', header: 'Profile Progress' },
+						],
+					},
+					{ accessorKey: 'status', header: 'Status' },
+				],
+			},
+			{ accessorKey: 'age', header: 'Age' },
+		]);
+
+		return (
+			<DsStack direction="column" gap={16}>
+				<DsStack direction="row">
+					<DsButtonV3 variant="secondary" size="small" onClick={() => setColumnOrder([])}>
+						Reset column order
+					</DsButtonV3>
+				</DsStack>
+
+				<DsTable
+					{...args}
+					columns={reorderColumns}
+					columnDisplay
+					reorderableColumns
+					columnOrder={columnOrder}
+					onColumnOrderChange={setColumnOrder}
+					stickyColumns={stickyColumns}
+					onStickyColumnsChange={setStickyColumns}
+				/>
+			</DsStack>
+		);
+	},
 }
 
 ### MCP manifest
 const ColumnReorder = () => {
-    const [columnOrder, setColumnOrder] = useState<string[]>([]);
-    const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({ left: ['identity'] });
+	const [columnOrder, setColumnOrder] = useState<string[]>([]);
+	const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({ left: ['identity'] });
 
-    const [reorderColumns] = useState<DsColumnDef<Person>[]>(() => [
-        {
-            id: 'identity',
-            header: 'Identity',
-            columns: [
-                { accessorKey: 'firstName', header: 'First Name', enableHiding: false },
-                { accessorKey: 'lastName', header: 'Last Name' },
-            ],
-        },
-        {
-            id: 'activity',
-            header: 'Activity',
-            columns: [
-                {
-                    id: 'engagement',
-                    header: 'Engagement',
-                    columns: [
-                        { accessorKey: 'visits', header: 'Visits' },
-                        { accessorKey: 'progress', header: 'Profile Progress' },
-                    ],
-                },
-                { accessorKey: 'status', header: 'Status' },
-            ],
-        },
-        { accessorKey: 'age', header: 'Age' },
-    ]);
+	const [reorderColumns] = useState<DsColumnDef<Person>[]>(() => [
+		{
+			id: 'identity',
+			header: 'Identity',
+			columns: [
+				{ accessorKey: 'firstName', header: 'First Name', enableHiding: false },
+				{ accessorKey: 'lastName', header: 'Last Name' },
+			],
+		},
+		{
+			id: 'activity',
+			header: 'Activity',
+			columns: [
+				{
+					id: 'engagement',
+					header: 'Engagement',
+					columns: [
+						{ accessorKey: 'visits', header: 'Visits' },
+						{ accessorKey: 'progress', header: 'Profile Progress' },
+					],
+				},
+				{ accessorKey: 'status', header: 'Status' },
+			],
+		},
+		{ accessorKey: 'age', header: 'Age' },
+	]);
 
-    return (
-        <DsStack direction="column" gap={16}>
-            <DsStack direction="row">
-                <DsButtonV3 variant="secondary" size="small" onClick={() => setColumnOrder([])}>Reset column order
-                                        </DsButtonV3>
-            </DsStack>
+	return (
+		<DsStack direction="column" gap={16}>
+			<DsStack direction="row">
+				<DsButtonV3 variant="secondary" size="small" onClick={() => setColumnOrder([])}>
+					Reset column order
+				</DsButtonV3>
+			</DsStack>
 
-            <DsTable
-                data={defaultData}
-                stickyHeader
-                bordered
-                fullWidth
-                expandable={false}
-                onRowClick={fn()}
-                columns={reorderColumns}
-                columnDisplay
-                reorderableColumns
-                columnOrder={columnOrder}
-                onColumnOrderChange={setColumnOrder}
-                stickyColumns={stickyColumns}
-                onStickyColumnsChange={setStickyColumns} />
-        </DsStack>
-    );
+			<DsTable
+				data={defaultData} stickyHeader bordered fullWidth expandable={false} onRowClick={fn()}
+				columns={reorderColumns}
+				columnDisplay
+				reorderableColumns
+				columnOrder={columnOrder}
+				onColumnOrderChange={setColumnOrder}
+				stickyColumns={stickyColumns}
+				onStickyColumnsChange={setStickyColumns}
+			/>
+		</DsStack>
+	);
 };
 
 ## Column reorder basic
@@ -1057,7 +1089,8 @@ const ColumnReorder = () => {
 />
 
 ### MCP manifest
-const ColumnReorderBasic = () => <DsTable
+const ColumnReorderBasic = () => (
+  <DsTable
     columns={columns}
     data={defaultData}
     stickyHeader
@@ -1066,4 +1099,6 @@ const ColumnReorderBasic = () => <DsTable
     expandable={false}
     onRowClick={fn()}
     columnDisplay
-    reorderableColumns />;
+    reorderableColumns
+  />
+);

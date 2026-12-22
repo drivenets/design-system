@@ -11,7 +11,11 @@
 </DsTypography>
 
 ### MCP manifest
-const Default = () => <DsTypography variant="body-md-reg" color="main">The quick brown fox jumps over the lazy dog.</DsTypography>;
+const Default = () => (
+  <DsTypography variant="body-md-reg" color="main">
+    The quick brown fox jumps over the lazy dog.
+  </DsTypography>
+);
 
 ## Heading
 
@@ -21,7 +25,11 @@ const Default = () => <DsTypography variant="body-md-reg" color="main">The quick
 </DsTypography>
 
 ### MCP manifest
-const Heading = () => <DsTypography variant="heading3">The quick brown fox jumps over the lazy dog.</DsTypography>;
+const Heading = () => (
+  <DsTypography variant="heading3">
+    The quick brown fox jumps over the lazy dog.
+  </DsTypography>
+);
 
 ## Color
 
@@ -34,7 +42,11 @@ const Heading = () => <DsTypography variant="heading3">The quick brown fox jumps
 </DsTypography>
 
 ### MCP manifest
-const Color = () => <DsTypography variant="body-md-reg" color="secondary">The quick brown fox jumps over the lazy dog.</DsTypography>;
+const Color = () => (
+  <DsTypography variant="body-md-reg" color="secondary">
+    The quick brown fox jumps over the lazy dog.
+  </DsTypography>
+);
 
 ## Custom Color
 
@@ -47,27 +59,29 @@ const Color = () => <DsTypography variant="body-md-reg" color="secondary">The qu
 </DsTypography>
 
 ### MCP manifest
-const CustomColor = () => <DsTypography variant="body-md-reg" color="var(--color-dap-purple-600)">The quick brown fox jumps over the lazy dog.</DsTypography>;
+const CustomColor = () => (
+  <DsTypography variant="body-md-reg" color="var(--color-dap-purple-600)">
+    The quick brown fox jumps over the lazy dog.
+  </DsTypography>
+);
 
 ## As Child
 
 ### Show code
 {
-  parameters: {
-    controls: {
-      disable: true
-    }
-  },
-  render: () => <DsTypography variant="body-md-link" asChild>
-            <a href="https://example.com">Link rendered via asChild</a>
-        </DsTypography>
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<DsTypography variant="body-md-link" asChild>
+			<a href="https://example.com">Link rendered via asChild</a>
+		</DsTypography>
+	),
 }
 
 ### MCP manifest
 const AsChild = () => (
-    <DsTypography variant="body-md-link" asChild>
-        <a href="https://example.com">Link rendered via asChild</a>
-    </DsTypography>
+	<DsTypography variant="body-md-link" asChild>
+		<a href="https://example.com">Link rendered via asChild</a>
+	</DsTypography>
 );
 
 ## Truncate
@@ -81,7 +95,11 @@ const AsChild = () => (
 </DsTypography>
 
 ### MCP manifest
-const Truncate = () => <DsTypography variant="body-md-reg" truncate>The quick brown fox jumps over the lazy dog while the sleepy cat watches from the warm windowsill nearby.</DsTypography>;
+const Truncate = () => (
+  <DsTypography variant="body-md-reg" truncate>
+    The quick brown fox jumps over the lazy dog while the sleepy cat watches from the warm windowsill nearby.
+  </DsTypography>
+);
 
 ## Truncate Multiline
 
@@ -94,7 +112,11 @@ const Truncate = () => <DsTypography variant="body-md-reg" truncate>The quick br
 </DsTypography>
 
 ### MCP manifest
-const TruncateMultiline = () => <DsTypography variant="body-md-reg" truncate={2}>The quick brown fox jumps over the lazy dog while the sleepy cat watches from the warm windowsill nearby.</DsTypography>;
+const TruncateMultiline = () => (
+  <DsTypography variant="body-md-reg" truncate={2}>
+    The quick brown fox jumps over the lazy dog while the sleepy cat watches from the warm windowsill nearby.
+  </DsTypography>
+);
 
 ## Truncate With Tooltip
 
@@ -108,4 +130,8 @@ const TruncateMultiline = () => <DsTypography variant="body-md-reg" truncate={2}
 </DsTypography>
 
 ### MCP manifest
-const TruncateWithTooltip = () => <DsTypography variant="body-md-reg" truncate tooltip>The quick brown fox jumps over the lazy dog while the sleepy cat watches from the warm windowsill nearby.</DsTypography>;
+const TruncateWithTooltip = () => (
+  <DsTypography variant="body-md-reg" truncate tooltip>
+    The quick brown fox jumps over the lazy dog while the sleepy cat watches from the warm windowsill nearby.
+  </DsTypography>
+);
