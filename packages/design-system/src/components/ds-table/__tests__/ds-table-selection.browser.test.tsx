@@ -54,6 +54,27 @@ describe('DsTable Selection', () => {
 		}
 	});
 
+	it('should name the selection checkboxes, with locale overrides', async () => {
+		const { rerender } = await page.render(
+			<DsTable columns={columns} data={defaultData.slice(0, 2)} selectable />,
+		);
+
+		await expect.element(page.getByRole('checkbox', { name: 'Select all rows' })).toBeInTheDocument();
+		await expect.element(page.getByRole('checkbox', { name: 'Select row' })).toHaveLength(2);
+
+		await rerender(
+			<DsTable
+				columns={columns}
+				data={defaultData.slice(0, 2)}
+				selectable
+				locale={{ selectAllRows: 'Pick every row', selectRow: 'Pick row' }}
+			/>,
+		);
+
+		await expect.element(page.getByRole('checkbox', { name: 'Pick every row' })).toBeInTheDocument();
+		await expect.element(page.getByRole('checkbox', { name: 'Pick row' })).toHaveLength(2);
+	});
+
 	it('should reflect none, some, and all selected rows in the header checkbox', async () => {
 		await page.render(<DsTable columns={columns} data={defaultData.slice(0, 3)} selectable />);
 

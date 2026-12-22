@@ -31,6 +31,7 @@ import { DsEmptyState } from '../ds-empty-state';
 import { getRowActionsColumnWidth, getUtilityColumnSizing } from './utils/column-size';
 import { createSkeletonRows, getAugmentedColumns, toSkeletonColumns } from './utils/table-columns';
 import { createTableApi } from './utils/table-api';
+import { toRowSelectionState } from './utils/row-selection';
 import { areBodiesFrozen } from './utils/frozen-body';
 
 // Row size to pixel height mapping (matches CSS variables)
@@ -63,6 +64,8 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 		selectable,
 		showSelectAllCheckbox,
 		onSelectionChange,
+		rowSelection: externalRowSelection,
+		defaultRowSelection,
 		initialSorting,
 		onSortingChange,
 		onScroll,
@@ -117,6 +120,18 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 		}
 
 		onColumnFiltersChange?.(newFilters);
+	};
+
+	const isSelectionControlled = externalRowSelection !== undefined;
+	const controlledRowSelection = useMemo(
+		() => (externalRowSelection ? toRowSelectionState(externalRowSelection) : undefined),
+		[externalRowSelection],
+	);
+	const [initialRowSelection] = React.useState(() =>
+		defaultRowSelection ? toRowSelectionState(defaultRowSelection) : undefined,
+	);
+	const handleRowSelectionChange = (updater: Updater<RowSelectionState>) => {
+		onSelectionChange?.(functionalUpdate(updater, controlledRowSelection ?? {}));
 	};
 
 	const baseColumnVisibility = externalColumnVisibility ?? internalColumnVisibility;
@@ -232,13 +247,16 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 		initialState: {
 			...resize.tableOptions.initialState,
 			...(initialSorting ? { sorting: initialSorting } : {}),
+			...(initialRowSelection && !isSelectionControlled ? { rowSelection: initialRowSelection } : {}),
 		},
 		state: {
 			columnFilters,
 			columnVisibility,
 			columnPinning,
 			columnOrder: tableColumnOrder,
+			...(controlledRowSelection ? { rowSelection: controlledRowSelection } : {}),
 		},
+		...(isSelectionControlled ? { onRowSelectionChange: handleRowSelectionChange } : {}),
 		enableRowSelection: typeof selectable === 'function' ? (row) => selectable(row.original) : selectable,
 	});
 
@@ -254,11 +272,16 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 
 	const onSelectionChangeRef = React.useRef(onSelectionChange);
 	onSelectionChangeRef.current = onSelectionChange;
+	const isSelectionControlledRef = React.useRef(isSelectionControlled);
+	isSelectionControlledRef.current = isSelectionControlled;
 
 	React.useEffect(() => {
-		const { unsubscribe } = table.atoms.rowSelection.subscribe((nextRowSelection) =>
-			onSelectionChangeRef.current?.(nextRowSelection),
-		);
+		// A controlled table reports changes from `onRowSelectionChange`; the atom only mirrors the prop.
+		const { unsubscribe } = table.atoms.rowSelection.subscribe((nextRowSelection) => {
+			if (!isSelectionControlledRef.current) {
+				onSelectionChangeRef.current?.(nextRowSelection);
+			}
+		});
 		return unsubscribe;
 	}, [table.atoms.rowSelection]);
 
@@ -342,7 +365,7 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 					<DsBulkActions
 						placement="floating"
 						selectedCount={selectedRows.length}
-						onClearSelection={table.resetRowSelection}
+						onClearSelection={() => table.resetRowSelection(true)}
 					>
 						{actions.map((action, index) => (
 							<DsBulkActions.Item
