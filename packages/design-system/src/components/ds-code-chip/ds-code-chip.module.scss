@@ -9,7 +9,7 @@ $transition-duration: 0.2s;
 
 .root {
 	// Figma's hover is a 5% tint over the type color; the opaque --background-secondary-hover would hide it.
-	--_hover-tint: rgba(0, 26, 71, 0.05);
+	--_hover-tint: color-mix(in srgb, var(--color-dap-brand-500) 5%, transparent);
 	--_toggle-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 
 	@include typography.code-sm-reg;

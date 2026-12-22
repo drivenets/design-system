@@ -88,6 +88,22 @@ describe('DsCodeChip', () => {
 			await expect.element(toggleButton('\\{{vendor}}, literal')).toBeInTheDocument();
 		});
 
+		it('describes the button with the type hint', async () => {
+			await page.render(
+				<>
+					<DsCodeChip value="{{order.id}}" onTypeChange={vi.fn()} />
+					<DsCodeChip value="\{{vendor}}" type="literal" onTypeChange={vi.fn()} />
+				</>,
+			);
+
+			await expect
+				.element(toggleButton('{{order.id}}, variable'))
+				.toHaveAccessibleDescription('Resolved at runtime');
+			await expect
+				.element(toggleButton('\\{{vendor}}, literal'))
+				.toHaveAccessibleDescription('Passed unchanged');
+		});
+
 		it('keeps the button hidden until the chip is hovered', async () => {
 			await page.render(<DsCodeChip value="{{order.id}}" onTypeChange={vi.fn()} />);
 

@@ -1,4 +1,4 @@
-import { useRef, useState, type MouseEvent } from 'react';
+import { useId, useRef, useState, type MouseEvent } from 'react';
 import classNames from 'classnames';
 
 import { DsButtonV3 } from '../ds-button-v3';
@@ -59,6 +59,7 @@ const DsCodeChip = ({
 }: DsCodeChipProps) => {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const chipRef = useRef<HTMLSpanElement>(null);
+	const hintId = useId();
 	const strings = getStrings(locale);
 	const { label, tooltip } = strings[type];
 
@@ -121,9 +122,14 @@ const DsCodeChip = ({
 								size="tiny"
 								icon="data_object"
 								aria-label={`${value}, ${label}`}
+								aria-describedby={hintId}
 								onClick={stopPropagation}
 							/>
 						</DsDropdownMenu.Trigger>
+					</span>
+					{/* The tooltip describes the chip only while open; the focused button needs the hint itself. */}
+					<span id={hintId} hidden>
+						{tooltip}
 					</span>
 				</span>
 			</DsTooltip>

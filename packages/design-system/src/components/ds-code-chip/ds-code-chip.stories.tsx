@@ -70,6 +70,7 @@ export const Literal: Story = {
  * removes the leading backslash of the stored value, and `type` follows from it.
  */
 export const TypeToggle: Story = {
+	parameters: { docs: { source: { type: 'code' } } },
 	argTypes: {
 		value: { control: false },
 		type: { control: false },
@@ -224,6 +225,7 @@ export const LongValue: Story = {
  * screen readers hear after the value, or to word them in your product's terms.
  */
 export const Localized: Story = {
+	parameters: { docs: { source: { type: 'code' } } },
 	argTypes: {
 		value: { control: false },
 		type: { control: false },
