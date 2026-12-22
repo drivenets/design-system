@@ -20,7 +20,7 @@ $resolved-opacity: 0.7;
 		border-color $transition-duration ease,
 		box-shadow $transition-duration ease;
 
-	&:hover {
+	&:hover:not(:where([data-disabled])) {
 		background: var(--background-action-hover-weak);
 		border-color: var(--border);
 		box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.1);

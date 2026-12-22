@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { type Locator, page } from 'vitest/browser';
 import { DsCommentCard } from '../index';
 import type { CommentData } from '../ds-comment-card.types';
 
@@ -54,6 +54,16 @@ const createMockComment = (overrides: Partial<CommentData> = {}): CommentData =>
 	...overrides,
 });
 
+const hoverAndSettle = async (locator: Locator) => {
+	await locator.hover();
+	await Promise.all(
+		locator
+			.element()
+			.getAnimations({ subtree: true })
+			.map((animation) => animation.finished),
+	);
+};
+
 describe('DsCommentCard', () => {
 	it('should render the card button with an aria-label, comment text, and reply count', async () => {
 		await page.render(<DsCommentCard comment={createMockComment()} overflow="hidden" />);
@@ -82,6 +92,29 @@ describe('DsCommentCard', () => {
 		const card = page.getByRole('button', { name: /Comment #/i });
 
 		await expect.element(card).toBeDisabled();
+	});
+
+	it('should keep the resting styles and hidden actions when a disabled card is hovered', async () => {
+		await page.render(
+			<DsCommentCard comment={createMockComment()} disabled onResolve={vi.fn()} onEdit={vi.fn()} />,
+		);
+
+		const card = page.getByRole('button', { name: /Comment #63/ });
+		const { backgroundColor, borderColor, boxShadow } = getComputedStyle(card.element());
+
+		await hoverAndSettle(card);
+
+		const hovered = getComputedStyle(card.element());
+
+		expect(hovered.backgroundColor).toBe(backgroundColor);
+		expect(hovered.borderColor).toBe(borderColor);
+		expect(hovered.boxShadow).toBe(boxShadow);
+		await expect
+			.element(page.getByRole('button', { name: 'Resolve comment', includeHidden: true }))
+			.not.toBeVisible();
+		await expect
+			.element(page.getByRole('button', { name: 'More actions', includeHidden: true }))
+			.not.toBeVisible();
 	});
 
 	it('should render the full comment text when overflow is displayed', async () => {
@@ -314,5 +347,19 @@ describe('DsCommentCard', () => {
 		await rerender(<DsCommentCard comment={createMockComment()} selected />);
 
 		await expect.element(card).toHaveAttribute('aria-current', 'true');
+	});
+
+	it('should keep the selected border and ring when a selected card is hovered', async () => {
+		await page.render(<DsCommentCard comment={createMockComment()} selected />);
+
+		const card = page.getByRole('button', { name: /Comment #63/ });
+		const { borderColor, boxShadow } = getComputedStyle(card.element());
+
+		await hoverAndSettle(card);
+
+		const hovered = getComputedStyle(card.element());
+
+		expect(hovered.borderColor).toBe(borderColor);
+		expect(hovered.boxShadow).toBe(boxShadow);
 	});
 });
