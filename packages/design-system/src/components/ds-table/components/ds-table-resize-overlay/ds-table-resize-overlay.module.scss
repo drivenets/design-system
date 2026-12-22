@@ -5,7 +5,7 @@
 	top: 0;
 	width: vars.$resize-divider-width;
 	height: 100%;
-	background: var(--border-light);
+	background: var(--background-active-moderate);
 	// `left` is the cell's right edge; nudge the divider right by 1px so its 2px
 	// band aligns flush with the 2px group border drawn from that edge rightward.
 	transform: translateX(calc(-50% + #{vars.$border-width}));

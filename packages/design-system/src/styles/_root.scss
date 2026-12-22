@@ -261,14 +261,14 @@
 	--background-info: var(--color-dap-blue-050);
 	--background-info-strong: var(--color-dap-blue-800);
 	--background-light: var(--color-dap-dark-blue-500);
-	--background-light-active: var(--color-dap-blue-400);
+	--background-light-active: #ffffff80;
 	--background-light-disabled: #415b9a;
-	--background-light-hover: var(--color-dap-blue-500);
+	--background-light-hover: #ffffff40;
 	--background-light-primary: var(--color-dap-dark-blue-300);
 	--background-light-primary-hover: var(--color-dap-dark-blue-200);
 	--background-light-primary-selected: var(--color-dap-dark-blue-150);
 	--background-light-secondary-selected: var(--color-dap-dark-blue-400);
-	--background-light-subtle: var(--color-dap-blue-600);
+	--background-light-subtle: #ffffff1a;
 	--background-neutral: var(--color-dap-gray-600);
 	--background-overlay: #001a4733;
 	--background-page: var(--color-dap-gray-100);
@@ -283,8 +283,8 @@
 	--background-secondary: var(--color-dap-gray-100);
 	--background-secondary-hover: var(--color-dap-blue-050);
 	--background-secondary-selected-weak: var(--color-dap-gray-100);
-	--background-secondary-subtle-light-active: var(--color-dap-blue-400);
-	--background-secondary-subtle-light-hover: var(--color-dap-blue-500);
+	--background-secondary-subtle-light-active: #ffffff80;
+	--background-secondary-subtle-light-hover: #ffffff40;
 	--background-success: var(--color-dap-green-075);
 	--background-success-medium: var(--color-dap-green-500);
 	--background-success-strong: var(--color-dap-green-600);
@@ -312,7 +312,7 @@
 	--border-field-focus: var(--color-dap-blue-700);
 	--border-field-hover: var(--color-dap-brand-600);
 	--border-inverse: var(--color-dap-gray-050);
-	--border-light: var(--color-dap-blue-400);
+	--border-light: #ffffff7a;
 	--border-light-disabled: #415b9a;
 	--border-light-secondary: var(--color-dap-dark-blue-100);
 	--border-secondary: var(--color-dap-gray-200);
