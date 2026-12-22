@@ -13,6 +13,20 @@ const mockAuthor = {
 const INITIAL_CONTENT = 'Initial message content.';
 const UPDATED_CONTENT = 'Content updated from outside.';
 
+const AVATAR_NAME_GAP = 8;
+
+const authorWithInitials = { id: 'user-1', name: 'Karen J.' };
+
+const getLayout = (content: string) => {
+	const avatar = page.getByText('KJ').element().getBoundingClientRect();
+	const name = page.getByText(authorWithInitials.name).element().getBoundingClientRect();
+	const message = page.getByText(content).element().getBoundingClientRect();
+
+	return { avatar, name, message };
+};
+
+const verticalCenter = (rect: DOMRect) => rect.top + rect.height / 2;
+
 const getDefaultArgs = (overrides: Partial<DsThreadItemProps> = {}): DsThreadItemProps => ({
 	id: 'msg-1',
 	author: mockAuthor,
@@ -468,5 +482,49 @@ Line 3: Final line with conclusion`,
 		await page.getByRole('button', { name: 'Save' }).click();
 
 		await expect.element(page.getByRole('textbox')).toHaveFocus();
+	});
+
+	describe('layout', () => {
+		it('should show the avatar in the header row, 8px before the author name, with the message below', async () => {
+			const content = 'This is a sample message in the comment thread.';
+
+			await page.render(<DsThreadItem {...getDefaultArgs({ author: authorWithInitials, content })} />);
+			await expect.element(page.getByText(content)).toBeVisible();
+
+			const { avatar, name, message } = getLayout(content);
+
+			expect(verticalCenter(name)).toBeCloseTo(verticalCenter(avatar), 0);
+			expect(name.left - avatar.right).toBeCloseTo(AVATAR_NAME_GAP, 0);
+			expect(message.top).toBeGreaterThanOrEqual(avatar.bottom);
+			expect(message.left).toBeCloseTo(avatar.left, 0);
+		});
+
+		it('should mirror the header row for a message from another author', async () => {
+			const content = 'A reply from another participant.';
+
+			await page.render(
+				<DsThreadItem
+					{...getDefaultArgs({ author: authorWithInitials, content, isCommentAuthorMessage: false })}
+				/>,
+			);
+			await expect.element(page.getByText(content)).toBeVisible();
+
+			const { avatar, name, message } = getLayout(content);
+
+			expect(verticalCenter(name)).toBeCloseTo(verticalCenter(avatar), 0);
+			expect(avatar.left).toBeGreaterThan(name.right);
+			expect(message.top).toBeGreaterThanOrEqual(avatar.bottom);
+			expect(message.right).toBeCloseTo(avatar.right, 0);
+		});
+
+		it('should highlight the row background on hover', async () => {
+			const { container } = await page.render(<DsThreadItem {...getDefaultArgs()} />);
+			const row = container.firstElementChild as HTMLElement;
+			const restingBackground = getComputedStyle(row).backgroundColor;
+
+			await page.getByText(mockAuthor.name).hover();
+
+			await expect.poll(() => getComputedStyle(row).backgroundColor).not.toBe(restingBackground);
+		});
 	});
 });
