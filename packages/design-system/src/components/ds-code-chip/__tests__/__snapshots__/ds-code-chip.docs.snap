@@ -22,11 +22,28 @@ const Literal = () => <DsCodeChip type="literal" value="\{{vendor}}" />;
 ## Type Toggle
 
 ### Show code
-<DsCodeChip
-  onTypeChange={() => {}}
-  type="variable"
-  value="{{order.id}}"
-/>
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  argTypes: {
+    value: {
+      control: false
+    },
+    type: {
+      control: false
+    }
+  },
+  render: function Render(args) {
+    const [value, setValue] = useState('{{order.id}}');
+    const type = value.startsWith('\\') ? 'literal' : 'variable';
+    return <DsCodeChip {...args} value={value} type={type} onTypeChange={nextType => setValue(nextType === 'literal' ? `\\${value}` : value.slice(1))} />;
+  }
+}
 
 ### MCP manifest
 const TypeToggle = () => {
@@ -69,21 +86,37 @@ const LongValue = () => <DsCodeChip value="{{order.shipping.address.postalCode}}
 ## Localized
 
 ### Show code
-<DsCodeChip
-  locale={{
-    literalLabel: 'task literal',
-    literalOption: 'Pass to the task as-is',
-    literalOptionDescription: 'Passed to the task unchanged',
-    literalTooltip: 'Passed to the task unchanged',
-    variableLabel: 'workflow variable',
-    variableOption: 'Resolve as workflow variable',
-    variableOptionDescription: 'Replaced with the workflow value at runtime',
-    variableTooltip: 'Resolved by the workflow at runtime'
-  }}
-  onTypeChange={() => {}}
-  type="variable"
-  value="{{order.id}}"
-/>
+{
+  parameters: {
+    docs: {
+      source: {
+        type: 'code'
+      }
+    }
+  },
+  argTypes: {
+    value: {
+      control: false
+    },
+    type: {
+      control: false
+    }
+  },
+  render: function Render(args) {
+    const [value, setValue] = useState('{{order.id}}');
+    const type = value.startsWith('\\') ? 'literal' : 'variable';
+    return <DsCodeChip {...args} value={value} type={type} locale={{
+      variableLabel: 'workflow variable',
+      literalLabel: 'task literal',
+      variableTooltip: 'Resolved by the workflow at runtime',
+      literalTooltip: 'Passed to the task unchanged',
+      variableOption: 'Resolve as workflow variable',
+      variableOptionDescription: 'Replaced with the workflow value at runtime',
+      literalOption: 'Pass to the task as-is',
+      literalOptionDescription: 'Passed to the task unchanged'
+    }} onTypeChange={nextType => setValue(nextType === 'literal' ? `\\${value}` : value.slice(1))} />;
+  }
+}
 
 ### MCP manifest
 const Localized = () => {
