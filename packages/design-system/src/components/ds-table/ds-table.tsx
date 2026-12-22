@@ -130,8 +130,22 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 	const [initialRowSelection] = React.useState(() =>
 		defaultRowSelection ? toRowSelectionState(defaultRowSelection) : undefined,
 	);
+	// Changes made in one tick build on each other; after it the prop is the base again, even if the parent rejected them.
+	const pendingRowSelectionRef = React.useRef<RowSelectionState | undefined>(undefined);
 	const handleRowSelectionChange = (updater: Updater<RowSelectionState>) => {
-		onSelectionChange?.(functionalUpdate(updater, controlledRowSelection ?? {}));
+		const nextRowSelection = functionalUpdate(
+			updater,
+			pendingRowSelectionRef.current ?? controlledRowSelection ?? {},
+		);
+
+		if (pendingRowSelectionRef.current === undefined) {
+			queueMicrotask(() => {
+				pendingRowSelectionRef.current = undefined;
+			});
+		}
+
+		pendingRowSelectionRef.current = nextRowSelection;
+		onSelectionChange?.(nextRowSelection);
 	};
 
 	const baseColumnVisibility = externalColumnVisibility ?? internalColumnVisibility;

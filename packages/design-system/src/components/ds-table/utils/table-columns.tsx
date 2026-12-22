@@ -1,6 +1,9 @@
 import type { RowData } from '@tanstack/react-table';
 import { DsSkeletonText } from '../../ds-skeleton';
-import { DsTableHeaderSelectableCell } from '../components/ds-table-header-selectable-cell';
+import {
+	DsTableHeaderSelectableCell,
+	DsTableSelectHeaderLabel,
+} from '../components/ds-table-header-selectable-cell';
 import { DsTableRowActionsHeader } from '../components/ds-table-row-actions-cell';
 import { DsTableRowExpandableCell } from '../components/ds-table-row-expandable-cell';
 import { DsTableRowSelectableCell } from '../components/ds-table-row-selectable-cell';
@@ -94,7 +97,8 @@ export const getAugmentedColumns = <TData extends RowData, TValue>(
 			enableSorting: false,
 			enableResizing: false,
 			meta: EXPLICIT_SIZE_META,
-			header: ({ table }) => (showSelectAllCheckbox ? <DsTableHeaderSelectableCell table={table} /> : null),
+			header: ({ table }) =>
+				showSelectAllCheckbox ? <DsTableHeaderSelectableCell table={table} /> : <DsTableSelectHeaderLabel />,
 			cell: ({ row }) => <DsTableRowSelectableCell row={row} />,
 		});
 	}

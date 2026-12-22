@@ -15,6 +15,7 @@ const meta: Meta<typeof DsTable<Person, unknown>> = {
 	component: DsTable,
 	parameters: {
 		layout: 'fullscreen',
+		a11y: { test: 'error' },
 	},
 	args: {
 		columns,
@@ -61,9 +62,6 @@ export const InitialSelection: Story = {
 		defaultRowSelection: { '1': true, '3': true },
 		onSelectionChange: fn(),
 	},
-	parameters: {
-		a11y: { test: 'error' },
-	},
 };
 
 /**
@@ -77,7 +75,6 @@ export const ControlledSelection: Story = {
 		onSelectionChange: fn(),
 	},
 	parameters: {
-		a11y: { test: 'error' },
 		docs: { source: { type: 'code' } },
 	},
 	render: function Render(args) {

@@ -120,6 +120,11 @@ export interface DsTableLocale {
 	 * Accessible label for the checkbox that selects a row.
 	 */
 	selectRow: string;
+
+	/**
+	 * Visually hidden header label for the selection column when `showSelectAllCheckbox` is off.
+	 */
+	rowSelection: string;
 }
 
 /**
@@ -139,6 +144,7 @@ export const defaultDsTableLocale: DsTableLocale = Object.freeze({
 	stickyColumn: 'Sticky',
 	selectAllRows: 'Select all rows',
 	selectRow: 'Select row',
+	rowSelection: 'Row selection',
 });
 
 /**
@@ -587,7 +593,8 @@ export interface DsDataTableProps<TData extends RowData, TValue> {
 	defaultRowSelection?: Record<string, boolean>;
 
 	/**
-	 * Function to handle selection change
+	 * Called with the full selection, keyed by row `id`, whenever the user or `ref` changes it.
+	 * Required to update `rowSelection` when selection is controlled.
 	 */
 	onSelectionChange?: (selectedRows: Record<string, boolean>) => void;
 

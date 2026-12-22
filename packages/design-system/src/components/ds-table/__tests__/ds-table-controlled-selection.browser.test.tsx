@@ -22,7 +22,7 @@ const selectedIds = (selection: Record<string, boolean>) =>
 
 describe('DsTable controlled and initial selection', () => {
 	describe('defaultRowSelection', () => {
-		it('shows the default rows as selected on the first render', async () => {
+		it('should show the default rows as selected on the first render', async () => {
 			const selectedOnFirstCommit = vi.fn();
 
 			function Probe() {
@@ -44,7 +44,7 @@ describe('DsTable controlled and initial selection', () => {
 			await expect.element(selectAllRoot()).toHaveAttribute('data-state', 'indeterminate');
 		});
 
-		it('does not report the default selection on mount and reports later changes in full', async () => {
+		it('should not report the default selection on mount and report later changes in full', async () => {
 			const onSelectionChange = vi.fn();
 
 			await page.render(
@@ -68,7 +68,7 @@ describe('DsTable controlled and initial selection', () => {
 			await expect.element(rowCheckbox(1)).not.toBeChecked();
 		});
 
-		it('ignores rows marked false', async () => {
+		it('should ignore rows marked false', async () => {
 			await page.render(
 				<DsTable columns={columns} data={data} selectable defaultRowSelection={{ '1': true, '2': false }} />,
 			);
@@ -78,7 +78,7 @@ describe('DsTable controlled and initial selection', () => {
 			expect(countSelectedRows()).toBe(1);
 		});
 
-		it('ignores changes to defaultRowSelection after mount', async () => {
+		it('should ignore changes to defaultRowSelection after mount', async () => {
 			const { rerender } = await page.render(
 				<DsTable columns={columns} data={data} selectable defaultRowSelection={{ '1': true }} />,
 			);
@@ -91,7 +91,7 @@ describe('DsTable controlled and initial selection', () => {
 			await expect.element(rowCheckbox(2)).not.toBeChecked();
 		});
 
-		it('shows bulk actions for the default rows and clears to an empty selection', async () => {
+		it('should show bulk actions for the default rows and clears to an empty selection', async () => {
 			const onSelectionChange = vi.fn();
 			const onAction = vi.fn();
 
@@ -119,7 +119,7 @@ describe('DsTable controlled and initial selection', () => {
 			await expect.element(rowCheckbox(2)).not.toBeChecked();
 		});
 
-		it('is ignored when rowSelection is set', async () => {
+		it('should be ignored when rowSelection is set', async () => {
 			await page.render(
 				<DsTable
 					columns={columns}
@@ -136,7 +136,7 @@ describe('DsTable controlled and initial selection', () => {
 	});
 
 	describe('rowSelection', () => {
-		it('reports a change without applying it until the prop changes', async () => {
+		it('should report a change without applying it until the prop changes', async () => {
 			const onSelectionChange = vi.fn();
 
 			await page.render(
@@ -160,7 +160,7 @@ describe('DsTable controlled and initial selection', () => {
 			await expect.element(rowCheckbox(1)).toBeChecked();
 		});
 
-		it('follows the prop and does not report prop changes', async () => {
+		it('should follow the prop and not report prop changes', async () => {
 			const onSelectionChange = vi.fn();
 
 			const { rerender } = await page.render(
@@ -201,7 +201,7 @@ describe('DsTable controlled and initial selection', () => {
 			expect(onSelectionChange).not.toHaveBeenCalled();
 		});
 
-		it('keeps the selection in parent state through checkboxes, the header checkbox and bulk actions', async () => {
+		it('should keep the selection in parent state through checkboxes, the header checkbox and bulk actions', async () => {
 			const onAction = vi.fn();
 
 			function Controlled() {
@@ -251,7 +251,7 @@ describe('DsTable controlled and initial selection', () => {
 			await expect.element(rowCheckbox(1)).not.toBeChecked();
 		});
 
-		it('routes DsTableApi selection methods through onSelectionChange', async () => {
+		it('should route DsTableApi selection methods through onSelectionChange', async () => {
 			function ControlledWithApi() {
 				const tableRef = useRef<DsTableApi<Person>>(null);
 				const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });
@@ -327,7 +327,43 @@ describe('DsTable controlled and initial selection', () => {
 			await expect.element(selectAllRoot()).toHaveAttribute('data-state', 'unchecked');
 		});
 
-		it('ignores rows marked false', async () => {
+		it('should compose several selection changes made in one handler', async () => {
+			const onSelectionChange = vi.fn();
+
+			function TwoCallsInOneClick() {
+				const tableRef = useRef<DsTableApi<Person>>(null);
+
+				return (
+					<div>
+						<button
+							type="button"
+							onClick={() => {
+								tableRef.current?.selectRow('1');
+								tableRef.current?.selectRow('2');
+							}}
+						>
+							Select 1 and 2
+						</button>
+						<DsTable
+							ref={tableRef}
+							columns={columns}
+							data={data}
+							selectable
+							rowSelection={{ '4': true }}
+							onSelectionChange={onSelectionChange}
+						/>
+					</div>
+				);
+			}
+
+			await page.render(<TwoCallsInOneClick />);
+			await page.getByRole('button', { name: 'Select 1 and 2' }).click();
+
+			expect(onSelectionChange).toHaveBeenCalledTimes(2);
+			expect(onSelectionChange).toHaveBeenLastCalledWith({ '1': true, '2': true, '4': true });
+		});
+
+		it('should ignore rows marked false', async () => {
 			const onSelectionChange = vi.fn();
 
 			await page.render(
@@ -347,7 +383,7 @@ describe('DsTable controlled and initial selection', () => {
 			expect(onSelectionChange).toHaveBeenCalledExactlyOnceWith({ '2': true, '3': true });
 		});
 
-		it('works in a virtualized table', async () => {
+		it('should work in a virtualized table', async () => {
 			function ControlledVirtualized() {
 				const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });
 

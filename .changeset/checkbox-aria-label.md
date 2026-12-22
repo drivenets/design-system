@@ -2,4 +2,4 @@
 '@drivenets/design-system': patch
 ---
 
-Fix `aria-label` on a `DsCheckbox` without a visible label not reaching screen readers.
+Fix `aria-label`, `aria-labelledby` and `aria-describedby` on `DsCheckbox` not reaching screen readers.
