@@ -7,21 +7,13 @@ import { columns, defaultData, type Person } from '../stories/common/story-data'
 
 const data = defaultData.slice(0, 4);
 
+const selectAllCheckbox = () => page.getByRole('checkbox', { name: 'Select all rows' });
 const selectAllRoot = () =>
-	page.elementLocator(
-		document.querySelector('th label[data-scope="checkbox"][data-part="root"]') as HTMLElement,
-	);
+	page.elementLocator(selectAllCheckbox().element().closest('label') as HTMLElement);
 const rowCheckbox = (rowNumber: number) => page.getByRole('row').nth(rowNumber).getByRole('checkbox');
 const countSelectedRows = () => document.querySelectorAll('tbody tr[data-state="selected"]').length;
-const clickRowCheckbox = (rowNumber: number) =>
-	page
-		.elementLocator(
-			document.querySelector(
-				`tbody tr:nth-child(${String(rowNumber)}) label[data-scope="checkbox"][data-part="root"]`,
-			) as HTMLElement,
-		)
-		.click();
-const clickSelectAll = () => selectAllRoot().click();
+const clickRowCheckbox = (rowNumber: number) => rowCheckbox(rowNumber).click();
+const clickSelectAll = () => selectAllCheckbox().click();
 const selectedIds = (selection: Record<string, boolean>) =>
 	Object.keys(selection)
 		.filter((id) => selection[id])

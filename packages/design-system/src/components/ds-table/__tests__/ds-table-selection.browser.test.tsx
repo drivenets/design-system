@@ -59,7 +59,9 @@ describe('DsTable Selection', () => {
 			<DsTable columns={columns} data={defaultData.slice(0, 2)} selectable />,
 		);
 
-		await expect.element(page.getByRole('checkbox', { name: 'Select all rows' })).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('checkbox', { name: 'Select all rows' }))
+			.toHaveAttribute('aria-label', 'Select all rows');
 		await expect.element(page.getByRole('checkbox', { name: 'Select row' })).toHaveLength(2);
 
 		await rerender(
