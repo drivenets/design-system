@@ -57,14 +57,17 @@ const createMockComment = (overrides: Partial<CommentData> = {}): CommentData =>
 	...overrides,
 });
 
-const hoverAndSettle = async (locator: Locator) => {
-	await locator.hover();
+const waitForAnimations = async (element: Element | null) => {
 	await Promise.all(
-		locator
-			.element()
-			.getAnimations({ subtree: true })
+		(element?.getAnimations({ subtree: true }) ?? [])
+			.filter((animation) => animation instanceof CSSTransition)
 			.map((animation) => animation.finished),
 	);
+};
+
+const hoverAndSettle = async (locator: Locator) => {
+	await locator.hover();
+	await waitForAnimations(locator.element());
 };
 
 describe('DsCommentCard', () => {
@@ -456,7 +459,8 @@ describe('DsCommentCard', () => {
 		await expect.element(root).toHaveClass('custom');
 		await expect.element(root).toHaveStyle({ maxWidth: '300px' });
 		expect(ref.current).toBe(page.getByRole('button', { name: /Comment #63/ }).element());
-		expect(ref.current?.getBoundingClientRect()).toEqual(root.element().getBoundingClientRect());
+		expect(ref.current?.offsetWidth).toBe(root.element().clientWidth);
+		expect(ref.current?.offsetHeight).toBe(root.element().clientHeight);
 	});
 
 	it('should not nest a button in another button', async () => {
@@ -535,7 +539,55 @@ describe('DsCommentCard', () => {
 		expect(onClick).not.toHaveBeenCalled();
 	});
 
-	it('should ignore clicks on a disabled card and its actions', async () => {
+	it('should keep the actions visible while one started from the keyboard is pending', async () => {
+		let settle: () => void = () => undefined;
+		const onResolve = () =>
+			new Promise<void>((resolve) => {
+				settle = resolve;
+			});
+
+		await page.render(<DsCommentCard comment={createMockComment()} onResolve={onResolve} />);
+
+		const resolveButton = page.getByRole('button', { name: 'Resolve comment', includeHidden: true });
+
+		await page.getByRole('button', { name: /Comment #63/ }).unhover();
+		await expect.element(resolveButton).not.toBeVisible();
+
+		await userEvent.tab();
+		await userEvent.tab();
+		await expect.element(resolveButton).toHaveFocus();
+		await userEvent.keyboard('{Enter}');
+
+		await expect.element(resolveButton).toHaveAttribute('aria-busy', 'true');
+		(document.activeElement as HTMLElement).blur();
+		await waitForAnimations(page.getByRole('button', { name: /Comment #63/ }).element().parentElement);
+		await expect.element(resolveButton).toBeVisible();
+
+		settle();
+		await expect.element(resolveButton).not.toBeVisible();
+	});
+
+	it('should keep wide actions from widening the card content', async () => {
+		await page.render(
+			<div style={{ width: 200 }}>
+				<DsCommentCard
+					comment={createMockComment()}
+					actionsVisibility="always"
+					slots={{ actions: <div style={{ width: 400 }}>Wide</div> }}
+					data-testid="card"
+				/>
+			</div>,
+		);
+
+		const root = page.getByTestId('card').element();
+		const button = page.getByRole('button', { name: /Comment #63/ }).element() as HTMLElement;
+		const message = page.getByText(/resource allocation/).element();
+
+		expect(button.offsetWidth).toBe(root.clientWidth);
+		expect(message.getBoundingClientRect().right).toBeLessThanOrEqual(root.getBoundingClientRect().right);
+	});
+
+	it('should ignore the mouse and the keyboard on a disabled card and its actions', async () => {
 		const onClick = vi.fn();
 		const onResolve = vi.fn();
 
@@ -550,7 +602,13 @@ describe('DsCommentCard', () => {
 		);
 
 		await page.getByRole('button', { name: /Comment #63/ }).click({ force: true });
-		await page.getByRole('button', { name: 'Resolve comment' }).click({ force: true });
+		const resolveButton = page.getByRole('button', { name: 'Resolve comment', includeHidden: true });
+
+		await resolveButton.click({ force: true });
+
+		await userEvent.tab();
+		await expect.element(resolveButton).not.toHaveFocus();
+		await userEvent.keyboard('{Enter}');
 
 		expect(onClick).not.toHaveBeenCalled();
 		expect(onResolve).not.toHaveBeenCalled();

@@ -2,4 +2,4 @@
 '@drivenets/design-system': patch
 ---
 
-Fix the actions of `DsCommentCard` and `DsCommentsDrawer` cards sitting inside another button, and show them on keyboard focus.
+Move the actions of `DsCommentCard` and `DsCommentsDrawer` cards out of the card button and show them on keyboard focus. `className` and `style` now apply to a `<div>` around the button; `ref` still points to the button.

@@ -163,6 +163,7 @@ export const DsCommentCard = ({
 				className={classNames(styles.actions, {
 					[styles.actionsVisible]: actionsVisibility === 'always',
 				})}
+				inert={disabled}
 			>
 				{slots?.actions}
 
