@@ -9,7 +9,7 @@
 	display: grid;
 	grid-template-columns: 72px;
 	grid-auto-flow: column;
-	grid-auto-columns: 64px;
+	grid-auto-columns: 96px;
 	align-items: center;
 	justify-items: center;
 	padding: var(--xs) var(--sm);
@@ -29,4 +29,9 @@
 	padding: var(--xs);
 	background-color: var(--background-action-inverse);
 	border-radius: var(--3xs);
+}
+
+// Large enough that a blank or wrong glyph fails the visual test's mismatch budget.
+.matrixIcon {
+	zoom: 2;
 }

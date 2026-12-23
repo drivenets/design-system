@@ -34,6 +34,7 @@ type Story = StoryObj<typeof DsFilterStatusIcon>;
 
 /** Active running status icon — the default state for a toggled-on filter button. */
 export const Default: Story = {
+	parameters: { chromatic: { disableSnapshot: true } },
 	args: {
 		status: 'running',
 		state: 'active',
@@ -42,6 +43,7 @@ export const Default: Story = {
 
 /** Muted icon for a status that belongs to a filter that is not applied right now. */
 export const Inactive: Story = {
+	parameters: { chromatic: { disableSnapshot: true } },
 	args: {
 		status: 'success',
 		state: 'inactive',
@@ -50,6 +52,7 @@ export const Inactive: Story = {
 
 /** Outlined glyph in the status color, for places where a solid icon is too heavy. */
 export const Outline: Story = {
+	parameters: { chromatic: { disableSnapshot: true } },
 	args: {
 		status: 'paused',
 		state: 'outline',
@@ -58,6 +61,7 @@ export const Outline: Story = {
 
 /** White icon for dark surfaces, such as a selected or highlighted row. */
 export const Inverse: Story = {
+	parameters: { chromatic: { disableSnapshot: true } },
 	args: {
 		status: 'info',
 		state: 'inverse',
@@ -93,7 +97,13 @@ export const All: Story = {
 						{state}
 					</DsTypography>
 					{filterStatuses.map((status) => (
-						<DsFilterStatusIcon key={status} status={status} state={state} />
+						<DsFilterStatusIcon
+							key={status}
+							className={styles.matrixIcon}
+							status={status}
+							state={state}
+							size="extra-large"
+						/>
 					))}
 				</div>
 			))}
