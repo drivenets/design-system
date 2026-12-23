@@ -5,7 +5,7 @@ import { DsCommentCard } from './index';
 import { DsButtonV3 } from '../ds-button-v3';
 import { DsStack } from '../ds-stack';
 import { DsTypography } from '../ds-typography';
-import type { CommentData } from './ds-comment-card.types';
+import { commentCardActionsVisibilities, type CommentData } from './ds-comment-card.types';
 
 const author = {
 	id: 'user-1',
@@ -57,6 +57,7 @@ const meta: Meta<typeof DsCommentCard> = {
 			control: 'select',
 			options: ['hidden', 'displayed'],
 		},
+		actionsVisibility: { control: 'select', options: commentCardActionsVisibilities },
 		comment: { table: { disable: true } },
 		className: { table: { disable: true } },
 		style: { table: { disable: true } },
@@ -367,8 +368,8 @@ export const Localized: Story = {
 	},
 	render: (args) => (
 		<DsCommentCard
-			{...args}
 			actionsVisibility="always"
+			{...args}
 			formatTimestamp={(date) => date.toLocaleDateString('de-DE')}
 			locale={{
 				moreActions: 'Weitere Aktionen',

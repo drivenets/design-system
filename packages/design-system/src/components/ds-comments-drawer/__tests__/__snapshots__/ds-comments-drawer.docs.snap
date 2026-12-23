@@ -201,11 +201,11 @@ const CustomEmptyMessage = () => (
 	},
 	render: (args) => (
 		<DsCommentsDrawer
+			actionsVisibility="always"
 			{...args}
 			title="Notes (1)"
 			width="100%"
 			overflow="hidden"
-			actionsVisibility="always"
 			renderCardActions={() => (
 				<DsButtonV3 variant="tertiary" size="tiny" icon="keep" aria-label="Pin comment" />
 			)}
@@ -241,11 +241,11 @@ const CustomEmptyMessage = () => (
 
 ### MCP manifest
 const Customized = () => <DsCommentsDrawer
+	actionsVisibility="always"
 	onOpenChange={fn()} onSearchChange={fn()} onShowResolvedChange={fn()} onCommentClick={fn()} onResolveComment={fn()} onUnresolveComment={fn()} onEdit={fn()} onDelete={fn()} open
 	title="Notes (1)"
 	width="100%"
 	overflow="hidden"
-	actionsVisibility="always"
 	renderCardActions={() => (
 		<DsButtonV3 variant="tertiary" size="tiny" icon="keep" aria-label="Pin comment" />
 	)}

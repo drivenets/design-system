@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { fn } from 'storybook/test';
 import { DsCommentsDrawer } from './index';
 import { DsButtonV3 } from '../ds-button-v3';
-import type { CommentData } from '../ds-comment-card';
+import { commentCardActionsVisibilities, type CommentData } from '../ds-comment-card';
 
 const karen = { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' };
 const john = { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' };
@@ -78,12 +78,13 @@ const meta: Meta<typeof DsCommentsDrawer> = {
 		layout: 'fullscreen',
 		// Args-only stories use dynamic Show code. Under CI load `auto` can race
 		// and fall back to the raw CSF object, so pin dynamic for stable JSX.
-		docs: { source: { type: 'dynamic' } },
+		docs: { source: { type: 'dynamic' }, story: { height: '600px' } },
 	},
 	argTypes: {
 		open: { control: 'boolean' },
 		showResolved: { control: 'boolean' },
 		searchQuery: { control: 'text' },
+		actionsVisibility: { control: 'select', options: commentCardActionsVisibilities },
 		comments: { table: { disable: true } },
 		className: { table: { disable: true } },
 		style: { table: { disable: true } },
@@ -183,11 +184,11 @@ export const Customized: Story = {
 	},
 	render: (args) => (
 		<DsCommentsDrawer
+			actionsVisibility="always"
 			{...args}
 			title="Notes (1)"
 			width="100%"
 			overflow="hidden"
-			actionsVisibility="always"
 			renderCardActions={() => (
 				<DsButtonV3 variant="tertiary" size="tiny" icon="keep" aria-label="Pin comment" />
 			)}
@@ -323,11 +324,10 @@ export const Interactive: Story = {
 					onCommentClick={(comment) => setSelectedCommentId(comment.id)}
 					onResolveComment={(commentId) => setResolved(commentId, true)}
 					onUnresolveComment={(commentId) => setResolved(commentId, false)}
-					onEdit={fn()}
 					onToggleActionRequired={toggleActionRequired}
-					onForward={fn()}
-					onMarkUnread={fn()}
-					onCopyLink={fn()}
+					onForward={fn().mockName('onForward')}
+					onMarkUnread={fn().mockName('onMarkUnread')}
+					onCopyLink={fn().mockName('onCopyLink')}
 					onDelete={deleteComment}
 				/>
 			</>
