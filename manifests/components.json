@@ -3521,6 +3521,147 @@
       ],
       "import": "import { DsChip } from '@drivenets/design-system';"
     },
+    "components-codechip": {
+      "id": "components-codechip",
+      "path": "./src/components/ds-code-chip/ds-code-chip.stories.tsx",
+      "name": "DsCodeChip",
+      "description": "",
+      "summary": "Inline chip for one stored expression, marked as a variable or a literal Use it inside a line of text or a field, once per expression such as `{{order.id}}`. A `variable` is resolved at runtime and a `literal` is passed on unchanged; the background color, the tooltip and the accessible name tell them apart. With `onTypeChange` a button shows on hover and keyboard focus and opens a menu for switching the type. Clicks on the chip text are left to the parent.",
+      "jsDocTags": {
+        "summary": [
+          "Inline chip for one stored expression, marked as a variable or a literal Use it inside a line of text or a field, once per expression such as `{{order.id}}`. A `variable` is resolved at runtime and a `literal` is passed on unchanged; the background color, the tooltip and the accessible name tell them apart. With `onTypeChange` a button shows on hover and keyboard focus and opens a menu for switching the type. Clicks on the chip text are left to the parent."
+        ]
+      },
+      "reactDocgen": {
+        "description": "@summary Inline chip for one stored expression, marked as a variable or a literal\n\nUse it inside a line of text or a field, once per expression such as `{{order.id}}`.\nA `variable` is resolved at runtime and a `literal` is passed on unchanged; the\nbackground color, the tooltip and the accessible name tell them apart. With\n`onTypeChange` a button shows on hover and keyboard focus and opens a menu for\nswitching the type. Clicks on the chip text are left to the parent.",
+        "methods": [],
+        "displayName": "DsCodeChip",
+        "definedInFile": "src/components/ds-code-chip/ds-code-chip.tsx",
+        "actualName": "DsCodeChip",
+        "exportName": "default",
+        "props": {
+          "ref": {
+            "required": false,
+            "tsType": {
+              "name": "Ref",
+              "elements": [
+                {
+                  "name": "HTMLSpanElement"
+                }
+              ],
+              "raw": "Ref<HTMLSpanElement>"
+            },
+            "description": ""
+          },
+          "className": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "style": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties"
+            },
+            "description": ""
+          },
+          "value": {
+            "required": true,
+            "tsType": {
+              "name": "string"
+            },
+            "description": "The expression exactly as stored, including a leading backslash if it has one,\nfor example `{{order.id}}`. Shown as is on one line; a value wider than the\ncontainer ends with an ellipsis."
+          },
+          "type": {
+            "required": false,
+            "tsType": {
+              "name": "unknown[number]",
+              "raw": "(typeof codeChipTypes)[number]"
+            },
+            "description": "`variable` is resolved at runtime, `literal` is passed on unchanged. The chip\ndoes not read it from `value`; derive it from the stored value yourself.\n@default 'variable'",
+            "defaultValue": {
+              "value": "'variable'",
+              "computed": false
+            }
+          },
+          "locale": {
+            "required": false,
+            "tsType": {
+              "name": "DsCodeChipLocale"
+            },
+            "description": "Replaces the built-in English tooltip, menu and type name strings.",
+            "defaultValue": {
+              "value": "{}",
+              "computed": false
+            }
+          },
+          "onTypeChange": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(type: CodeChipType) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "unknown[number]",
+                      "raw": "(typeof codeChipTypes)[number]"
+                    },
+                    "name": "type"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": "Adds a button to the chip that opens a menu for switching the type. Called with\nthe other type when the user picks it; update `value` and `type` in response.\nWithout it the chip is static text with a tooltip."
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "components-codechip--default",
+          "name": "Default",
+          "snippet": "const Default = () => <DsCodeChip value=\"{{order.id}}\" />;",
+          "description": "A variable is replaced with its value at runtime. Hover the chip to read that in the tooltip."
+        },
+        {
+          "id": "components-codechip--literal",
+          "name": "Literal",
+          "snippet": "const Literal = () => <DsCodeChip type=\"literal\" value=\"\\{{vendor}}\" />;",
+          "description": "A literal is passed on exactly as written, so it gets its own color and tooltip.\nThe leading backslash is part of the stored value and is shown as is."
+        },
+        {
+          "id": "components-codechip--type-toggle",
+          "name": "Type Toggle",
+          "snippet": "const TypeToggle = () => {\n\tconst [value, setValue] = useState('{{order.id}}');\n\tconst type = value.startsWith('\\\\') ? 'literal' : 'variable';\n\n\treturn (\n\t\t<DsCodeChip\n\t\t\tvalue={value}\n\t\t\ttype={type}\n\t\t\tonTypeChange={(nextType) => setValue(nextType === 'literal' ? `\\\\${value}` : value.slice(1))}\n\t\t/>\n\t);\n};",
+          "description": "With `onTypeChange` the chip shows a button on hover and keyboard focus that opens a\nmenu for switching the type. The chip changes nothing itself: here the handler adds or\nremoves the leading backslash of the stored value, and `type` follows from it."
+        },
+        {
+          "id": "components-codechip--in-text",
+          "name": "In Text",
+          "snippet": "const InText = () => <>\n\tOrder <DsCodeChip value=\"{{order.id}}\" />, vendor <DsCodeChip value=\"\\{{vendor}}\" type=\"literal\" />\n</>;",
+          "description": "Chips sit on the text baseline, so they can be mixed with plain text in one line."
+        },
+        {
+          "id": "components-codechip--long-value",
+          "name": "Long Value",
+          "snippet": "const LongValue = () => (\n  <DsCodeChip value=\"{{order.shipping.address.postalCode}}\" />\n);",
+          "description": "A chip never wraps and never grows past its container. A value that does not fit\nends with an ellipsis."
+        },
+        {
+          "id": "components-codechip--localized",
+          "name": "Localized",
+          "snippet": "const Localized = () => {\n\tconst [value, setValue] = useState('{{order.id}}');\n\tconst type = value.startsWith('\\\\') ? 'literal' : 'variable';\n\n\treturn (\n\t\t<DsCodeChip\n\t\t\tvalue={value}\n\t\t\ttype={type}\n\t\t\tlocale={{\n\t\t\t\tvariableLabel: 'workflow variable',\n\t\t\t\tliteralLabel: 'task literal',\n\t\t\t\tvariableTooltip: 'Resolved by the workflow at runtime',\n\t\t\t\tliteralTooltip: 'Passed to the task unchanged',\n\t\t\t\tvariableOption: 'Resolve as workflow variable',\n\t\t\t\tvariableOptionDescription: 'Replaced with the workflow value at runtime',\n\t\t\t\tliteralOption: 'Pass to the task as-is',\n\t\t\t\tliteralOptionDescription: 'Passed to the task unchanged',\n\t\t\t}}\n\t\t\tonTypeChange={(nextType) => setValue(nextType === 'literal' ? `\\\\${value}` : value.slice(1))}\n\t\t/>\n\t);\n};",
+          "description": "Pass `locale` to translate the tooltip, the menu options and the type name that\nscreen readers hear after the value, or to word them in your product's terms."
+        }
+      ],
+      "import": "import { DsCodeChip, DsFormControl } from '@drivenets/design-system';"
+    },
     "components-codeinput": {
       "id": "components-codeinput",
       "path": "./src/components/ds-code-input/ds-code-input.stories.tsx",
@@ -38949,6 +39090,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 2753
+    "durationMs": 4068
   }
 }
