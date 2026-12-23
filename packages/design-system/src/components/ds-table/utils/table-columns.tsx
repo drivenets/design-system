@@ -164,6 +164,12 @@ export const getAugmentedColumns = <TData extends RowData, TValue>(
 	return augmentedColumns;
 };
 
+// Stable identity, so re-renders don't remount the skeleton and restart its animation.
+const DefaultLoadingCell = () => <DsSkeletonText width="60%" />;
+
+export const getLoadingCell = <TData extends RowData, TValue>(column: DsColumnDef<TData, TValue>) =>
+	column.loadingCell ?? DefaultLoadingCell;
+
 /**
  * Replaces each leaf `cell` with `loadingCell` (or a default text skeleton).
  * Group columns are cloned with the same transform applied to their children.
@@ -174,7 +180,7 @@ export const toSkeletonColumns = <TData extends RowData, TValue>(
 	columns.map((column) =>
 		'columns' in column && column.columns
 			? { ...column, columns: toSkeletonColumns(column.columns) }
-			: { ...column, cell: column.loadingCell ?? (() => <DsSkeletonText width="60%" />) },
+			: { ...column, cell: getLoadingCell(column) },
 	);
 
 export const createSkeletonRows = <TData extends { id: string }>(): TData[] =>

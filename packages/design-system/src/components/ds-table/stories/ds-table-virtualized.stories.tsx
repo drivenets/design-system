@@ -96,7 +96,8 @@ export const VirtualizedSelectable: Story = {
 		const {
 			data: infiniteQueryData,
 			fetchNextPage,
-			isFetching,
+			isFetchingNextPage,
+			isRefetching,
 			isLoading,
 		} = useInfiniteQuery(
 			{
@@ -128,9 +129,9 @@ export const VirtualizedSelectable: Story = {
 					onSortingChange={setSorting}
 					virtualized={true}
 					infiniteScroll={{
-						hasMore,
-						isLoadingMore: isFetching,
-						onLoadMore: fetchNextPage,
+						hasMore: hasMore && !isRefetching,
+						isLoadingMore: isFetchingNextPage,
+						onLoadMore: () => fetchNextPage({ cancelRefetch: false }),
 					}}
 				/>
 				{isLoading && (
@@ -177,7 +178,8 @@ export const VirtualizedExpandable: Story = {
 		const {
 			data: infiniteQueryData,
 			fetchNextPage,
-			isFetching,
+			isFetchingNextPage,
+			isRefetching,
 			isLoading,
 		} = useInfiniteQuery(
 			{
@@ -210,9 +212,9 @@ export const VirtualizedExpandable: Story = {
 					virtualized={true}
 					expandable={true}
 					infiniteScroll={{
-						hasMore,
-						isLoadingMore: isFetching,
-						onLoadMore: fetchNextPage,
+						hasMore: hasMore && !isRefetching,
+						isLoadingMore: isFetchingNextPage,
+						onLoadMore: () => fetchNextPage({ cancelRefetch: false }),
 					}}
 					renderExpandedRow={(row) => (
 						<DsStack direction="column" gap={8}>
@@ -291,7 +293,8 @@ export const InfiniteScroll: Story = {
 		const {
 			data: infiniteQueryData,
 			fetchNextPage,
-			isFetching,
+			isFetchingNextPage,
+			isRefetching,
 		} = useInfiniteQuery(
 			{
 				queryKey: ['people-autofill', sorting],
@@ -322,13 +325,30 @@ export const InfiniteScroll: Story = {
 					onSortingChange={setSorting}
 					virtualized={true}
 					infiniteScroll={{
-						hasMore,
-						isLoadingMore: isFetching,
-						onLoadMore: fetchNextPage,
+						hasMore: hasMore && !isRefetching,
+						isLoadingMore: isFetchingNextPage,
+						onLoadMore: () => fetchNextPage({ cancelRefetch: false }),
 					}}
 				/>
 			</div>
 		);
+	},
+};
+
+/**
+ * While `infiniteScroll.isLoadingMore` is `true`, a skeleton row below the last
+ * row shows that more rows are coming. Set `loadingCell` on a column to change
+ * its skeleton.
+ */
+export const LoadingMore: Story = {
+	args: {
+		virtualized: true,
+		data: defaultData.slice(0, 5),
+		infiniteScroll: {
+			hasMore: true,
+			isLoadingMore: true,
+			onLoadMore: fn(),
+		},
 	},
 };
 
