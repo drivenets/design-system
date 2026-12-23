@@ -130,7 +130,7 @@ export const VirtualizedSelectable: Story = {
 					infiniteScroll={{
 						hasMore,
 						isLoadingMore: isFetchingNextPage,
-						onLoadMore: fetchNextPage,
+						onLoadMore: () => fetchNextPage({ cancelRefetch: false }),
 					}}
 				/>
 				{isLoading && (
@@ -212,7 +212,7 @@ export const VirtualizedExpandable: Story = {
 					infiniteScroll={{
 						hasMore,
 						isLoadingMore: isFetchingNextPage,
-						onLoadMore: fetchNextPage,
+						onLoadMore: () => fetchNextPage({ cancelRefetch: false }),
 					}}
 					renderExpandedRow={(row) => (
 						<DsStack direction="column" gap={8}>
@@ -324,7 +324,7 @@ export const InfiniteScroll: Story = {
 					infiniteScroll={{
 						hasMore,
 						isLoadingMore: isFetchingNextPage,
-						onLoadMore: fetchNextPage,
+						onLoadMore: () => fetchNextPage({ cancelRefetch: false }),
 					}}
 				/>
 			</div>
