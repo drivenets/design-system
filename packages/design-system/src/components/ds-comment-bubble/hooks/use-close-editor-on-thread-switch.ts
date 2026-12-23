@@ -3,7 +3,7 @@ import type { CommentData } from '../../ds-comment-card';
 
 type EditingMessageIdChangeHandler = (messageId: string | null) => void;
 
-/** Keeps an id that the consumer sets for the new thread. */
+/** An id that changes together with the thread was set by the consumer for the new thread, so it is kept. */
 export const useCloseEditorOnThreadSwitch = (
 	comment: CommentData | undefined,
 	editingMessageId: string | null | undefined,
