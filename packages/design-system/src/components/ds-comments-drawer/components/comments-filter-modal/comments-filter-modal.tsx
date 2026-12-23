@@ -7,8 +7,7 @@ import { DsTypography } from '../../../ds-typography';
 import { DsCheckbox } from '../../../ds-checkbox';
 import { DsButton } from '../../../ds-button';
 import { DsIcon } from '../../../ds-icon';
-import { DsDatePicker } from '../../../ds-date-picker';
-import { formatFilterDate, parseFilterDate } from '../../comments-filters.dates';
+import { DsDateInput } from '../../../ds-date-input';
 
 export const CommentsFilterModal = ({
 	open,
@@ -44,12 +43,13 @@ export const CommentsFilterModal = ({
 		});
 	};
 
-	const handleDateChange = (key: 'dateFrom' | 'dateTo', value: Date | null) => {
-		onFiltersChange({ ...filters, [key]: value ? formatFilterDate(value) : undefined });
+	const handleDateFromChange = (value: string | undefined) => {
+		onFiltersChange({ ...filters, dateFrom: value || undefined });
 	};
 
-	const dateFrom = filters.dateFrom ? parseFilterDate(filters.dateFrom) : null;
-	const dateTo = filters.dateTo ? parseFilterDate(filters.dateTo) : null;
+	const handleDateToChange = (value: string | undefined) => {
+		onFiltersChange({ ...filters, dateTo: value || undefined });
+	};
 
 	const filterCounts = {
 		statuses: filters.statuses.length,
@@ -161,24 +161,24 @@ export const CommentsFilterModal = ({
 								<DsTypography variant="body-sm-md" className={styles.dateLabel}>
 									{locale.from}
 								</DsTypography>
-								<DsDatePicker
-									value={dateFrom}
-									onChange={(value) => handleDateChange('dateFrom', value)}
-									max={dateTo ?? undefined}
-									locale={locale.datePicker}
+								<DsDateInput
+									value={filters.dateFrom}
+									onValueChange={handleDateFromChange}
+									max={filters.dateTo}
 									placeholder={locale.selectStartDate}
+									disablePortal
 								/>
 							</div>
 							<div className={styles.dateField}>
 								<DsTypography variant="body-sm-md" className={styles.dateLabel}>
 									{locale.to}
 								</DsTypography>
-								<DsDatePicker
-									value={dateTo}
-									onChange={(value) => handleDateChange('dateTo', value)}
-									min={dateFrom ?? undefined}
-									locale={locale.datePicker}
+								<DsDateInput
+									value={filters.dateTo}
+									onValueChange={handleDateToChange}
+									min={filters.dateFrom}
 									placeholder={locale.selectEndDate}
+									disablePortal
 								/>
 							</div>
 						</div>

@@ -1,4 +1,4 @@
-// cspell:ignore kommentare suchen filtern antwort antworten autor anwenden löschen kalender öffnen
+// cspell:ignore kommentare suchen filtern antwort antworten autor anwenden löschen
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
@@ -249,7 +249,6 @@ export const Localized: Story = {
 					author: 'Autor',
 					apply: 'Anwenden',
 					clearAll: 'Alle löschen',
-					datePicker: { language: 'de-DE', openCalendarLabel: 'Kalender öffnen' },
 				},
 			}}
 			comments={[

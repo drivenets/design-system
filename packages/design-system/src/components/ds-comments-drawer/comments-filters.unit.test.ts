@@ -151,25 +151,28 @@ describe('comments-filters', () => {
 			expect(result.map((c) => c.id)).toEqual(['1', '2']);
 		});
 
-		it('should compare dates in the local time zone', () => {
-			vi.stubEnv('TZ', 'America/New_York');
+		it.each(['America/New_York', 'Asia/Tokyo'])(
+			'should compare dates in the local time zone: %s',
+			(timeZone) => {
+				vi.stubEnv('TZ', timeZone);
 
-			const comments = [
-				makeComment({ id: '1', createdAt: new Date('2025-06-14T23:00:00') }),
-				makeComment({ id: '2', createdAt: new Date('2025-06-15T09:00:00') }),
-				makeComment({ id: '3', createdAt: new Date('2025-06-16T01:00:00') }),
-			];
-			const filters: CommentsFilterState = {
-				...emptyFilters,
-				dateFrom: '2025-06-15',
-				dateTo: '2025-06-15',
-			};
+				const comments = [
+					makeComment({ id: '1', createdAt: new Date('2025-06-14T23:00:00') }),
+					makeComment({ id: '2', createdAt: new Date('2025-06-15T00:05:00') }),
+					makeComment({ id: '3', createdAt: new Date('2025-06-16T01:00:00') }),
+				];
+				const filters: CommentsFilterState = {
+					...emptyFilters,
+					dateFrom: '2025-06-15',
+					dateTo: '2025-06-15',
+				};
 
-			const result = applyFilters(comments, filters, neverActionRequired);
+				const result = applyFilters(comments, filters, neverActionRequired);
 
-			vi.unstubAllEnvs();
-			expect(result.map((comment) => comment.id)).toEqual(['2']);
-		});
+				vi.unstubAllEnvs();
+				expect(result.map((comment) => comment.id)).toEqual(['2']);
+			},
+		);
 
 		it('should filter by date range', () => {
 			const comments = [
