@@ -418,4 +418,20 @@ describe('DsCommentBubble', () => {
 			.element(page.getByRole('textbox').first())
 			.toHaveValue('I think we should consider adjusting the timeline.');
 	});
+
+	it('should keep the size of the resolve button while it is pending', async () => {
+		await page.render(
+			<DsCommentBubble comment={createMockComment()} onResolve={() => new Promise(() => undefined)} />,
+		);
+
+		const resolve = page.getByRole('button', { name: 'Resolve' });
+		const { width, height } = resolve.element().getBoundingClientRect();
+
+		await resolve.click();
+		await expect.element(resolve).toHaveAttribute('aria-busy', 'true');
+
+		const pending = resolve.element().getBoundingClientRect();
+
+		expect({ width: pending.width, height: pending.height }).toEqual({ width, height });
+	});
 });

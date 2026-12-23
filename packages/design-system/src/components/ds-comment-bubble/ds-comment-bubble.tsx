@@ -186,6 +186,8 @@ export const DsCommentBubble = ({
 								onUnresolve={onUnresolve}
 								resolveLabel="Resolve"
 								unresolveLabel="Unresolve"
+								resolveTooltip="Resolve"
+								unresolveTooltip="Unresolve"
 							/>
 						</div>
 

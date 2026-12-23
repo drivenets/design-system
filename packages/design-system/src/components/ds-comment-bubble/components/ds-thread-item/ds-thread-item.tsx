@@ -185,6 +185,8 @@ export const DsThreadItem = ({
 						onUnresolve={onUnresolved && (() => onUnresolved(id))}
 						resolveLabel="Mark message as resolved"
 						unresolveLabel="Mark message as unresolved"
+						resolveTooltip="Resolve"
+						unresolveTooltip="Unresolve"
 					/>
 				</div>
 			)}

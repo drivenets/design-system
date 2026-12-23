@@ -1,8 +1,8 @@
 import type { MouseEvent } from 'react';
 import { DsButton } from '../ds-button';
 import { DsIcon } from '../ds-icon';
-import { DsSpinner } from '../ds-spinner';
 import { DsTooltip } from '../ds-tooltip';
+import { CommentSpinner } from './comment-spinner';
 import { usePendingAction, type CommentAction } from './use-pending-action';
 
 export interface CommentResolveButtonProps {
@@ -11,6 +11,8 @@ export interface CommentResolveButtonProps {
 	onUnresolve?: CommentAction;
 	resolveLabel: string;
 	unresolveLabel: string;
+	resolveTooltip: string;
+	unresolveTooltip: string;
 	className?: string;
 }
 
@@ -20,6 +22,8 @@ export const CommentResolveButton = ({
 	onUnresolve,
 	resolveLabel,
 	unresolveLabel,
+	resolveTooltip,
+	unresolveTooltip,
 	className,
 }: CommentResolveButtonProps) => {
 	const action = resolved ? (onUnresolve ?? onResolve) : onResolve;
@@ -37,7 +41,7 @@ export const CommentResolveButton = ({
 	};
 
 	return (
-		<DsTooltip content={resolved ? 'Unresolve' : 'Resolve'}>
+		<DsTooltip content={resolved ? unresolveTooltip : resolveTooltip}>
 			<DsButton
 				design="v1.2"
 				buttonType="tertiary"
@@ -49,7 +53,7 @@ export const CommentResolveButton = ({
 				aria-label={label}
 			>
 				{pending ? (
-					<DsSpinner size="small" />
+					<DsIcon icon={CommentSpinner} size="tiny" color="main" />
 				) : (
 					<DsIcon
 						icon="check_circle"

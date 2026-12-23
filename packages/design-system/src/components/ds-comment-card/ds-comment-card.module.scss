@@ -101,6 +101,30 @@ $resolved-opacity: 0.7;
 	color: var(--font-secondary);
 }
 
+.titles {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.title,
+.subtitle {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: var(--body-font-size-sm);
+	line-height: var(--body-line-height-small);
+}
+
+.title {
+	font-weight: var(--font-weight-semi-bold);
+	color: var(--font-main);
+}
+
+.subtitle {
+	color: var(--font-secondary);
+}
+
 .authorInfo {
 	display: flex;
 	align-items: center;
@@ -120,12 +144,18 @@ $resolved-opacity: 0.7;
 .actions {
 	display: flex;
 	align-items: center;
+	flex-shrink: 0;
 	gap: var(--3xs);
 	opacity: 0;
 	visibility: hidden;
 	transition:
 		opacity $transition-duration ease,
 		visibility $transition-duration ease;
+
+	&.actionsVisible {
+		opacity: 1;
+		visibility: visible;
+	}
 
 	// stylelint-disable declaration-no-important -- overrides DsButton backgrounds
 	button {
