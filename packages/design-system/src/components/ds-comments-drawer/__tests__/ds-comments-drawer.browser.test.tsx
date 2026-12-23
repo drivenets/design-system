@@ -1,7 +1,6 @@
 // cspell:ignore gestern kommentare filtern erledigte anzeigen antworten offen anwenden entfernen unclipped
 // cspell:ignore maximiliana konstantinopolitanska wolfeschlegelsteinhausenbergerdorff weitere löschen
-// cspell:ignore zeitraum startdatum wählen enddatum kalender öffnen zurück weiter ansicht wechseln
-// cspell:ignore ausgewählt märz freitag dienstag
+// cspell:ignore zeitraum startdatum wählen enddatum
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -674,7 +673,7 @@ describe('DsCommentsDrawer', () => {
 		expect(page.getByRole('button', { name: /comment #/i }).elements()).toHaveLength(1);
 	});
 
-	it('should filter by date in another language', async () => {
+	it('should filter by date with translated labels', async () => {
 		await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT);
 
 		const [first, second] = createMockComments();
@@ -691,18 +690,10 @@ describe('DsCommentsDrawer', () => {
 				locale={{
 					filters: {
 						dateRange: 'Zeitraum',
+						date: 'Datum',
 						selectStartDate: 'Startdatum wählen',
 						selectEndDate: 'Enddatum wählen',
-						datePicker: {
-							language: 'de-DE',
-							openCalendarLabel: 'Kalender öffnen',
-							clearLabel: 'Datum löschen',
-							calendarLabel: 'Kalender',
-							previousLabel: () => 'Zurück',
-							nextLabel: () => 'Weiter',
-							switchViewLabel: () => 'Ansicht wechseln',
-							dayLabel: (date, state) => (state === 'selected' ? `${date}, ausgewählt` : date),
-						},
+						dateRangeValue: (from, to) => `${String(from)} bis ${String(to)}`,
 					},
 				}}
 			/>,
@@ -711,45 +702,37 @@ describe('DsCommentsDrawer', () => {
 		await page.getByRole('button', { name: 'Filter' }).click();
 		await page.getByRole('tab', { name: 'Zeitraum' }).click();
 
-		const start = page.getByPlaceholder('Startdatum wählen');
 		const end = page.getByPlaceholder('Enddatum wählen');
 
-		await userEvent.fill(start, '03/10/2026');
+		await userEvent.fill(page.getByPlaceholder('Startdatum wählen'), '03/10/2026');
 		await userEvent.fill(end, '03/20/2026');
 		await userEvent.tab();
 
-		await page.getByRole('button', { name: 'Kalender öffnen' }).nth(1).click();
-
-		const calendar = page.getByRole('application', { name: 'Kalender' });
-
-		const month = calendar.getByRole('button', { name: 'März 2026', exact: true });
-
-		const isMonthUncovered = () => {
-			const { left, top, width, height } = month.element().getBoundingClientRect();
-
-			return month.element().contains(document.elementFromPoint(left + width / 2, top + height / 2));
-		};
-
-		await expect.element(month).toBeVisible();
-		await expect.poll(isMonthUncovered).toBe(true);
-		await expect.element(calendar.getByRole('button', { name: 'Zurück' })).toBeInTheDocument();
-		await expect.element(calendar.getByRole('button', { name: 'Weiter' })).toBeInTheDocument();
-		await expect
-			.element(calendar.getByRole('button', { name: 'Freitag, 20. März 2026, ausgewählt' }))
-			.toBeInTheDocument();
-
-		await calendar.getByRole('button', { name: 'Dienstag, 10. März 2026' }).click();
-
+		await page.getByRole('button', { name: 'Open calendar' }).nth(1).click();
+		await page.getByRole('button', { name: /March 10, 2026/ }).click();
 		await expect.element(end).toHaveValue('03/10/2026');
-		await start.hover();
-		await expect.element(page.getByRole('button', { name: 'Datum löschen' }).first()).toBeInTheDocument();
 
 		await page.getByRole('button', { name: 'Apply' }).click();
 
 		const drawer = page.getByRole('dialog', { name: '2 Comments' });
 
-		await expect.element(drawer.getByText('Date: 2026-03-10 to 2026-03-10')).toBeInTheDocument();
+		await expect.element(drawer.getByText('Datum: 2026-03-10 bis 2026-03-10')).toBeInTheDocument();
 		expect(drawer.getByRole('button', { name: /comment #/i }).elements()).toHaveLength(1);
+	});
+
+	it('should show an open-ended range when only the end date is set', async () => {
+		await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT);
+		await page.render(<DsCommentsDrawer open onOpenChange={vi.fn()} comments={createMockComments()} />);
+
+		await page.getByRole('button', { name: 'Filter' }).click();
+		await page.getByRole('tab', { name: 'Date range' }).click();
+		await page.getByPlaceholder('Select start date').click();
+		await userEvent.fill(page.getByPlaceholder('Select end date'), '03/20/2026');
+		await page.getByRole('button', { name: 'Apply' }).click();
+
+		const drawer = page.getByRole('dialog', { name: '4 Comments' });
+
+		await expect.element(drawer.getByText('Date: ... to 2026-03-20')).toBeVisible();
 	});
 
 	it('should filter by the same day again after the filter is cleared', async () => {
@@ -757,25 +740,33 @@ describe('DsCommentsDrawer', () => {
 		await page.render(<DsCommentsDrawer open onOpenChange={vi.fn()} comments={createMockComments()} />);
 
 		const clearFilters = page.getByRole('button', { name: 'Clear all filters' });
+		const start = page.getByPlaceholder('Select start date');
 
-		const pickFirstDay = async () => {
+		const openDateRange = async () => {
 			await page.getByRole('button', { name: 'Filter', exact: true }).click();
 			await page.getByRole('tab', { name: 'Date range' }).click();
-			await page
-				.getByRole('button', { name: /open calendar/i })
-				.first()
-				.click();
-			await page.getByRole('button', { name: /^Choose \w+, \w+ 15, / }).click();
-			await page.getByRole('button', { name: 'Apply' }).click();
 		};
 
-		await pickFirstDay();
+		const pickDay = async () => {
+			await page.getByRole('button', { name: 'Open calendar' }).first().click();
+			await page.getByRole('button', { name: /^Choose \w+, \w+ 15, / }).click();
+			await expect.element(start).not.toHaveValue('');
+		};
+
+		await openDateRange();
+		await pickDay();
+		await page.getByRole('button', { name: 'Clear date' }).click();
+		await expect.element(start).toHaveValue('');
+		await pickDay();
+		await page.getByRole('button', { name: 'Apply' }).click();
 		await expect.element(clearFilters).toBeInTheDocument();
 
 		await clearFilters.click();
 		await expect.element(clearFilters).not.toBeInTheDocument();
 
-		await pickFirstDay();
+		await openDateRange();
+		await pickDay();
+		await page.getByRole('button', { name: 'Apply' }).click();
 		await expect.element(clearFilters).toBeInTheDocument();
 	});
 

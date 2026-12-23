@@ -1,5 +1,3 @@
-import type { DsDatePickerLocale } from '../ds-date-picker';
-
 export interface CommentsFiltersLocale {
 	/**
 	 * Title of the filters dialog.
@@ -30,8 +28,6 @@ export interface CommentsFiltersLocale {
 	selectStartDate?: string;
 	/** @default 'Select end date' */
 	selectEndDate?: string;
-	/** Language, calendar and button names of the date pickers. English by default. */
-	datePicker?: DsDatePickerLocale;
 	/** @default 'Labels' */
 	labels?: string;
 	/** @default 'Label' */
@@ -76,7 +72,6 @@ export const defaultCommentsFiltersLocale: Required<CommentsFiltersLocale> = Obj
 	to: 'To',
 	selectStartDate: 'Select start date',
 	selectEndDate: 'Select end date',
-	datePicker: {},
 	labels: 'Labels',
 	label: 'Label',
 	noLabels: 'No labels available',

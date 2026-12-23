@@ -1,15 +1,12 @@
-import { type ChangeEvent, Fragment, type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { type ChangeEvent, Fragment, useEffect, useRef, useState } from 'react';
 import { DatePicker } from '@ark-ui/react/date-picker';
 import { Portal } from '@ark-ui/react/portal';
-import { getLocalTimeZone } from '@internationalized/date';
 import type { DsDatePickerProps } from './ds-date-picker.types';
 import {
 	formatDate,
 	fromIntlDate,
-	hasFullYear,
 	isSameDay,
 	parseDate,
-	toCalendarTranslations,
 	toIntlDate,
 	validateDateString,
 } from './ds-date-picker.utils';
@@ -79,11 +76,6 @@ const DsDatePicker = ({
 	const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
 		const text = e.target.value;
 
-		// `new Date` reads "03/20/20" as 2020 while "03/20/2026" is still being typed.
-		if (text.trim() && !hasFullYear(text)) {
-			return;
-		}
-
 		const isValid = validateDateString({ text, min, max, withTime });
 
 		if (isValid) {
@@ -102,29 +94,15 @@ const DsDatePicker = ({
 		setIsFocused(true);
 	};
 
-	const saveInputText = () => {
-		const text = inputRef.current?.value || '';
-		const isValid = validateDateString({ text, min, max, withTime });
-
-		const parsedValue = parseDate(text);
-
-		if (isValid && formatDate(parsedValue, withTime) !== formattedValue) {
-			setValue(parsedValue);
-		}
-
-		return isValid;
-	};
-
-	const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-		if (e.key === 'Enter' && !readOnly) {
-			saveInputText();
-		}
-	};
-
 	const handleBlur = () => {
 		setIsFocused(false);
 
-		if (!saveInputText()) {
+		const text = inputRef.current?.value || '';
+		const isValid = validateDateString({ text, min, max, withTime });
+
+		if (isValid) {
+			setValue(parseDate(text));
+		} else {
 			resetInput();
 		}
 
@@ -137,10 +115,7 @@ const DsDatePicker = ({
 	return (
 		<DatePicker.Root
 			className={className}
-			{...(locale?.language && { locale: locale.language })}
-			timeZone={getLocalTimeZone()}
-			translations={toCalendarTranslations(locale)}
-			value={value ? [value] : []}
+			value={value ? [value] : undefined}
 			defaultValue={defaultValue ? [defaultValue] : undefined}
 			onValueChange={(details) => {
 				setValue(details.value[0] ?? null);
@@ -171,7 +146,6 @@ const DsDatePicker = ({
 					placeholder={placeholder ?? (withTime ? 'mm/dd/yyyy, hh:mm AM/PM' : 'mm/dd/yyyy')}
 					defaultValue={formattedValue}
 					onChange={handleInputChange}
-					onKeyDown={handleKeyDown}
 					onFocus={handleFocus}
 					onBlur={handleBlur}
 					disabled={disabled}

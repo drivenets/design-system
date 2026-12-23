@@ -21,7 +21,10 @@ export interface DsCommentsDrawerLocale {
 	hideResolved?: (resolvedCount: number) => string;
 	/** @default 'No comments yet' */
 	noComments?: string;
-	/** Texts of the filters dialog and the filter chips. */
+	/**
+	 * Texts of the filters dialog and the filter chips. The calendar and button names of the date fields stay in English,
+	 * and dates show as MM/DD/YYYY.
+	 */
 	filters?: CommentsFiltersLocale;
 	/** Texts of the comment cards. */
 	card?: DsCommentCardProps['locale'];
