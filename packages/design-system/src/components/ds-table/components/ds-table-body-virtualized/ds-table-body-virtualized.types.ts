@@ -82,12 +82,18 @@ export interface InfiniteScrollConfig {
 	onLoadMore: (() => void) | (() => Promise<unknown>);
 
 	/**
-	 * Whether a fetch is currently in flight. While `true`, the Table will not
-	 * call `onLoadMore` again. Set this synchronously inside your handler (or
-	 * track it with a state hook flipped before the fetch starts) if
-	 * `onLoadMore` is not idempotent and you need one-call-per-page semantics;
-	 * consumers using idempotent fetchers (e.g. React Query's `fetchNextPage`)
-	 * can safely leave this unset.
+	 * Whether the next page is being fetched. While `true`, the Table will not call
+	 * `onLoadMore` again and, if `hasMore` is `true`, shows a loading row below the
+	 * last row, built from each column's `loadingCell` (a text skeleton by default).
+	 *
+	 * Pass a next-page flag (e.g. React Query's `isFetchingNextPage`) rather than a
+	 * general fetching flag, so a refetch does not show the loading row.
+	 *
+	 * Set this synchronously inside your handler (or track it with a state hook
+	 * flipped before the fetch starts) if `onLoadMore` is not idempotent and you
+	 * need one-call-per-page semantics. Consumers using idempotent fetchers (e.g.
+	 * React Query's `fetchNextPage`) can leave this unset, but then no loading row
+	 * is shown.
 	 *
 	 * @default false
 	 */

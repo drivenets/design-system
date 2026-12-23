@@ -34,7 +34,8 @@ export interface DsColumnDefExtras<
 	editDisabled?: ColumnDefCallback<CellContext<TFeatures, TData, TValue>, DsTableEditDisabledResult>;
 
 	/**
-	 * Renders this column's cell content while the table is `loading`.
+	 * Renders this column's cell content while the table is `loading`, and in the
+	 * loading row shown while `infiniteScroll` loads more rows.
 	 * When omitted, a default text skeleton is rendered.
 	 */
 	loadingCell?: ColumnDefCallback<CellContext<TFeatures, TData, TValue>, ReactNode>;

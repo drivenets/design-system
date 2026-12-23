@@ -96,7 +96,7 @@ export const VirtualizedSelectable: Story = {
 		const {
 			data: infiniteQueryData,
 			fetchNextPage,
-			isFetching,
+			isFetchingNextPage,
 			isLoading,
 		} = useInfiniteQuery(
 			{
@@ -129,7 +129,7 @@ export const VirtualizedSelectable: Story = {
 					virtualized={true}
 					infiniteScroll={{
 						hasMore,
-						isLoadingMore: isFetching,
+						isLoadingMore: isFetchingNextPage,
 						onLoadMore: fetchNextPage,
 					}}
 				/>
@@ -177,7 +177,7 @@ export const VirtualizedExpandable: Story = {
 		const {
 			data: infiniteQueryData,
 			fetchNextPage,
-			isFetching,
+			isFetchingNextPage,
 			isLoading,
 		} = useInfiniteQuery(
 			{
@@ -211,7 +211,7 @@ export const VirtualizedExpandable: Story = {
 					expandable={true}
 					infiniteScroll={{
 						hasMore,
-						isLoadingMore: isFetching,
+						isLoadingMore: isFetchingNextPage,
 						onLoadMore: fetchNextPage,
 					}}
 					renderExpandedRow={(row) => (
@@ -291,7 +291,7 @@ export const InfiniteScroll: Story = {
 		const {
 			data: infiniteQueryData,
 			fetchNextPage,
-			isFetching,
+			isFetchingNextPage,
 		} = useInfiniteQuery(
 			{
 				queryKey: ['people-autofill', sorting],
@@ -323,12 +323,29 @@ export const InfiniteScroll: Story = {
 					virtualized={true}
 					infiniteScroll={{
 						hasMore,
-						isLoadingMore: isFetching,
+						isLoadingMore: isFetchingNextPage,
 						onLoadMore: fetchNextPage,
 					}}
 				/>
 			</div>
 		);
+	},
+};
+
+/**
+ * While `infiniteScroll.isLoadingMore` is `true`, a skeleton row below the last
+ * row shows that more rows are coming. Set `loadingCell` on a column to change
+ * its skeleton.
+ */
+export const LoadingMore: Story = {
+	args: {
+		virtualized: true,
+		data: defaultData.slice(0, 5),
+		infiniteScroll: {
+			hasMore: true,
+			isLoadingMore: true,
+			onLoadMore: fn(),
+		},
 	},
 };
 

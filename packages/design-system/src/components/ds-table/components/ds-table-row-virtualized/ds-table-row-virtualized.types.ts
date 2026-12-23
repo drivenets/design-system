@@ -38,4 +38,11 @@ export interface DsTableRowVirtualizedProps<TData extends RowData> {
 	 * @default false
 	 */
 	isExpandedRowContent?: boolean;
+	/**
+	 * Whether this row is the placeholder shown while infinite scroll loads more
+	 * rows. It renders skeleton cells, is hidden from assistive technology, and
+	 * never runs consumer row callbacks.
+	 * @default false
+	 */
+	isLoadingRow?: boolean;
 }

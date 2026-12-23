@@ -74,7 +74,7 @@ const EmptyState = () => (
 		const {
 			data: infiniteQueryData,
 			fetchNextPage,
-			isFetching,
+			isFetchingNextPage,
 			isLoading,
 		} = useInfiniteQuery(
 			{
@@ -107,7 +107,7 @@ const EmptyState = () => (
 					virtualized={true}
 					infiniteScroll={{
 						hasMore,
-						isLoadingMore: isFetching,
+						isLoadingMore: isFetchingNextPage,
 						onLoadMore: fetchNextPage,
 					}}
 				/>
@@ -147,7 +147,7 @@ const VirtualizedSelectable = () => {
 	const {
 		data: infiniteQueryData,
 		fetchNextPage,
-		isFetching,
+		isFetchingNextPage,
 		isLoading,
 	} = useInfiniteQuery(
 		{
@@ -188,7 +188,7 @@ const VirtualizedSelectable = () => {
 				virtualized={true}
 				infiniteScroll={{
 					hasMore,
-					isLoadingMore: isFetching,
+					isLoadingMore: isFetchingNextPage,
 					onLoadMore: fetchNextPage,
 				}}
 			/>
@@ -221,7 +221,7 @@ const VirtualizedSelectable = () => {
 		const {
 			data: infiniteQueryData,
 			fetchNextPage,
-			isFetching,
+			isFetchingNextPage,
 			isLoading,
 		} = useInfiniteQuery(
 			{
@@ -255,7 +255,7 @@ const VirtualizedSelectable = () => {
 					expandable={true}
 					infiniteScroll={{
 						hasMore,
-						isLoadingMore: isFetching,
+						isLoadingMore: isFetchingNextPage,
 						onLoadMore: fetchNextPage,
 					}}
 					renderExpandedRow={(row) => (
@@ -324,7 +324,7 @@ const VirtualizedExpandable = () => {
 	const {
 		data: infiniteQueryData,
 		fetchNextPage,
-		isFetching,
+		isFetchingNextPage,
 		isLoading,
 	} = useInfiniteQuery(
 		{
@@ -366,7 +366,7 @@ const VirtualizedExpandable = () => {
 				expandable={true}
 				infiniteScroll={{
 					hasMore,
-					isLoadingMore: isFetching,
+					isLoadingMore: isFetchingNextPage,
 					onLoadMore: fetchNextPage,
 				}}
 				renderExpandedRow={(row) => (
@@ -430,7 +430,7 @@ const VirtualizedExpandable = () => {
 		const {
 			data: infiniteQueryData,
 			fetchNextPage,
-			isFetching,
+			isFetchingNextPage,
 		} = useInfiniteQuery(
 			{
 				queryKey: ['people-autofill', sorting],
@@ -462,7 +462,7 @@ const VirtualizedExpandable = () => {
 					virtualized={true}
 					infiniteScroll={{
 						hasMore,
-						isLoadingMore: isFetching,
+						isLoadingMore: isFetchingNextPage,
 						onLoadMore: fetchNextPage,
 					}}
 				/>
@@ -480,7 +480,7 @@ const InfiniteScroll = () => {
 	const {
 		data: infiniteQueryData,
 		fetchNextPage,
-		isFetching,
+		isFetchingNextPage,
 	} = useInfiniteQuery(
 		{
 			queryKey: ['people-autofill', sorting],
@@ -512,13 +512,128 @@ const InfiniteScroll = () => {
 				virtualized={true}
 				infiniteScroll={{
 					hasMore,
-					isLoadingMore: isFetching,
+					isLoadingMore: isFetchingNextPage,
 					onLoadMore: fetchNextPage,
 				}}
 			/>
 		</div>
 	);
 };
+
+## Loading More
+
+### Show code
+<DsTable
+  bordered
+  columns={[
+    {
+      accessorKey: 'firstName',
+      cell: () => {},
+      header: 'First Name'
+    },
+    {
+      accessorKey: 'lastName',
+      cell: () => {},
+      header: 'Last Name'
+    },
+    {
+      accessorKey: 'age',
+      cell: () => {},
+      header: 'Age'
+    },
+    {
+      accessorKey: 'visits',
+      cell: () => {},
+      header: 'Visits'
+    },
+    {
+      accessorKey: 'status',
+      cell: () => {},
+      header: 'Status'
+    },
+    {
+      accessorKey: 'progress',
+      cell: () => {},
+      header: 'Profile Progress'
+    }
+  ]}
+  data={[
+    {
+      age: 33,
+      firstName: 'Tanner',
+      id: '1',
+      lastName: 'Linsley',
+      progress: 75,
+      status: 'single',
+      visits: 100
+    },
+    {
+      age: 28,
+      firstName: 'Kevin',
+      id: '2',
+      lastName: 'Fine',
+      progress: 50,
+      status: 'relationship',
+      visits: 200
+    },
+    {
+      age: 45,
+      firstName: 'John',
+      id: '3',
+      lastName: 'Doe',
+      progress: 90,
+      status: 'complicated',
+      visits: 50
+    },
+    {
+      age: 30,
+      firstName: 'Jane',
+      id: '4',
+      lastName: 'Smith',
+      progress: 60,
+      status: 'single',
+      visits: 150
+    },
+    {
+      age: 22,
+      firstName: 'Peter',
+      id: '5',
+      lastName: 'Jones',
+      progress: 30,
+      status: 'relationship',
+      visits: 250
+    }
+  ]}
+  expandable={false}
+  fullWidth
+  infiniteScroll={{
+    hasMore: true,
+    isLoadingMore: true,
+    onLoadMore: () => {}
+  }}
+  onRowClick={() => {}}
+  stickyHeader
+  virtualized
+/>
+
+### MCP manifest
+const LoadingMore = () => (
+  <DsTable
+    columns={columns}
+    data={defaultData.slice(0, 5)}
+    stickyHeader
+    bordered
+    fullWidth
+    expandable={false}
+    onRowClick={fn()}
+    virtualized
+    infiniteScroll={{
+    	hasMore: true,
+    	isLoadingMore: true,
+    	onLoadMore: fn(),
+    }}
+  />
+);
 
 ## Virtualized Editable Table
 

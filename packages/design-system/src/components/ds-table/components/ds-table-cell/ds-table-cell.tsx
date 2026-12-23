@@ -1,6 +1,7 @@
-import { FlexRender, type RowData } from '@tanstack/react-table';
+import { FlexRender, flexRender, type RowData } from '@tanstack/react-table';
 import { useDsTableContext } from '../../context/ds-table-context';
 import { ROW_ACTIONS_COLUMN_ID } from '../../utils/constants';
+import { getLoadingCell } from '../../utils/table-columns';
 import { DsTableRowActionsCell } from '../ds-table-row-actions-cell';
 import { DsTableEditableCell } from '../edit/ds-table-editable-cell';
 import { DsTableEditingCell } from '../edit/ds-table-editing-cell';
@@ -11,10 +12,21 @@ import type { DsCell } from '../../ds-table-features';
 export const DsTableCell = <TData extends RowData, TValue>({
 	row,
 	cell,
+	isLoadingRow,
 }: DsTableCellProps<TData, TValue>) => {
 	const { editing, loading, rowSize } = useDsTableContext<TData, TValue>();
 	const isCellBeingEdited =
 		editing !== null && editing.cell.row.id === row.id && editing.cell.column.id === cell.column.id;
+
+	const contentClassName = rowSize === 'auto' ? styles.tableCellWrap : styles.tableCellEllipsis;
+
+	if (isLoadingRow) {
+		return (
+			<div className={contentClassName}>
+				{flexRender(getLoadingCell(cell.column.columnDef), cell.getContext())}
+			</div>
+		);
+	}
 
 	// Skeleton rows keep the skeleton cell: action callbacks must never run against placeholder rows.
 	if (cell.column.id === ROW_ACTIONS_COLUMN_ID && !loading) {
@@ -22,11 +34,7 @@ export const DsTableCell = <TData extends RowData, TValue>({
 	}
 
 	return (
-		<CellContent
-			cell={cell}
-			isCellBeingEdited={isCellBeingEdited}
-			contentClassName={rowSize === 'auto' ? styles.tableCellWrap : styles.tableCellEllipsis}
-		/>
+		<CellContent cell={cell} isCellBeingEdited={isCellBeingEdited} contentClassName={contentClassName} />
 	);
 };
 

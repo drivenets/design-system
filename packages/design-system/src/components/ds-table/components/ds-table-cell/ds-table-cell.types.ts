@@ -14,4 +14,10 @@ export interface DsTableCellProps<TData extends RowData, TValue> {
 	 * The cell data from the table
 	 */
 	cell: DsCell<TData, TValue>;
+	/**
+	 * Whether the cell belongs to the infinite-scroll loading row. Renders the
+	 * column's `loadingCell` instead of its content.
+	 * @default false
+	 */
+	isLoadingRow?: boolean;
 }
