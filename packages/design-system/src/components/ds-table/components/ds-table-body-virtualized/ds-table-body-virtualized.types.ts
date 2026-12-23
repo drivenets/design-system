@@ -87,7 +87,9 @@ export interface InfiniteScrollConfig {
 	 * last row, built from each column's `loadingCell` (a text skeleton by default).
 	 *
 	 * Pass a next-page flag (e.g. React Query's `isFetchingNextPage`) rather than a
-	 * general fetching flag, so a refetch does not show the loading row.
+	 * general fetching flag, so a refetch does not show the loading row. To keep a
+	 * page request from cancelling a refetch in progress, call React Query's
+	 * `fetchNextPage({ cancelRefetch: false })`.
 	 *
 	 * Set this synchronously inside your handler (or track it with a state hook
 	 * flipped before the fetch starts) if `onLoadMore` is not idempotent and you
