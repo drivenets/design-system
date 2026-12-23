@@ -67,9 +67,13 @@ export const ActionRequired: Story = {
  * Wrap the indicator in `DsTooltip` to show your own hint instead of the author's name.
  */
 export const WithTooltip: Story = {
+	args: {
+		type: 'default',
+		avatarSrc: 'https://i.pravatar.cc/40?img=1',
+	},
 	render: (args) => (
 		<DsTooltip content="2 unread replies">
-			<DsCommentIndicator {...args} type="default" avatarSrc="https://i.pravatar.cc/40?img=1" />
+			<DsCommentIndicator {...args} />
 		</DsTooltip>
 	),
 };
