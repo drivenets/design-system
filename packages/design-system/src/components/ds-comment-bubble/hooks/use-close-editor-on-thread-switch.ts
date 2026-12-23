@@ -3,10 +3,7 @@ import type { CommentData } from '../../ds-comment-card';
 
 type EditingMessageIdChangeHandler = (messageId: string | null) => void;
 
-/**
- * Reports `null` when another thread replaces the one whose message editor is open. An id that the
- * consumer sets for the new thread is kept.
- */
+/** Keeps an id that the consumer sets for the new thread. */
 export const useCloseEditorOnThreadSwitch = (
 	comment: CommentData | undefined,
 	editingMessageId: string | null | undefined,
