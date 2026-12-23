@@ -78,6 +78,14 @@ import { SpecialRunning } from './special-running';
 import { SpecialWarning } from './special-warning';
 import { SpecialFailed } from './special-failed';
 import { SpecialPaused } from './special-paused';
+import { SpecialSuccess } from './special-success';
+import { SpecialInfo } from './special-info';
+import { SpecialRunningOutline } from './special-running-outline';
+import { SpecialWarningOutline } from './special-warning-outline';
+import { SpecialFailedOutline } from './special-failed-outline';
+import { SpecialPausedOutline } from './special-paused-outline';
+import { SpecialSuccessOutline } from './special-success-outline';
+import { SpecialInfoOutline } from './special-info-outline';
 
 export type CustomIconComponent = FC<SVGProps<SVGSVGElement>>;
 
@@ -162,6 +170,14 @@ export const customIcons = {
 	'special-warning': SpecialWarning,
 	'special-failed': SpecialFailed,
 	'special-paused': SpecialPaused,
+	'special-success': SpecialSuccess,
+	'special-info': SpecialInfo,
+	'special-running-outline': SpecialRunningOutline,
+	'special-warning-outline': SpecialWarningOutline,
+	'special-failed-outline': SpecialFailedOutline,
+	'special-paused-outline': SpecialPausedOutline,
+	'special-success-outline': SpecialSuccessOutline,
+	'special-info-outline': SpecialInfoOutline,
 } as const satisfies Record<string, CustomIconComponent>;
 
 export type CustomIconName = keyof typeof customIcons;

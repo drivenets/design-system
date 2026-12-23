@@ -1,14 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import classNames from 'classnames';
 import { DsFilterStatusIcon } from './ds-filter-status-icon';
-import { filterStatuses } from './ds-filter-status-icon.types';
-import { DsStack } from '../ds-stack';
+import { filterStatuses, filterStatusIconStates } from './ds-filter-status-icon.types';
+import styles from './ds-filter-status-icon.stories.module.scss';
 import { DsTypography } from '../ds-typography';
 
 const meta: Meta<typeof DsFilterStatusIcon> = {
 	title: 'Components/FilterStatusIcon',
 	component: DsFilterStatusIcon,
+	tags: ['visual'],
 	parameters: {
 		layout: 'centered',
+		a11y: { test: 'error' },
 	},
 	argTypes: {
 		status: {
@@ -16,10 +19,11 @@ const meta: Meta<typeof DsFilterStatusIcon> = {
 			options: filterStatuses,
 			description: 'The filter status type',
 		},
-		active: {
-			control: 'boolean',
-			description: 'Whether the status icon is active or non-active',
+		state: {
+			control: 'select',
+			options: filterStatusIconStates,
 		},
+		active: { table: { disable: true } },
 		className: { table: { disable: true } },
 		style: { table: { disable: true } },
 	},
@@ -32,49 +36,67 @@ type Story = StoryObj<typeof DsFilterStatusIcon>;
 export const Default: Story = {
 	args: {
 		status: 'running',
-		active: true,
+		state: 'active',
 	},
 };
 
-/** Every status in both active and non-active states, side by side for comparison. */
+/** Muted icon for a status that belongs to a filter that is not applied right now. */
+export const Inactive: Story = {
+	args: {
+		status: 'success',
+		state: 'inactive',
+	},
+};
+
+/** Outlined glyph in the status color, for places where a solid icon is too heavy. */
+export const Outline: Story = {
+	args: {
+		status: 'paused',
+		state: 'outline',
+	},
+};
+
+/** White icon for dark surfaces, such as a selected or highlighted row. */
+export const Inverse: Story = {
+	args: {
+		status: 'info',
+		state: 'inverse',
+	},
+	decorators: [
+		(Story) => (
+			<div className={styles.darkSurface}>
+				<Story />
+			</div>
+		),
+	],
+};
+
+/** Every status in every state, side by side for comparison. */
 export const All: Story = {
 	tags: ['!manifest'],
 	parameters: {
 		docs: { canvas: { sourceState: 'none' } },
 	},
 	render: () => (
-		<DsStack direction="column" gap="var(--xl)">
-			<DsStack direction="column" gap="var(--sm)">
-				<DsTypography variant="body-sm-md" color="secondary">
-					Active
-				</DsTypography>
-				<DsStack direction="row" gap="var(--lg)" alignItems="center">
+		<div className={styles.matrix}>
+			<div className={styles.row}>
+				<span />
+				{filterStatuses.map((status) => (
+					<DsTypography key={status} variant="body-sm-reg" color="secondary">
+						{status}
+					</DsTypography>
+				))}
+			</div>
+			{filterStatusIconStates.map((state) => (
+				<div key={state} className={classNames(styles.row, { [styles.inverseRow]: state === 'inverse' })}>
+					<DsTypography variant="body-sm-md" color={state === 'inverse' ? 'on-action' : 'secondary'}>
+						{state}
+					</DsTypography>
 					{filterStatuses.map((status) => (
-						<DsStack key={`active-${status}`} direction="column" gap="var(--2xs)" alignItems="center">
-							<DsFilterStatusIcon status={status} active />
-							<DsTypography variant="body-sm-reg" color="secondary">
-								{status}
-							</DsTypography>
-						</DsStack>
+						<DsFilterStatusIcon key={status} status={status} state={state} />
 					))}
-				</DsStack>
-			</DsStack>
-
-			<DsStack direction="column" gap="var(--sm)">
-				<DsTypography variant="body-sm-md" color="secondary">
-					Non-active
-				</DsTypography>
-				<DsStack direction="row" gap="var(--lg)" alignItems="center">
-					{filterStatuses.map((status) => (
-						<DsStack key={`inactive-${status}`} direction="column" gap="var(--2xs)" alignItems="center">
-							<DsFilterStatusIcon status={status} active={false} />
-							<DsTypography variant="body-sm-reg" color="secondary">
-								{status}
-							</DsTypography>
-						</DsStack>
-					))}
-				</DsStack>
-			</DsStack>
-		</DsStack>
+				</div>
+			))}
+		</div>
 	),
 };

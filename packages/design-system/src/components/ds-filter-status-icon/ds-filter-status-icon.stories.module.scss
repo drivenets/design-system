@@ -1,0 +1,28 @@
+.matrix {
+	display: flex;
+	flex-direction: column;
+}
+
+.row {
+	display: grid;
+	grid-template-columns: 72px repeat(6, 64px);
+	align-items: center;
+	justify-items: center;
+	padding: var(--xs) var(--sm);
+
+	> :first-child {
+		justify-self: start;
+	}
+}
+
+.inverseRow {
+	background-color: var(--background-action-inverse);
+	border-radius: var(--3xs);
+}
+
+.darkSurface {
+	display: inline-flex;
+	padding: var(--xs);
+	background-color: var(--background-action-inverse);
+	border-radius: var(--3xs);
+}
