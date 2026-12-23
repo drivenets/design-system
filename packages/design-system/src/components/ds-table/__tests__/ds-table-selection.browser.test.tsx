@@ -54,6 +54,38 @@ describe('DsTable Selection', () => {
 		}
 	});
 
+	it('should name the selection checkboxes, with locale overrides', async () => {
+		const { rerender } = await page.render(
+			<DsTable columns={columns} data={defaultData.slice(0, 2)} selectable />,
+		);
+
+		await expect
+			.element(page.getByRole('checkbox', { name: 'Select all rows' }))
+			.toHaveAttribute('aria-label', 'Select all rows');
+		await expect.element(page.getByRole('checkbox', { name: 'Select row' })).toHaveLength(2);
+
+		await rerender(
+			<DsTable
+				columns={columns}
+				data={defaultData.slice(0, 2)}
+				selectable
+				locale={{ selectAllRows: 'Pick every row', selectRow: 'Pick row' }}
+			/>,
+		);
+
+		await expect.element(page.getByRole('checkbox', { name: 'Pick every row' })).toBeInTheDocument();
+		await expect.element(page.getByRole('checkbox', { name: 'Pick row' })).toHaveLength(2);
+	});
+
+	it('should label the selection column header when the select-all checkbox is hidden', async () => {
+		await page.render(
+			<DsTable columns={columns} data={defaultData.slice(0, 2)} selectable showSelectAllCheckbox={false} />,
+		);
+
+		await expect.element(page.getByRole('row').first().getByText('Row selection')).toBeInTheDocument();
+		await expect.element(page.getByRole('checkbox', { name: 'Select all rows' })).not.toBeInTheDocument();
+	});
+
 	it('should reflect none, some, and all selected rows in the header checkbox', async () => {
 		await page.render(<DsTable columns={columns} data={defaultData.slice(0, 3)} selectable />);
 
@@ -96,12 +128,8 @@ describe('DsTable Selection', () => {
 			/>,
 		);
 
-		const headerRoot = page.elementLocator(
-			document.querySelector(`th ${CHECKBOX_ROOT_LABEL}`) as HTMLElement,
-		);
-		const firstRowRoot = page.elementLocator(
-			document.querySelector(`tbody tr:nth-child(1) ${CHECKBOX_ROOT_LABEL}`) as HTMLElement,
-		);
+		const headerRoot = page.getByRole('checkbox', { name: 'Select all rows' });
+		const firstRowRoot = page.getByRole('checkbox', { name: 'Select row' }).first();
 
 		expect(onSelectionChange).not.toHaveBeenCalled();
 

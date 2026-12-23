@@ -110,6 +110,21 @@ export interface DsTableLocale {
 	 * sticky; the column label follows it.
 	 */
 	stickyColumn: string;
+
+	/**
+	 * Accessible label for the header checkbox that selects or deselects every row.
+	 */
+	selectAllRows: string;
+
+	/**
+	 * Accessible label for the checkbox that selects a row.
+	 */
+	selectRow: string;
+
+	/**
+	 * Visually hidden header label for the selection column when `showSelectAllCheckbox` is off.
+	 */
+	rowSelection: string;
 }
 
 /**
@@ -127,6 +142,9 @@ export const defaultDsTableLocale: DsTableLocale = Object.freeze({
 	noMatchingColumns: 'No matches',
 	allColumns: 'All columns',
 	stickyColumn: 'Sticky',
+	selectAllRows: 'Select all rows',
+	selectRow: 'Select row',
+	rowSelection: 'Row selection',
 });
 
 /**
@@ -550,7 +568,33 @@ export interface DsDataTableProps<TData extends RowData, TValue> {
 	showSelectAllCheckbox?: boolean;
 
 	/**
-	 * Function to handle selection change
+	 * Selected rows, keyed by row `id`. Makes selection controlled: the table shows exactly
+	 * these rows as selected and reports every change through `onSelectionChange`, so keep
+	 * the value in your own state. Leave it out for a table that keeps its own selection.
+	 *
+	 * @example
+	 * ```tsx
+	 * const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });
+	 *
+	 * <DsTable selectable rowSelection={rowSelection} onSelectionChange={setRowSelection} />
+	 * ```
+	 */
+	rowSelection?: Record<string, boolean>;
+
+	/**
+	 * Rows selected when the table mounts, keyed by row `id`, for a table that keeps its own
+	 * selection. Read once: later changes are ignored. Ignored when `rowSelection` is set.
+	 *
+	 * @example
+	 * ```tsx
+	 * <DsTable selectable defaultRowSelection={{ '1': true, '3': true }} />
+	 * ```
+	 */
+	defaultRowSelection?: Record<string, boolean>;
+
+	/**
+	 * Called with the full selection, keyed by row `id`, whenever the user or `ref` changes it.
+	 * Required to update `rowSelection` when selection is controlled.
 	 */
 	onSelectionChange?: (selectedRows: Record<string, boolean>) => void;
 
