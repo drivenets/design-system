@@ -695,8 +695,8 @@ const WithCustomActions = () => (
 	},
 	render: (args) => (
 		<DsCommentCard
-			{...args}
 			actionsVisibility="always"
+			{...args}
 			formatTimestamp={(date) => date.toLocaleDateString('de-DE')}
 			locale={{
 				moreActions: 'Weitere Aktionen',
@@ -735,8 +735,8 @@ const WithCustomActions = () => (
 
 ### MCP manifest
 const Localized = () => <DsCommentCard
-	onClick={fn()} onResolve={fn()} onUnresolve={fn()} onEdit={fn()} onDelete={fn()}
 	actionsVisibility="always"
+	onClick={fn()} onResolve={fn()} onUnresolve={fn()} onEdit={fn()} onDelete={fn()}
 	formatTimestamp={(date) => date.toLocaleDateString('de-DE')}
 	locale={{
 		moreActions: 'Weitere Aktionen',
