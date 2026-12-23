@@ -444,7 +444,7 @@ export const Interactive: Story = {
 				onSend={handleSend}
 				onEditMessage={handleEditMessage}
 				onDeleteMessage={handleDeleteMessage}
-				onMessageMarkUnread={fn()}
+				onMessageMarkUnread={fn().mockName('onMessageMarkUnread')}
 				onMessageResolved={(messageId) => handleMessageResolvedChange(messageId, true)}
 				onMessageUnresolved={(messageId) => handleMessageResolvedChange(messageId, false)}
 				editingMessageId={editingMessageId}
@@ -454,9 +454,9 @@ export const Interactive: Story = {
 				onUnresolve={() => handleResolvedChange(false)}
 				onEdit={() => setEditingMessageId(comment?.messages[0]?.id ?? null)}
 				onToggleActionRequired={() => setActionRequired((prev) => !prev)}
-				onForward={fn()}
-				onMarkUnread={fn()}
-				onCopyLink={fn()}
+				onForward={fn().mockName('onForward')}
+				onMarkUnread={fn().mockName('onMarkUnread')}
+				onCopyLink={fn().mockName('onCopyLink')}
 				onDelete={handleClose}
 			/>
 		);
