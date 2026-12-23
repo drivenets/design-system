@@ -2,4 +2,4 @@
 '@drivenets/design-system': minor
 ---
 
-Translate `DsCommentBubble` and `DsThreadItem` with `locale` and `formatTimestamp`.
+Translate `DsCommentBubble`, `DsCommentThread` and `DsThreadItem` with `locale` and `formatTimestamp`.
