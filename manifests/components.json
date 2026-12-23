@@ -4130,6 +4130,39 @@
             },
             "description": "Whether the inline editor is open. Pass with `onEditingChange` to open or close it\nprogrammatically. The editor opens only when `canModify` is true and `onEdit` is passed.\nAn editor whose save is pending or failed stays open until the user saves or cancels."
           },
+          "formatTimestamp": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(date: Date) => string",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "Date"
+                    },
+                    "name": "date"
+                  }
+                ],
+                "return": {
+                  "name": "string"
+                }
+              }
+            },
+            "description": "Formats the message time. Defaults to English relative time, e.g. \"2h ago\".",
+            "defaultValue": {
+              "value": "(date: Date): string => {\n\tconst now = new Date();\n\tconst diffMs = now.getTime() - date.getTime();\n\n\tif (diffMs < 0) {\n\t\treturn 'Just now';\n\t}\n\n\tconst diffSeconds = Math.floor(diffMs / MS_PER_SECOND);\n\tconst diffMinutes = Math.floor(diffSeconds / SECONDS_PER_MINUTE);\n\tconst diffHours = Math.floor(diffMinutes / MINUTES_PER_HOUR);\n\tconst diffDays = Math.floor(diffHours / HOURS_PER_DAY);\n\tconst diffWeeks = Math.floor(diffDays / DAYS_PER_WEEK);\n\tconst diffMonths = Math.floor(diffDays / DAYS_PER_MONTH);\n\tconst diffYears = Math.floor(diffMonths / MONTHS_PER_YEAR);\n\n\tif (diffSeconds < JUST_NOW_THRESHOLD_SECONDS) {\n\t\treturn 'Just now';\n\t}\n\n\tif (diffMinutes < MINUTES_PER_HOUR) {\n\t\treturn `${String(diffMinutes)}m ago`;\n\t}\n\n\tif (diffHours < HOURS_PER_DAY) {\n\t\treturn `${String(diffHours)}h ago`;\n\t}\n\n\tif (diffDays < DAYS_PER_WEEK) {\n\t\treturn `${String(diffDays)}d ago`;\n\t}\n\n\tif (diffWeeks < 4) {\n\t\treturn `${String(diffWeeks)}w ago`;\n\t}\n\n\tif (diffYears >= 1) {\n\t\treturn `${String(diffYears)}y ago`;\n\t}\n\n\treturn `${String(diffMonths)}mo ago`;\n}",
+              "computed": false
+            }
+          },
+          "locale": {
+            "required": false,
+            "tsType": {
+              "name": "DsThreadItemLocale"
+            },
+            "description": ""
+          },
           "onEditingChange": {
             "required": false,
             "tsType": {
@@ -4373,7 +4406,67 @@
             "tsType": {
               "name": "CommentAuthor"
             },
-            "description": "The user currently viewing the bubble. Used to decide whether thread messages\ncan be edited or deleted by the viewer."
+            "description": "The user currently viewing the bubble. By default they can edit and delete only\ntheir own messages."
+          },
+          "canModifyMessage": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(message: CommentMessage) => boolean",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "CommentMessage"
+                    },
+                    "name": "message"
+                  }
+                ],
+                "return": {
+                  "name": "boolean"
+                }
+              }
+            },
+            "description": "Decides whether the viewer can edit and delete a message, replacing the check against `currentUser`."
+          },
+          "maxHeight": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "number | string",
+              "elements": [
+                {
+                  "name": "number"
+                },
+                {
+                  "name": "string"
+                }
+              ]
+            },
+            "description": "Largest height of the bubble, in pixels or a CSS length such as `60vh` (not a percentage).\nThe bubble then fits its content and scrolls the whole thread. When omitted, a thread has a\nfixed height and its first message stays in view."
+          },
+          "sending": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether a message is being sent. Send shows a spinner, and the field cannot be edited or sent again.\n@default false",
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            }
+          },
+          "readOnly": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Hides the reply field of a thread, e.g. when it is resolved or the viewer cannot reply.\n@default false",
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            }
           },
           "hideActionRequired": {
             "required": false,
@@ -4433,7 +4526,7 @@
                 }
               ]
             },
-            "description": "Id of the thread message whose inline editor is open. Pass with\n`onEditingMessageIdChange` to open or close the editor programmatically; `null` closes it.\nThe editor opens only for messages the current user can modify when `onEditMessage` is passed.\nAn editor whose save is pending or failed stays open until the user saves or cancels."
+            "description": "Id of the thread message whose inline editor is open. Pass with\n`onEditingMessageIdChange` to open or close the editor programmatically; `null` closes it.\nThe editor opens only for messages the current user can modify when `onEditMessage` is passed.\nAn editor whose save is pending or failed stays open until the user saves, cancels, or\nanother thread is shown."
           },
           "value": {
             "required": false,
@@ -4501,15 +4594,22 @@
             "tsType": {
               "name": "signature",
               "type": "function",
-              "raw": "() => void",
+              "raw": "(event: MouseEvent) => void",
               "signature": {
-                "arguments": [],
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "MouseEvent"
+                    },
+                    "name": "event"
+                  }
+                ],
                 "return": {
                   "name": "void"
                 }
               }
             },
-            "description": "Called when the bubble should be dismissed (e.g., clicking outside an empty bubble\nor pressing the close affordance)."
+            "description": "Called when the bubble should be dismissed (e.g., clicking outside an empty bubble\nor pressing the close affordance). Receives the click, so `event.target` is what was clicked."
           },
           "onResolve": {
             "required": false,
@@ -4708,7 +4808,7 @@
                 }
               }
             },
-            "description": "Called when a thread message is edited. Receives the message id and the new content.\nReturn a promise to keep the editor open and locked until it settles; on rejection the\neditor stays open with the edited text and shows an error."
+            "description": "Called when a thread message is edited. Receives the message id and the new content.\nReturn a promise to keep the editor open and locked until it settles; on rejection the\neditor stays open with the edited text and shows an error. Showing another thread also\ncloses the editor."
           },
           "onDeleteMessage": {
             "required": false,
@@ -4812,6 +4912,21 @@
             },
             "description": "Called when a resolved thread message is unresolved. Receives the message id.\nReturn a promise to show the button as pending until it settles."
           },
+          "formatTimestamp": {
+            "required": false,
+            "tsType": {
+              "name": "DsThreadItemProps['formatTimestamp']",
+              "raw": "DsThreadItemProps['formatTimestamp']"
+            },
+            "description": "Formats message times. Defaults to English relative time, e.g. \"2h ago\"."
+          },
+          "locale": {
+            "required": false,
+            "tsType": {
+              "name": "DsCommentBubbleLocale"
+            },
+            "description": ""
+          },
           "referenceTag": {
             "required": false,
             "tsType": {
@@ -4871,6 +4986,30 @@
           "name": "Thread With Action Required",
           "snippet": "const ThreadWithActionRequired = () => (\n  <DsCommentBubble\n    referenceTag=\"Resource allocation\"\n    onSend={fn()}\n    onClose={fn()}\n    onValueChange={fn()}\n    onActionRequiredChange={fn()}\n    onResolve={fn()}\n    onEdit={fn()}\n    onDelete={fn()}\n    actionRequired\n    currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}\n    comment={{\n    \tid: 'comment-1',\n    \tnumericId: 63,\n    \tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n    \tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n    \tisResolved: false,\n    \tmessages: [\n    \t\t{\n    \t\t\tid: 'msg-1',\n    \t\t\tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n    \t\t\tcontent: 'We need to review the resource allocation for this project.',\n    \t\t\tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n    \t\t\tisInitialMessage: true,\n    \t\t},\n    \t],\n    }}\n  />\n);",
           "description": "A thread flagged as requiring action shows the action-required treatment in the\nheader."
+        },
+        {
+          "id": "components-comments-commentbubble--max-height",
+          "name": "Max Height",
+          "snippet": "const MaxHeight = () => (\n  <DsCommentBubble\n    referenceTag=\"Resource allocation\"\n    onSend={fn()}\n    onClose={fn()}\n    onValueChange={fn()}\n    onActionRequiredChange={fn()}\n    maxHeight={240}\n    currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}\n    comment={{\n    \tid: 'comment-1',\n    \tnumericId: 63,\n    \tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n    \tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n    \tisResolved: false,\n    \tmessages: [\n    \t\t{\n    \t\t\tid: 'msg-1',\n    \t\t\tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n    \t\t\tcontent: 'We need to review the resource allocation for this project.',\n    \t\t\tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n    \t\t\tisInitialMessage: true,\n    \t\t},\n    \t\t{\n    \t\t\tid: 'msg-2',\n    \t\t\tauthor: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },\n    \t\t\tcontent: 'That makes sense. I can help coordinate with the team.',\n    \t\t\tcreatedAt: new Date('2026-02-09T11:00:00Z'),\n    \t\t},\n    \t],\n    }}\n  />\n);",
+          "description": "With `maxHeight` the bubble fits a short thread and scrolls a long one as a whole, e.g. inside a popover."
+        },
+        {
+          "id": "components-comments-commentbubble--sending",
+          "name": "Sending",
+          "snippet": "const Sending = () => (\n  <DsCommentBubble\n    referenceTag=\"Resource allocation\"\n    onSend={fn()}\n    onClose={fn()}\n    onValueChange={fn()}\n    onActionRequiredChange={fn()}\n    sending\n    value=\"I will update the plan.\"\n    currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}\n    comment={{\n    \tid: 'comment-1',\n    \tnumericId: 63,\n    \tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n    \tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n    \tisResolved: false,\n    \tmessages: [\n    \t\t{\n    \t\t\tid: 'msg-1',\n    \t\t\tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n    \t\t\tcontent: 'We need to review the resource allocation for this project.',\n    \t\t\tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n    \t\t\tisInitialMessage: true,\n    \t\t},\n    \t\t{\n    \t\t\tid: 'msg-2',\n    \t\t\tauthor: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },\n    \t\t\tcontent: 'That makes sense. I can help coordinate with the team.',\n    \t\t\tcreatedAt: new Date('2026-02-09T11:00:00Z'),\n    \t\t},\n    \t],\n    }}\n  />\n);",
+          "description": "Set `sending` while the reply is saved: Send shows a spinner and cannot be used again."
+        },
+        {
+          "id": "components-comments-commentbubble--read-only",
+          "name": "Read Only",
+          "snippet": "const ReadOnly = () => (\n  <DsCommentBubble\n    referenceTag=\"Resource allocation\"\n    onSend={fn()}\n    onClose={fn()}\n    onValueChange={fn()}\n    onActionRequiredChange={fn()}\n    readOnly\n    maxHeight={320}\n    currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}\n    comment={{\n    \tid: 'comment-1',\n    \tnumericId: 63,\n    \tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n    \tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n    \tisResolved: true,\n    \tmessages: [\n    \t\t{\n    \t\t\tid: 'msg-1',\n    \t\t\tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n    \t\t\tcontent: 'We need to review the resource allocation for this project.',\n    \t\t\tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n    \t\t\tisInitialMessage: true,\n    \t\t},\n    \t\t{\n    \t\t\tid: 'msg-2',\n    \t\t\tauthor: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },\n    \t\t\tcontent: 'That makes sense. I can help coordinate with the team.',\n    \t\t\tcreatedAt: new Date('2026-02-09T11:00:00Z'),\n    \t\t},\n    \t],\n    }}\n  />\n);",
+          "description": "Hide the reply field with `readOnly`, e.g. for a resolved thread or a viewer who cannot reply."
+        },
+        {
+          "id": "components-comments-commentbubble--localized",
+          "name": "Localized",
+          "snippet": "const Localized = () => <DsCommentBubble\n\treferenceTag=\"Resource allocation\" onSend={fn()} onClose={fn()} onValueChange={fn()} onActionRequiredChange={fn()}\n\tformatTimestamp={(date) => date.toLocaleDateString('de-DE')}\n\tlocale={{\n\t\treply: 'Antworten',\n\t\tsend: 'Senden',\n\t\tclose: 'Schließen',\n\t\tthreadLabel: (numericId) => `Unterhaltung ${String(numericId)}`,\n\t\tmessage: { edit: 'Bearbeiten', save: 'Speichern', cancel: 'Abbrechen' },\n\t}}\n\tcurrentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}\n\tcomment={{\n\t\tid: 'comment-1',\n\t\tnumericId: 63,\n\t\tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n\t\tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n\t\tisResolved: false,\n\t\tmessages: [\n\t\t\t{\n\t\t\t\tid: 'msg-1',\n\t\t\t\tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n\t\t\t\tcontent: 'We need to review the resource allocation for this project.',\n\t\t\t\tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n\t\t\t\tisInitialMessage: true,\n\t\t\t},\n\t\t\t{\n\t\t\t\tid: 'msg-2',\n\t\t\t\tauthor: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },\n\t\t\t\tcontent: 'That makes sense. I can help coordinate with the team.',\n\t\t\t\tcreatedAt: new Date('2026-02-09T11:00:00Z'),\n\t\t\t},\n\t\t],\n\t}}\n/>;",
+          "description": "Translate the bubble with `locale` and its messages with `locale.message`."
         }
       ],
       "import": "import { DsCommentBubble, DsStack, DsTypography } from '@drivenets/design-system';\nimport { fn } from 'storybook/test';"
@@ -4951,6 +5090,46 @@
               "value": "'hidden'",
               "computed": false
             }
+          },
+          "actionsVisibility": {
+            "required": false,
+            "tsType": {
+              "name": "unknown[number]",
+              "raw": "(typeof commentCardActionsVisibilities)[number]"
+            },
+            "description": "When the card actions are visible. Use `always` for touch and keyboard users.\n@default 'hover'",
+            "defaultValue": {
+              "value": "'hover'",
+              "computed": false
+            }
+          },
+          "locale": {
+            "required": false,
+            "tsType": {
+              "name": "DsCommentCardLocale"
+            },
+            "description": ""
+          },
+          "slots": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "object",
+              "raw": "{\n\t/**\n\t * Extra actions shown before the built-in ones. Clicking them does not call `onClick`.\n\t * They sit inside the card's `<button>`, so screen readers may not announce them separately.\n\t */\n\tactions?: ReactNode;\n}",
+              "signature": {
+                "properties": [
+                  {
+                    "key": "actions",
+                    "value": {
+                      "name": "ReactNode",
+                      "required": false
+                    },
+                    "description": "Extra actions shown before the built-in ones. Clicking them does not call `onClick`.\nThey sit inside the card's `<button>`, so screen readers may not announce them separately."
+                  }
+                ]
+              }
+            },
+            "description": ""
           },
           "onClick": {
             "required": false,
@@ -5193,9 +5372,27 @@
           "name": "Custom Formatter",
           "snippet": "const CustomFormatter = () => <DsCommentCard\n\tonClick={fn()} onResolve={fn()} onUnresolve={fn()} onEdit={fn()} onDelete={fn()}\n\tcomment={{\n\t\tid: 'comment-1',\n\t\tnumericId: 63,\n\t\tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n\t\tcreatedAt: new Date('2026-02-09T10:00:00Z'),\n\t\tisResolved: false,\n\t\tmessages: [\n\t\t\t{\n\t\t\t\tid: 'msg-1',\n\t\t\t\tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n\t\t\t\tcontent: 'We need to review the resource allocation for this project.',\n\t\t\t\tcreatedAt: new Date('2026-02-09T10:00:00Z'),\n\t\t\t\tisInitialMessage: true,\n\t\t\t},\n\t\t],\n\t}}\n\tformatTimestamp={(date) =>\n\t\tdate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })\n\t}\n/>;",
           "description": "Override the default relative time via `formatTimestamp` — here an absolute date."
+        },
+        {
+          "id": "components-comments-commentcard--with-title",
+          "name": "With Title",
+          "snippet": "const WithTitle = () => (\n  <DsCommentCard\n    onClick={fn()}\n    onResolve={fn()}\n    onUnresolve={fn()}\n    onEdit={fn()}\n    onDelete={fn()}\n    comment={{\n    \tid: 'comment-1',\n    \tnumericId: 63,\n    \tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n    \tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n    \tisResolved: false,\n    \ttitle: 'Core router replacement',\n    \tsubtitle: 'Migration workflow, step 4',\n    \tmessages: [\n    \t\t{\n    \t\t\tid: 'msg-1',\n    \t\t\tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n    \t\t\tcontent: 'We need to review the resource allocation for this project.',\n    \t\t\tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n    \t\t\tisInitialMessage: true,\n    \t\t},\n    \t\t{\n    \t\t\tid: 'msg-2',\n    \t\t\tauthor: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },\n    \t\t\tcontent: 'That makes sense. I can help coordinate with the team.',\n    \t\t\tcreatedAt: new Date('2026-02-09T11:00:00Z'),\n    \t\t},\n    \t],\n    }}\n  />\n);",
+          "description": "Name the commented item with `title` and `subtitle`. Long text is cut off after one line."
+        },
+        {
+          "id": "components-comments-commentcard--with-custom-actions",
+          "name": "With Custom Actions",
+          "snippet": "const WithCustomActions = () => (\n  <DsCommentCard\n    onClick={fn()}\n    onResolve={fn()}\n    onUnresolve={fn()}\n    onEdit={fn()}\n    onDelete={fn()}\n    actionsVisibility=\"always\"\n    slots={{\n    \tactions: <DsButtonV3 variant=\"tertiary\" size=\"tiny\" icon=\"keep\" aria-label=\"Pin comment\" />,\n    }}\n    comment={{\n    \tid: 'comment-1',\n    \tnumericId: 63,\n    \tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n    \tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n    \tisResolved: false,\n    \tmessages: [\n    \t\t{\n    \t\t\tid: 'msg-1',\n    \t\t\tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n    \t\t\tcontent: 'We need to review the resource allocation for this project.',\n    \t\t\tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n    \t\t\tisInitialMessage: true,\n    \t\t},\n    \t\t{\n    \t\t\tid: 'msg-2',\n    \t\t\tauthor: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },\n    \t\t\tcontent: 'That makes sense. I can help coordinate with the team.',\n    \t\t\tcreatedAt: new Date('2026-02-09T11:00:00Z'),\n    \t\t},\n    \t],\n    }}\n  />\n);",
+          "description": "Add your own actions with `slots.actions`. With `actionsVisibility=\"always\"` they do not\ndepend on hover, which touch and keyboard users do not have."
+        },
+        {
+          "id": "components-comments-commentcard--localized",
+          "name": "Localized",
+          "snippet": "const Localized = () => <DsCommentCard\n\tactionsVisibility=\"always\"\n\tonClick={fn()} onResolve={fn()} onUnresolve={fn()} onEdit={fn()} onDelete={fn()}\n\tformatTimestamp={(date) => date.toLocaleDateString('de-DE')}\n\tlocale={{\n\t\tmoreActions: 'Weitere Aktionen',\n\t\tedit: 'Bearbeiten',\n\t\tdelete: 'Löschen',\n\t\tresolve: 'Erledigen',\n\t\tresolveComment: 'Kommentar erledigen',\n\t\treplyCount: (count) => (count === 1 ? '1 Antwort' : `${String(count)} Antworten`),\n\t\tcardLabel: (comment) => `Kommentar ${String(comment.numericId)} von ${comment.author.name}`,\n\t}}\n\tcomment={{\n\t\tid: 'comment-1',\n\t\tnumericId: 63,\n\t\tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n\t\tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n\t\tisResolved: false,\n\t\tmessages: [\n\t\t\t{\n\t\t\t\tid: 'msg-1',\n\t\t\t\tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n\t\t\t\tcontent: 'We need to review the resource allocation for this project.',\n\t\t\t\tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n\t\t\t\tisInitialMessage: true,\n\t\t\t},\n\t\t\t{\n\t\t\t\tid: 'msg-2',\n\t\t\t\tauthor: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },\n\t\t\t\tcontent: 'That makes sense. I can help coordinate with the team.',\n\t\t\t\tcreatedAt: new Date('2026-02-09T11:00:00Z'),\n\t\t\t},\n\t\t],\n\t}}\n/>;",
+          "description": "Translate every text and accessible name with `locale`, and times with `formatTimestamp`."
         }
       ],
-      "import": "import { DsCommentCard, DsStack, DsTypography } from '@drivenets/design-system';\nimport { fn } from 'storybook/test';"
+      "import": "import { DsButtonV3, DsCommentCard, DsStack, DsTypography } from '@drivenets/design-system';\nimport { fn } from 'storybook/test';"
     },
     "components-comments-commentindicator": {
       "id": "components-comments-commentindicator",
@@ -5388,6 +5585,56 @@
             },
             "description": "List of comment threads to render in the drawer"
           },
+          "title": {
+            "required": false,
+            "tsType": {
+              "name": "ReactNode"
+            },
+            "description": "Replaces the default title, which counts the unresolved comments."
+          },
+          "width": {
+            "required": false,
+            "tsType": {
+              "name": "CSSProperties['width']",
+              "raw": "CSSProperties['width']"
+            },
+            "description": "Drawer width, in pixels or any CSS width. Use `100%` to fill the container.\nSpans 4 grid columns when omitted."
+          },
+          "overflow": {
+            "required": false,
+            "tsType": {
+              "name": "DsCommentCardProps['overflow']",
+              "raw": "DsCommentCardProps['overflow']"
+            },
+            "description": "Whether cards show the full first message or cut it off after a few lines.\n@default 'displayed'",
+            "defaultValue": {
+              "value": "'displayed'",
+              "computed": false
+            }
+          },
+          "actionsVisibility": {
+            "required": false,
+            "tsType": {
+              "name": "DsCommentCardProps['actionsVisibility']",
+              "raw": "DsCommentCardProps['actionsVisibility']"
+            },
+            "description": "When the card actions are visible. Use `always` for touch and keyboard users.\n@default 'hover'"
+          },
+          "formatTimestamp": {
+            "required": false,
+            "tsType": {
+              "name": "DsCommentCardProps['formatTimestamp']",
+              "raw": "DsCommentCardProps['formatTimestamp']"
+            },
+            "description": "Formats card times. Defaults to English relative time, e.g. \"2h ago\"."
+          },
+          "locale": {
+            "required": false,
+            "tsType": {
+              "name": "DsCommentsDrawerLocale"
+            },
+            "description": ""
+          },
           "showResolved": {
             "required": false,
             "tsType": {
@@ -5419,7 +5666,7 @@
                 }
               }
             },
-            "description": "Called when the \"show resolved\" toggle changes. Receives the new boolean value."
+            "description": "Called when the \"show resolved\" toggle changes. Receives the new boolean value.\nThe toggle renders only when passed."
           },
           "searchQuery": {
             "required": false,
@@ -5689,6 +5936,28 @@
             },
             "description": "Custom empty-state content shown when the comments list is empty after\napplying filters and search. Defaults to a built-in placeholder when omitted."
           },
+          "renderCardActions": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(comment: CommentData) => ReactNode",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "CommentData"
+                    },
+                    "name": "comment"
+                  }
+                ],
+                "return": {
+                  "name": "ReactNode"
+                }
+              }
+            },
+            "description": "Renders extra actions on a card, before the built-in ones. They sit inside the card's\n`<button>`, so screen readers may not announce them separately."
+          },
           "className": {
             "required": false,
             "tsType": {
@@ -5723,9 +5992,21 @@
           "name": "Custom Empty Message",
           "snippet": "const CustomEmptyMessage = () => (\n  <DsCommentsDrawer\n    onOpenChange={fn()}\n    onSearchChange={fn()}\n    onShowResolvedChange={fn()}\n    onCommentClick={fn()}\n    onResolveComment={fn()}\n    onUnresolveComment={fn()}\n    onEdit={fn()}\n    onDelete={fn()}\n    open\n    comments={[]}\n    noCommentsMessage=\"Nothing to see here!\"\n  />\n);",
           "description": "Replace the built-in empty state with your own copy via `noCommentsMessage`."
+        },
+        {
+          "id": "components-comments-commentsdrawer--customized",
+          "name": "Customized",
+          "snippet": "const Customized = () => <DsCommentsDrawer\n\tactionsVisibility=\"always\"\n\tonOpenChange={fn()} onSearchChange={fn()} onShowResolvedChange={fn()} onCommentClick={fn()} onResolveComment={fn()} onUnresolveComment={fn()} onEdit={fn()} onDelete={fn()} open\n\ttitle=\"Notes (1)\"\n\twidth=\"100%\"\n\toverflow=\"hidden\"\n\trenderCardActions={() => (\n\t\t<DsButtonV3 variant=\"tertiary\" size=\"tiny\" icon=\"keep\" aria-label=\"Pin comment\" />\n\t)}\n\tcomments={[\n\t\t{\n\t\t\tid: 'comment-1',\n\t\t\tnumericId: 63,\n\t\t\tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n\t\t\tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n\t\t\tisResolved: false,\n\t\t\ttitle: 'Core router replacement',\n\t\t\tsubtitle: 'Migration workflow, step 4',\n\t\t\tmessages: [\n\t\t\t\t{\n\t\t\t\t\tid: 'msg-1',\n\t\t\t\t\tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n\t\t\t\t\tcontent: 'We need to review the resource allocation for this project.',\n\t\t\t\t\tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n\t\t\t\t\tisInitialMessage: true,\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tid: 'msg-2',\n\t\t\t\t\tauthor: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },\n\t\t\t\t\tcontent: 'That makes sense. I can help coordinate with the team.',\n\t\t\t\t\tcreatedAt: new Date('2026-02-09T11:00:00Z'),\n\t\t\t\t},\n\t\t\t],\n\t\t},\n\t]}\n/>;",
+          "description": "Fill a narrow container with `width=\"100%\"`, shorten messages with `overflow=\"hidden\"`, and add\nyour own card actions with `renderCardActions`."
+        },
+        {
+          "id": "components-comments-commentsdrawer--localized",
+          "name": "Localized",
+          "snippet": "const Localized = () => <DsCommentsDrawer\n\tonOpenChange={fn()} onSearchChange={fn()} onShowResolvedChange={fn()} onCommentClick={fn()} onResolveComment={fn()} onUnresolveComment={fn()} onEdit={fn()} onDelete={fn()} open\n\tformatTimestamp={(date) => date.toLocaleDateString('de-DE')}\n\tlocale={{\n\t\ttitle: (count) => `${String(count)} Kommentare`,\n\t\tsearch: 'Suchen',\n\t\tfilter: 'Filtern',\n\t\tcard: { replyCount: (count) => (count === 1 ? '1 Antwort' : `${String(count)} Antworten`) },\n\t\tfilters: {\n\t\t\ttitle: 'Filter',\n\t\t\tauthor: 'Autor',\n\t\t\tapply: 'Anwenden',\n\t\t\tclearAll: 'Alle löschen',\n\t\t},\n\t}}\n\tcomments={[\n\t\t{\n\t\t\tid: 'comment-1',\n\t\t\tnumericId: 63,\n\t\t\tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n\t\t\tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n\t\t\tisResolved: false,\n\t\t\tmessages: [\n\t\t\t\t{\n\t\t\t\t\tid: 'msg-1',\n\t\t\t\t\tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n\t\t\t\t\tcontent: 'We need to review the resource allocation for this project.',\n\t\t\t\t\tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n\t\t\t\t\tisInitialMessage: true,\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tid: 'msg-2',\n\t\t\t\t\tauthor: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },\n\t\t\t\t\tcontent: 'That makes sense. I can help coordinate with the team.',\n\t\t\t\t\tcreatedAt: new Date('2026-02-09T11:00:00Z'),\n\t\t\t\t},\n\t\t\t],\n\t\t},\n\t]}\n/>;",
+          "description": "Translate the drawer with `locale`, its cards with `locale.card` and the filters dialog with\n`locale.filters`."
         }
       ],
-      "import": "import { DsButtonV3, DsCommentsDrawer } from '@drivenets/design-system';\nimport { fn } from 'storybook/test';"
+      "import": "import { DsButtonV3, DsCommentBubble, DsCommentsDrawer } from '@drivenets/design-system';\nimport { fn } from 'storybook/test';"
     },
     "components-confirmation-deprecated": {
       "id": "components-confirmation-deprecated",
@@ -39090,6 +39371,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 4068
+    "durationMs": 4426
   }
 }

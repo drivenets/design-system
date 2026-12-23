@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">119 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">70/119 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/119 without API description</a><span class="filter-pill ok" aria-disabled="true">766 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/766 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">119 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">70/119 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/119 without API description</a><span class="filter-pill ok" aria-disabled="true">775 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/775 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.1s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.4s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -6337,9 +6337,9 @@ needs to react to edits.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsCommentBubble</h2>
       <div class="badges">
-        <label for="c-21-components-comments-commentbubble-props" class="badge ok as-toggle">28 prop types</label>
+        <label for="c-21-components-comments-commentbubble-props" class="badge ok as-toggle">34 prop types</label>
         <label for="c-21-components-comments-commentbubble-info" class="badge info as-toggle">1 info</label>
-        <label for="c-21-components-comments-commentbubble-stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-21-components-comments-commentbubble-stories" class="badge ok as-toggle">10 stories</label>
         
         
       </div>
@@ -6373,7 +6373,7 @@ needs to react to edits.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">28 prop types</span>
+              <span class="badge ok">34 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-comment-bubble/ds-comment-bubble.tsx::DsCommentBubble</code></pre>
             <pre><code>Props:</code></pre>
@@ -6383,6 +6383,11 @@ needs to react to edits.</div>
  * @default false
  */
 actionRequired?: boolean = false
+
+/**
+ * Decides whether the viewer can edit and delete a message, replacing the check against `currentUser`.
+ */
+canModifyMessage?: (message: CommentMessage) =&gt; boolean
 
 /**
  * Additional CSS class name applied to the bubble root
@@ -6396,8 +6401,8 @@ className?: string
 comment?: CommentData
 
 /**
- * The user currently viewing the bubble. Used to decide whether thread messages
- * can be edited or deleted by the viewer.
+ * The user currently viewing the bubble. By default they can edit and delete only
+ * their own messages.
  */
 currentUser?: CommentAuthor
 
@@ -6405,15 +6410,30 @@ currentUser?: CommentAuthor
  * Id of the thread message whose inline editor is open. Pass with
  * `onEditingMessageIdChange` to open or close the editor programmatically; `null` closes it.
  * The editor opens only for messages the current user can modify when `onEditMessage` is passed.
- * An editor whose save is pending or failed stays open until the user saves or cancels.
+ * An editor whose save is pending or failed stays open until the user saves, cancels, or
+ * another thread is shown.
  */
 editingMessageId?: string | null
+
+/**
+ * Formats message times. Defaults to English relative time, e.g. &quot;2h ago&quot;.
+ */
+formatTimestamp?: DsThreadItemProps[&#39;formatTimestamp&#39;]
 
 /**
  * Hide the &quot;action required&quot; checkbox and the associated visual highlight.
  * @default false
  */
 hideActionRequired?: boolean = false
+
+locale?: DsCommentBubbleLocale
+
+/**
+ * Largest height of the bubble, in pixels or a CSS length such as `60vh` (not a percentage).
+ * The bubble then fits its content and scrolls the whole thread. When omitted, a thread has a
+ * fixed height and its first message stays in view.
+ */
+maxHeight?: number | string
 
 /**
  * Called when the &quot;action required&quot; checkbox is toggled. Receives the new checked state.
@@ -6422,9 +6442,9 @@ onActionRequiredChange?: (checked: boolean) =&gt; void
 
 /**
  * Called when the bubble should be dismissed (e.g., clicking outside an empty bubble
- * or pressing the close affordance).
+ * or pressing the close affordance). Receives the click, so `event.target` is what was clicked.
  */
-onClose?: () =&gt; void
+onClose?: (event: MouseEvent) =&gt; void
 
 /**
  * Called when the user copies a link to the top-level comment. The item renders only when passed.
@@ -6455,7 +6475,8 @@ onEditingMessageIdChange?: (messageId: string | null) =&gt; void
 /**
  * Called when a thread message is edited. Receives the message id and the new content.
  * Return a promise to keep the editor open and locked until it settles; on rejection the
- * editor stays open with the edited text and shows an error.
+ * editor stays open with the edited text and shows an error. Showing another thread also
+ * closes the editor.
  */
 onEditMessage?: (...args: Args) =&gt; unknown
 
@@ -6520,6 +6541,12 @@ onUnresolve?: (...args: Args) =&gt; unknown
 onValueChange?: (value: string) =&gt; void
 
 /**
+ * Hides the reply field of a thread, e.g. when it is resolved or the viewer cannot reply.
+ * @default false
+ */
+readOnly?: boolean = false
+
+/**
  * Ref forwarded to the bubble root element
  */
 ref?: Ref&lt;HTMLDivElement&gt;
@@ -6529,6 +6556,12 @@ ref?: Ref&lt;HTMLDivElement&gt;
  * `DsTag` with a sell icon; any other `ReactNode` is rendered verbatim.
  */
 referenceTag?: ReactNode
+
+/**
+ * Whether a message is being sent. Send shows a spinner, and the field cannot be edited or sent again.
+ * @default false
+ */
+sending?: boolean = false
 
 /**
  * Inline styles applied to the bubble root
@@ -6721,6 +6754,177 @@ header.</div>
 );</code></pre>
               
             </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Max Height</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">With `maxHeight` the bubble fits a short thread and scrolls a long one as a whole, e.g. inside a popover.</div>
+              <pre><code>const MaxHeight = () =&gt; (
+  &lt;DsCommentBubble
+    referenceTag=&quot;Resource allocation&quot;
+    onSend={fn()}
+    onClose={fn()}
+    onValueChange={fn()}
+    onActionRequiredChange={fn()}
+    maxHeight={240}
+    currentUser={{ id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; }}
+    comment={{
+    	id: &#39;comment-1&#39;,
+    	numericId: 63,
+    	author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+    	createdAt: new Date(&#39;2026-02-09T09:00:00Z&#39;),
+    	isResolved: false,
+    	messages: [
+    		{
+    			id: &#39;msg-1&#39;,
+    			author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+    			content: &#39;We need to review the resource allocation for this project.&#39;,
+    			createdAt: new Date(&#39;2026-02-09T09:00:00Z&#39;),
+    			isInitialMessage: true,
+    		},
+    		{
+    			id: &#39;msg-2&#39;,
+    			author: { id: &#39;user-2&#39;, name: &#39;John D.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=2&#39; },
+    			content: &#39;That makes sense. I can help coordinate with the team.&#39;,
+    			createdAt: new Date(&#39;2026-02-09T11:00:00Z&#39;),
+    		},
+    	],
+    }}
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sending</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Set `sending` while the reply is saved: Send shows a spinner and cannot be used again.</div>
+              <pre><code>const Sending = () =&gt; (
+  &lt;DsCommentBubble
+    referenceTag=&quot;Resource allocation&quot;
+    onSend={fn()}
+    onClose={fn()}
+    onValueChange={fn()}
+    onActionRequiredChange={fn()}
+    sending
+    value=&quot;I will update the plan.&quot;
+    currentUser={{ id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; }}
+    comment={{
+    	id: &#39;comment-1&#39;,
+    	numericId: 63,
+    	author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+    	createdAt: new Date(&#39;2026-02-09T09:00:00Z&#39;),
+    	isResolved: false,
+    	messages: [
+    		{
+    			id: &#39;msg-1&#39;,
+    			author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+    			content: &#39;We need to review the resource allocation for this project.&#39;,
+    			createdAt: new Date(&#39;2026-02-09T09:00:00Z&#39;),
+    			isInitialMessage: true,
+    		},
+    		{
+    			id: &#39;msg-2&#39;,
+    			author: { id: &#39;user-2&#39;, name: &#39;John D.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=2&#39; },
+    			content: &#39;That makes sense. I can help coordinate with the team.&#39;,
+    			createdAt: new Date(&#39;2026-02-09T11:00:00Z&#39;),
+    		},
+    	],
+    }}
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Read Only</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Hide the reply field with `readOnly`, e.g. for a resolved thread or a viewer who cannot reply.</div>
+              <pre><code>const ReadOnly = () =&gt; (
+  &lt;DsCommentBubble
+    referenceTag=&quot;Resource allocation&quot;
+    onSend={fn()}
+    onClose={fn()}
+    onValueChange={fn()}
+    onActionRequiredChange={fn()}
+    readOnly
+    maxHeight={320}
+    currentUser={{ id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; }}
+    comment={{
+    	id: &#39;comment-1&#39;,
+    	numericId: 63,
+    	author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+    	createdAt: new Date(&#39;2026-02-09T09:00:00Z&#39;),
+    	isResolved: true,
+    	messages: [
+    		{
+    			id: &#39;msg-1&#39;,
+    			author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+    			content: &#39;We need to review the resource allocation for this project.&#39;,
+    			createdAt: new Date(&#39;2026-02-09T09:00:00Z&#39;),
+    			isInitialMessage: true,
+    		},
+    		{
+    			id: &#39;msg-2&#39;,
+    			author: { id: &#39;user-2&#39;, name: &#39;John D.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=2&#39; },
+    			content: &#39;That makes sense. I can help coordinate with the team.&#39;,
+    			createdAt: new Date(&#39;2026-02-09T11:00:00Z&#39;),
+    		},
+    	],
+    }}
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Localized</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Translate the bubble with `locale` and its messages with `locale.message`.</div>
+              <pre><code>const Localized = () =&gt; &lt;DsCommentBubble
+	referenceTag=&quot;Resource allocation&quot; onSend={fn()} onClose={fn()} onValueChange={fn()} onActionRequiredChange={fn()}
+	formatTimestamp={(date) =&gt; date.toLocaleDateString(&#39;de-DE&#39;)}
+	locale={{
+		reply: &#39;Antworten&#39;,
+		send: &#39;Senden&#39;,
+		close: &#39;Schließen&#39;,
+		threadLabel: (numericId) =&gt; `Unterhaltung ${String(numericId)}`,
+		message: { edit: &#39;Bearbeiten&#39;, save: &#39;Speichern&#39;, cancel: &#39;Abbrechen&#39; },
+	}}
+	currentUser={{ id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; }}
+	comment={{
+		id: &#39;comment-1&#39;,
+		numericId: 63,
+		author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+		createdAt: new Date(&#39;2026-02-09T09:00:00Z&#39;),
+		isResolved: false,
+		messages: [
+			{
+				id: &#39;msg-1&#39;,
+				author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+				content: &#39;We need to review the resource allocation for this project.&#39;,
+				createdAt: new Date(&#39;2026-02-09T09:00:00Z&#39;),
+				isInitialMessage: true,
+			},
+			{
+				id: &#39;msg-2&#39;,
+				author: { id: &#39;user-2&#39;, name: &#39;John D.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=2&#39; },
+				content: &#39;That makes sense. I can help coordinate with the team.&#39;,
+				createdAt: new Date(&#39;2026-02-09T11:00:00Z&#39;),
+			},
+		],
+	}}
+/&gt;;</code></pre>
+              
+            </div>
         </div>
     
     
@@ -6741,9 +6945,9 @@ header.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsCommentCard</h2>
       <div class="badges">
-        <label for="c-22-components-comments-commentcard-props" class="badge ok as-toggle">17 prop types</label>
+        <label for="c-22-components-comments-commentcard-props" class="badge ok as-toggle">20 prop types</label>
         <label for="c-22-components-comments-commentcard-info" class="badge info as-toggle">1 info</label>
-        <label for="c-22-components-comments-commentcard-stories" class="badge ok as-toggle">8 stories</label>
+        <label for="c-22-components-comments-commentcard-stories" class="badge ok as-toggle">11 stories</label>
         
         
       </div>
@@ -6777,11 +6981,17 @@ header.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">17 prop types</span>
+              <span class="badge ok">20 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-comment-card/ds-comment-card.tsx::DsCommentCard</code></pre>
             <pre><code>Props:</code></pre>
             <pre><code>/**
+ * When the card actions are visible. Use `always` for touch and keyboard users.
+ * @default &#39;hover&#39;
+ */
+actionsVisibility?: (typeof commentCardActionsVisibilities)[number] = &#39;hover&#39;
+
+/**
  * Additional CSS class name applied to the card root
  */
 className?: string
@@ -6843,6 +7053,8 @@ formatTimestamp?: (date: Date) =&gt; string = (date: Date): string =&gt; {
 
 	return `${String(diffMonths)}mo ago`;
 }
+
+locale?: DsCommentCardLocale
 
 /**
  * Called when the card body is clicked (typically opens the thread in a bubble/drawer).
@@ -6916,6 +7128,14 @@ ref?: Ref&lt;HTMLButtonElement&gt;
  */
 selected?: boolean = false
 
+slots?: {
+	/**
+	 * Extra actions shown before the built-in ones. Clicking them does not call `onClick`.
+	 * They sit inside the card&#39;s `&lt;button&gt;`, so screen readers may not announce them separately.
+	 */
+	actions?: ReactNode;
+}
+
 /**
  * Inline styles applied to the card root
  */
@@ -6931,7 +7151,7 @@ style?: CSSProperties</code></pre>
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { DsCommentCard, DsStack, DsTypography } from '@drivenets/design-system';
+                <pre><code>import { DsButtonV3, DsCommentCard, DsStack, DsTypography } from '@drivenets/design-system';
 import { fn } from 'storybook/test';</code></pre>
               </div>
           
@@ -7222,6 +7442,138 @@ read-only.</div>
 /&gt;;</code></pre>
               
             </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Title</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Name the commented item with `title` and `subtitle`. Long text is cut off after one line.</div>
+              <pre><code>const WithTitle = () =&gt; (
+  &lt;DsCommentCard
+    onClick={fn()}
+    onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
+    comment={{
+    	id: &#39;comment-1&#39;,
+    	numericId: 63,
+    	author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+    	createdAt: new Date(&#39;2026-02-09T09:00:00Z&#39;),
+    	isResolved: false,
+    	title: &#39;Core router replacement&#39;,
+    	subtitle: &#39;Migration workflow, step 4&#39;,
+    	messages: [
+    		{
+    			id: &#39;msg-1&#39;,
+    			author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+    			content: &#39;We need to review the resource allocation for this project.&#39;,
+    			createdAt: new Date(&#39;2026-02-09T09:00:00Z&#39;),
+    			isInitialMessage: true,
+    		},
+    		{
+    			id: &#39;msg-2&#39;,
+    			author: { id: &#39;user-2&#39;, name: &#39;John D.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=2&#39; },
+    			content: &#39;That makes sense. I can help coordinate with the team.&#39;,
+    			createdAt: new Date(&#39;2026-02-09T11:00:00Z&#39;),
+    		},
+    	],
+    }}
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Custom Actions</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Add your own actions with `slots.actions`. With `actionsVisibility=&quot;always&quot;` they do not
+depend on hover, which touch and keyboard users do not have.</div>
+              <pre><code>const WithCustomActions = () =&gt; (
+  &lt;DsCommentCard
+    onClick={fn()}
+    onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
+    actionsVisibility=&quot;always&quot;
+    slots={{
+    	actions: &lt;DsButtonV3 variant=&quot;tertiary&quot; size=&quot;tiny&quot; icon=&quot;keep&quot; aria-label=&quot;Pin comment&quot; /&gt;,
+    }}
+    comment={{
+    	id: &#39;comment-1&#39;,
+    	numericId: 63,
+    	author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+    	createdAt: new Date(&#39;2026-02-09T09:00:00Z&#39;),
+    	isResolved: false,
+    	messages: [
+    		{
+    			id: &#39;msg-1&#39;,
+    			author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+    			content: &#39;We need to review the resource allocation for this project.&#39;,
+    			createdAt: new Date(&#39;2026-02-09T09:00:00Z&#39;),
+    			isInitialMessage: true,
+    		},
+    		{
+    			id: &#39;msg-2&#39;,
+    			author: { id: &#39;user-2&#39;, name: &#39;John D.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=2&#39; },
+    			content: &#39;That makes sense. I can help coordinate with the team.&#39;,
+    			createdAt: new Date(&#39;2026-02-09T11:00:00Z&#39;),
+    		},
+    	],
+    }}
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Localized</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Translate every text and accessible name with `locale`, and times with `formatTimestamp`.</div>
+              <pre><code>const Localized = () =&gt; &lt;DsCommentCard
+	actionsVisibility=&quot;always&quot;
+	onClick={fn()} onResolve={fn()} onUnresolve={fn()} onEdit={fn()} onDelete={fn()}
+	formatTimestamp={(date) =&gt; date.toLocaleDateString(&#39;de-DE&#39;)}
+	locale={{
+		moreActions: &#39;Weitere Aktionen&#39;,
+		edit: &#39;Bearbeiten&#39;,
+		delete: &#39;Löschen&#39;,
+		resolve: &#39;Erledigen&#39;,
+		resolveComment: &#39;Kommentar erledigen&#39;,
+		replyCount: (count) =&gt; (count === 1 ? &#39;1 Antwort&#39; : `${String(count)} Antworten`),
+		cardLabel: (comment) =&gt; `Kommentar ${String(comment.numericId)} von ${comment.author.name}`,
+	}}
+	comment={{
+		id: &#39;comment-1&#39;,
+		numericId: 63,
+		author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+		createdAt: new Date(&#39;2026-02-09T09:00:00Z&#39;),
+		isResolved: false,
+		messages: [
+			{
+				id: &#39;msg-1&#39;,
+				author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+				content: &#39;We need to review the resource allocation for this project.&#39;,
+				createdAt: new Date(&#39;2026-02-09T09:00:00Z&#39;),
+				isInitialMessage: true,
+			},
+			{
+				id: &#39;msg-2&#39;,
+				author: { id: &#39;user-2&#39;, name: &#39;John D.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=2&#39; },
+				content: &#39;That makes sense. I can help coordinate with the team.&#39;,
+				createdAt: new Date(&#39;2026-02-09T11:00:00Z&#39;),
+			},
+		],
+	}}
+/&gt;;</code></pre>
+              
+            </div>
         </div>
     
     
@@ -7404,9 +7756,9 @@ regular threads.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsCommentsDrawer</h2>
       <div class="badges">
-        <label for="c-24-components-comments-commentsdrawer-props" class="badge ok as-toggle">21 prop types</label>
+        <label for="c-24-components-comments-commentsdrawer-props" class="badge ok as-toggle">28 prop types</label>
         <label for="c-24-components-comments-commentsdrawer-info" class="badge info as-toggle">1 info</label>
-        <label for="c-24-components-comments-commentsdrawer-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-24-components-comments-commentsdrawer-stories" class="badge ok as-toggle">5 stories</label>
         
         
       </div>
@@ -7440,11 +7792,17 @@ regular threads.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">21 prop types</span>
+              <span class="badge ok">28 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-comments-drawer/ds-comments-drawer.tsx::DsCommentsDrawer</code></pre>
             <pre><code>Props:</code></pre>
             <pre><code>/**
+ * When the card actions are visible. Use `always` for touch and keyboard users.
+ * @default &#39;hover&#39;
+ */
+actionsVisibility?: DsCommentCardProps[&#39;actionsVisibility&#39;]
+
+/**
  * Additional CSS class name applied to the drawer root
  */
 className?: string
@@ -7453,6 +7811,13 @@ className?: string
  * List of comment threads to render in the drawer
  */
 comments: CommentData[]
+
+/**
+ * Formats card times. Defaults to English relative time, e.g. &quot;2h ago&quot;.
+ */
+formatTimestamp?: DsCommentCardProps[&#39;formatTimestamp&#39;]
+
+locale?: DsCommentsDrawerLocale
 
 /**
  * Custom empty-state content shown when the comments list is empty after
@@ -7520,6 +7885,7 @@ onSearchChange?: (query: string) =&gt; void
 
 /**
  * Called when the &quot;show resolved&quot; toggle changes. Receives the new boolean value.
+ * The toggle renders only when passed.
  */
 onShowResolvedChange?: (show: boolean) =&gt; void
 
@@ -7542,9 +7908,21 @@ onUnresolveComment?: (...args: Args) =&gt; unknown
 open: boolean
 
 /**
+ * Whether cards show the full first message or cut it off after a few lines.
+ * @default &#39;displayed&#39;
+ */
+overflow?: DsCommentCardProps[&#39;overflow&#39;] = &#39;displayed&#39;
+
+/**
  * Ref forwarded to the drawer root element
  */
 ref?: Ref&lt;HTMLElement&gt;
+
+/**
+ * Renders extra actions on a card, before the built-in ones. They sit inside the card&#39;s
+ * `&lt;button&gt;`, so screen readers may not announce them separately.
+ */
+renderCardActions?: (comment: CommentData) =&gt; ReactNode
 
 /**
  * Current value of the search input (controlled)
@@ -7565,7 +7943,18 @@ showResolved?: boolean = false
 /**
  * Inline styles applied to the drawer root
  */
-style?: CSSProperties</code></pre>
+style?: CSSProperties
+
+/**
+ * Replaces the default title, which counts the unresolved comments.
+ */
+title?: ReactNode
+
+/**
+ * Drawer width, in pixels or any CSS width. Use `100%` to fill the container.
+ * Spans 4 grid columns when omitted.
+ */
+width?: CSSProperties[&#39;width&#39;]</code></pre>
           </div>
         </div>
     
@@ -7577,7 +7966,7 @@ style?: CSSProperties</code></pre>
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { DsButtonV3, DsCommentsDrawer } from '@drivenets/design-system';
+                <pre><code>import { DsButtonV3, DsCommentBubble, DsCommentsDrawer } from '@drivenets/design-system';
 import { fn } from 'storybook/test';</code></pre>
               </div>
           
@@ -7686,6 +8075,102 @@ import { fn } from 'storybook/test';</code></pre>
     noCommentsMessage=&quot;Nothing to see here!&quot;
   /&gt;
 );</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Customized</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Fill a narrow container with `width=&quot;100%&quot;`, shorten messages with `overflow=&quot;hidden&quot;`, and add
+your own card actions with `renderCardActions`.</div>
+              <pre><code>const Customized = () =&gt; &lt;DsCommentsDrawer
+	actionsVisibility=&quot;always&quot;
+	onOpenChange={fn()} onSearchChange={fn()} onShowResolvedChange={fn()} onCommentClick={fn()} onResolveComment={fn()} onUnresolveComment={fn()} onEdit={fn()} onDelete={fn()} open
+	title=&quot;Notes (1)&quot;
+	width=&quot;100%&quot;
+	overflow=&quot;hidden&quot;
+	renderCardActions={() =&gt; (
+		&lt;DsButtonV3 variant=&quot;tertiary&quot; size=&quot;tiny&quot; icon=&quot;keep&quot; aria-label=&quot;Pin comment&quot; /&gt;
+	)}
+	comments={[
+		{
+			id: &#39;comment-1&#39;,
+			numericId: 63,
+			author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+			createdAt: new Date(&#39;2026-02-09T09:00:00Z&#39;),
+			isResolved: false,
+			title: &#39;Core router replacement&#39;,
+			subtitle: &#39;Migration workflow, step 4&#39;,
+			messages: [
+				{
+					id: &#39;msg-1&#39;,
+					author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+					content: &#39;We need to review the resource allocation for this project.&#39;,
+					createdAt: new Date(&#39;2026-02-09T09:00:00Z&#39;),
+					isInitialMessage: true,
+				},
+				{
+					id: &#39;msg-2&#39;,
+					author: { id: &#39;user-2&#39;, name: &#39;John D.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=2&#39; },
+					content: &#39;That makes sense. I can help coordinate with the team.&#39;,
+					createdAt: new Date(&#39;2026-02-09T11:00:00Z&#39;),
+				},
+			],
+		},
+	]}
+/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Localized</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Translate the drawer with `locale`, its cards with `locale.card` and the filters dialog with
+`locale.filters`.</div>
+              <pre><code>const Localized = () =&gt; &lt;DsCommentsDrawer
+	onOpenChange={fn()} onSearchChange={fn()} onShowResolvedChange={fn()} onCommentClick={fn()} onResolveComment={fn()} onUnresolveComment={fn()} onEdit={fn()} onDelete={fn()} open
+	formatTimestamp={(date) =&gt; date.toLocaleDateString(&#39;de-DE&#39;)}
+	locale={{
+		title: (count) =&gt; `${String(count)} Kommentare`,
+		search: &#39;Suchen&#39;,
+		filter: &#39;Filtern&#39;,
+		card: { replyCount: (count) =&gt; (count === 1 ? &#39;1 Antwort&#39; : `${String(count)} Antworten`) },
+		filters: {
+			title: &#39;Filter&#39;,
+			author: &#39;Autor&#39;,
+			apply: &#39;Anwenden&#39;,
+			clearAll: &#39;Alle löschen&#39;,
+		},
+	}}
+	comments={[
+		{
+			id: &#39;comment-1&#39;,
+			numericId: 63,
+			author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+			createdAt: new Date(&#39;2026-02-09T09:00:00Z&#39;),
+			isResolved: false,
+			messages: [
+				{
+					id: &#39;msg-1&#39;,
+					author: { id: &#39;user-1&#39;, name: &#39;Karen J.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=1&#39; },
+					content: &#39;We need to review the resource allocation for this project.&#39;,
+					createdAt: new Date(&#39;2026-02-09T09:00:00Z&#39;),
+					isInitialMessage: true,
+				},
+				{
+					id: &#39;msg-2&#39;,
+					author: { id: &#39;user-2&#39;, name: &#39;John D.&#39;, avatarSrc: &#39;https://i.pravatar.cc/40?img=2&#39; },
+					content: &#39;That makes sense. I can help coordinate with the team.&#39;,
+					createdAt: new Date(&#39;2026-02-09T11:00:00Z&#39;),
+				},
+			],
+		},
+	]}
+/&gt;;</code></pre>
               
             </div>
         </div>
@@ -40265,7 +40750,7 @@ The `label` is not shown; it names the icon for assistive technology.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsThreadItem</h2>
       <div class="badges">
-        <label for="c-107-components-comments-threaditem-props" class="badge ok as-toggle">15 prop types</label>
+        <label for="c-107-components-comments-threaditem-props" class="badge ok as-toggle">17 prop types</label>
         <label for="c-107-components-comments-threaditem-info" class="badge info as-toggle">1 info</label>
         <label for="c-107-components-comments-threaditem-stories" class="badge ok as-toggle">6 stories</label>
         
@@ -40301,7 +40786,7 @@ The `label` is not shown; it names the icon for assistive technology.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">15 prop types</span>
+              <span class="badge ok">17 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-comment-bubble/components/ds-thread-item/ds-thread-item.tsx::DsThreadItem</code></pre>
             <pre><code>Props:</code></pre>
@@ -40340,6 +40825,52 @@ createdAt: Date
 editing?: boolean
 
 /**
+ * Formats the message time. Defaults to English relative time, e.g. &quot;2h ago&quot;.
+ */
+formatTimestamp?: (date: Date) =&gt; string = (date: Date): string =&gt; {
+	const now = new Date();
+	const diffMs = now.getTime() - date.getTime();
+
+	if (diffMs &lt; 0) {
+		return &#39;Just now&#39;;
+	}
+
+	const diffSeconds = Math.floor(diffMs / MS_PER_SECOND);
+	const diffMinutes = Math.floor(diffSeconds / SECONDS_PER_MINUTE);
+	const diffHours = Math.floor(diffMinutes / MINUTES_PER_HOUR);
+	const diffDays = Math.floor(diffHours / HOURS_PER_DAY);
+	const diffWeeks = Math.floor(diffDays / DAYS_PER_WEEK);
+	const diffMonths = Math.floor(diffDays / DAYS_PER_MONTH);
+	const diffYears = Math.floor(diffMonths / MONTHS_PER_YEAR);
+
+	if (diffSeconds &lt; JUST_NOW_THRESHOLD_SECONDS) {
+		return &#39;Just now&#39;;
+	}
+
+	if (diffMinutes &lt; MINUTES_PER_HOUR) {
+		return `${String(diffMinutes)}m ago`;
+	}
+
+	if (diffHours &lt; HOURS_PER_DAY) {
+		return `${String(diffHours)}h ago`;
+	}
+
+	if (diffDays &lt; DAYS_PER_WEEK) {
+		return `${String(diffDays)}d ago`;
+	}
+
+	if (diffWeeks &lt; 4) {
+		return `${String(diffWeeks)}w ago`;
+	}
+
+	if (diffYears &gt;= 1) {
+		return `${String(diffYears)}y ago`;
+	}
+
+	return `${String(diffMonths)}mo ago`;
+}
+
+/**
  * Stable identifier for the message. Passed to callbacks to identify which
  * message the user acted on.
  */
@@ -40357,6 +40888,8 @@ isCommentAuthorMessage?: boolean = false
  * @default false
  */
 isResolved?: boolean = false
+
+locale?: DsThreadItemLocale
 
 /**
  * Called when the viewer deletes the message. Receives the message id.
