@@ -1,3 +1,4 @@
+// cspell:ignore kommentar erledigen
 import { describe, expect, it, vi } from 'vitest';
 import { type Locator, page } from 'vitest/browser';
 import { DsCommentCard } from '../index';
@@ -361,5 +362,65 @@ describe('DsCommentCard', () => {
 
 		expect(hovered.borderColor).toBe(borderColor);
 		expect(hovered.boxShadow).toBe(boxShadow);
+	});
+
+	it('should cut off a long title and subtitle and include the title in the card name', async () => {
+		const title = 'Core router replacement in the northern region '.repeat(3).trim();
+		const subtitle = 'Step 4 of the migration workflow, waiting for approval '.repeat(3).trim();
+
+		await page.render(
+			<div style={{ width: 320 }}>
+				<DsCommentCard comment={createMockComment({ title, subtitle })} />
+			</div>,
+		);
+
+		for (const text of [title, subtitle]) {
+			const element = page.getByText(text).element();
+
+			expect(element.scrollWidth).toBeGreaterThan(element.clientWidth);
+		}
+
+		await expect
+			.element(page.getByRole('button', { name: `Comment #63 by Karen J., ${title}` }))
+			.toBeInTheDocument();
+	});
+
+	it('should not call onClick when a menu item is picked', async () => {
+		const onClick = vi.fn();
+		const onEdit = vi.fn();
+
+		await page.render(
+			<DsCommentCard
+				comment={createMockComment()}
+				actionsVisibility="always"
+				onClick={onClick}
+				onEdit={onEdit}
+			/>,
+		);
+
+		await page.getByRole('button', { name: 'More actions' }).click();
+		await page.getByRole('menuitem', { name: 'Edit' }).click();
+
+		expect(onEdit).toHaveBeenCalledOnce();
+		expect(onClick).not.toHaveBeenCalled();
+	});
+
+	it('should translate its texts and accessible names', async () => {
+		await page.render(
+			<DsCommentCard
+				comment={createMockComment()}
+				actionsVisibility="always"
+				onResolve={vi.fn()}
+				locale={{
+					cardLabel: (comment) => `Kommentar ${String(comment.numericId)}`,
+					resolveComment: 'Kommentar erledigen',
+					resolve: 'Erledigen',
+				}}
+			/>,
+		);
+
+		await expect.element(page.getByRole('button', { name: 'Kommentar 63' })).toBeInTheDocument();
+		await page.getByRole('button', { name: 'Kommentar erledigen' }).hover();
+		await expect.element(page.getByRole('tooltip')).toHaveTextContent('Erledigen');
 	});
 });

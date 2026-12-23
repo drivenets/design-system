@@ -188,3 +188,187 @@ const CustomEmptyMessage = () => (
     noCommentsMessage="Nothing to see here!"
   />
 );
+
+## Customized
+
+### Show code
+{
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	args: {
+		open: true,
+	},
+	render: (args) => (
+		<DsCommentsDrawer
+			actionsVisibility="always"
+			{...args}
+			title="Notes (1)"
+			width="100%"
+			overflow="hidden"
+			renderCardActions={() => (
+				<DsButtonV3 variant="tertiary" size="tiny" icon="keep" aria-label="Pin comment" />
+			)}
+			comments={[
+				{
+					id: 'comment-1',
+					numericId: 63,
+					author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+					createdAt: new Date('2026-02-09T09:00:00Z'),
+					isResolved: false,
+					title: 'Core router replacement',
+					subtitle: 'Migration workflow, step 4',
+					messages: [
+						{
+							id: 'msg-1',
+							author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+							content: 'We need to review the resource allocation for this project.',
+							createdAt: new Date('2026-02-09T09:00:00Z'),
+							isInitialMessage: true,
+						},
+						{
+							id: 'msg-2',
+							author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+							content: 'That makes sense. I can help coordinate with the team.',
+							createdAt: new Date('2026-02-09T11:00:00Z'),
+						},
+					],
+				},
+			]}
+		/>
+	),
+}
+
+### MCP manifest
+const Customized = () => <DsCommentsDrawer
+	actionsVisibility="always"
+	onOpenChange={fn()} onSearchChange={fn()} onShowResolvedChange={fn()} onCommentClick={fn()} onResolveComment={fn()} onUnresolveComment={fn()} onEdit={fn()} onDelete={fn()} open
+	title="Notes (1)"
+	width="100%"
+	overflow="hidden"
+	renderCardActions={() => (
+		<DsButtonV3 variant="tertiary" size="tiny" icon="keep" aria-label="Pin comment" />
+	)}
+	comments={[
+		{
+			id: 'comment-1',
+			numericId: 63,
+			author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+			createdAt: new Date('2026-02-09T09:00:00Z'),
+			isResolved: false,
+			title: 'Core router replacement',
+			subtitle: 'Migration workflow, step 4',
+			messages: [
+				{
+					id: 'msg-1',
+					author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+					content: 'We need to review the resource allocation for this project.',
+					createdAt: new Date('2026-02-09T09:00:00Z'),
+					isInitialMessage: true,
+				},
+				{
+					id: 'msg-2',
+					author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+					content: 'That makes sense. I can help coordinate with the team.',
+					createdAt: new Date('2026-02-09T11:00:00Z'),
+				},
+			],
+		},
+	]}
+/>;
+
+## Localized
+
+### Show code
+{
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	args: {
+		open: true,
+	},
+	render: (args) => (
+		<DsCommentsDrawer
+			{...args}
+			formatTimestamp={(date) => date.toLocaleDateString('de-DE')}
+			locale={{
+				title: (count) => `${String(count)} Kommentare`,
+				search: 'Suchen',
+				filter: 'Filtern',
+				card: { replyCount: (count) => (count === 1 ? '1 Antwort' : `${String(count)} Antworten`) },
+				filters: {
+					title: 'Filter',
+					author: 'Autor',
+					apply: 'Anwenden',
+					clearAll: 'Alle löschen',
+				},
+			}}
+			comments={[
+				{
+					id: 'comment-1',
+					numericId: 63,
+					author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+					createdAt: new Date('2026-02-09T09:00:00Z'),
+					isResolved: false,
+					messages: [
+						{
+							id: 'msg-1',
+							author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+							content: 'We need to review the resource allocation for this project.',
+							createdAt: new Date('2026-02-09T09:00:00Z'),
+							isInitialMessage: true,
+						},
+						{
+							id: 'msg-2',
+							author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+							content: 'That makes sense. I can help coordinate with the team.',
+							createdAt: new Date('2026-02-09T11:00:00Z'),
+						},
+					],
+				},
+			]}
+		/>
+	),
+}
+
+### MCP manifest
+const Localized = () => <DsCommentsDrawer
+	onOpenChange={fn()} onSearchChange={fn()} onShowResolvedChange={fn()} onCommentClick={fn()} onResolveComment={fn()} onUnresolveComment={fn()} onEdit={fn()} onDelete={fn()} open
+	formatTimestamp={(date) => date.toLocaleDateString('de-DE')}
+	locale={{
+		title: (count) => `${String(count)} Kommentare`,
+		search: 'Suchen',
+		filter: 'Filtern',
+		card: { replyCount: (count) => (count === 1 ? '1 Antwort' : `${String(count)} Antworten`) },
+		filters: {
+			title: 'Filter',
+			author: 'Autor',
+			apply: 'Anwenden',
+			clearAll: 'Alle löschen',
+		},
+	}}
+	comments={[
+		{
+			id: 'comment-1',
+			numericId: 63,
+			author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+			createdAt: new Date('2026-02-09T09:00:00Z'),
+			isResolved: false,
+			messages: [
+				{
+					id: 'msg-1',
+					author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+					content: 'We need to review the resource allocation for this project.',
+					createdAt: new Date('2026-02-09T09:00:00Z'),
+					isInitialMessage: true,
+				},
+				{
+					id: 'msg-2',
+					author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+					content: 'That makes sense. I can help coordinate with the team.',
+					createdAt: new Date('2026-02-09T11:00:00Z'),
+				},
+			],
+		},
+	]}
+/>;

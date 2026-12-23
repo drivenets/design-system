@@ -1,21 +1,39 @@
-import { useRef, useCallback } from 'react';
+import { useRef, useCallback, type CSSProperties } from 'react';
 import classNames from 'classnames';
 import styles from './ds-comment-bubble.module.scss';
-import type { DsCommentBubbleProps } from './ds-comment-bubble.types';
+import type { DsCommentBubbleLocale, DsCommentBubbleProps } from './ds-comment-bubble.types';
 import { DsCommentThread } from './components/ds-comment-thread';
 import { DsButton } from '../ds-button';
 import { DsCheckbox } from '../ds-checkbox';
 import { DsIcon } from '../ds-icon';
 import { DsTag } from '../ds-tag';
 import { DsDropdownMenu } from '../ds-dropdown-menu';
-import { useClickOutside, useAutoResize } from './hooks';
+import { useClickOutside, useAutoResize, useCloseEditorOnThreadSwitch } from './hooks';
 import { mergeRefs } from '../../utils/merge-refs';
-import { CommentResolveButton } from '../comment-shared';
+import { CommentResolveButton, CommentSpinner, defaultCommentActionsLocale } from '../comment-shared';
+
+const defaultLocale: Required<Omit<DsCommentBubbleLocale, 'message'>> = Object.freeze({
+	...defaultCommentActionsLocale,
+	addComment: 'Add a comment',
+	reply: 'Reply',
+	send: 'Send',
+	close: 'Close',
+	actionRequired: 'Action required',
+	newCommentLabel: 'Add new comment',
+	threadLabel: (numericId: number | undefined) =>
+		numericId ? `Comment thread #${String(numericId)}` : 'Comment thread',
+});
+
+const toCssLength = (value: number | string) => (typeof value === 'number' ? `${String(value)}px` : value);
 
 export const DsCommentBubble = ({
 	ref,
 	comment,
 	currentUser,
+	canModifyMessage,
+	maxHeight,
+	sending = false,
+	readOnly = false,
 	hideActionRequired = false,
 	actionRequired = false,
 	onActionRequiredChange,
@@ -38,15 +56,20 @@ export const DsCommentBubble = ({
 	onMessageMarkUnread,
 	onMessageResolved,
 	onMessageUnresolved,
+	formatTimestamp,
+	locale,
 	referenceTag,
 	className,
 	style,
 }: DsCommentBubbleProps) => {
+	const labels = { ...defaultLocale, ...locale };
 	const hasThread = Boolean(comment?.messages.length);
 	const hasContent = value.trim().length > 0;
 	const isTypingMode = !hasThread && hasContent;
 	const isInitialMode = !hasThread && !hasContent;
-	const placeholder = hasThread ? 'Reply' : 'Add a comment';
+	const placeholder = hasThread ? labels.reply : labels.addComment;
+	const hasMaxHeight = maxHeight !== undefined;
+	const showComposer = !(hasThread && readOnly);
 	const showFooter = isTypingMode;
 	const showHeader = hasThread && Boolean(comment);
 	const maxTextareaHeight = 480;
@@ -57,17 +80,26 @@ export const DsCommentBubble = ({
 	const mergedRef = mergeRefs(ref, bubbleRef);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-	const handleClickOutside = useCallback(() => {
-		if (isInitialMode) {
-			onClose?.();
-		}
-	}, [isInitialMode, onClose]);
+	const handleClickOutside = useCallback(
+		(event: MouseEvent) => {
+			if (isInitialMode) {
+				onClose?.(event);
+			}
+		},
+		[isInitialMode, onClose],
+	);
 
 	useClickOutside(bubbleRef, handleClickOutside, isInitialMode);
-	useAutoResize(textareaRef, value, maxTextareaHeight);
+	useAutoResize(textareaRef, value, maxTextareaHeight, showComposer);
+
+	const handleEditingMessageIdChange = useCloseEditorOnThreadSwitch(
+		comment,
+		editingMessageId,
+		onEditingMessageIdChange,
+	);
 
 	const handleSend = () => {
-		if (hasContent && onSend) {
+		if (hasContent && !sending && onSend) {
 			onSend(value, actionRequired);
 		}
 	};
@@ -99,6 +131,24 @@ export const DsCommentBubble = ({
 		return referenceTag;
 	};
 
+	const sendButton = (
+		<DsButton
+			design="v1.2"
+			buttonType="primary"
+			size="small"
+			disabled={!hasContent || sending}
+			onClick={handleSend}
+			aria-label={labels.send}
+			aria-busy={sending || undefined}
+		>
+			<DsIcon icon={sending ? CommentSpinner : 'send'} size="tiny" color={sending ? 'main' : undefined} />
+		</DsButton>
+	);
+
+	const maxHeightStyle = hasMaxHeight
+		? ({ '--comment-bubble-max-height': toCssLength(maxHeight) } as CSSProperties)
+		: undefined;
+
 	return (
 		<div
 			ref={mergedRef}
@@ -109,16 +159,13 @@ export const DsCommentBubble = ({
 					[styles.initial]: isInitialMode,
 					[styles.typing]: isTypingMode,
 					[styles.thread]: hasThread,
+					[styles.limitedHeight]: hasMaxHeight,
 				},
 				className,
 			)}
-			style={style}
+			style={{ ...maxHeightStyle, ...style }}
 			role="dialog"
-			aria-label={
-				isInitialMode
-					? 'Add new comment'
-					: `Comment thread${comment?.numericId ? ` #${String(comment.numericId)}` : ''}`
-			}
+			aria-label={isInitialMode ? labels.newCommentLabel : labels.threadLabel(comment?.numericId)}
 		>
 			{showHeader && comment && (
 				<div className={styles.header}>
@@ -127,7 +174,7 @@ export const DsCommentBubble = ({
 							<span className={styles.commentId}>#{comment.numericId}</span>
 							{renderReferenceTag()}
 							{!hideActionRequired && actionRequired && (
-								<span className={styles.actionRequiredBadge}>Action required</span>
+								<span className={styles.actionRequiredBadge}>{labels.actionRequired}</span>
 							)}
 						</div>
 					</div>
@@ -137,34 +184,34 @@ export const DsCommentBubble = ({
 							{showMoreMenu && (
 								<DsDropdownMenu.Root>
 									<DsDropdownMenu.Trigger asChild>
-										<DsButton design="v1.2" buttonType="tertiary" size="tiny" aria-label="More actions">
+										<DsButton design="v1.2" buttonType="tertiary" size="tiny" aria-label={labels.moreActions}>
 											<DsIcon icon="more_vert" size="tiny" />
 										</DsButton>
 									</DsDropdownMenu.Trigger>
 									<DsDropdownMenu.Content className={styles.dropdownContent}>
 										{onEdit && (
 											<DsDropdownMenu.Item value="edit" onClick={() => onEdit()}>
-												Edit
+												{labels.edit}
 											</DsDropdownMenu.Item>
 										)}
 										{toggleActionRequired && (
 											<DsDropdownMenu.Item value="toggle-action" onClick={() => toggleActionRequired()}>
-												{actionRequired ? 'Remove action requirement' : 'Require action'}
+												{actionRequired ? labels.removeActionRequirement : labels.requireAction}
 											</DsDropdownMenu.Item>
 										)}
 										{onForward && (
 											<DsDropdownMenu.Item value="forward" onClick={() => onForward()}>
-												Forward
+												{labels.forward}
 											</DsDropdownMenu.Item>
 										)}
 										{onMarkUnread && (
 											<DsDropdownMenu.Item value="mark-unread" onClick={() => onMarkUnread()}>
-												Mark as &apos;Unread&apos;
+												{labels.markUnread}
 											</DsDropdownMenu.Item>
 										)}
 										{onCopyLink && (
 											<DsDropdownMenu.Item value="copy-link" onClick={() => onCopyLink()}>
-												Copy link
+												{labels.copyLink}
 											</DsDropdownMenu.Item>
 										)}
 										{onDelete && (
@@ -173,7 +220,7 @@ export const DsCommentBubble = ({
 												onClick={() => onDelete()}
 												className={styles.danger}
 											>
-												Delete
+												{labels.delete}
 											</DsDropdownMenu.Item>
 										)}
 									</DsDropdownMenu.Content>
@@ -181,11 +228,14 @@ export const DsCommentBubble = ({
 							)}
 
 							<CommentResolveButton
+								key={comment.id}
 								resolved={comment.isResolved}
 								onResolve={onResolve}
 								onUnresolve={onUnresolve}
-								resolveLabel="Resolve"
-								unresolveLabel="Unresolve"
+								resolveLabel={labels.resolve}
+								unresolveLabel={labels.unresolve}
+								resolveTooltip={labels.resolve}
+								unresolveTooltip={labels.unresolve}
 							/>
 						</div>
 
@@ -194,8 +244,8 @@ export const DsCommentBubble = ({
 								design="v1.2"
 								buttonType="tertiary"
 								size="tiny"
-								onClick={() => onClose()}
-								aria-label="Close"
+								onClick={(event) => onClose(event.nativeEvent)}
+								aria-label={labels.close}
 							>
 								<DsIcon icon="close" size="tiny" />
 							</DsButton>
@@ -206,11 +256,16 @@ export const DsCommentBubble = ({
 
 			{hasThread && comment && (
 				<DsCommentThread
+					key={comment.id}
 					messages={comment.messages}
 					commentAuthor={comment.author}
 					currentUser={currentUser}
+					canModifyMessage={canModifyMessage}
+					pinInitialMessage={!hasMaxHeight}
+					formatTimestamp={formatTimestamp}
+					locale={labels.message}
 					editingMessageId={editingMessageId}
-					onEditingMessageIdChange={onEditingMessageIdChange}
+					onEditingMessageIdChange={handleEditingMessageIdChange}
 					onEditMessage={onEditMessage}
 					onDeleteMessage={onDeleteMessage}
 					onMarkUnread={onMessageMarkUnread}
@@ -219,55 +274,38 @@ export const DsCommentBubble = ({
 				/>
 			)}
 
-			<div className={styles.inputArea}>
-				<div className={styles.inputWrapper}>
-					<textarea
-						ref={textareaRef}
-						className={styles.textarea}
-						placeholder={placeholder}
-						value={value}
-						onChange={(e) => onValueChange?.(e.target.value)}
-						onKeyDown={handleKeyDown}
-						rows={1}
-						aria-label={placeholder}
-					/>
-				</div>
+			{showComposer && (
+				<div className={styles.inputArea}>
+					<div className={styles.inputWrapper}>
+						<textarea
+							ref={textareaRef}
+							className={styles.textarea}
+							placeholder={placeholder}
+							value={value}
+							onChange={(e) => onValueChange?.(e.target.value)}
+							onKeyDown={handleKeyDown}
+							rows={1}
+							readOnly={sending}
+							aria-label={placeholder}
+						/>
+					</div>
 
-				{(isInitialMode || hasThread) && (
-					<DsButton
-						design="v1.2"
-						buttonType="primary"
-						size="small"
-						disabled={!hasContent}
-						onClick={handleSend}
-						aria-label="Send"
-					>
-						<DsIcon icon="send" size="tiny" />
-					</DsButton>
-				)}
-			</div>
+					{(isInitialMode || hasThread) && sendButton}
+				</div>
+			)}
 
 			{showFooter && (
 				<div className={styles.footer}>
 					{!hideActionRequired && (
 						<DsCheckbox
 							variant="warning"
-							label="Action required"
+							label={labels.actionRequired}
 							checked={actionRequired}
 							onCheckedChange={(checked) => onActionRequiredChange?.(checked === true)}
 						/>
 					)}
 
-					<DsButton
-						design="v1.2"
-						buttonType="primary"
-						size="small"
-						disabled={!hasContent}
-						onClick={handleSend}
-						aria-label="Send"
-					>
-						<DsIcon icon="send" size="tiny" />
-					</DsButton>
+					{sendButton}
 				</div>
 			)}
 		</div>

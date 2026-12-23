@@ -1,7 +1,10 @@
 import type { CSSProperties, ReactNode, Ref } from 'react';
-import type { CommentAction } from '../comment-shared';
+import type { CommentAction, CommentActionsLocale } from '../comment-shared';
 
-export type { CommentAction } from '../comment-shared';
+export type { CommentAction, CommentActionsLocale } from '../comment-shared';
+
+export const commentCardActionsVisibilities = ['hover', 'always'] as const;
+export type CommentCardActionsVisibility = (typeof commentCardActionsVisibilities)[number];
 
 export interface CommentAuthor {
 	/**
@@ -90,11 +93,39 @@ export interface CommentData {
 	 */
 	referenceTag?: ReactNode;
 	/**
+	 * Heading shown on the card, e.g. the name of the commented item. Cut off with an ellipsis after one line.
+	 */
+	title?: string;
+	/**
+	 * Secondary line shown under `title`. Cut off with an ellipsis after one line.
+	 */
+	subtitle?: string;
+	/**
 	 * Whether the comment is flagged as requiring action. Drives the action-required
 	 * highlight.
 	 * @default false
 	 */
 	isActionRequired?: boolean;
+}
+
+export interface DsCommentCardLocale extends CommentActionsLocale {
+	/**
+	 * Accessible name of the resolve button.
+	 * @default 'Resolve comment'
+	 */
+	resolveComment?: string;
+	/**
+	 * Accessible name of the resolve button once resolved.
+	 * @default 'Unresolve comment'
+	 */
+	unresolveComment?: string;
+	/** @default (count) => count === 1 ? '1 reply' : `${count} replies` */
+	replyCount?: (count: number) => string;
+	/**
+	 * Accessible name of the card. Include the state, since screen readers get no other hint of it.
+	 * @default (comment) => `Comment #${comment.numericId} by ${comment.author.name}`, then the title and state
+	 */
+	cardLabel?: (comment: CommentData) => string;
 }
 
 export interface DsCommentCardProps {
@@ -123,6 +154,19 @@ export interface DsCommentCardProps {
 	 * @default hidden
 	 */
 	overflow?: 'hidden' | 'displayed';
+	/**
+	 * When the card actions are visible. Use `always` for touch and keyboard users.
+	 * @default 'hover'
+	 */
+	actionsVisibility?: CommentCardActionsVisibility;
+	locale?: DsCommentCardLocale;
+	slots?: {
+		/**
+		 * Extra actions shown before the built-in ones. Clicking them does not call `onClick`.
+		 * They sit inside the card's `<button>`, so screen readers may not announce them separately.
+		 */
+		actions?: ReactNode;
+	};
 	/**
 	 * Called when the card body is clicked (typically opens the thread in a bubble/drawer).
 	 */
