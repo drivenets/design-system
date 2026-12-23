@@ -1,4 +1,5 @@
 import type { CommentAction, CommentMessage, CommentAuthor } from '../../../ds-comment-card';
+import type { DsThreadItemProps } from '../ds-thread-item';
 
 export interface DsCommentThreadProps {
 	/**
@@ -15,6 +16,20 @@ export interface DsCommentThreadProps {
 	 * can edit or delete.
 	 */
 	currentUser?: CommentAuthor;
+	/**
+	 * Decides whether the viewer can edit and delete a message, replacing the check against `currentUser`.
+	 */
+	canModifyMessage?: (message: CommentMessage) => boolean;
+	/**
+	 * Keeps the first message in view while replies scroll. When `false`, the whole thread scrolls.
+	 * @default true
+	 */
+	pinInitialMessage?: boolean;
+	/**
+	 * Formats message times. Defaults to English relative time, e.g. "2h ago".
+	 */
+	formatTimestamp?: DsThreadItemProps['formatTimestamp'];
+	locale?: DsThreadItemProps['locale'];
 	/**
 	 * Id of the message whose inline editor is open; `null` closes it.
 	 * An editor whose save is pending or failed stays open until the user saves or cancels.

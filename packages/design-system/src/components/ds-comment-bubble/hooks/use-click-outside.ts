@@ -2,7 +2,7 @@ import { useEffect, type RefObject } from 'react';
 
 export const useClickOutside = (
 	ref: RefObject<HTMLElement | null>,
-	onClickOutside: (() => void) | undefined,
+	onClickOutside: ((event: MouseEvent) => void) | undefined,
 	enabled: boolean = true,
 ): void => {
 	useEffect(() => {
@@ -12,7 +12,7 @@ export const useClickOutside = (
 
 		const handleClickOutside = (event: MouseEvent) => {
 			if (ref.current && !ref.current.contains(event.target as Node)) {
-				onClickOutside();
+				onClickOutside(event);
 			}
 		};
 

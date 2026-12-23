@@ -106,6 +106,18 @@ $transition-duration: 0.2s;
 	}
 }
 
+.limitedHeight {
+	max-height: var(--comment-bubble-max-height);
+
+	&.thread {
+		height: auto;
+	}
+
+	.textarea {
+		max-height: min($input-max-height, calc(var(--comment-bubble-max-height) / 2));
+	}
+}
+
 .header {
 	display: flex;
 	align-items: center;
