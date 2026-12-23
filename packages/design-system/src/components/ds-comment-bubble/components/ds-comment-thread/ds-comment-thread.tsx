@@ -11,6 +11,10 @@ export const DsCommentThread = ({
 	messages,
 	commentAuthor,
 	currentUser,
+	canModifyMessage,
+	pinInitialMessage = true,
+	formatTimestamp,
+	locale,
 	editingMessageId: editingMessageIdProp,
 	onEditingMessageIdChange,
 	onEditMessage,
@@ -19,6 +23,7 @@ export const DsCommentThread = ({
 	onResolved,
 	onUnresolved,
 	className,
+	...rest
 }: DsCommentThreadProps) => {
 	const scrollContainerRef = useRef<HTMLDivElement>(null);
 	const bottomRef = useRef<HTMLDivElement>(null);
@@ -36,6 +41,11 @@ export const DsCommentThread = ({
 
 	useEffect(() => {
 		latestEditingIdRef.current = editingMessageId;
+
+		// A save that settles after unmount must not close an editor in the next thread.
+		return () => {
+			latestEditingIdRef.current = null;
+		};
 	}, [editingMessageId]);
 
 	const setEditingMessageId = (next: string | null) => {
@@ -63,14 +73,15 @@ export const DsCommentThread = ({
 
 	const isCurrentUserMessage = (author: CommentAuthor): boolean => currentUser?.id === author.id;
 	const isCommentAuthorMessage = (author: CommentAuthor): boolean => commentAuthor.id === author.id;
-	const canModify = (author: CommentAuthor): boolean => isCurrentUserMessage(author);
+	const canModify = (message: CommentMessage): boolean =>
+		canModifyMessage ? canModifyMessage(message) : isCurrentUserMessage(message.author);
 
 	if (!initialMessage) {
 		return null;
 	}
 
 	const renderItem = (message: CommentMessage) => {
-		const modifiable = canModify(message.author);
+		const modifiable = canModify(message);
 
 		return (
 			<DsThreadItem
@@ -79,6 +90,8 @@ export const DsCommentThread = ({
 				author={message.author}
 				content={message.content}
 				createdAt={message.createdAt}
+				formatTimestamp={formatTimestamp}
+				locale={locale}
 				isCommentAuthorMessage={isCommentAuthorMessage(message.author)}
 				isResolved={message.isResolved}
 				canModify={modifiable}
@@ -94,14 +107,19 @@ export const DsCommentThread = ({
 	};
 
 	return (
-		<div className={classNames(styles.thread, className)}>
+		<div
+			{...rest}
+			className={classNames(styles.thread, { [styles.scrollAll]: !pinInitialMessage }, className)}
+		>
 			<div className={styles.initialComment}>
 				{renderItem(initialMessage)}
-				<div
-					className={classNames(styles.overflowShadow, {
-						[styles.visible]: hasOverflow,
-					})}
-				/>
+				{pinInitialMessage && (
+					<div
+						className={classNames(styles.overflowShadow, {
+							[styles.visible]: hasOverflow,
+						})}
+					/>
+				)}
 			</div>
 
 			{followingMessages.length > 0 && (

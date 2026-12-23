@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { resetLocalTimeZone, setLocalTimeZone } from '@internationalized/date';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import DsDatePicker from '../ds-date-picker';
@@ -13,6 +14,7 @@ describe('DsDatePicker', () => {
 
 	afterEach(() => {
 		vi.useRealTimers();
+		resetLocalTimeZone();
 	});
 
 	it('should select a date via calendar', async () => {
@@ -55,6 +57,20 @@ describe('DsDatePicker', () => {
 		await jan15Button.click();
 
 		expect(input).toHaveValue('01/15/2026, 12:00 AM');
+
+		await userEvent.keyboard('{Escape}');
+	});
+
+	it('should name each day of a midnight value after the day it shows', async () => {
+		setLocalTimeZone('Asia/Tokyo');
+
+		await page.render(<DsDatePicker value={new Date('2026-01-15T00:00:00+09:00')} disablePortal />);
+
+		await page.getByRole('button', { name: /open calendar/i }).click();
+
+		await expect
+			.element(page.getByRole('button', { name: 'Selected date. Thursday, January 15, 2026' }))
+			.toHaveTextContent('15');
 
 		await userEvent.keyboard('{Escape}');
 	});
@@ -183,6 +199,98 @@ describe('DsDatePicker', () => {
 
 		await input.click();
 		await userEvent.type(input, 'xyz');
+		input.element().blur();
+
+		await expect.element(input).toHaveValue('03/20/2026');
+	});
+
+	it('should select the same day again after the value is cleared from outside', async () => {
+		function Wrapper() {
+			const [value, setValue] = useState<Date | null>(null);
+
+			return (
+				<>
+					<button type="button" onClick={() => setValue(null)}>
+						Reset
+					</button>
+					<DsDatePicker value={value} onChange={setValue} />
+				</>
+			);
+		}
+
+		await page.render(<Wrapper />);
+
+		const input = page.getByPlaceholder('mm/dd/yyyy');
+		const day = page.getByRole('button', { name: 'Choose Tuesday, January 20, 2026' });
+
+		await page.getByRole('button', { name: /open calendar/i }).click();
+		await day.click();
+		await expect.element(input).toHaveValue('01/20/2026');
+
+		await page.getByRole('button', { name: 'Reset' }).click();
+		await expect.element(input).toHaveValue('');
+
+		await page.getByRole('button', { name: /open calendar/i }).click();
+		await day.click();
+
+		await expect.element(input).toHaveValue('01/20/2026');
+	});
+
+	it('should select and clear a date when uncontrolled', async () => {
+		await page.render(<DsDatePicker defaultValue={new Date('2026-01-10T00:00:00')} />);
+
+		const input = page.getByPlaceholder('mm/dd/yyyy');
+
+		await page.getByRole('button', { name: /open calendar/i }).click();
+		await page.getByRole('button', { name: 'Choose Tuesday, January 20, 2026' }).click();
+		await expect.element(input).toHaveValue('01/20/2026');
+
+		await input.hover();
+		await page.getByRole('button', { name: /clear date/i }).click();
+		await expect.element(input).toHaveValue('');
+
+		input.element().blur();
+		await page.getByRole('button', { name: /open calendar/i }).click();
+		await page.getByRole('button', { name: 'Choose Tuesday, January 20, 2026' }).click();
+
+		await expect.element(input).toHaveValue('01/20/2026');
+	});
+
+	it('should not keep a partly typed year when the full date is out of range', async () => {
+		const onChange = vi.fn();
+
+		function Wrapper() {
+			const [value, setValue] = useState<Date | null>(null);
+
+			return (
+				<DsDatePicker
+					value={value}
+					onChange={(next) => {
+						onChange(next);
+						setValue(next);
+					}}
+					max={new Date('2026-03-10T00:00:00')}
+				/>
+			);
+		}
+
+		await page.render(<Wrapper />);
+
+		const input = page.getByPlaceholder('mm/dd/yyyy');
+
+		await userEvent.type(input, '03/20/2026');
+		input.element().blur();
+
+		await expect.element(input).toHaveValue('');
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it('should accept a two-digit year on blur', async () => {
+		await page.render(<DsDatePicker />);
+
+		const input = page.getByPlaceholder('mm/dd/yyyy');
+
+		await userEvent.type(input, '03/20/26');
 		input.element().blur();
 
 		await expect.element(input).toHaveValue('03/20/2026');

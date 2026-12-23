@@ -517,3 +517,256 @@ const CustomFormatter = () => <DsCommentCard
 		date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
 	}
 />;
+
+## With Title
+
+### Show code
+<DsCommentCard
+  comment={{
+    author: {
+      avatarSrc: 'https://i.pravatar.cc/40?img=1',
+      id: 'user-1',
+      name: 'Karen J.'
+    },
+    createdAt: new Date('2026-02-09T09:00:00.000Z'),
+    id: 'comment-1',
+    isResolved: false,
+    messages: [
+      {
+        author: {
+          avatarSrc: 'https://i.pravatar.cc/40?img=1',
+          id: 'user-1',
+          name: 'Karen J.'
+        },
+        content: 'We need to review the resource allocation for this project.',
+        createdAt: new Date('2026-02-09T09:00:00.000Z'),
+        id: 'msg-1',
+        isInitialMessage: true
+      },
+      {
+        author: {
+          avatarSrc: 'https://i.pravatar.cc/40?img=2',
+          id: 'user-2',
+          name: 'John D.'
+        },
+        content: 'That makes sense. I can help coordinate with the team.',
+        createdAt: new Date('2026-02-09T11:00:00.000Z'),
+        id: 'msg-2'
+      }
+    ],
+    numericId: 63,
+    subtitle: 'Migration workflow, step 4',
+    title: 'Core router replacement'
+  }}
+  onClick={() => {}}
+  onDelete={() => {}}
+  onEdit={() => {}}
+  onResolve={() => {}}
+  onUnresolve={() => {}}
+/>
+
+### MCP manifest
+const WithTitle = () => (
+  <DsCommentCard
+    onClick={fn()}
+    onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
+    comment={{
+    	id: 'comment-1',
+    	numericId: 63,
+    	author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+    	createdAt: new Date('2026-02-09T09:00:00Z'),
+    	isResolved: false,
+    	title: 'Core router replacement',
+    	subtitle: 'Migration workflow, step 4',
+    	messages: [
+    		{
+    			id: 'msg-1',
+    			author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+    			content: 'We need to review the resource allocation for this project.',
+    			createdAt: new Date('2026-02-09T09:00:00Z'),
+    			isInitialMessage: true,
+    		},
+    		{
+    			id: 'msg-2',
+    			author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+    			content: 'That makes sense. I can help coordinate with the team.',
+    			createdAt: new Date('2026-02-09T11:00:00Z'),
+    		},
+    	],
+    }}
+  />
+);
+
+## With Custom Actions
+
+### Show code
+<DsCommentCard
+  actionsVisibility="always"
+  comment={{
+    author: {
+      avatarSrc: 'https://i.pravatar.cc/40?img=1',
+      id: 'user-1',
+      name: 'Karen J.'
+    },
+    createdAt: new Date('2026-02-09T09:00:00.000Z'),
+    id: 'comment-1',
+    isResolved: false,
+    messages: [
+      {
+        author: {
+          avatarSrc: 'https://i.pravatar.cc/40?img=1',
+          id: 'user-1',
+          name: 'Karen J.'
+        },
+        content: 'We need to review the resource allocation for this project.',
+        createdAt: new Date('2026-02-09T09:00:00.000Z'),
+        id: 'msg-1',
+        isInitialMessage: true
+      },
+      {
+        author: {
+          avatarSrc: 'https://i.pravatar.cc/40?img=2',
+          id: 'user-2',
+          name: 'John D.'
+        },
+        content: 'That makes sense. I can help coordinate with the team.',
+        createdAt: new Date('2026-02-09T11:00:00.000Z'),
+        id: 'msg-2'
+      }
+    ],
+    numericId: 63
+  }}
+  onClick={() => {}}
+  onDelete={() => {}}
+  onEdit={() => {}}
+  onResolve={() => {}}
+  onUnresolve={() => {}}
+  slots={{
+    actions: <DsButtonV3 aria-label="Pin comment" icon="keep" size="tiny" variant="tertiary"/>
+  }}
+/>
+
+### MCP manifest
+const WithCustomActions = () => (
+  <DsCommentCard
+    onClick={fn()}
+    onResolve={fn()}
+    onUnresolve={fn()}
+    onEdit={fn()}
+    onDelete={fn()}
+    actionsVisibility="always"
+    slots={{
+    	actions: <DsButtonV3 variant="tertiary" size="tiny" icon="keep" aria-label="Pin comment" />,
+    }}
+    comment={{
+    	id: 'comment-1',
+    	numericId: 63,
+    	author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+    	createdAt: new Date('2026-02-09T09:00:00Z'),
+    	isResolved: false,
+    	messages: [
+    		{
+    			id: 'msg-1',
+    			author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+    			content: 'We need to review the resource allocation for this project.',
+    			createdAt: new Date('2026-02-09T09:00:00Z'),
+    			isInitialMessage: true,
+    		},
+    		{
+    			id: 'msg-2',
+    			author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+    			content: 'That makes sense. I can help coordinate with the team.',
+    			createdAt: new Date('2026-02-09T11:00:00Z'),
+    		},
+    	],
+    }}
+  />
+);
+
+## Localized
+
+### Show code
+{
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: (args) => (
+		<DsCommentCard
+			{...args}
+			actionsVisibility="always"
+			formatTimestamp={(date) => date.toLocaleDateString('de-DE')}
+			locale={{
+				moreActions: 'Weitere Aktionen',
+				edit: 'Bearbeiten',
+				delete: 'Löschen',
+				resolve: 'Erledigen',
+				resolveComment: 'Kommentar erledigen',
+				replyCount: (count) => (count === 1 ? '1 Antwort' : `${String(count)} Antworten`),
+				cardLabel: (comment) => `Kommentar ${String(comment.numericId)} von ${comment.author.name}`,
+			}}
+			comment={{
+				id: 'comment-1',
+				numericId: 63,
+				author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+				createdAt: new Date('2026-02-09T09:00:00Z'),
+				isResolved: false,
+				messages: [
+					{
+						id: 'msg-1',
+						author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+						content: 'We need to review the resource allocation for this project.',
+						createdAt: new Date('2026-02-09T09:00:00Z'),
+						isInitialMessage: true,
+					},
+					{
+						id: 'msg-2',
+						author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+						content: 'That makes sense. I can help coordinate with the team.',
+						createdAt: new Date('2026-02-09T11:00:00Z'),
+					},
+				],
+			}}
+		/>
+	),
+}
+
+### MCP manifest
+const Localized = () => <DsCommentCard
+	onClick={fn()} onResolve={fn()} onUnresolve={fn()} onEdit={fn()} onDelete={fn()}
+	actionsVisibility="always"
+	formatTimestamp={(date) => date.toLocaleDateString('de-DE')}
+	locale={{
+		moreActions: 'Weitere Aktionen',
+		edit: 'Bearbeiten',
+		delete: 'Löschen',
+		resolve: 'Erledigen',
+		resolveComment: 'Kommentar erledigen',
+		replyCount: (count) => (count === 1 ? '1 Antwort' : `${String(count)} Antworten`),
+		cardLabel: (comment) => `Kommentar ${String(comment.numericId)} von ${comment.author.name}`,
+	}}
+	comment={{
+		id: 'comment-1',
+		numericId: 63,
+		author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+		createdAt: new Date('2026-02-09T09:00:00Z'),
+		isResolved: false,
+		messages: [
+			{
+				id: 'msg-1',
+				author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+				content: 'We need to review the resource allocation for this project.',
+				createdAt: new Date('2026-02-09T09:00:00Z'),
+				isInitialMessage: true,
+			},
+			{
+				id: 'msg-2',
+				author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+				content: 'That makes sense. I can help coordinate with the team.',
+				createdAt: new Date('2026-02-09T11:00:00Z'),
+			},
+		],
+	}}
+/>;

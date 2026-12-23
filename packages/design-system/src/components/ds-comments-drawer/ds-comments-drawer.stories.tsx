@@ -1,8 +1,11 @@
+// cspell:ignore kommentare suchen filtern antwort antworten autor anwenden löschen kalender öffnen
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
 import { DsCommentsDrawer } from './index';
+import styles from './ds-comments-drawer.stories.module.scss';
 import { DsButtonV3 } from '../ds-button-v3';
+import { DsCommentBubble } from '../ds-comment-bubble';
 import type { CommentData } from '../ds-comment-card';
 
 const karen = { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' };
@@ -170,8 +173,116 @@ export const CustomEmptyMessage: Story = {
 };
 
 /**
+ * Fill a narrow container with `width="100%"`, shorten messages with `overflow="hidden"`, and add
+ * your own card actions with `renderCardActions`.
+ */
+export const Customized: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	args: {
+		open: true,
+	},
+	render: (args) => (
+		<DsCommentsDrawer
+			{...args}
+			title="Notes (1)"
+			width="100%"
+			overflow="hidden"
+			actionsVisibility="always"
+			renderCardActions={() => (
+				<DsButtonV3 variant="tertiary" size="tiny" icon="keep" aria-label="Pin comment" />
+			)}
+			comments={[
+				{
+					id: 'comment-1',
+					numericId: 63,
+					author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+					createdAt: new Date('2026-02-09T09:00:00Z'),
+					isResolved: false,
+					title: 'Core router replacement',
+					subtitle: 'Migration workflow, step 4',
+					messages: [
+						{
+							id: 'msg-1',
+							author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+							content: 'We need to review the resource allocation for this project.',
+							createdAt: new Date('2026-02-09T09:00:00Z'),
+							isInitialMessage: true,
+						},
+						{
+							id: 'msg-2',
+							author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+							content: 'That makes sense. I can help coordinate with the team.',
+							createdAt: new Date('2026-02-09T11:00:00Z'),
+						},
+					],
+				},
+			]}
+		/>
+	),
+};
+
+/**
+ * Translate the drawer with `locale`, its cards with `locale.card` and the filters dialog with
+ * `locale.filters`.
+ */
+export const Localized: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	args: {
+		open: true,
+	},
+	render: (args) => (
+		<DsCommentsDrawer
+			{...args}
+			formatTimestamp={(date) => date.toLocaleDateString('de-DE')}
+			locale={{
+				title: (count) => `${String(count)} Kommentare`,
+				search: 'Suchen',
+				filter: 'Filtern',
+				card: { replyCount: (count) => (count === 1 ? '1 Antwort' : `${String(count)} Antworten`) },
+				filters: {
+					title: 'Filter',
+					author: 'Autor',
+					apply: 'Anwenden',
+					clearAll: 'Alle löschen',
+					datePicker: { language: 'de-DE', openCalendarLabel: 'Kalender öffnen' },
+				},
+			}}
+			comments={[
+				{
+					id: 'comment-1',
+					numericId: 63,
+					author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+					createdAt: new Date('2026-02-09T09:00:00Z'),
+					isResolved: false,
+					messages: [
+						{
+							id: 'msg-1',
+							author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+							content: 'We need to review the resource allocation for this project.',
+							createdAt: new Date('2026-02-09T09:00:00Z'),
+							isInitialMessage: true,
+						},
+						{
+							id: 'msg-2',
+							author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+							content: 'That makes sense. I can help coordinate with the team.',
+							createdAt: new Date('2026-02-09T11:00:00Z'),
+						},
+					],
+				},
+			]}
+		/>
+	),
+};
+
+/**
  * Fully controlled drawer opened from a trigger button, with live search, selection,
- * resolve and unresolve, and show-resolved state.
+ * resolve and unresolve, action-required, delete, and show-resolved state. A clicked comment opens
+ * in a bubble with a reply field, and Edit opens the editor of its first message.
  */
 export const Interactive: Story = {
 	tags: ['!manifest'],
@@ -186,8 +297,55 @@ export const Interactive: Story = {
 
 		const [selectedCommentId, setSelectedCommentId] = useState<string | null>(null);
 
+		const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
+
+		const [reply, setReply] = useState('');
+
+		const selectedComment = comments.find((comment) => comment.id === selectedCommentId);
+
+		const openComment = (commentId: string, messageId: string | null = null) => {
+			setSelectedCommentId(commentId);
+			setEditingMessageId(messageId);
+			setReply('');
+		};
+
+		const saveMessage = (messageId: string, content: string) => {
+			setComments((prev) =>
+				prev.map((comment) => ({
+					...comment,
+					messages: comment.messages.map((message) =>
+						message.id === messageId ? { ...message, content } : message,
+					),
+				})),
+			);
+		};
+
+		const sendReply = (commentId: string, content: string) => {
+			const message = {
+				id: `msg-${String(Date.now())}`,
+				author: karen,
+				content,
+				createdAt: new Date(),
+			};
+
+			setComments((prev) =>
+				prev.map((c) => (c.id === commentId ? { ...c, messages: [...c.messages, message] } : c)),
+			);
+			setReply('');
+		};
+
 		const setResolved = (commentId: string, isResolved: boolean) => {
 			setComments((prev) => prev.map((c) => (c.id === commentId ? { ...c, isResolved } : c)));
+		};
+
+		const toggleActionRequired = (commentId: string) => {
+			setComments((prev) =>
+				prev.map((c) => (c.id === commentId ? { ...c, isActionRequired: !c.isActionRequired } : c)),
+			);
+		};
+
+		const deleteComment = (commentId: string) => {
+			setComments((prev) => prev.filter((c) => c.id !== commentId));
 		};
 
 		return (
@@ -202,16 +360,37 @@ export const Interactive: Story = {
 					showResolved={showResolved}
 					onShowResolvedChange={setShowResolved}
 					selectedCommentId={selectedCommentId}
-					onCommentClick={(comment) => setSelectedCommentId(comment.id)}
+					onCommentClick={(comment) => openComment(comment.id)}
 					onResolveComment={(commentId) => setResolved(commentId, true)}
 					onUnresolveComment={(commentId) => setResolved(commentId, false)}
-					onEdit={fn()}
-					onToggleActionRequired={fn()}
+					onEdit={(commentId) =>
+						openComment(commentId, comments.find((comment) => comment.id === commentId)?.messages[0]?.id)
+					}
+					onToggleActionRequired={toggleActionRequired}
 					onForward={fn()}
 					onMarkUnread={fn()}
 					onCopyLink={fn()}
-					onDelete={fn()}
+					onDelete={deleteComment}
 				/>
+				{open && selectedComment && (
+					<DsCommentBubble
+						className={styles.bubble}
+						comment={selectedComment}
+						currentUser={karen}
+						actionRequired={selectedComment.isActionRequired}
+						value={reply}
+						onValueChange={setReply}
+						onSend={(content) => sendReply(selectedComment.id, content)}
+						canModifyMessage={() => true}
+						maxHeight={480}
+						editingMessageId={editingMessageId}
+						onEditingMessageIdChange={setEditingMessageId}
+						onEditMessage={saveMessage}
+						onResolve={() => setResolved(selectedComment.id, true)}
+						onUnresolve={() => setResolved(selectedComment.id, false)}
+						onClose={() => setSelectedCommentId(null)}
+					/>
+				)}
 			</>
 		);
 	},

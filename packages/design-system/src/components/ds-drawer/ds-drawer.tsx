@@ -24,6 +24,7 @@ const DsDrawerRoot = ({
 	style,
 	className,
 	children,
+	...rest
 }: DsDrawerProps) => {
 	const resolvedColumns = useResponsiveValue(columns);
 	useArkDialogBodyLockCleanup(open, backdrop);
@@ -65,6 +66,7 @@ const DsDrawerRoot = ({
 				{backdrop && <Dialog.Backdrop className={styles.backdrop} />}
 				<Dialog.Positioner className={styles.positioner}>
 					<Dialog.Content
+						{...rest}
 						style={style}
 						className={classNames(
 							styles.drawer,

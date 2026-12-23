@@ -153,7 +153,10 @@ const DsPopoverRoot = ({
 				onInteractOutside={
 					onInteractOutside
 						? (event) => {
-								const dsEvent = new Event('interactOutside', { cancelable: true });
+								const dsEvent = new CustomEvent('interactOutside', {
+									cancelable: true,
+									detail: { target: event.detail.target },
+								});
 								onInteractOutside(dsEvent);
 
 								if (dsEvent.defaultPrevented) {

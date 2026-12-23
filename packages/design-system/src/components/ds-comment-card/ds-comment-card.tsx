@@ -1,13 +1,31 @@
 import classNames from 'classnames';
 import styles from './ds-comment-card.module.scss';
-import type { DsCommentCardProps } from './ds-comment-card.types';
+import type { CommentData, DsCommentCardLocale, DsCommentCardProps } from './ds-comment-card.types';
 import { DsAvatarGroup } from '../ds-avatar-group';
 import { DsButton } from '../ds-button';
 import { DsIcon } from '../ds-icon';
 import { DsTag } from '../ds-tag';
 import { DsDropdownMenu } from '../ds-dropdown-menu';
 import { formatRelativeTime } from '../../utils/format-relative-time';
-import { CommentResolveButton } from '../comment-shared';
+import { CommentResolveButton, defaultCommentActionsLocale } from '../comment-shared';
+
+const getCardLabel = ({ numericId, author, title, isActionRequired, isResolved }: CommentData) =>
+	[
+		`Comment #${String(numericId)} by ${author.name}`,
+		title,
+		isActionRequired && 'action required',
+		isResolved && 'resolved',
+	]
+		.filter(Boolean)
+		.join(', ');
+
+const defaultLocale: Required<DsCommentCardLocale> = Object.freeze({
+	...defaultCommentActionsLocale,
+	resolveComment: 'Resolve comment',
+	unresolveComment: 'Unresolve comment',
+	replyCount: (count: number) => (count === 1 ? '1 reply' : `${String(count)} replies`),
+	cardLabel: getCardLabel,
+});
 
 export const DsCommentCard = ({
 	ref,
@@ -15,6 +33,9 @@ export const DsCommentCard = ({
 	disabled = false,
 	selected = false,
 	overflow = 'hidden',
+	actionsVisibility = 'hover',
+	locale,
+	slots,
 	onClick,
 	onResolve,
 	onUnresolve,
@@ -27,8 +48,20 @@ export const DsCommentCard = ({
 	formatTimestamp = formatRelativeTime,
 	className,
 	style,
+	...rest
 }: DsCommentCardProps) => {
-	const { numericId, author, createdAt, messages, referenceTag, isActionRequired, isResolved } = comment;
+	const labels = { ...defaultLocale, ...locale };
+	const {
+		numericId,
+		author,
+		createdAt,
+		messages,
+		referenceTag,
+		title,
+		subtitle,
+		isActionRequired,
+		isResolved,
+	} = comment;
 
 	const initialMessage = messages.find((m) => m.isInitialMessage) || messages[0];
 	const replyCount = messages.length - 1;
@@ -65,6 +98,7 @@ export const DsCommentCard = ({
 
 	return (
 		<button
+			{...rest}
 			ref={ref}
 			type="button"
 			className={classNames(
@@ -79,7 +113,8 @@ export const DsCommentCard = ({
 			data-resolved={isResolved ? '' : undefined}
 			data-selected={selected ? '' : undefined}
 			aria-current={selected || undefined}
-			aria-label={`Comment #${String(numericId)} by ${author.name}${isActionRequired ? ', action required' : ''}${isResolved ? ', resolved' : ''}`}
+			aria-label={labels.cardLabel(comment)}
+			data-comment-id={comment.id}
 		>
 			<div
 				className={classNames(styles.sideColor, {
@@ -98,49 +133,64 @@ export const DsCommentCard = ({
 								{renderReferenceTag()}
 							</div>
 
+							{(title || subtitle) && (
+								<div className={styles.titles}>
+									{title && <span className={styles.title}>{title}</span>}
+									{subtitle && <span className={styles.subtitle}>{subtitle}</span>}
+								</div>
+							)}
+
 							<div className={styles.authorInfo}>
 								<span className={styles.authorName}>{author.name}</span>
 								<span className={styles.timestamp}>{formatTimestamp(createdAt)}</span>
 							</div>
 						</div>
 
-						<div className={styles.actions}>
+						<div
+							role="presentation"
+							className={classNames(styles.actions, {
+								[styles.actionsVisible]: actionsVisibility === 'always',
+							})}
+							onClick={(event) => event.stopPropagation()}
+						>
+							{slots?.actions}
+
 							{showMoreMenu && (
 								<DsDropdownMenu.Root>
 									<DsDropdownMenu.Trigger asChild>
-										<DsButton design="v1.2" buttonType="tertiary" size="tiny" aria-label="More actions">
+										<DsButton design="v1.2" buttonType="tertiary" size="tiny" aria-label={labels.moreActions}>
 											<DsIcon icon="more_vert" size="tiny" />
 										</DsButton>
 									</DsDropdownMenu.Trigger>
 									<DsDropdownMenu.Content className={styles.dropdownContent}>
 										{onEdit && (
 											<DsDropdownMenu.Item value="edit" onClick={() => onEdit()}>
-												Edit
+												{labels.edit}
 											</DsDropdownMenu.Item>
 										)}
 										{onToggleActionRequired && (
 											<DsDropdownMenu.Item value="toggle-action" onClick={() => onToggleActionRequired()}>
-												{isActionRequired ? 'Remove action requirement' : 'Require action'}
+												{isActionRequired ? labels.removeActionRequirement : labels.requireAction}
 											</DsDropdownMenu.Item>
 										)}
 										{onForward && (
 											<DsDropdownMenu.Item value="forward" onClick={() => onForward()}>
-												Forward
+												{labels.forward}
 											</DsDropdownMenu.Item>
 										)}
 										{onMarkUnread && (
 											<DsDropdownMenu.Item value="mark-unread" onClick={() => onMarkUnread()}>
-												Mark as &apos;Unread&apos;
+												{labels.markUnread}
 											</DsDropdownMenu.Item>
 										)}
 										{onCopyLink && (
 											<DsDropdownMenu.Item value="copy-link" onClick={() => onCopyLink()}>
-												Copy link
+												{labels.copyLink}
 											</DsDropdownMenu.Item>
 										)}
 										{onDelete && (
 											<DsDropdownMenu.Item value="delete" onClick={() => onDelete()}>
-												Delete
+												{labels.delete}
 											</DsDropdownMenu.Item>
 										)}
 									</DsDropdownMenu.Content>
@@ -151,8 +201,10 @@ export const DsCommentCard = ({
 								resolved={isResolved}
 								onResolve={onResolve}
 								onUnresolve={onUnresolve}
-								resolveLabel="Resolve comment"
-								unresolveLabel="Unresolve comment"
+								resolveLabel={labels.resolveComment}
+								unresolveLabel={labels.unresolveComment}
+								resolveTooltip={labels.resolve}
+								unresolveTooltip={labels.unresolve}
 							/>
 						</div>
 					</div>
@@ -167,11 +219,7 @@ export const DsCommentCard = ({
 						{initialMessage?.content}
 					</p>
 
-					{replyCount > 0 && (
-						<span className={styles.replyCount}>
-							{replyCount} {replyCount === 1 ? 'reply' : 'replies'}
-						</span>
-					)}
+					{replyCount > 0 && <span className={styles.replyCount}>{labels.replyCount(replyCount)}</span>}
 				</div>
 			</div>
 		</button>

@@ -44,7 +44,10 @@ export const useTagOverflowCalculation = ({
 
 		const availableWidth = getContainerAvailableWidth(tagsArea);
 
-		const { count } = fitTagsInRow(tagWidths, availableWidth, gap);
+		const fitting = fitTagsInRow(tagWidths, availableWidth, gap).count;
+		// A container that wraps gives the tags a full row, where one truncated tag still reads.
+		const wraps = tagsArea.parentElement && getComputedStyle(tagsArea.parentElement).flexWrap === 'wrap';
+		const count = wraps ? Math.max(fitting, 1) : fitting;
 		const hasOverflow = count < tagWidths.length;
 
 		setState({ visibleTagCount: count, hasOverflow });

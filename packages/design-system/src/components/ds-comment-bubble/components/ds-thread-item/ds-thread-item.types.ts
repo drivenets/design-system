@@ -1,4 +1,34 @@
-import type { CommentAction, CommentAuthor } from '../../../ds-comment-card';
+import type { CommentAction, CommentActionsLocale, CommentAuthor } from '../../../ds-comment-card';
+
+export interface DsThreadItemLocale extends Pick<
+	CommentActionsLocale,
+	'moreActions' | 'edit' | 'markUnread' | 'delete' | 'resolve' | 'unresolve'
+> {
+	/**
+	 * Accessible name of the resolve button.
+	 * @default 'Mark message as resolved'
+	 */
+	resolveMessage?: string;
+	/**
+	 * Accessible name of the resolve button once resolved.
+	 * @default 'Mark message as unresolved'
+	 */
+	unresolveMessage?: string;
+	/**
+	 * Accessible name of the message editor.
+	 * @default 'Edit message'
+	 */
+	editMessage?: string;
+	/** @default 'Save' */
+	save?: string;
+	/** @default 'Cancel' */
+	cancel?: string;
+	/**
+	 * Shown when `onEdit` rejects.
+	 * @default 'Could not save your changes. Try again.'
+	 */
+	saveError?: string;
+}
 
 export interface DsThreadItemProps {
 	/**
@@ -41,6 +71,11 @@ export interface DsThreadItemProps {
 	 * An editor whose save is pending or failed stays open until the user saves or cancels.
 	 */
 	editing?: boolean;
+	/**
+	 * Formats the message time. Defaults to English relative time, e.g. "2h ago".
+	 */
+	formatTimestamp?: (date: Date) => string;
+	locale?: DsThreadItemLocale;
 	/**
 	 * Called when the inline editor opens or closes. Receives the new state.
 	 */

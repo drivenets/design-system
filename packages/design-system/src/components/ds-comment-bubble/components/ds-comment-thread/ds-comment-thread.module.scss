@@ -43,6 +43,15 @@ $transition-duration: 0.2s;
 	}
 }
 
+.scrollAll {
+	overflow-y: auto;
+
+	.followingComments {
+		flex: none;
+		overflow: visible;
+	}
+}
+
 .overflowShadow {
 	position: absolute;
 	bottom: 0;

@@ -63,3 +63,7 @@ $transition-duration: 0.2s;
 	border-radius: $border-radius-circle;
 	object-fit: cover;
 }
+
+.noAvatarTooltip {
+	pointer-events: none;
+}

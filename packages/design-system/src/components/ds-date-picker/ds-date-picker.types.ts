@@ -2,7 +2,16 @@ import type { DatePickerRootProps } from '@ark-ui/react/date-picker';
 import type { DsTextInputProps } from '../ds-text-input';
 import type { DsTimePickerProps } from '../ds-time-picker';
 
+export type DsDatePickerView = 'day' | 'month' | 'year';
+
+export type DsDatePickerDayState = 'available' | 'selected' | 'unavailable';
+
 export interface DsDatePickerLocale {
+	/**
+	 * BCP 47 tag for the month and weekday names, e.g. `de-DE`. The typed format stays mm/dd/yyyy.
+	 * @default 'en-US'
+	 */
+	language?: string;
 	/**
 	 * aria-label for the button that opens the calendar popover
 	 */
@@ -15,6 +24,26 @@ export interface DsDatePickerLocale {
 	 * aria-label for the clear button
 	 */
 	clearLabel?: string;
+	/**
+	 * aria-label for the calendar popover
+	 */
+	calendarLabel?: string;
+	/**
+	 * aria-label for the button that goes back by a month, a year or a decade, depending on the view
+	 */
+	previousLabel?: (view: DsDatePickerView) => string;
+	/**
+	 * aria-label for the button that goes forward by a month, a year or a decade, depending on the view
+	 */
+	nextLabel?: (view: DsDatePickerView) => string;
+	/**
+	 * Accessible description of the button that opens the month or year view
+	 */
+	switchViewLabel?: (nextView: DsDatePickerView) => string;
+	/**
+	 * aria-label for a day. Receives the full date, formatted for `language`.
+	 */
+	dayLabel?: (date: string, state: DsDatePickerDayState) => string;
 }
 
 export interface DsDatePickerSlotProps {

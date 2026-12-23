@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { CommentData } from '../ds-comment-card';
 import type { CommentsFilterState, FilterTag } from './comments-filters.types';
 import { applyFilters, filtersToTags, removeTag } from './comments-filters';
@@ -149,6 +149,26 @@ describe('comments-filters', () => {
 
 			expect(result).toHaveLength(2);
 			expect(result.map((c) => c.id)).toEqual(['1', '2']);
+		});
+
+		it('should compare dates in the local time zone', () => {
+			vi.stubEnv('TZ', 'America/New_York');
+
+			const comments = [
+				makeComment({ id: '1', createdAt: new Date('2025-06-14T23:00:00') }),
+				makeComment({ id: '2', createdAt: new Date('2025-06-15T09:00:00') }),
+				makeComment({ id: '3', createdAt: new Date('2025-06-16T01:00:00') }),
+			];
+			const filters: CommentsFilterState = {
+				...emptyFilters,
+				dateFrom: '2025-06-15',
+				dateTo: '2025-06-15',
+			};
+
+			const result = applyFilters(comments, filters, neverActionRequired);
+
+			vi.unstubAllEnvs();
+			expect(result.map((comment) => comment.id)).toEqual(['2']);
 		});
 
 		it('should filter by date range', () => {

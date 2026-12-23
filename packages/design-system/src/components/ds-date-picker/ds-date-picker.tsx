@@ -1,12 +1,15 @@
 import { type ChangeEvent, Fragment, useEffect, useRef, useState } from 'react';
 import { DatePicker } from '@ark-ui/react/date-picker';
 import { Portal } from '@ark-ui/react/portal';
+import { getLocalTimeZone } from '@internationalized/date';
 import type { DsDatePickerProps } from './ds-date-picker.types';
 import {
 	formatDate,
 	fromIntlDate,
+	hasFullYear,
 	isSameDay,
 	parseDate,
+	toCalendarTranslations,
 	toIntlDate,
 	validateDateString,
 } from './ds-date-picker.utils';
@@ -76,6 +79,11 @@ const DsDatePicker = ({
 	const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
 		const text = e.target.value;
 
+		// `new Date` reads "03/20/20" as 2020 while "03/20/2026" is still being typed.
+		if (text.trim() && !hasFullYear(text)) {
+			return;
+		}
+
 		const isValid = validateDateString({ text, min, max, withTime });
 
 		if (isValid) {
@@ -115,7 +123,10 @@ const DsDatePicker = ({
 	return (
 		<DatePicker.Root
 			className={className}
-			value={value ? [value] : undefined}
+			{...(locale?.language && { locale: locale.language })}
+			timeZone={getLocalTimeZone()}
+			translations={toCalendarTranslations(locale)}
+			value={value ? [value] : []}
 			defaultValue={defaultValue ? [defaultValue] : undefined}
 			onValueChange={(details) => {
 				setValue(details.value[0] ?? null);

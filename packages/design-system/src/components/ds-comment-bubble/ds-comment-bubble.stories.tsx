@@ -1,3 +1,4 @@
+// cspell:ignore antworten senden schließen unterhaltung bearbeiten speichern abbrechen
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
@@ -171,6 +172,149 @@ export const ThreadWithActionRequired: Story = {
 };
 
 /**
+ * With `maxHeight` the bubble fits a short thread and scrolls a long one as a whole, e.g. inside a popover.
+ */
+export const MaxHeight: Story = {
+	args: {
+		maxHeight: 240,
+		currentUser: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+		comment: {
+			id: 'comment-1',
+			numericId: 63,
+			author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+			createdAt: new Date('2026-02-09T09:00:00Z'),
+			isResolved: false,
+			messages: [
+				{
+					id: 'msg-1',
+					author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+					content: 'We need to review the resource allocation for this project.',
+					createdAt: new Date('2026-02-09T09:00:00Z'),
+					isInitialMessage: true,
+				},
+				{
+					id: 'msg-2',
+					author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+					content: 'That makes sense. I can help coordinate with the team.',
+					createdAt: new Date('2026-02-09T11:00:00Z'),
+				},
+			],
+		},
+	},
+};
+
+/**
+ * Set `sending` while the reply is saved: Send shows a spinner and cannot be used again.
+ */
+export const Sending: Story = {
+	args: {
+		sending: true,
+		value: 'I will update the plan.',
+		currentUser: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+		comment: {
+			id: 'comment-1',
+			numericId: 63,
+			author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+			createdAt: new Date('2026-02-09T09:00:00Z'),
+			isResolved: false,
+			messages: [
+				{
+					id: 'msg-1',
+					author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+					content: 'We need to review the resource allocation for this project.',
+					createdAt: new Date('2026-02-09T09:00:00Z'),
+					isInitialMessage: true,
+				},
+				{
+					id: 'msg-2',
+					author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+					content: 'That makes sense. I can help coordinate with the team.',
+					createdAt: new Date('2026-02-09T11:00:00Z'),
+				},
+			],
+		},
+	},
+};
+
+/**
+ * Hide the reply field with `readOnly`, e.g. for a resolved thread or a viewer who cannot reply.
+ */
+export const ReadOnly: Story = {
+	args: {
+		readOnly: true,
+		maxHeight: 320,
+		currentUser: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+		comment: {
+			id: 'comment-1',
+			numericId: 63,
+			author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+			createdAt: new Date('2026-02-09T09:00:00Z'),
+			isResolved: true,
+			messages: [
+				{
+					id: 'msg-1',
+					author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+					content: 'We need to review the resource allocation for this project.',
+					createdAt: new Date('2026-02-09T09:00:00Z'),
+					isInitialMessage: true,
+				},
+				{
+					id: 'msg-2',
+					author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+					content: 'That makes sense. I can help coordinate with the team.',
+					createdAt: new Date('2026-02-09T11:00:00Z'),
+				},
+			],
+		},
+	},
+};
+
+/**
+ * Translate the bubble with `locale` and its messages with `locale.message`.
+ */
+export const Localized: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: (args) => (
+		<DsCommentBubble
+			{...args}
+			formatTimestamp={(date) => date.toLocaleDateString('de-DE')}
+			locale={{
+				reply: 'Antworten',
+				send: 'Senden',
+				close: 'Schließen',
+				threadLabel: (numericId) => `Unterhaltung ${String(numericId)}`,
+				message: { edit: 'Bearbeiten', save: 'Speichern', cancel: 'Abbrechen' },
+			}}
+			currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}
+			comment={{
+				id: 'comment-1',
+				numericId: 63,
+				author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+				createdAt: new Date('2026-02-09T09:00:00Z'),
+				isResolved: false,
+				messages: [
+					{
+						id: 'msg-1',
+						author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+						content: 'We need to review the resource allocation for this project.',
+						createdAt: new Date('2026-02-09T09:00:00Z'),
+						isInitialMessage: true,
+					},
+					{
+						id: 'msg-2',
+						author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+						content: 'That makes sense. I can help coordinate with the team.',
+						createdAt: new Date('2026-02-09T11:00:00Z'),
+					},
+				],
+			}}
+		/>
+	),
+};
+
+/**
  * The main bubble states side by side for visual comparison.
  */
 export const AllStates: Story = {
@@ -206,7 +350,7 @@ const SIMULATED_SAVE_MS = 800;
 
 /**
  * Fully interactive flow: type to compose, send to create a thread, then add replies,
- * edit (saving takes a moment) or delete messages, and resolve or unresolve the thread.
+ * edit (saving takes a moment) or delete messages, and resolve, unresolve or delete the thread.
  */
 export const Interactive: Story = {
 	tags: ['!manifest'],
@@ -217,6 +361,7 @@ export const Interactive: Story = {
 		const [value, setValue] = useState('');
 		const [actionRequired, setActionRequired] = useState(false);
 		const [comment, setComment] = useState<CommentData | undefined>(undefined);
+		const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
 
 		const handleSend = (content: string, isActionRequired: boolean) => {
 			setComment((prev) => {
@@ -265,6 +410,17 @@ export const Interactive: Story = {
 			);
 		};
 
+		const handleMessageResolvedChange = (messageId: string, isResolved: boolean) => {
+			setComment((prev) =>
+				prev
+					? {
+							...prev,
+							messages: prev.messages.map((msg) => (msg.id === messageId ? { ...msg, isResolved } : msg)),
+						}
+					: prev,
+			);
+		};
+
 		const handleResolvedChange = (isResolved: boolean) => {
 			setComment((prev) => (prev ? { ...prev, isResolved } : prev));
 		};
@@ -273,6 +429,7 @@ export const Interactive: Story = {
 			setComment(undefined);
 			setValue('');
 			setActionRequired(false);
+			setEditingMessageId(null);
 		};
 
 		return (
@@ -288,16 +445,19 @@ export const Interactive: Story = {
 				onEditMessage={handleEditMessage}
 				onDeleteMessage={handleDeleteMessage}
 				onMessageMarkUnread={fn()}
-				onMessageResolved={fn()}
+				onMessageResolved={(messageId) => handleMessageResolvedChange(messageId, true)}
+				onMessageUnresolved={(messageId) => handleMessageResolvedChange(messageId, false)}
+				editingMessageId={editingMessageId}
+				onEditingMessageIdChange={setEditingMessageId}
 				onClose={handleClose}
 				onResolve={() => handleResolvedChange(true)}
 				onUnresolve={() => handleResolvedChange(false)}
-				onEdit={fn()}
-				onToggleActionRequired={fn()}
+				onEdit={() => setEditingMessageId(comment?.messages[0]?.id ?? null)}
+				onToggleActionRequired={() => setActionRequired((prev) => !prev)}
 				onForward={fn()}
 				onMarkUnread={fn()}
 				onCopyLink={fn()}
-				onDelete={fn()}
+				onDelete={handleClose}
 			/>
 		);
 	},
