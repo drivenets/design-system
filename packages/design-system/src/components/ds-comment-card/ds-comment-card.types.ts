@@ -128,6 +128,9 @@ export interface DsCommentCardLocale extends CommentActionsLocale {
 	cardLabel?: (comment: CommentData) => string;
 }
 
+/**
+ * Also forwards `data-*` attributes to the card, which has a `data-comment-id`.
+ */
 export interface DsCommentCardProps {
 	/**
 	 * Ref forwarded to the card root button element

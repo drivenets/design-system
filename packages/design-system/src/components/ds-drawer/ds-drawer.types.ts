@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, ReactNode, Ref } from 'react';
 import type { UseDialogProps as DialogProps } from '@ark-ui/react/dialog';
 import type { ResponsiveValue } from '../../utils/responsive';
 
@@ -51,6 +51,10 @@ export interface DsDrawerProps extends Pick<DialogProps, 'closeOnEscape' | 'clos
 	 * @default false
 	 */
 	portal?: boolean;
+	/**
+	 * Ref to the dialog element
+	 */
+	ref?: Ref<HTMLDivElement>;
 	/**
 	 * Additional CSS styles
 	 */

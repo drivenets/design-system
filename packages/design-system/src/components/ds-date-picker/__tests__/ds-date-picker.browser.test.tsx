@@ -296,6 +296,40 @@ describe('DsDatePicker', () => {
 		await expect.element(input).toHaveValue('03/20/2026');
 	});
 
+	it('should save a two-digit year before Enter submits the form', async () => {
+		const onChange = vi.fn<(date: Date | null) => void>();
+		const onSubmit = vi.fn<(date: Date | null) => void>();
+
+		function Form() {
+			const [value, setValue] = useState<Date | null>(new Date(2026, 2, 20));
+
+			return (
+				<form
+					onSubmit={(e) => {
+						e.preventDefault();
+						onSubmit(value);
+					}}
+				>
+					<DsDatePicker
+						value={value}
+						onChange={(date) => {
+							onChange(date);
+							setValue(date);
+						}}
+					/>
+				</form>
+			);
+		}
+
+		await page.render(<Form />);
+
+		await userEvent.fill(page.getByPlaceholder('mm/dd/yyyy'), '03/20/27');
+		expect(onChange).not.toHaveBeenCalled();
+		await userEvent.keyboard('{Enter}');
+
+		expect(onSubmit).toHaveBeenCalledExactlyOnceWith(new Date(2027, 2, 20));
+	});
+
 	it('should keep the calendar at its own width, aligned to the start of a wide input', async () => {
 		await page.viewport(1280, 720);
 		await page.render(

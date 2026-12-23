@@ -780,7 +780,7 @@ describe('DsCommentsDrawer', () => {
 	});
 
 	it('should forward data attributes and ref to the drawer', async () => {
-		const ref = createRef<HTMLElement>();
+		const ref = createRef<HTMLDivElement>();
 
 		await page.render(
 			<DsCommentsDrawer

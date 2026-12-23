@@ -2,4 +2,4 @@
 '@drivenets/design-system': minor
 ---
 
-Pass `data-*` attributes to `DsDrawer`.
+Pass `ref` and `data-*` attributes to `DsDrawer`.

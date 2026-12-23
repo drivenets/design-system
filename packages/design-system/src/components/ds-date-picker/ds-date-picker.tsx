@@ -1,4 +1,4 @@
-import { type ChangeEvent, Fragment, useEffect, useRef, useState } from 'react';
+import { type ChangeEvent, Fragment, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { DatePicker } from '@ark-ui/react/date-picker';
 import { Portal } from '@ark-ui/react/portal';
 import { getLocalTimeZone } from '@internationalized/date';
@@ -102,15 +102,27 @@ const DsDatePicker = ({
 		setIsFocused(true);
 	};
 
-	const handleBlur = () => {
-		setIsFocused(false);
-
+	const saveInputText = () => {
 		const text = inputRef.current?.value || '';
 		const isValid = validateDateString({ text, min, max, withTime });
 
 		if (isValid) {
 			setValue(parseDate(text));
-		} else {
+		}
+
+		return isValid;
+	};
+
+	const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+		if (e.key === 'Enter' && !readOnly) {
+			saveInputText();
+		}
+	};
+
+	const handleBlur = () => {
+		setIsFocused(false);
+
+		if (!saveInputText()) {
 			resetInput();
 		}
 
@@ -157,6 +169,7 @@ const DsDatePicker = ({
 					placeholder={placeholder ?? (withTime ? 'mm/dd/yyyy, hh:mm AM/PM' : 'mm/dd/yyyy')}
 					defaultValue={formattedValue}
 					onChange={handleInputChange}
+					onKeyDown={handleKeyDown}
 					onFocus={handleFocus}
 					onBlur={handleBlur}
 					disabled={disabled}
