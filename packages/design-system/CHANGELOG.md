@@ -1,5 +1,37 @@
 # @drivenets/design-system
 
+## 0.33.0
+
+### Minor Changes
+
+- 1c9f467: Mute resolved `DsCommentCard`s and highlight the selected one with `selected` (or `selectedCommentId` on `DsCommentsDrawer`).
+- 1c9f467: Edit comments from the `DsCommentCard`, `DsCommentBubble` and `DsCommentsDrawer` menus, open a message editor with `editingMessageId` on `DsCommentBubble` or `editing` on `DsThreadItem`, and keep unsaved edits when saving fails.
+- 1c9f467: Show `DsCommentBubble` menu items and `DsCommentsDrawer` card menu items and resolve buttons only when their callback is passed.
+- 1c9f467: Unresolve comments and messages in `DsCommentCard`, `DsCommentBubble`, `DsThreadItem` and `DsCommentsDrawer`, with a tooltip and a pending state on the resolve button.
+- 935f6ef: Add the `special-layout-*`, `special-order-*` and `special-canvas-*` icons to `DsIcon`.
+- f4211f8: Add `DsAccordion`, a list of header rows that each show or hide the content below them.
+- e111f3d: Click the field, subfield or operator in the `DsFiltersBar` query builder path to change that step without starting over; name these buttons through `locale.builder`.
+- 129473a: Show each filled part of a group field as its own segment, such as `Depth = Direct`, in the `DsFiltersBar` chip.
+- 95a26c3: Click a part of a group chip in `DsFiltersBar` to edit the group with that part selected in the query builder.
+- 880312a: Let `DsFiltersBar` group parts offer operators other than `=` with `operators`; each part's value now holds its operator.
+
+  - `{ name: 'backup' }` → `{ name: { operator: '=', value: 'backup' } }`
+
+- 0633213: Lay out the parts of a `DsFiltersBar` group field in the filters dialog with `renderParts`, and size that dialog with `slotProps.conditions.dialog`.
+- 831b3d8: Add `disabled` to `DsSelectOption` to show an option in `DsSelect` that cannot be picked.
+- 0ada000: Add `reserveMessageSpace` to `DsFormControl` to keep room for one line of message under the control, so showing or clearing a message doesn't move the layout.
+
+### Patch Changes
+
+- 84edc6d: Fix a disabled `DsCommentCard` showing hover styles and actions.
+- bfcbf67: Update dependencies
+- 40812bc: Match the `--background-light-*`, `--background-secondary-subtle-light-*` and `--border-light` tokens, and the light primary `DsButtonV3`, to the DAP design.
+- da453fe: Update Radix, Zag, TanStack Virtual and cachified dependencies.
+- 743e77e: Match `DsSegmentGroup` border color and `small` size height to the design.
+- 8399910: Fix `DsThreadItem` layout to show the avatar in the header and highlight the row on hover.
+- 626370c: Show `contains` and `does not contain` in words in `DsFiltersBar` chips and operator menus.
+- 57dc0d6: Fix multiline string props showing as invalid JSX in agent docs code snippets.
+
 ## 0.32.0
 
 ### Minor Changes
