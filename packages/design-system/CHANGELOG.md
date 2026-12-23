@@ -1,5 +1,31 @@
 # @drivenets/design-system
 
+## 0.34.0
+
+### Minor Changes
+
+- 200a8d3: Translate `DsCommentBubble`, `DsCommentThread` and `DsThreadItem` with `locale` and `formatTimestamp`.
+- 200a8d3: Limit `DsCommentBubble` with `maxHeight`, show `sending` and `readOnly` states, choose editable messages with `canModifyMessage`, and get the click in `onClose`.
+- 200a8d3: Show a `title` and `subtitle` on `DsCommentCard`, add actions with `slots.actions`, and keep actions visible with `actionsVisibility`.
+- 200a8d3: Choose which messages of `DsCommentThread` can be edited with `canModifyMessage`, and scroll its first message with the replies by setting `pinInitialMessage={false}`.
+- 200a8d3: Set the `title`, `width`, `overflow` and `actionsVisibility` of `DsCommentsDrawer`, add card actions with `renderCardActions`, and clear the search in one click.
+- 200a8d3: Translate `DsCommentsDrawer`, except the date fields' calendar and buttons, and `DsCommentCard` with `locale` and `formatTimestamp`.
+- 1b91cf6: Add `DsCodeChip`, an inline chip that marks a stored expression as a variable or a literal and lets the user switch between them.
+- 200a8d3: Pass any CSS `width` to `DsPopover.Panel`, and read what was clicked from `event.detail.target` in `onInteractOutside`.
+- 5a1ab9c: Add `rowSelection` and `defaultRowSelection` to `DsTable` to control the row selection or preselect rows on mount.
+
+### Patch Changes
+
+- 5a1ab9c: Fix `aria-label`, `aria-labelledby` and `aria-describedby` on `DsCheckbox` not reaching screen readers.
+- 200a8d3: Fix the message editor of `DsCommentBubble` and `DsThreadItem` having no accessible name.
+- 200a8d3: Fix `DsCommentBubble` reopening or closing the wrong message editor, or keeping its resolve button pending, after switching threads.
+- 200a8d3: Fix `DsCommentCard` calling `onClick` when its menu is used.
+- 200a8d3: Fix the resolve button of `DsCommentCard`, `DsCommentBubble` and `DsThreadItem` growing while its action is pending.
+- 200a8d3: Fix `DsCommentsDrawer` filter chips disappearing in a narrow drawer.
+- 200a8d3: Remove the `DsCommentsDrawer` header button that did nothing, and show the resolved toggle only when `onShowResolvedChange` is passed.
+- 200a8d3: Fix the `DsCommentsDrawer` date filter matching the wrong days outside UTC.
+- 5a1ab9c: Give the `DsTable` selection checkboxes accessible names, localizable through the `selectAllRows` and `selectRow` keys of `locale`.
+
 ## 0.33.0
 
 ### Minor Changes
