@@ -4,9 +4,42 @@
 
 ### Show code
 <DsFilterStatusIcon
-  active
+  state="active"
   status="running"
 />
 
 ### MCP manifest
-const Default = () => <DsFilterStatusIcon status="running" active />;
+const Default = () => <DsFilterStatusIcon status="running" state="active" />;
+
+## Inactive
+
+### Show code
+<DsFilterStatusIcon
+  state="inactive"
+  status="success"
+/>
+
+### MCP manifest
+const Inactive = () => <DsFilterStatusIcon status="success" state="inactive" />;
+
+## Outline
+
+### Show code
+<DsFilterStatusIcon
+  state="outline"
+  status="paused"
+/>
+
+### MCP manifest
+const Outline = () => <DsFilterStatusIcon status="paused" state="outline" />;
+
+## Inverse
+
+### Show code
+<DsFilterStatusIcon
+  state="inverse"
+  status="info"
+/>
+
+### MCP manifest
+const Inverse = () => <DsFilterStatusIcon status="info" state="inverse" />;

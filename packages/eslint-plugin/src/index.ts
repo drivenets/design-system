@@ -40,6 +40,12 @@ const eslintPlugin = createPlugin(
 	},
 
 	{
+		name: 'no-deprecated-ds-filter-status-icon-active',
+		selector: `${JSXElement('DsFilterStatusIcon')} > ${JSXAttribute('active')}`,
+		message: `The 'active' prop of DsFilterStatusIcon is deprecated. Use 'state="active"' or 'state="inactive"' instead.`,
+	},
+
+	{
 		name: 'no-deprecated-ds-dropdown-menu-legacy',
 		selector: JSXElementName('DsDropdownMenuLegacy'),
 		message: `DsDropdownMenuLegacy is deprecated. Use DsDropdownMenu instead.`,
