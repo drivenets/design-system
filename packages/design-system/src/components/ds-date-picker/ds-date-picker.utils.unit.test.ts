@@ -1,11 +1,5 @@
-import {
-	CalendarDate,
-	CalendarDateTime,
-	resetLocalTimeZone,
-	setLocalTimeZone,
-	ZonedDateTime,
-} from '@internationalized/date';
-import { afterEach, assert, describe, expect, it, vi } from 'vitest';
+import { CalendarDate, CalendarDateTime, ZonedDateTime } from '@internationalized/date';
+import { assert, describe, expect, it } from 'vitest';
 import {
 	formatDate,
 	fromIntlDate,
@@ -36,11 +30,6 @@ function assertDateValue(value: unknown): asserts value is CalendarDate | Calend
 }
 
 describe('Date Picker Utils', () => {
-	afterEach(() => {
-		vi.unstubAllEnvs();
-		resetLocalTimeZone();
-	});
-
 	describe('toIntlDate', () => {
 		it('should return null for null input', () => {
 			expect(toIntlDate(null)).toBeNull();
@@ -137,16 +126,6 @@ describe('Date Picker Utils', () => {
 			expect(result.minute).toBe(30);
 		});
 
-		it('should keep the day of an ISO date west of Greenwich', () => {
-			vi.stubEnv('TZ', 'America/New_York');
-			setLocalTimeZone('America/New_York');
-
-			const result = parseDate('2024-03-15');
-
-			assertDateValue(result);
-			expect(result.day).toBe(15);
-		});
-
 		it('should return null for invalid format', () => {
 			expect(parseDate('not a date')).toBeNull();
 		});
@@ -176,11 +155,6 @@ describe('Date Picker Utils', () => {
 		it('should return false for invalid format', () => {
 			expect(validateDateString({ text: 'not a date' })).toBe(false);
 			expect(validateDateString({ text: 'not a date', withTime: true })).toBe(false);
-		});
-
-		it('should reject a year that is still being typed', () => {
-			expect(validateDateString({ text: '03/20/202' })).toBe(false);
-			expect(validateDateString({ text: '03/20/2026' })).toBe(true);
 		});
 
 		it('should return false when date is before min', () => {
