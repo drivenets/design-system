@@ -28,11 +28,12 @@ const outlineIconMap = {
 export const DsFilterStatusIcon = ({
 	status,
 	active = true,
-	state = active ? 'active' : 'inactive',
+	state: stateProp,
 	size = 'small',
 	className,
 	style,
 }: DsFilterStatusIconProps) => {
+	const state = stateProp ?? (active ? 'active' : 'inactive');
 	const statusLabel = state === 'inactive' ? `${status} status (inactive)` : `${status} status`;
 
 	return (
