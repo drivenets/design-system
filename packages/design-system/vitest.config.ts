@@ -143,6 +143,8 @@ export default defineConfig({
 				],
 				test: {
 					name: 'storybook-visual',
+					// `storybookTest` turns API writes off unless set here, and `-u` needs them to save baselines.
+					api: { allowWrite: true },
 					isolate: false,
 					testTimeout: 30000,
 					browser: {
