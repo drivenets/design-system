@@ -583,7 +583,8 @@ const CustomSelectColumnWidth = () => (
 />
 
 ### MCP manifest
-const InitialSelection = () => <DsTable
+const InitialSelection = () => (
+  <DsTable
     columns={columns}
     data={defaultData}
     stickyHeader
@@ -593,91 +594,96 @@ const InitialSelection = () => <DsTable
     onRowClick={fn()}
     selectable
     defaultRowSelection={{ '1': true, '3': true }}
-    onSelectionChange={fn()} />;
+    onSelectionChange={fn()}
+  />
+);
 
 ## Controlled Selection
 
 ### Show code
 {
-  args: {
-    selectable: true,
-    onSelectionChange: fn()
-  },
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render(args) {
-    const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({
-      '2': true,
-      '4': true
-    });
-    const selectedIds = Object.keys(rowSelection).filter(id => rowSelection[id]);
-    const handleSelectionChange = (selection: Record<string, boolean>) => {
-      setRowSelection(selection);
-      args.onSelectionChange?.(selection);
-    };
-    return <DsStack direction="column" gap={16}>
-                <DsStack direction="row" gap={8} alignItems="center" flexWrap="wrap">
-                    <DsTypography variant="body-sm-reg" color="secondary">
-                        Selected rows: {selectedIds.length > 0 ? selectedIds.join(', ') : 'None'}
-                    </DsTypography>
-                    <DsButtonV3 variant="secondary" size="small" onClick={() => setRowSelection({
-          '2': true,
-          '4': true
-        })}>
-                        Reset
-                    </DsButtonV3>
-                    <DsButtonV3 variant="secondary" size="small" onClick={() => setRowSelection({})}>
-                        Clear
-                    </DsButtonV3>
-                </DsStack>
+	args: {
+		selectable: true,
+		onSelectionChange: fn(),
+	},
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '2': true, '4': true });
+		const selectedIds = Object.keys(rowSelection).filter((id) => rowSelection[id]);
 
-                <DsTable {...args} rowSelection={rowSelection} onSelectionChange={handleSelectionChange} />
-            </DsStack>;
-  }
+		const handleSelectionChange = (selection: Record<string, boolean>) => {
+			setRowSelection(selection);
+			args.onSelectionChange?.(selection);
+		};
+
+		return (
+			<DsStack direction="column" gap={16}>
+				<DsStack direction="row" gap={8} alignItems="center" flexWrap="wrap">
+					<DsTypography variant="body-sm-reg" color="secondary">
+						Selected rows: {selectedIds.length > 0 ? selectedIds.join(', ') : 'None'}
+					</DsTypography>
+					<DsButtonV3
+						variant="secondary"
+						size="small"
+						onClick={() => setRowSelection({ '2': true, '4': true })}
+					>
+						Reset
+					</DsButtonV3>
+					<DsButtonV3 variant="secondary" size="small" onClick={() => setRowSelection({})}>
+						Clear
+					</DsButtonV3>
+				</DsStack>
+
+				<DsTable {...args} rowSelection={rowSelection} onSelectionChange={handleSelectionChange} />
+			</DsStack>
+		);
+	},
 }
 
 ### MCP manifest
-const ControlledSelection = args => {
-    const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '2': true, '4': true });
-    const selectedIds = Object.keys(rowSelection).filter((id) => rowSelection[id]);
+const ControlledSelection = (args) => {
+	const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '2': true, '4': true });
+	const selectedIds = Object.keys(rowSelection).filter((id) => rowSelection[id]);
 
-    const handleSelectionChange = (selection: Record<string, boolean>) => {
-        setRowSelection(selection);
-        args.onSelectionChange?.(selection);
-    };
+	const handleSelectionChange = (selection: Record<string, boolean>) => {
+		setRowSelection(selection);
+		args.onSelectionChange?.(selection);
+	};
 
-    return (
-        <DsStack direction="column" gap={16}>
-            <DsStack direction="row" gap={8} alignItems="center" flexWrap="wrap">
-                <DsTypography variant="body-sm-reg" color="secondary">Selected rows: {selectedIds.length > 0 ? selectedIds.join(', ') : 'None'}
-                </DsTypography>
-                <DsButtonV3
-                    variant="secondary"
-                    size="small"
-                    onClick={() => setRowSelection({ '2': true, '4': true })}>Reset
-                                        </DsButtonV3>
-                <DsButtonV3 variant="secondary" size="small" onClick={() => setRowSelection({})}>Clear
-                                        </DsButtonV3>
-            </DsStack>
+	return (
+		<DsStack direction="column" gap={16}>
+			<DsStack direction="row" gap={8} alignItems="center" flexWrap="wrap">
+				<DsTypography variant="body-sm-reg" color="secondary">
+					Selected rows: {selectedIds.length > 0 ? selectedIds.join(', ') : 'None'}
+				</DsTypography>
+				<DsButtonV3
+					variant="secondary"
+					size="small"
+					onClick={() => setRowSelection({ '2': true, '4': true })}
+				>
+					Reset
+				</DsButtonV3>
+				<DsButtonV3 variant="secondary" size="small" onClick={() => setRowSelection({})}>
+					Clear
+				</DsButtonV3>
+			</DsStack>
 
-            <DsTable
-                columns={columns}
-                data={defaultData}
-                stickyHeader
-                bordered
-                fullWidth
-                expandable={false}
-                onRowClick={fn()}
-                selectable
-                rowSelection={rowSelection}
-                onSelectionChange={handleSelectionChange} />
-        </DsStack>
-    );
+			<DsTable
+			  columns={columns}
+			  data={defaultData}
+			  stickyHeader
+			  bordered
+			  fullWidth
+			  expandable={false}
+			  onRowClick={fn()}
+			  selectable
+			  rowSelection={rowSelection}
+			  onSelectionChange={handleSelectionChange}
+			/>
+		</DsStack>
+	);
 };
 
 ## Programmatic Row Selection
