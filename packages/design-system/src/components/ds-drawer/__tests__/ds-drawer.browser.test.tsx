@@ -94,6 +94,18 @@ describe('DsDrawer', () => {
 		await expect.element(drawer).toHaveAttribute('data-state', 'closed');
 	});
 
+	it('should forward data attributes to the dialog', async () => {
+		await page.render(
+			<DsDrawer open onOpenChange={vi.fn()} data-testid="details">
+				<DsDrawer.Title>Details</DsDrawer.Title>
+			</DsDrawer>,
+		);
+
+		await expect
+			.element(page.getByRole('dialog', { name: 'Details' }))
+			.toHaveAttribute('data-testid', 'details');
+	});
+
 	it('should render the close trigger as a small tertiary icon button', async () => {
 		await page.render(<ControlledDrawer />);
 

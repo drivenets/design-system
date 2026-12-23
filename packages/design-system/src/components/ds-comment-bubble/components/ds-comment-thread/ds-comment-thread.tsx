@@ -23,6 +23,7 @@ export const DsCommentThread = ({
 	onResolved,
 	onUnresolved,
 	className,
+	...rest
 }: DsCommentThreadProps) => {
 	const scrollContainerRef = useRef<HTMLDivElement>(null);
 	const bottomRef = useRef<HTMLDivElement>(null);
@@ -106,7 +107,10 @@ export const DsCommentThread = ({
 	};
 
 	return (
-		<div className={classNames(styles.thread, { [styles.scrollAll]: !pinInitialMessage }, className)}>
+		<div
+			{...rest}
+			className={classNames(styles.thread, { [styles.scrollAll]: !pinInitialMessage }, className)}
+		>
 			<div className={styles.initialComment}>
 				{renderItem(initialMessage)}
 				{pinInitialMessage && (

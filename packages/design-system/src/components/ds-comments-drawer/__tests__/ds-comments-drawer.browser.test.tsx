@@ -2,7 +2,7 @@
 // cspell:ignore maximiliana konstantinopolitanska wolfeschlegelsteinhausenbergerdorff weitere löschen
 // cspell:ignore zeitraum startdatum wählen enddatum kalender öffnen zurück weiter ansicht wechseln
 // cspell:ignore ausgewählt märz freitag dienstag
-import { useState } from 'react';
+import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { DsCommentsDrawer } from '../index';
@@ -777,5 +777,26 @@ describe('DsCommentsDrawer', () => {
 
 		await pickFirstDay();
 		await expect.element(clearFilters).toBeInTheDocument();
+	});
+
+	it('should forward data attributes and ref to the drawer', async () => {
+		const ref = createRef<HTMLDivElement>();
+
+		await page.render(
+			<DsCommentsDrawer
+				ref={ref}
+				open
+				onOpenChange={vi.fn()}
+				comments={createMockComments()}
+				data-testid="comments"
+				data-tour="step-1"
+			/>,
+		);
+
+		const drawer = page.getByRole('dialog', { name: '4 Comments' });
+
+		await expect.element(drawer).toHaveAttribute('data-testid', 'comments');
+		await expect.element(drawer).toHaveAttribute('data-tour', 'step-1');
+		expect(ref.current).toBe(drawer.element());
 	});
 });

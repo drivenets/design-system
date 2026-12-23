@@ -40,6 +40,7 @@ export const DsThreadItem = ({
 	onResolved,
 	onUnresolved,
 	className,
+	...rest
 }: DsThreadItemProps) => {
 	const labels = { ...defaultLocale, ...locale };
 	const [editing, setEditingState] = useControlled(editingProp, onEditingChange, false);
@@ -109,6 +110,8 @@ export const DsThreadItem = ({
 
 	return (
 		<div
+			{...rest}
+			data-message-id={id}
 			className={classNames(
 				styles.threadItem,
 				{

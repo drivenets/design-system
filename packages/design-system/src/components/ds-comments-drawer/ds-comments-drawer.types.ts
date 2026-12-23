@@ -27,11 +27,14 @@ export interface DsCommentsDrawerLocale {
 	card?: DsCommentCardProps['locale'];
 }
 
+/**
+ * Also forwards `data-*` attributes to the dialog. Each card has a `data-comment-id`.
+ */
 export interface DsCommentsDrawerProps {
 	/**
 	 * Ref forwarded to the drawer root element
 	 */
-	ref?: Ref<HTMLElement>;
+	ref?: Ref<HTMLDivElement>;
 	/**
 	 * Whether the drawer is visible
 	 */

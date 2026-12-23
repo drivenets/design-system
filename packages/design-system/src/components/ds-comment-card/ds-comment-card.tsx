@@ -48,6 +48,7 @@ export const DsCommentCard = ({
 	formatTimestamp = formatRelativeTime,
 	className,
 	style,
+	...rest
 }: DsCommentCardProps) => {
 	const labels = { ...defaultLocale, ...locale };
 	const {
@@ -97,6 +98,7 @@ export const DsCommentCard = ({
 
 	return (
 		<button
+			{...rest}
 			ref={ref}
 			type="button"
 			className={classNames(
@@ -112,6 +114,7 @@ export const DsCommentCard = ({
 			data-selected={selected ? '' : undefined}
 			aria-current={selected || undefined}
 			aria-label={labels.cardLabel(comment)}
+			data-comment-id={comment.id}
 		>
 			<div
 				className={classNames(styles.sideColor, {

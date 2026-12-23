@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { DsCommentBubble } from '../index';
+import { DsCommentBubble, DsCommentThread } from '../index';
 import type { CommentData, CommentAuthor } from '../../ds-comment-card';
 
 const currentUser: CommentAuthor = {
@@ -573,6 +573,23 @@ describe('DsCommentBubble', () => {
 		await expect.element(page.getByRole('button', { name: 'Senden' })).toBeInTheDocument();
 		await expect.element(page.getByRole('button', { name: 'Speichern' })).toBeInTheDocument();
 		await expect.element(page.getByText('gestern').first()).toBeInTheDocument();
+	});
+
+	it('should expose comment and message ids and a test id', async () => {
+		await page.render(<DsCommentBubble comment={createMockComment()} data-testid="bubble" />);
+
+		const bubble = page.getByTestId('bubble');
+
+		await expect.element(bubble).toHaveAttribute('data-comment-id', 'comment-1');
+		expect(bubble.element().querySelectorAll('[data-message-id]')).toHaveLength(2);
+	});
+
+	it('should forward data attributes to the thread root', async () => {
+		const { messages, author } = createMockComment();
+
+		await page.render(<DsCommentThread messages={messages} commentAuthor={author} data-testid="thread" />);
+
+		await expect.element(page.getByTestId('thread').getByText(/We need to review/)).toBeInTheDocument();
 	});
 
 	it('should keep the editor of the current thread when a save from the previous thread settles', async () => {

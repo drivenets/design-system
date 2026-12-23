@@ -1,14 +1,21 @@
-import type { CSSProperties, Ref } from 'react';
+import type { ButtonHTMLAttributes, CSSProperties, Ref } from 'react';
+import type { DsAsChildTriggerProps } from '../../utils/as-child-trigger-props';
 
 export type CommentIndicatorType = 'placeholder' | 'default' | 'action-required';
 
-export interface DsCommentIndicatorProps {
+/**
+ * Also forwards button attributes and the props of a wrapping trigger, e.g. `DsTooltip`.
+ */
+export interface DsCommentIndicatorProps
+	extends
+		DsAsChildTriggerProps<HTMLButtonElement>,
+		Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'dir' | 'type'> {
 	/**
 	 * Visual state of the indicator:
 	 * - `placeholder`: dashed outline for "click here to add a comment" affordances
 	 * - `default`: filled pin showing an existing comment
 	 * - `action-required`: emphasized pin for comments flagged as requiring action
-	 * @default default
+	 * @default placeholder
 	 */
 	type?: CommentIndicatorType;
 	/**
@@ -21,9 +28,14 @@ export interface DsCommentIndicatorProps {
 	 */
 	avatarName?: string;
 	/**
+	 * Accessible name.
+	 * @default 'Add comment' for `placeholder`, otherwise 'View comment'
+	 */
+	'aria-label'?: string;
+	/**
 	 * Called when the indicator is clicked (e.g., to open the comment bubble)
 	 */
-	onClick?: () => void;
+	onClick?: DsAsChildTriggerProps<HTMLButtonElement>['onClick'];
 	/**
 	 * Ref forwarded to the indicator root button element
 	 */

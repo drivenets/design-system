@@ -423,4 +423,10 @@ describe('DsCommentCard', () => {
 		await page.getByRole('button', { name: 'Kommentar erledigen' }).hover();
 		await expect.element(page.getByRole('tooltip')).toHaveTextContent('Erledigen');
 	});
+
+	it('should expose the comment id and a test id', async () => {
+		await page.render(<DsCommentCard comment={createMockComment()} data-testid="card" />);
+
+		await expect.element(page.getByTestId('card')).toHaveAttribute('data-comment-id', 'comment-1');
+	});
 });

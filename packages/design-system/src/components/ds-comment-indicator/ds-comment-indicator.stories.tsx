@@ -4,6 +4,7 @@ import { fn } from 'storybook/test';
 import { DsCommentIndicator } from './index';
 import { DsCommentBubble } from '../ds-comment-bubble';
 import { DsStack } from '../ds-stack';
+import { DsTooltip } from '../ds-tooltip';
 import { DsTypography } from '../ds-typography';
 import type { CommentData, CommentAuthor } from '../ds-comment-card';
 import styles from './ds-comment-indicator.stories.module.scss';
@@ -60,6 +61,17 @@ export const ActionRequired: Story = {
 		type: 'action-required',
 		avatarSrc: 'https://i.pravatar.cc/40?img=2',
 	},
+};
+
+/**
+ * Wrap the indicator in `DsTooltip` to show your own hint instead of the author's name.
+ */
+export const WithTooltip: Story = {
+	render: (args) => (
+		<DsTooltip content="2 unread replies">
+			<DsCommentIndicator {...args} type="default" avatarSrc="https://i.pravatar.cc/40?img=1" />
+		</DsTooltip>
+	),
 };
 
 /**

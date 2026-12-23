@@ -28,7 +28,12 @@ $transition-duration: 0.2s;
 		outline-offset: $outline-offset;
 	}
 
-	&:not(.actionRequired):hover {
+	&:disabled {
+		cursor: not-allowed;
+		opacity: 0.5;
+	}
+
+	&:not(.actionRequired):hover:enabled {
 		background: var(--background-secondary);
 		border-color: var(--border-action-secondary-hover);
 	}
@@ -51,7 +56,7 @@ $transition-duration: 0.2s;
 .actionRequired {
 	background: var(--background-warning-strong);
 
-	&:hover {
+	&:hover:enabled {
 		background: var(--background-error-hover);
 		border-color: var(--border-action-secondary-hover);
 	}
@@ -62,4 +67,8 @@ $transition-duration: 0.2s;
 	height: $avatar-size;
 	border-radius: $border-radius-circle;
 	object-fit: cover;
+}
+
+.noAvatarTooltip {
+	pointer-events: none;
 }
