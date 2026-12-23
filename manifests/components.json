@@ -17006,6 +17006,38 @@
             },
             "description": "Whether to show the select/deselect all checkbox in the header\n@default true"
           },
+          "rowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Selected rows, keyed by row `id`. Makes selection controlled: the table shows exactly\nthese rows as selected and reports every change through `onSelectionChange`, so keep\nthe value in your own state. Leave it out for a table that keeps its own selection.\n\n@example\n```tsx\nconst [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });\n\n<DsTable selectable rowSelection={rowSelection} onSelectionChange={setRowSelection} />\n```"
+          },
+          "defaultRowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Rows selected when the table mounts, keyed by row `id`, for a table that keeps its own\nselection. Read once: later changes are ignored. Ignored when `rowSelection` is set.\n\n@example\n```tsx\n<DsTable selectable defaultRowSelection={{ '1': true, '3': true }} />\n```"
+          },
           "onSelectionChange": {
             "required": false,
             "tsType": {
@@ -17035,7 +17067,7 @@
                 }
               }
             },
-            "description": "Function to handle selection change"
+            "description": "Called with the full selection, keyed by row `id`, whenever the user or `ref` changes it.\nRequired to update `rowSelection` when selection is controlled."
           },
           "initialSorting": {
             "required": false,
@@ -18224,6 +18256,38 @@
             },
             "description": "Whether to show the select/deselect all checkbox in the header\n@default true"
           },
+          "rowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Selected rows, keyed by row `id`. Makes selection controlled: the table shows exactly\nthese rows as selected and reports every change through `onSelectionChange`, so keep\nthe value in your own state. Leave it out for a table that keeps its own selection.\n\n@example\n```tsx\nconst [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });\n\n<DsTable selectable rowSelection={rowSelection} onSelectionChange={setRowSelection} />\n```"
+          },
+          "defaultRowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Rows selected when the table mounts, keyed by row `id`, for a table that keeps its own\nselection. Read once: later changes are ignored. Ignored when `rowSelection` is set.\n\n@example\n```tsx\n<DsTable selectable defaultRowSelection={{ '1': true, '3': true }} />\n```"
+          },
           "onSelectionChange": {
             "required": false,
             "tsType": {
@@ -18253,7 +18317,7 @@
                 }
               }
             },
-            "description": "Function to handle selection change"
+            "description": "Called with the full selection, keyed by row `id`, whenever the user or `ref` changes it.\nRequired to update `rowSelection` when selection is controlled."
           },
           "initialSorting": {
             "required": false,
@@ -19428,6 +19492,38 @@
             },
             "description": "Whether to show the select/deselect all checkbox in the header\n@default true"
           },
+          "rowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Selected rows, keyed by row `id`. Makes selection controlled: the table shows exactly\nthese rows as selected and reports every change through `onSelectionChange`, so keep\nthe value in your own state. Leave it out for a table that keeps its own selection.\n\n@example\n```tsx\nconst [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });\n\n<DsTable selectable rowSelection={rowSelection} onSelectionChange={setRowSelection} />\n```"
+          },
+          "defaultRowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Rows selected when the table mounts, keyed by row `id`, for a table that keeps its own\nselection. Read once: later changes are ignored. Ignored when `rowSelection` is set.\n\n@example\n```tsx\n<DsTable selectable defaultRowSelection={{ '1': true, '3': true }} />\n```"
+          },
           "onSelectionChange": {
             "required": false,
             "tsType": {
@@ -19457,7 +19553,7 @@
                 }
               }
             },
-            "description": "Function to handle selection change"
+            "description": "Called with the full selection, keyed by row `id`, whenever the user or `ref` changes it.\nRequired to update `rowSelection` when selection is controlled."
           },
           "initialSorting": {
             "required": false,
@@ -20630,6 +20726,38 @@
             },
             "description": "Whether to show the select/deselect all checkbox in the header\n@default true"
           },
+          "rowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Selected rows, keyed by row `id`. Makes selection controlled: the table shows exactly\nthese rows as selected and reports every change through `onSelectionChange`, so keep\nthe value in your own state. Leave it out for a table that keeps its own selection.\n\n@example\n```tsx\nconst [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });\n\n<DsTable selectable rowSelection={rowSelection} onSelectionChange={setRowSelection} />\n```"
+          },
+          "defaultRowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Rows selected when the table mounts, keyed by row `id`, for a table that keeps its own\nselection. Read once: later changes are ignored. Ignored when `rowSelection` is set.\n\n@example\n```tsx\n<DsTable selectable defaultRowSelection={{ '1': true, '3': true }} />\n```"
+          },
           "onSelectionChange": {
             "required": false,
             "tsType": {
@@ -20659,7 +20787,7 @@
                 }
               }
             },
-            "description": "Function to handle selection change"
+            "description": "Called with the full selection, keyed by row `id`, whenever the user or `ref` changes it.\nRequired to update `rowSelection` when selection is controlled."
           },
           "initialSorting": {
             "required": false,
@@ -21853,6 +21981,38 @@
             },
             "description": "Whether to show the select/deselect all checkbox in the header\n@default true"
           },
+          "rowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Selected rows, keyed by row `id`. Makes selection controlled: the table shows exactly\nthese rows as selected and reports every change through `onSelectionChange`, so keep\nthe value in your own state. Leave it out for a table that keeps its own selection.\n\n@example\n```tsx\nconst [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });\n\n<DsTable selectable rowSelection={rowSelection} onSelectionChange={setRowSelection} />\n```"
+          },
+          "defaultRowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Rows selected when the table mounts, keyed by row `id`, for a table that keeps its own\nselection. Read once: later changes are ignored. Ignored when `rowSelection` is set.\n\n@example\n```tsx\n<DsTable selectable defaultRowSelection={{ '1': true, '3': true }} />\n```"
+          },
           "onSelectionChange": {
             "required": false,
             "tsType": {
@@ -21882,7 +22042,7 @@
                 }
               }
             },
-            "description": "Function to handle selection change"
+            "description": "Called with the full selection, keyed by row `id`, whenever the user or `ref` changes it.\nRequired to update `rowSelection` when selection is controlled."
           },
           "initialSorting": {
             "required": false,
@@ -23093,6 +23253,38 @@
             },
             "description": "Whether to show the select/deselect all checkbox in the header\n@default true"
           },
+          "rowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Selected rows, keyed by row `id`. Makes selection controlled: the table shows exactly\nthese rows as selected and reports every change through `onSelectionChange`, so keep\nthe value in your own state. Leave it out for a table that keeps its own selection.\n\n@example\n```tsx\nconst [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });\n\n<DsTable selectable rowSelection={rowSelection} onSelectionChange={setRowSelection} />\n```"
+          },
+          "defaultRowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Rows selected when the table mounts, keyed by row `id`, for a table that keeps its own\nselection. Read once: later changes are ignored. Ignored when `rowSelection` is set.\n\n@example\n```tsx\n<DsTable selectable defaultRowSelection={{ '1': true, '3': true }} />\n```"
+          },
           "onSelectionChange": {
             "required": false,
             "tsType": {
@@ -23122,7 +23314,7 @@
                 }
               }
             },
-            "description": "Function to handle selection change"
+            "description": "Called with the full selection, keyed by row `id`, whenever the user or `ref` changes it.\nRequired to update `rowSelection` when selection is controlled."
           },
           "initialSorting": {
             "required": false,
@@ -24308,6 +24500,38 @@
             },
             "description": "Whether to show the select/deselect all checkbox in the header\n@default true"
           },
+          "rowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Selected rows, keyed by row `id`. Makes selection controlled: the table shows exactly\nthese rows as selected and reports every change through `onSelectionChange`, so keep\nthe value in your own state. Leave it out for a table that keeps its own selection.\n\n@example\n```tsx\nconst [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });\n\n<DsTable selectable rowSelection={rowSelection} onSelectionChange={setRowSelection} />\n```"
+          },
+          "defaultRowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Rows selected when the table mounts, keyed by row `id`, for a table that keeps its own\nselection. Read once: later changes are ignored. Ignored when `rowSelection` is set.\n\n@example\n```tsx\n<DsTable selectable defaultRowSelection={{ '1': true, '3': true }} />\n```"
+          },
           "onSelectionChange": {
             "required": false,
             "tsType": {
@@ -24337,7 +24561,7 @@
                 }
               }
             },
-            "description": "Function to handle selection change"
+            "description": "Called with the full selection, keyed by row `id`, whenever the user or `ref` changes it.\nRequired to update `rowSelection` when selection is controlled."
           },
           "initialSorting": {
             "required": false,
@@ -25523,6 +25747,38 @@
             },
             "description": "Whether to show the select/deselect all checkbox in the header\n@default true"
           },
+          "rowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Selected rows, keyed by row `id`. Makes selection controlled: the table shows exactly\nthese rows as selected and reports every change through `onSelectionChange`, so keep\nthe value in your own state. Leave it out for a table that keeps its own selection.\n\n@example\n```tsx\nconst [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });\n\n<DsTable selectable rowSelection={rowSelection} onSelectionChange={setRowSelection} />\n```"
+          },
+          "defaultRowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Rows selected when the table mounts, keyed by row `id`, for a table that keeps its own\nselection. Read once: later changes are ignored. Ignored when `rowSelection` is set.\n\n@example\n```tsx\n<DsTable selectable defaultRowSelection={{ '1': true, '3': true }} />\n```"
+          },
           "onSelectionChange": {
             "required": false,
             "tsType": {
@@ -25552,7 +25808,7 @@
                 }
               }
             },
-            "description": "Function to handle selection change"
+            "description": "Called with the full selection, keyed by row `id`, whenever the user or `ref` changes it.\nRequired to update `rowSelection` when selection is controlled."
           },
           "initialSorting": {
             "required": false,
@@ -26727,6 +26983,38 @@
             },
             "description": "Whether to show the select/deselect all checkbox in the header\n@default true"
           },
+          "rowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Selected rows, keyed by row `id`. Makes selection controlled: the table shows exactly\nthese rows as selected and reports every change through `onSelectionChange`, so keep\nthe value in your own state. Leave it out for a table that keeps its own selection.\n\n@example\n```tsx\nconst [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });\n\n<DsTable selectable rowSelection={rowSelection} onSelectionChange={setRowSelection} />\n```"
+          },
+          "defaultRowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Rows selected when the table mounts, keyed by row `id`, for a table that keeps its own\nselection. Read once: later changes are ignored. Ignored when `rowSelection` is set.\n\n@example\n```tsx\n<DsTable selectable defaultRowSelection={{ '1': true, '3': true }} />\n```"
+          },
           "onSelectionChange": {
             "required": false,
             "tsType": {
@@ -26756,7 +27044,7 @@
                 }
               }
             },
-            "description": "Function to handle selection change"
+            "description": "Called with the full selection, keyed by row `id`, whenever the user or `ref` changes it.\nRequired to update `rowSelection` when selection is controlled."
           },
           "initialSorting": {
             "required": false,
@@ -27961,6 +28249,38 @@
             },
             "description": "Whether to show the select/deselect all checkbox in the header\n@default true"
           },
+          "rowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Selected rows, keyed by row `id`. Makes selection controlled: the table shows exactly\nthese rows as selected and reports every change through `onSelectionChange`, so keep\nthe value in your own state. Leave it out for a table that keeps its own selection.\n\n@example\n```tsx\nconst [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });\n\n<DsTable selectable rowSelection={rowSelection} onSelectionChange={setRowSelection} />\n```"
+          },
+          "defaultRowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Rows selected when the table mounts, keyed by row `id`, for a table that keeps its own\nselection. Read once: later changes are ignored. Ignored when `rowSelection` is set.\n\n@example\n```tsx\n<DsTable selectable defaultRowSelection={{ '1': true, '3': true }} />\n```"
+          },
           "onSelectionChange": {
             "required": false,
             "tsType": {
@@ -27990,7 +28310,7 @@
                 }
               }
             },
-            "description": "Function to handle selection change"
+            "description": "Called with the full selection, keyed by row `id`, whenever the user or `ref` changes it.\nRequired to update `rowSelection` when selection is controlled."
           },
           "initialSorting": {
             "required": false,
@@ -29213,6 +29533,38 @@
             },
             "description": "Whether to show the select/deselect all checkbox in the header\n@default true"
           },
+          "rowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Selected rows, keyed by row `id`. Makes selection controlled: the table shows exactly\nthese rows as selected and reports every change through `onSelectionChange`, so keep\nthe value in your own state. Leave it out for a table that keeps its own selection.\n\n@example\n```tsx\nconst [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });\n\n<DsTable selectable rowSelection={rowSelection} onSelectionChange={setRowSelection} />\n```"
+          },
+          "defaultRowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Rows selected when the table mounts, keyed by row `id`, for a table that keeps its own\nselection. Read once: later changes are ignored. Ignored when `rowSelection` is set.\n\n@example\n```tsx\n<DsTable selectable defaultRowSelection={{ '1': true, '3': true }} />\n```"
+          },
           "onSelectionChange": {
             "required": false,
             "tsType": {
@@ -29242,7 +29594,7 @@
                 }
               }
             },
-            "description": "Function to handle selection change"
+            "description": "Called with the full selection, keyed by row `id`, whenever the user or `ref` changes it.\nRequired to update `rowSelection` when selection is controlled."
           },
           "initialSorting": {
             "required": false,
@@ -30417,6 +30769,38 @@
             },
             "description": "Whether to show the select/deselect all checkbox in the header\n@default true"
           },
+          "rowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Selected rows, keyed by row `id`. Makes selection controlled: the table shows exactly\nthese rows as selected and reports every change through `onSelectionChange`, so keep\nthe value in your own state. Leave it out for a table that keeps its own selection.\n\n@example\n```tsx\nconst [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });\n\n<DsTable selectable rowSelection={rowSelection} onSelectionChange={setRowSelection} />\n```"
+          },
+          "defaultRowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Rows selected when the table mounts, keyed by row `id`, for a table that keeps its own\nselection. Read once: later changes are ignored. Ignored when `rowSelection` is set.\n\n@example\n```tsx\n<DsTable selectable defaultRowSelection={{ '1': true, '3': true }} />\n```"
+          },
           "onSelectionChange": {
             "required": false,
             "tsType": {
@@ -30446,7 +30830,7 @@
                 }
               }
             },
-            "description": "Function to handle selection change"
+            "description": "Called with the full selection, keyed by row `id`, whenever the user or `ref` changes it.\nRequired to update `rowSelection` when selection is controlled."
           },
           "initialSorting": {
             "required": false,
@@ -31197,6 +31581,18 @@
           "description": "The select utility column is 36px by default. Pass a pixel width when the\ncheckbox column needs more (or less) room. It is not user-resizable."
         },
         {
+          "id": "components-table-selection--initial-selection",
+          "name": "Initial Selection",
+          "snippet": "const InitialSelection = () => (\n  <DsTable\n    columns={columns}\n    data={defaultData}\n    stickyHeader\n    bordered\n    fullWidth\n    expandable={false}\n    onRowClick={fn()}\n    selectable\n    defaultRowSelection={{ '1': true, '3': true }}\n    onSelectionChange={fn()}\n  />\n);",
+          "description": "Start with some rows already selected while the table keeps its own selection.\n`defaultRowSelection` is read once on mount, so the rows show as selected on the\nfirst render; `onSelectionChange` reports what the user changes after that."
+        },
+        {
+          "id": "components-table-selection--controlled-selection",
+          "name": "Controlled Selection",
+          "snippet": "const ControlledSelection = (args) => {\n\tconst [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '2': true, '4': true });\n\tconst selectedIds = Object.keys(rowSelection).filter((id) => rowSelection[id]);\n\n\tconst handleSelectionChange = (selection: Record<string, boolean>) => {\n\t\tsetRowSelection(selection);\n\t\targs.onSelectionChange?.(selection);\n\t};\n\n\treturn (\n\t\t<DsStack direction=\"column\" gap={16}>\n\t\t\t<DsStack direction=\"row\" gap={8} alignItems=\"center\" flexWrap=\"wrap\">\n\t\t\t\t<DsTypography variant=\"body-sm-reg\" color=\"secondary\">\n\t\t\t\t\tSelected rows: {selectedIds.length > 0 ? selectedIds.join(', ') : 'None'}\n\t\t\t\t</DsTypography>\n\t\t\t\t<DsButtonV3\n\t\t\t\t\tvariant=\"secondary\"\n\t\t\t\t\tsize=\"small\"\n\t\t\t\t\tonClick={() => setRowSelection({ '2': true, '4': true })}\n\t\t\t\t>\n\t\t\t\t\tReset\n\t\t\t\t</DsButtonV3>\n\t\t\t\t<DsButtonV3 variant=\"secondary\" size=\"small\" onClick={() => setRowSelection({})}>\n\t\t\t\t\tClear\n\t\t\t\t</DsButtonV3>\n\t\t\t</DsStack>\n\n\t\t\t<DsTable\n\t\t\t  columns={columns}\n\t\t\t  data={defaultData}\n\t\t\t  stickyHeader\n\t\t\t  bordered\n\t\t\t  fullWidth\n\t\t\t  expandable={false}\n\t\t\t  onRowClick={fn()}\n\t\t\t  selectable\n\t\t\t  rowSelection={rowSelection}\n\t\t\t  onSelectionChange={handleSelectionChange}\n\t\t\t/>\n\t\t</DsStack>\n\t);\n};",
+          "description": "Keep the selection in your own state with `rowSelection` and `onSelectionChange`,\nlike any controlled input. The table shows exactly the rows you pass, so selection\ncan be preset, restored, or changed from outside the table."
+        },
+        {
           "id": "components-table-selection--programmatic-row-selection",
           "name": "Programmatic Row Selection",
           "snippet": "const ProgrammaticRowSelection = () => {\n\tconst tableRef = useRef<DsTableApi<Person>>(null);\n\tconst [selectedRows, setSelectedRows] = useState<string[]>([]);\n\n\tconst handleSelectionChange = (selection: Record<string, boolean>) => {\n\t\tsetSelectedRows(Object.keys(selection));\n\t};\n\n\treturn (\n\t\t<DsStack direction=\"column\" gap={16}>\n\t\t\t<DsTypography variant=\"body-sm-reg\" color=\"secondary\">\n\t\t\t\tSelected rows: {selectedRows.length > 0 ? selectedRows.join(', ') : 'None'}\n\t\t\t</DsTypography>\n\n\t\t\t<DsStack direction=\"row\" gap={8} flexWrap=\"wrap\">\n\t\t\t\t<DsButtonV3 variant=\"secondary\" size=\"small\" onClick={() => tableRef.current?.selectRow('1')}>\n\t\t\t\t\tSelect Row 1\n\t\t\t\t</DsButtonV3>\n\t\t\t\t<DsButtonV3 variant=\"secondary\" size=\"small\" onClick={() => tableRef.current?.selectRow('2')}>\n\t\t\t\t\tSelect Row 2\n\t\t\t\t</DsButtonV3>\n\t\t\t\t<DsButtonV3 variant=\"secondary\" size=\"small\" onClick={() => tableRef.current?.selectRow('3')}>\n\t\t\t\t\tSelect Row 3\n\t\t\t\t</DsButtonV3>\n\t\t\t\t<DsButtonV3 variant=\"secondary\" size=\"small\" onClick={() => tableRef.current?.selectAllRows()}>\n\t\t\t\t\tSelect All\n\t\t\t\t</DsButtonV3>\n\t\t\t\t<DsButtonV3 variant=\"secondary\" size=\"small\" onClick={() => tableRef.current?.deselectAllRows()}>\n\t\t\t\t\tDeselect All\n\t\t\t\t</DsButtonV3>\n\t\t\t\t<DsButtonV3\n\t\t\t\t\tvariant=\"secondary\"\n\t\t\t\t\tsize=\"small\"\n\t\t\t\t\tonClick={() => tableRef.current?.selectRows(['1', '2', '3'])}\n\t\t\t\t>\n\t\t\t\t\tSelect First 3 Rows\n\t\t\t\t</DsButtonV3>\n\t\t\t</DsStack>\n\n\t\t\t<DsTable\n\t\t\t  columns={columns}\n\t\t\t  data={defaultData}\n\t\t\t  stickyHeader\n\t\t\t  bordered\n\t\t\t  fullWidth\n\t\t\t  expandable={false}\n\t\t\t  onRowClick={fn()}\n\t\t\t  selectable\n\t\t\t  showSelectAllCheckbox={false}\n\t\t\t  ref={tableRef}\n\t\t\t  onSelectionChange={handleSelectionChange}\n\t\t\t/>\n\t\t</DsStack>\n\t);\n};",
@@ -31632,6 +32028,38 @@
             },
             "description": "Whether to show the select/deselect all checkbox in the header\n@default true"
           },
+          "rowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Selected rows, keyed by row `id`. Makes selection controlled: the table shows exactly\nthese rows as selected and reports every change through `onSelectionChange`, so keep\nthe value in your own state. Leave it out for a table that keeps its own selection.\n\n@example\n```tsx\nconst [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });\n\n<DsTable selectable rowSelection={rowSelection} onSelectionChange={setRowSelection} />\n```"
+          },
+          "defaultRowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Rows selected when the table mounts, keyed by row `id`, for a table that keeps its own\nselection. Read once: later changes are ignored. Ignored when `rowSelection` is set.\n\n@example\n```tsx\n<DsTable selectable defaultRowSelection={{ '1': true, '3': true }} />\n```"
+          },
           "onSelectionChange": {
             "required": false,
             "tsType": {
@@ -31661,7 +32089,7 @@
                 }
               }
             },
-            "description": "Function to handle selection change"
+            "description": "Called with the full selection, keyed by row `id`, whenever the user or `ref` changes it.\nRequired to update `rowSelection` when selection is controlled."
           },
           "initialSorting": {
             "required": false,
@@ -32842,6 +33270,38 @@
             },
             "description": "Whether to show the select/deselect all checkbox in the header\n@default true"
           },
+          "rowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Selected rows, keyed by row `id`. Makes selection controlled: the table shows exactly\nthese rows as selected and reports every change through `onSelectionChange`, so keep\nthe value in your own state. Leave it out for a table that keeps its own selection.\n\n@example\n```tsx\nconst [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });\n\n<DsTable selectable rowSelection={rowSelection} onSelectionChange={setRowSelection} />\n```"
+          },
+          "defaultRowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Rows selected when the table mounts, keyed by row `id`, for a table that keeps its own\nselection. Read once: later changes are ignored. Ignored when `rowSelection` is set.\n\n@example\n```tsx\n<DsTable selectable defaultRowSelection={{ '1': true, '3': true }} />\n```"
+          },
           "onSelectionChange": {
             "required": false,
             "tsType": {
@@ -32871,7 +33331,7 @@
                 }
               }
             },
-            "description": "Function to handle selection change"
+            "description": "Called with the full selection, keyed by row `id`, whenever the user or `ref` changes it.\nRequired to update `rowSelection` when selection is controlled."
           },
           "initialSorting": {
             "required": false,
@@ -34100,6 +34560,38 @@
             },
             "description": "Whether to show the select/deselect all checkbox in the header\n@default true"
           },
+          "rowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Selected rows, keyed by row `id`. Makes selection controlled: the table shows exactly\nthese rows as selected and reports every change through `onSelectionChange`, so keep\nthe value in your own state. Leave it out for a table that keeps its own selection.\n\n@example\n```tsx\nconst [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });\n\n<DsTable selectable rowSelection={rowSelection} onSelectionChange={setRowSelection} />\n```"
+          },
+          "defaultRowSelection": {
+            "required": false,
+            "tsType": {
+              "name": "Record",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "boolean"
+                }
+              ],
+              "raw": "Record<string, boolean>"
+            },
+            "description": "Rows selected when the table mounts, keyed by row `id`, for a table that keeps its own\nselection. Read once: later changes are ignored. Ignored when `rowSelection` is set.\n\n@example\n```tsx\n<DsTable selectable defaultRowSelection={{ '1': true, '3': true }} />\n```"
+          },
           "onSelectionChange": {
             "required": false,
             "tsType": {
@@ -34129,7 +34621,7 @@
                 }
               }
             },
-            "description": "Function to handle selection change"
+            "description": "Called with the full selection, keyed by row `id`, whenever the user or `ref` changes it.\nRequired to update `rowSelection` when selection is controlled."
           },
           "initialSorting": {
             "required": false,
@@ -38457,6 +38949,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 3286
+    "durationMs": 2753
   }
 }
