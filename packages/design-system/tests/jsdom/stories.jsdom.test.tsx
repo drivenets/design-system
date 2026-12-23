@@ -12,8 +12,6 @@ const storyModules = import.meta.glob<StoryModule>('../../src/components/**/*.st
 
 // Component bugs that also show in real browsers, not JSDOM gaps.
 const knownIssues = [
-	// DsCommentCard renders its action buttons inside its own <button>.
-	{ file: '/ds-comment-card/', message: /cannot (be a descendant of|contain a nested)/ },
 	// DsCodeInput with `defaultExpanded` opens its popover before the panel mounts.
 	{ file: '/ds-code-input/', message: /node is `null` or `undefined`/ },
 ];
