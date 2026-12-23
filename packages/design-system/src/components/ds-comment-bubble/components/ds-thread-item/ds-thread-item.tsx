@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useId, useRef } from 'react';
 import classNames from 'classnames';
 import styles from './ds-thread-item.module.scss';
 import { DsAvatar } from '../../../ds-avatar';
@@ -9,8 +9,18 @@ import { DsSpinner } from '../../../ds-spinner';
 import { DsTextarea } from '../../../ds-textarea';
 import { formatRelativeTime } from '../../../../utils/format-relative-time';
 import { useControlled } from '../../../../utils/use-controlled';
-import { CommentResolveButton, usePendingAction } from '../../../comment-shared';
-import type { DsThreadItemProps } from './ds-thread-item.types';
+import { CommentResolveButton, defaultCommentActionsLocale, usePendingAction } from '../../../comment-shared';
+import type { DsThreadItemLocale, DsThreadItemProps } from './ds-thread-item.types';
+
+const defaultLocale: Required<DsThreadItemLocale> = Object.freeze({
+	...defaultCommentActionsLocale,
+	resolveMessage: 'Mark message as resolved',
+	unresolveMessage: 'Mark message as unresolved',
+	editMessage: 'Edit message',
+	save: 'Save',
+	cancel: 'Cancel',
+	saveError: 'Could not save your changes. Try again.',
+});
 
 export const DsThreadItem = ({
 	id,
@@ -21,6 +31,8 @@ export const DsThreadItem = ({
 	isResolved = false,
 	canModify = false,
 	editing: editingProp,
+	formatTimestamp = formatRelativeTime,
+	locale,
 	onEditingChange,
 	onEdit,
 	onDelete,
@@ -29,6 +41,7 @@ export const DsThreadItem = ({
 	onUnresolved,
 	className,
 }: DsThreadItemProps) => {
+	const labels = { ...defaultLocale, ...locale };
 	const [editing, setEditingState] = useControlled(editingProp, onEditingChange, false);
 	const isEditingControlled = editingProp !== undefined && onEditingChange !== undefined;
 
@@ -43,6 +56,7 @@ export const DsThreadItem = ({
 	const [saveFailed, setSaveFailed] = useState(false);
 	const [keepEditorOpen, setKeepEditorOpen] = useState(false);
 	const { pending: saving, run: runEdit } = usePendingAction(onEdit);
+	const editorId = useId();
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 
 	const isEditing = (editing || keepEditorOpen) && canModify && Boolean(onEdit);
@@ -107,12 +121,16 @@ export const DsThreadItem = ({
 				<div className={styles.header}>
 					<DsAvatar className={styles.avatar} name={author.name} src={author.avatarSrc} size="sm" />
 					<span className={styles.authorName}>{author.name}</span>
-					<span className={styles.timestamp}>{formatRelativeTime(createdAt)}</span>
+					<span className={styles.timestamp}>{formatTimestamp(createdAt)}</span>
 				</div>
 
 				{isEditing ? (
 					<div className={styles.editContainer} aria-busy={saving || undefined}>
+						<label htmlFor={editorId} className={styles.visuallyHidden}>
+							{labels.editMessage}
+						</label>
 						<DsTextarea
+							id={editorId}
 							ref={textareaRef}
 							className={classNames(styles.editTextarea, { [styles.editTextareaError]: saveFailed })}
 							value={editContent}
@@ -122,7 +140,7 @@ export const DsThreadItem = ({
 						/>
 						{saveFailed && (
 							<p role="alert" className={styles.editError}>
-								Could not save your changes. Try again.
+								{labels.saveError}
 							</p>
 						)}
 						<div className={styles.editActions}>
@@ -133,7 +151,7 @@ export const DsThreadItem = ({
 								onClick={handleCancelEdit}
 								disabled={saving}
 							>
-								Cancel
+								{labels.cancel}
 							</DsButton>
 							<DsButton
 								design="v1.2"
@@ -142,7 +160,7 @@ export const DsThreadItem = ({
 								disabled={isSaveDisabled}
 							>
 								{saving && <DsSpinner size="small" />}
-								Save
+								{labels.save}
 							</DsButton>
 						</div>
 					</div>
@@ -156,24 +174,24 @@ export const DsThreadItem = ({
 					{showMenu && (
 						<DsDropdownMenu.Root>
 							<DsDropdownMenu.Trigger asChild>
-								<DsButton design="v1.2" buttonType="tertiary" size="tiny" aria-label="More actions">
+								<DsButton design="v1.2" buttonType="tertiary" size="tiny" aria-label={labels.moreActions}>
 									<DsIcon icon="more_vert" size="tiny" />
 								</DsButton>
 							</DsDropdownMenu.Trigger>
 							<DsDropdownMenu.Content className={styles.dropdownContent}>
 								{canModify && onEdit && (
 									<DsDropdownMenu.Item value="edit" onClick={() => setEditing(true)}>
-										Edit
+										{labels.edit}
 									</DsDropdownMenu.Item>
 								)}
 								{onMarkUnread && (
 									<DsDropdownMenu.Item value="mark-unread" onClick={() => onMarkUnread(id)}>
-										Mark as &apos;Unread&apos;
+										{labels.markUnread}
 									</DsDropdownMenu.Item>
 								)}
 								{canModify && onDelete && (
 									<DsDropdownMenu.Item value="delete" onClick={() => onDelete(id)}>
-										Delete
+										{labels.delete}
 									</DsDropdownMenu.Item>
 								)}
 							</DsDropdownMenu.Content>
@@ -183,10 +201,10 @@ export const DsThreadItem = ({
 						resolved={isResolved}
 						onResolve={onResolved && (() => onResolved(id))}
 						onUnresolve={onUnresolved && (() => onUnresolved(id))}
-						resolveLabel="Mark message as resolved"
-						unresolveLabel="Mark message as unresolved"
-						resolveTooltip="Resolve"
-						unresolveTooltip="Unresolve"
+						resolveLabel={labels.resolveMessage}
+						unresolveLabel={labels.unresolveMessage}
+						resolveTooltip={labels.resolve}
+						unresolveTooltip={labels.unresolve}
 					/>
 				</div>
 			)}

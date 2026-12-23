@@ -10,6 +10,8 @@ export type DsPopoverAlign = (typeof popoverAligns)[number];
 export const popoverOpenTriggers = ['click', 'hover'] as const;
 export type DsPopoverOpenTrigger = (typeof popoverOpenTriggers)[number];
 
+export type DsPopoverInteractOutsideEvent = CustomEvent<{ target: EventTarget | null }>;
+
 export interface DsPopoverRootProps {
 	/** Controlled open state. Pair with `onOpenChange`. */
 	open?: boolean;
@@ -90,9 +92,10 @@ export interface DsPopoverRootProps {
 	/**
 	 * Called when the user interacts outside the panel.
 	 * Call `event.preventDefault()` to keep the panel open. Clicks on
-	 * `DsPopover.Anchor` already do not dismiss.
+	 * `DsPopover.Anchor` already do not dismiss. `event.detail.target` is the element that was
+	 * clicked or focused.
 	 */
-	onInteractOutside?: (event: Event) => void;
+	onInteractOutside?: (event: DsPopoverInteractOutsideEvent) => void;
 	/** Fires when the popover opens or closes. */
 	onOpenChange?: (open: boolean) => void;
 }
@@ -120,10 +123,10 @@ export interface DsPopoverAnchorProps extends DsAsChildTriggerProps {
 
 export interface DsPopoverPanelProps {
 	/**
-	 * Panel width in pixels.
+	 * Panel width, in pixels or any CSS width. Use `auto` to fit the content.
 	 * @default 400
 	 */
-	width?: number;
+	width?: CSSProperties['width'];
 	className?: string;
 	style?: CSSProperties;
 	children: ReactNode;

@@ -3,7 +3,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
 import { DsCommentsDrawer } from './index';
+import styles from './ds-comments-drawer.stories.module.scss';
 import { DsButtonV3 } from '../ds-button-v3';
+import { DsCommentBubble } from '../ds-comment-bubble';
 import { commentCardActionsVisibilities, type CommentData } from '../ds-comment-card';
 
 const karen = { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' };
@@ -279,7 +281,8 @@ export const Localized: Story = {
 
 /**
  * Fully controlled drawer opened from a trigger button, with live search, selection,
- * resolve and unresolve, action-required, delete, and show-resolved state.
+ * resolve and unresolve, action-required, delete, and show-resolved state. A clicked comment opens
+ * in a bubble with a reply field, and Edit opens the editor of its first message.
  */
 export const Interactive: Story = {
 	tags: ['!manifest'],
@@ -293,6 +296,43 @@ export const Interactive: Story = {
 		const [comments, setComments] = useState(createSampleComments());
 
 		const [selectedCommentId, setSelectedCommentId] = useState<string | null>(null);
+
+		const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
+
+		const [reply, setReply] = useState('');
+
+		const selectedComment = comments.find((comment) => comment.id === selectedCommentId);
+
+		const openComment = (commentId: string, messageId: string | null = null) => {
+			setSelectedCommentId(commentId);
+			setEditingMessageId(messageId);
+			setReply('');
+		};
+
+		const saveMessage = (messageId: string, content: string) => {
+			setComments((prev) =>
+				prev.map((comment) => ({
+					...comment,
+					messages: comment.messages.map((message) =>
+						message.id === messageId ? { ...message, content } : message,
+					),
+				})),
+			);
+		};
+
+		const sendReply = (commentId: string, content: string) => {
+			const message = {
+				id: `msg-${String(Date.now())}`,
+				author: karen,
+				content,
+				createdAt: new Date(),
+			};
+
+			setComments((prev) =>
+				prev.map((c) => (c.id === commentId ? { ...c, messages: [...c.messages, message] } : c)),
+			);
+			setReply('');
+		};
 
 		const setResolved = (commentId: string, isResolved: boolean) => {
 			setComments((prev) => prev.map((c) => (c.id === commentId ? { ...c, isResolved } : c)));
@@ -320,15 +360,37 @@ export const Interactive: Story = {
 					showResolved={showResolved}
 					onShowResolvedChange={setShowResolved}
 					selectedCommentId={selectedCommentId}
-					onCommentClick={(comment) => setSelectedCommentId(comment.id)}
+					onCommentClick={(comment) => openComment(comment.id)}
 					onResolveComment={(commentId) => setResolved(commentId, true)}
 					onUnresolveComment={(commentId) => setResolved(commentId, false)}
+					onEdit={(commentId) =>
+						openComment(commentId, comments.find((comment) => comment.id === commentId)?.messages[0]?.id)
+					}
 					onToggleActionRequired={toggleActionRequired}
 					onForward={fn().mockName('onForward')}
 					onMarkUnread={fn().mockName('onMarkUnread')}
 					onCopyLink={fn().mockName('onCopyLink')}
 					onDelete={deleteComment}
 				/>
+				{open && selectedComment && (
+					<DsCommentBubble
+						className={styles.bubble}
+						comment={selectedComment}
+						currentUser={karen}
+						actionRequired={selectedComment.isActionRequired}
+						value={reply}
+						onValueChange={setReply}
+						onSend={(content) => sendReply(selectedComment.id, content)}
+						canModifyMessage={() => true}
+						maxHeight={480}
+						editingMessageId={editingMessageId}
+						onEditingMessageIdChange={setEditingMessageId}
+						onEditMessage={saveMessage}
+						onResolve={() => setResolved(selectedComment.id, true)}
+						onUnresolve={() => setResolved(selectedComment.id, false)}
+						onClose={() => setSelectedCommentId(null)}
+					/>
+				)}
 			</>
 		);
 	},
