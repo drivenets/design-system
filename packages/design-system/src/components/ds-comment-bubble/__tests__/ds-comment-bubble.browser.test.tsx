@@ -592,12 +592,19 @@ describe('DsCommentBubble', () => {
 	});
 
 	it('should expose comment and message ids and a test id', async () => {
-		await page.render(<DsCommentBubble comment={createMockComment()} data-testid="bubble" />);
+		const comment = createMockComment();
+
+		await page.render(<DsCommentBubble comment={comment} data-testid="bubble" />);
 
 		const bubble = page.getByTestId('bubble');
 
 		await expect.element(bubble).toHaveAttribute('data-comment-id', 'comment-1');
-		expect(bubble.element().querySelectorAll('[data-message-id]')).toHaveLength(2);
+
+		const messageIds = Array.from(bubble.element().querySelectorAll<HTMLElement>('[data-message-id]')).map(
+			(message) => message.dataset.messageId,
+		);
+
+		expect(messageIds).toEqual(comment.messages.map(({ id }) => id));
 	});
 
 	it('should forward data attributes to the thread root', async () => {
