@@ -551,6 +551,22 @@ describe('DsCommentBubble', () => {
 		await expect.element(page.getByRole('button', { name: 'Save' })).not.toBeInTheDocument();
 	});
 
+	it('should enable the resolve button of the next thread while the previous one is still resolving', async () => {
+		const renderBubble = (id: string) => (
+			<DsCommentBubble comment={createThread(id)} onResolve={() => new Promise(() => undefined)} />
+		);
+		const resolveButton = page.getByRole('button', { name: 'Resolve' });
+
+		const { rerender } = await page.render(renderBubble('first'));
+
+		await resolveButton.click();
+		await expect.element(resolveButton).toBeDisabled();
+
+		await rerender(renderBubble('second'));
+
+		await expect.element(resolveButton).toBeEnabled();
+	});
+
 	it('should translate the bubble and its messages', async () => {
 		await page.render(
 			<DsCommentBubble
