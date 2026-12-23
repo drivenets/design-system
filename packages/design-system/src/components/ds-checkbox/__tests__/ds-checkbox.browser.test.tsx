@@ -176,6 +176,28 @@ describe('DsCheckbox', () => {
 		expect(onCheckedChange).toHaveBeenCalledWith(true);
 	});
 
+	it('should name the input with aria-label when there is no visible label', async () => {
+		await page.render(<DsCheckbox aria-label="Select row" />);
+
+		const checkbox = page.getByRole('checkbox', { name: 'Select row' });
+		await expect.element(checkbox).toHaveAttribute('aria-label', 'Select row');
+		expect(document.querySelector(CHECKBOX_ROOT)?.hasAttribute('aria-label')).toBe(false);
+	});
+
+	it('should forward aria-labelledby and aria-describedby to the input', async () => {
+		await page.render(
+			<>
+				<span id="caption">Row Tanner</span>
+				<span id="hint">Adds the row to the bulk actions</span>
+				<DsCheckbox aria-labelledby="caption" aria-describedby="hint" />
+			</>,
+		);
+
+		const checkbox = page.getByRole('checkbox', { name: 'Row Tanner' });
+		await expect.element(checkbox).toHaveAttribute('aria-labelledby', 'caption');
+		await expect.element(checkbox).toHaveAccessibleDescription('Adds the row to the bulk actions');
+	});
+
 	it('should toggle when clicking the label', async () => {
 		const onCheckedChange = vi.fn();
 

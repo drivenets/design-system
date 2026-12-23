@@ -23,6 +23,9 @@ const DsCheckbox = ({
 	style,
 	onCheckedChange,
 	value,
+	'aria-label': ariaLabel,
+	'aria-labelledby': ariaLabelledBy,
+	'aria-describedby': ariaDescribedBy,
 	...props
 }: DsCheckboxProps) => {
 	// `className` and `style` belong to whichever element is outermost, so they
@@ -54,7 +57,12 @@ const DsCheckbox = ({
 					</Checkbox.Indicator>
 				</span>
 			</Checkbox.Control>
-			<Checkbox.HiddenInput className={styles.hiddenInput} />
+			<Checkbox.HiddenInput
+				className={styles.hiddenInput}
+				aria-label={ariaLabel}
+				aria-labelledby={ariaLabelledBy}
+				aria-describedby={ariaDescribedBy}
+			/>
 			{hasLabel && (
 				<div className={styles.labelColumn}>
 					{label && <Checkbox.Label className={styles.label}>{label}</Checkbox.Label>}

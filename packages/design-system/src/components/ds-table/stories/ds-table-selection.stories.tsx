@@ -15,6 +15,7 @@ const meta: Meta<typeof DsTable<Person, unknown>> = {
 	component: DsTable,
 	parameters: {
 		layout: 'fullscreen',
+		a11y: { test: 'error' },
 	},
 	args: {
 		columns,
@@ -47,6 +48,65 @@ export const CustomSelectColumnWidth: Story = {
 		selectable: true,
 		selectableColumnWidth: 48,
 		onSelectionChange: fn(),
+	},
+};
+
+/**
+ * Start with some rows already selected while the table keeps its own selection.
+ * `defaultRowSelection` is read once on mount, so the rows show as selected on the
+ * first render; `onSelectionChange` reports what the user changes after that.
+ */
+export const InitialSelection: Story = {
+	args: {
+		selectable: true,
+		defaultRowSelection: { '1': true, '3': true },
+		onSelectionChange: fn(),
+	},
+};
+
+/**
+ * Keep the selection in your own state with `rowSelection` and `onSelectionChange`,
+ * like any controlled input. The table shows exactly the rows you pass, so selection
+ * can be preset, restored, or changed from outside the table.
+ */
+export const ControlledSelection: Story = {
+	args: {
+		selectable: true,
+		onSelectionChange: fn(),
+	},
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '2': true, '4': true });
+		const selectedIds = Object.keys(rowSelection).filter((id) => rowSelection[id]);
+
+		const handleSelectionChange = (selection: Record<string, boolean>) => {
+			setRowSelection(selection);
+			args.onSelectionChange?.(selection);
+		};
+
+		return (
+			<DsStack direction="column" gap={16}>
+				<DsStack direction="row" gap={8} alignItems="center" flexWrap="wrap">
+					<DsTypography variant="body-sm-reg" color="secondary">
+						Selected rows: {selectedIds.length > 0 ? selectedIds.join(', ') : 'None'}
+					</DsTypography>
+					<DsButtonV3
+						variant="secondary"
+						size="small"
+						onClick={() => setRowSelection({ '2': true, '4': true })}
+					>
+						Reset
+					</DsButtonV3>
+					<DsButtonV3 variant="secondary" size="small" onClick={() => setRowSelection({})}>
+						Clear
+					</DsButtonV3>
+				</DsStack>
+
+				<DsTable {...args} rowSelection={rowSelection} onSelectionChange={handleSelectionChange} />
+			</DsStack>
+		);
 	},
 };
 
