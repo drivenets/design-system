@@ -48,3 +48,23 @@ const ActionRequired = () => (
     avatarSrc="https://i.pravatar.cc/40?img=2"
   />
 );
+
+## With Tooltip
+
+### Show code
+<DsTooltip content="2 unread replies">
+  <DsCommentIndicator
+    avatarSrc="https://i.pravatar.cc/40?img=1"
+    onClick={() => {}}
+    type="default"
+  />
+</DsTooltip>
+
+### MCP manifest
+const WithTooltip = () => <DsTooltip content="2 unread replies">
+	<DsCommentIndicator
+	  onClick={fn()}
+	  type="default"
+	  avatarSrc="https://i.pravatar.cc/40?img=1"
+	/>
+</DsTooltip>;

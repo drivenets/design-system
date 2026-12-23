@@ -52,6 +52,12 @@ describe('DsThreadItem', () => {
 		await expect.element(page.getByText(/ago/i)).toBeInTheDocument();
 	});
 
+	it('should expose its message id and forward a test id', async () => {
+		await page.render(<DsThreadItem {...getDefaultArgs({ id: 'msg-7' })} data-testid="message" />);
+
+		await expect.element(page.getByTestId('message')).toHaveAttribute('data-message-id', 'msg-7');
+	});
+
 	it('should render content for a current user message', async () => {
 		await page.render(
 			<DsThreadItem

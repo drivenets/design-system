@@ -54,6 +54,7 @@ export const DsCommentsDrawer = ({
 	renderCardActions,
 	className,
 	style,
+	...rest
 }: DsCommentsDrawerProps) => {
 	const labels = { ...defaultLocale, ...locale };
 	const filtersLocale = { ...defaultCommentsFiltersLocale, ...locale?.filters };
@@ -142,6 +143,7 @@ export const DsCommentsDrawer = ({
 	return (
 		<>
 			<DsDrawer
+				{...rest}
 				open={open}
 				onOpenChange={onOpenChange}
 				position="start"

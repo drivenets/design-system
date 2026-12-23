@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, ReactNode, Ref } from 'react';
 import type { UseDialogProps as DialogProps } from '@ark-ui/react/dialog';
 import type { ResponsiveValue } from '../../utils/responsive';
 
@@ -11,6 +11,9 @@ export type DsDrawerPosition = 'start' | 'end';
  */
 export type DsDrawerColumns = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
+/**
+ * Also forwards `data-*` attributes to the dialog.
+ */
 export interface DsDrawerProps extends Pick<DialogProps, 'closeOnEscape' | 'closeOnInteractOutside'> {
 	/**
 	 * Whether the drawer is open
@@ -48,6 +51,10 @@ export interface DsDrawerProps extends Pick<DialogProps, 'closeOnEscape' | 'clos
 	 * @default false
 	 */
 	portal?: boolean;
+	/**
+	 * Ref to the dialog element
+	 */
+	ref?: Ref<HTMLDivElement>;
 	/**
 	 * Additional CSS styles
 	 */

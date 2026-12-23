@@ -1,6 +1,9 @@
 import type { CommentAction, CommentMessage, CommentAuthor } from '../../../ds-comment-card';
 import type { DsThreadItemProps } from '../ds-thread-item';
 
+/**
+ * Also forwards `data-*` attributes to the thread. Each message has a `data-message-id`.
+ */
 export interface DsCommentThreadProps {
 	/**
 	 * Ordered list of messages in the thread, from oldest to newest.

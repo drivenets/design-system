@@ -30,11 +30,14 @@ export interface DsCommentsDrawerLocale {
 	card?: DsCommentCardProps['locale'];
 }
 
+/**
+ * Also forwards `data-*` attributes to the dialog. Each card has a `data-comment-id`.
+ */
 export interface DsCommentsDrawerProps {
 	/**
 	 * Ref forwarded to the drawer root element
 	 */
-	ref?: Ref<HTMLElement>;
+	ref?: Ref<HTMLDivElement>;
 	/**
 	 * Whether the drawer is visible
 	 */
@@ -63,7 +66,8 @@ export interface DsCommentsDrawerProps {
 	 */
 	overflow?: DsCommentCardProps['overflow'];
 	/**
-	 * When the card actions are visible. Use `always` for touch and keyboard users.
+	 * When the card actions are visible. `hover` also shows them on keyboard focus; use `always`
+	 * for touch users.
 	 * @default 'hover'
 	 */
 	actionsVisibility?: DsCommentCardProps['actionsVisibility'];
@@ -151,8 +155,8 @@ export interface DsCommentsDrawerProps {
 	 */
 	noCommentsMessage?: ReactNode;
 	/**
-	 * Renders extra actions on a card, before the built-in ones. They sit inside the card's
-	 * `<button>`, so screen readers may not announce them separately.
+	 * Renders extra actions on a card, before the built-in ones. Clicking them does not call
+	 * `onCommentClick`.
 	 */
 	renderCardActions?: (comment: CommentData) => ReactNode;
 	/**

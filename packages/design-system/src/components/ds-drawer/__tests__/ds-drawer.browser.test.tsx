@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { createRef, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import DsDrawer from '../ds-drawer';
@@ -92,6 +92,21 @@ describe('DsDrawer', () => {
 
 		await page.getByRole('button', { name: /close/i }).click();
 		await expect.element(drawer).toHaveAttribute('data-state', 'closed');
+	});
+
+	it('should forward data attributes and ref to the dialog', async () => {
+		const ref = createRef<HTMLDivElement>();
+
+		await page.render(
+			<DsDrawer ref={ref} open onOpenChange={vi.fn()} data-testid="details">
+				<DsDrawer.Title>Details</DsDrawer.Title>
+			</DsDrawer>,
+		);
+
+		const dialog = page.getByRole('dialog', { name: 'Details' });
+
+		await expect.element(dialog).toHaveAttribute('data-testid', 'details');
+		expect(ref.current).toBe(dialog.element());
 	});
 
 	it('should render the close trigger as a small tertiary icon button', async () => {
