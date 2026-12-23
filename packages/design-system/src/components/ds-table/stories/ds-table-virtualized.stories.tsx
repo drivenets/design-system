@@ -97,6 +97,7 @@ export const VirtualizedSelectable: Story = {
 			data: infiniteQueryData,
 			fetchNextPage,
 			isFetchingNextPage,
+			isRefetching,
 			isLoading,
 		} = useInfiniteQuery(
 			{
@@ -128,7 +129,7 @@ export const VirtualizedSelectable: Story = {
 					onSortingChange={setSorting}
 					virtualized={true}
 					infiniteScroll={{
-						hasMore,
+						hasMore: hasMore && !isRefetching,
 						isLoadingMore: isFetchingNextPage,
 						onLoadMore: () => fetchNextPage({ cancelRefetch: false }),
 					}}
@@ -178,6 +179,7 @@ export const VirtualizedExpandable: Story = {
 			data: infiniteQueryData,
 			fetchNextPage,
 			isFetchingNextPage,
+			isRefetching,
 			isLoading,
 		} = useInfiniteQuery(
 			{
@@ -210,7 +212,7 @@ export const VirtualizedExpandable: Story = {
 					virtualized={true}
 					expandable={true}
 					infiniteScroll={{
-						hasMore,
+						hasMore: hasMore && !isRefetching,
 						isLoadingMore: isFetchingNextPage,
 						onLoadMore: () => fetchNextPage({ cancelRefetch: false }),
 					}}
@@ -292,6 +294,7 @@ export const InfiniteScroll: Story = {
 			data: infiniteQueryData,
 			fetchNextPage,
 			isFetchingNextPage,
+			isRefetching,
 		} = useInfiniteQuery(
 			{
 				queryKey: ['people-autofill', sorting],
@@ -322,7 +325,7 @@ export const InfiniteScroll: Story = {
 					onSortingChange={setSorting}
 					virtualized={true}
 					infiniteScroll={{
-						hasMore,
+						hasMore: hasMore && !isRefetching,
 						isLoadingMore: isFetchingNextPage,
 						onLoadMore: () => fetchNextPage({ cancelRefetch: false }),
 					}}
