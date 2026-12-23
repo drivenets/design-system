@@ -7,7 +7,9 @@
 
 .row {
 	display: grid;
-	grid-template-columns: 72px repeat(6, 64px);
+	grid-template-columns: 72px;
+	grid-auto-flow: column;
+	grid-auto-columns: 64px;
 	align-items: center;
 	justify-items: center;
 	padding: var(--xs) var(--sm);

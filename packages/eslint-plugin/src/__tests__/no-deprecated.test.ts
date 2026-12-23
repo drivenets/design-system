@@ -130,6 +130,32 @@ ruleTester.run('no-deprecated-ds-system-status', plugin.rules['no-deprecated-ds-
 });
 
 ruleTester.run(
+	'no-deprecated-ds-filter-status-icon-active',
+	plugin.rules['no-deprecated-ds-filter-status-icon-active'],
+	{
+		valid: [
+			'<DsFilterStatusIcon status="running" />',
+			'<DsFilterStatusIcon status="running" state="inactive" />',
+		],
+
+		invalid: [
+			{
+				code: '<DsFilterStatusIcon status="running" active={false} />',
+				errors: [
+					{
+						message: `The 'active' prop of DsFilterStatusIcon is deprecated. Use 'state="active"' or 'state="inactive"' instead.`,
+						line: 1,
+						endLine: 1,
+						column: 38,
+						endColumn: 52,
+					},
+				],
+			},
+		],
+	},
+);
+
+ruleTester.run(
 	'no-deprecated-ds-dropdown-menu-legacy',
 	plugin.rules['no-deprecated-ds-dropdown-menu-legacy'],
 	{

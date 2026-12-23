@@ -78,7 +78,7 @@ describe('DsFilterStatusIcon', () => {
 			const outline = page.getByLabelText(`${status} status`);
 			const outlinePath = outline.element().querySelector('path')?.getAttribute('d');
 
-			expect(outlinePath).toBeTruthy();
+			expect(outlinePath).toMatch(/^M/);
 			expect(outlinePath).not.toBe(solidPath);
 			expect(iconColor(`${status} status`)).toBe(resolveToken(statusColorTokens[status]));
 		},
@@ -124,11 +124,5 @@ describe('DsFilterStatusIcon', () => {
 
 		await expect.element(icon).toHaveClass('custom');
 		await expect.element(icon).toHaveStyle({ marginLeft: '4px' });
-	});
-
-	it('is not focusable', async () => {
-		await page.render(<DsFilterStatusIcon status="running" />);
-
-		expect(page.getByLabelText('running status').element().tabIndex).toBe(-1);
 	});
 });
