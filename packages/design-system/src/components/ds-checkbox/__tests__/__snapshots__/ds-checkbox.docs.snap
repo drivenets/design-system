@@ -9,76 +9,90 @@
 />
 
 ### MCP manifest
-const Default = () => <DsCheckbox label="Enable notifications" labelInfo="Receive email updates" />;
+const Default = () => (
+  <DsCheckbox label="Enable notifications" labelInfo="Receive email updates" />
+);
 
 ## Controlled
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [checked, setChecked] = useState(false);
-    return <DsCheckbox label="Enable notifications" labelInfo="Receive email updates" checked={checked} onCheckedChange={newState => {
-      if (typeof newState === 'boolean') {
-        setChecked(newState);
-      }
-    }} />;
-  }
+	parameters: {
+		docs: {
+			source: { type: 'code' },
+		},
+	},
+	render: function Render() {
+		const [checked, setChecked] = useState(false);
+
+		return (
+			<DsCheckbox
+				label="Enable notifications"
+				labelInfo="Receive email updates"
+				checked={checked}
+				onCheckedChange={(newState) => {
+					if (typeof newState === 'boolean') {
+						setChecked(newState);
+					}
+				}}
+			/>
+		);
+	},
 }
 
 ### MCP manifest
 const Controlled = function Render() {
-    const [checked, setChecked] = useState(false);
+	const [checked, setChecked] = useState(false);
 
-    return (
-        <DsCheckbox
-            label="Enable notifications"
-            labelInfo="Receive email updates"
-            checked={checked}
-            onCheckedChange={(newState) => {
-                if (typeof newState === 'boolean') {
-                    setChecked(newState);
-                }
-            }}
-        />
-    );
+	return (
+		<DsCheckbox
+			label="Enable notifications"
+			labelInfo="Receive email updates"
+			checked={checked}
+			onCheckedChange={(newState) => {
+				if (typeof newState === 'boolean') {
+					setChecked(newState);
+				}
+			}}
+		/>
+	);
 };
 
 ## Indeterminate
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [checked, setChecked] = useState<boolean | 'indeterminate'>('indeterminate');
-    return <DsCheckbox label="Enable notifications" labelInfo="Receive email updates" checked={checked} onCheckedChange={newState => setChecked(newState)} />;
-  }
+	parameters: {
+		docs: {
+			source: { type: 'code' },
+		},
+	},
+	render: function Render() {
+		const [checked, setChecked] = useState<boolean | 'indeterminate'>('indeterminate');
+
+		return (
+			<DsCheckbox
+				label="Enable notifications"
+				labelInfo="Receive email updates"
+				checked={checked}
+				onCheckedChange={(newState) => setChecked(newState)}
+			/>
+		);
+	},
 }
 
 ### MCP manifest
 const Indeterminate = function Render() {
-    const [checked, setChecked] = useState<boolean | 'indeterminate'>('indeterminate');
+	const [checked, setChecked] = useState<boolean | 'indeterminate'>('indeterminate');
 
-    return (
-        <DsCheckbox
-            label="Enable notifications"
-            labelInfo="Receive email updates"
-            checked={checked}
-            onCheckedChange={(newState) => setChecked(newState)}
-        />
-    );
+	return (
+		<DsCheckbox
+			label="Enable notifications"
+			labelInfo="Receive email updates"
+			checked={checked}
+			onCheckedChange={(newState) => setChecked(newState)}
+		/>
+	);
 };
 
 ## Disabled
@@ -92,11 +106,14 @@ const Indeterminate = function Render() {
 />
 
 ### MCP manifest
-const Disabled = () => <DsCheckbox
+const Disabled = () => (
+  <DsCheckbox
     label="Enable notifications"
     labelInfo="Receive email updates"
     disabled
-    checked />;
+    checked
+  />
+);
 
 ## Read Only
 
@@ -109,11 +126,14 @@ const Disabled = () => <DsCheckbox
 />
 
 ### MCP manifest
-const ReadOnly = () => <DsCheckbox
+const ReadOnly = () => (
+  <DsCheckbox
     label="Enable notifications"
     labelInfo="Receive email updates"
     readOnly
-    checked />;
+    checked
+  />
+);
 
 ## Warning
 
@@ -125,41 +145,51 @@ const ReadOnly = () => <DsCheckbox
 />
 
 ### MCP manifest
-const Warning = () => <DsCheckbox
+const Warning = () => (
+  <DsCheckbox
     variant="warning"
     label="Enable notifications"
-    labelInfo="Receive email updates" />;
+    labelInfo="Receive email updates"
+  />
+);
 
 ## Warning Indeterminate
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [checked, setChecked] = useState<boolean | 'indeterminate'>('indeterminate');
-    return <DsCheckbox variant="warning" label="Enable notifications" labelInfo="Receive email updates" checked={checked} onCheckedChange={newState => setChecked(newState)} />;
-  }
+	parameters: {
+		docs: {
+			source: { type: 'code' },
+		},
+	},
+	render: function Render() {
+		const [checked, setChecked] = useState<boolean | 'indeterminate'>('indeterminate');
+
+		return (
+			<DsCheckbox
+				variant="warning"
+				label="Enable notifications"
+				labelInfo="Receive email updates"
+				checked={checked}
+				onCheckedChange={(newState) => setChecked(newState)}
+			/>
+		);
+	},
 }
 
 ### MCP manifest
 const WarningIndeterminate = function Render() {
-    const [checked, setChecked] = useState<boolean | 'indeterminate'>('indeterminate');
+	const [checked, setChecked] = useState<boolean | 'indeterminate'>('indeterminate');
 
-    return (
-        <DsCheckbox
-            variant="warning"
-            label="Enable notifications"
-            labelInfo="Receive email updates"
-            checked={checked}
-            onCheckedChange={(newState) => setChecked(newState)}
-        />
-    );
+	return (
+		<DsCheckbox
+			variant="warning"
+			label="Enable notifications"
+			labelInfo="Receive email updates"
+			checked={checked}
+			onCheckedChange={(newState) => setChecked(newState)}
+		/>
+	);
 };
 
 ## Large
@@ -172,38 +202,45 @@ const WarningIndeterminate = function Render() {
 />
 
 ### MCP manifest
-const Large = () => <DsCheckbox
+const Large = () => (
+  <DsCheckbox
     size="large"
     label="Enable notifications"
-    labelInfo="Receive email updates" />;
+    labelInfo="Receive email updates"
+  />
+);
 
 ## With Actions
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [pinned, setPinned] = useState(false);
-    return <DsCheckbox label="Enable notifications" actions={<DsPinToggle itemLabel="notifications" pinned={pinned} onPinnedChange={setPinned} />} />;
-  }
+	parameters: {
+		docs: {
+			source: { type: 'code' },
+		},
+	},
+	render: function Render() {
+		const [pinned, setPinned] = useState(false);
+
+		return (
+			<DsCheckbox
+				label="Enable notifications"
+				actions={<DsPinToggle itemLabel="notifications" pinned={pinned} onPinnedChange={setPinned} />}
+			/>
+		);
+	},
 }
 
 ### MCP manifest
 const WithActions = function Render() {
-    const [pinned, setPinned] = useState(false);
+	const [pinned, setPinned] = useState(false);
 
-    return (
-        <DsCheckbox
-            label="Enable notifications"
-            actions={<DsPinToggle itemLabel="notifications" pinned={pinned} onPinnedChange={setPinned} />}
-        />
-    );
+	return (
+		<DsCheckbox
+			label="Enable notifications"
+			actions={<DsPinToggle itemLabel="notifications" pinned={pinned} onPinnedChange={setPinned} />}
+		/>
+	);
 };
 
 ## Large With Actions
@@ -217,196 +254,227 @@ const WithActions = function Render() {
 />
 
 ### MCP manifest
-const LargeWithActions = () => <DsCheckbox
+const LargeWithActions = () => (
+  <DsCheckbox
     size="large"
     label="Enable notifications"
     labelInfo="Receive email updates"
-    actions={<DsPinToggle itemLabel="notifications" pinned />} />;
+    actions={<DsPinToggle itemLabel="notifications" pinned />}
+  />
+);
 
 ## Pinned Filter List
 
 ### Show code
 {
-  parameters: {
-    layout: 'padded',
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const interfaces = ['ge-0/0/0', 'ge-0/0/1', 'ge-0/0/2', 'ge-0/0/3', 'xe-0/1/0', 'xe-0/1/1', 'xe-0/1/2', 'et-0/2/0', 'et-0/2/1', 'et-0/2/2', 'lo0', 'bundle-1', 'bundle-2', 'mgmt-0', 'mgmt-1'];
-    const [pinned, setPinned] = useState<string[]>(['xe-0/1/1', 'lo0']);
-    const [selected, setSelected] = useState<string[]>([]);
-    const isPinned = (name: string) => pinned.includes(name);
-    return <div className={styles.filterList}>
-                <DsCheckboxGroup value={selected} onValueChange={setSelected} name="interfaces">
-                    {interfaces.map(name => <DsCheckbox key={name} label={name} value={name} actions={<DsPinToggle itemLabel={name} pinned={isPinned(name)} onPinnedChange={next => setPinned(current => next ? [...current, name] : current.filter(pin => pin !== name))} />} />)}
-                </DsCheckboxGroup>
-            </div>;
-  }
+	parameters: {
+		layout: 'padded',
+		docs: {
+			source: { type: 'code' },
+		},
+	},
+	render: function Render() {
+		const interfaces = [
+			'ge-0/0/0',
+			'ge-0/0/1',
+			'ge-0/0/2',
+			'ge-0/0/3',
+			'xe-0/1/0',
+			'xe-0/1/1',
+			'xe-0/1/2',
+			'et-0/2/0',
+			'et-0/2/1',
+			'et-0/2/2',
+			'lo0',
+			'bundle-1',
+			'bundle-2',
+			'mgmt-0',
+			'mgmt-1',
+		];
+		const [pinned, setPinned] = useState<string[]>(['xe-0/1/1', 'lo0']);
+		const [selected, setSelected] = useState<string[]>([]);
+
+		const isPinned = (name: string) => pinned.includes(name);
+
+		return (
+			<div className={styles.filterList}>
+				<DsCheckboxGroup value={selected} onValueChange={setSelected} name="interfaces">
+					{interfaces.map((name) => (
+						<DsCheckbox
+							key={name}
+							label={name}
+							value={name}
+							actions={
+								<DsPinToggle
+									itemLabel={name}
+									pinned={isPinned(name)}
+									onPinnedChange={(next) =>
+										setPinned((current) =>
+											next ? [...current, name] : current.filter((pin) => pin !== name),
+										)
+									}
+								/>
+							}
+						/>
+					))}
+				</DsCheckboxGroup>
+			</div>
+		);
+	},
 }
 
 ### MCP manifest
 const PinnedFilterList = function Render() {
-    const interfaces = [
-        'ge-0/0/0',
-        'ge-0/0/1',
-        'ge-0/0/2',
-        'ge-0/0/3',
-        'xe-0/1/0',
-        'xe-0/1/1',
-        'xe-0/1/2',
-        'et-0/2/0',
-        'et-0/2/1',
-        'et-0/2/2',
-        'lo0',
-        'bundle-1',
-        'bundle-2',
-        'mgmt-0',
-        'mgmt-1',
-    ];
-    const [pinned, setPinned] = useState<string[]>(['xe-0/1/1', 'lo0']);
-    const [selected, setSelected] = useState<string[]>([]);
+	const interfaces = [
+		'ge-0/0/0',
+		'ge-0/0/1',
+		'ge-0/0/2',
+		'ge-0/0/3',
+		'xe-0/1/0',
+		'xe-0/1/1',
+		'xe-0/1/2',
+		'et-0/2/0',
+		'et-0/2/1',
+		'et-0/2/2',
+		'lo0',
+		'bundle-1',
+		'bundle-2',
+		'mgmt-0',
+		'mgmt-1',
+	];
+	const [pinned, setPinned] = useState<string[]>(['xe-0/1/1', 'lo0']);
+	const [selected, setSelected] = useState<string[]>([]);
 
-    const isPinned = (name: string) => pinned.includes(name);
+	const isPinned = (name: string) => pinned.includes(name);
 
-    return (
-        <div className={styles.filterList}>
-            <DsCheckboxGroup value={selected} onValueChange={setSelected} name="interfaces">
-                {interfaces.map((name) => (
-                    <DsCheckbox
-                        key={name}
-                        label={name}
-                        value={name}
-                        actions={
-                            <DsPinToggle
-                                itemLabel={name}
-                                pinned={isPinned(name)}
-                                onPinnedChange={(next) =>
-                                    setPinned((current) =>
-                                        next ? [...current, name] : current.filter((pin) => pin !== name),
-                                    )
-                                }
-                            />
-                        }
-                    />
-                ))}
-            </DsCheckboxGroup>
-        </div>
-    );
+	return (
+		<div className={styles.filterList}>
+			<DsCheckboxGroup value={selected} onValueChange={setSelected} name="interfaces">
+				{interfaces.map((name) => (
+					<DsCheckbox
+						key={name}
+						label={name}
+						value={name}
+						actions={
+							<DsPinToggle
+								itemLabel={name}
+								pinned={isPinned(name)}
+								onPinnedChange={(next) =>
+									setPinned((current) =>
+										next ? [...current, name] : current.filter((pin) => pin !== name),
+									)
+								}
+							/>
+						}
+					/>
+				))}
+			</DsCheckboxGroup>
+		</div>
+	);
 };
 
 ## Group
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [value, setValue] = useState<string[]>(['react']);
-    const frameworkItems = [{
-      label: 'React',
-      value: 'react'
-    }, {
-      label: 'Solid',
-      value: 'solid'
-    }, {
-      label: 'Vue',
-      value: 'vue'
-    }];
-    return <DsCheckboxGroup orientation="vertical" value={value} onValueChange={setValue} name="framework">
-                {frameworkItems.map(item => <DsCheckbox key={item.value} label={item.label} value={item.value} />)}
-            </DsCheckboxGroup>;
-  }
+	parameters: {
+		docs: {
+			source: { type: 'code' },
+		},
+	},
+	render: function Render() {
+		const [value, setValue] = useState<string[]>(['react']);
+		const frameworkItems = [
+			{ label: 'React', value: 'react' },
+			{ label: 'Solid', value: 'solid' },
+			{ label: 'Vue', value: 'vue' },
+		];
+
+		return (
+			<DsCheckboxGroup orientation="vertical" value={value} onValueChange={setValue} name="framework">
+				{frameworkItems.map((item) => (
+					<DsCheckbox key={item.value} label={item.label} value={item.value} />
+				))}
+			</DsCheckboxGroup>
+		);
+	},
 }
 
 ### MCP manifest
 const Group = function Render() {
-    const [value, setValue] = useState<string[]>(['react']);
-    const frameworkItems = [
-        { label: 'React', value: 'react' },
-        { label: 'Solid', value: 'solid' },
-        { label: 'Vue', value: 'vue' },
-    ];
+	const [value, setValue] = useState<string[]>(['react']);
+	const frameworkItems = [
+		{ label: 'React', value: 'react' },
+		{ label: 'Solid', value: 'solid' },
+		{ label: 'Vue', value: 'vue' },
+	];
 
-    return (
-        <DsCheckboxGroup orientation="vertical" value={value} onValueChange={setValue} name="framework">
-            {frameworkItems.map((item) => (
-                <DsCheckbox key={item.value} label={item.label} value={item.value} />
-            ))}
-        </DsCheckboxGroup>
-    );
+	return (
+		<DsCheckboxGroup orientation="vertical" value={value} onValueChange={setValue} name="framework">
+			{frameworkItems.map((item) => (
+				<DsCheckbox key={item.value} label={item.label} value={item.value} />
+			))}
+		</DsCheckboxGroup>
+	);
 };
 
 ## Select All
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [value, setValue] = useState<string[]>([]);
-    const frameworkItems = [{
-      label: 'React',
-      value: 'react'
-    }, {
-      label: 'Solid',
-      value: 'solid'
-    }, {
-      label: 'Vue',
-      value: 'vue'
-    }];
-    const {
-      selectAllState,
-      onSelectAllChange
-    } = useCheckboxSelectAll({
-      value,
-      allValues: frameworkItems.map(item => item.value),
-      onValueChange: setValue
-    });
-    return <DsStack gap="var(--3xs)">
-                <DsCheckbox label="Select all" checked={selectAllState} onCheckedChange={onSelectAllChange} />
-                <DsCheckboxGroup value={value} onValueChange={setValue} name="framework">
-                    {frameworkItems.map(item => <DsCheckbox key={item.value} label={item.label} value={item.value} />)}
-                </DsCheckboxGroup>
-            </DsStack>;
-  }
+	parameters: {
+		docs: {
+			source: { type: 'code' },
+		},
+	},
+	render: function Render() {
+		const [value, setValue] = useState<string[]>([]);
+		const frameworkItems = [
+			{ label: 'React', value: 'react' },
+			{ label: 'Solid', value: 'solid' },
+			{ label: 'Vue', value: 'vue' },
+		];
+		const { selectAllState, onSelectAllChange } = useCheckboxSelectAll({
+			value,
+			allValues: frameworkItems.map((item) => item.value),
+			onValueChange: setValue,
+		});
+
+		return (
+			<DsStack gap="var(--3xs)">
+				<DsCheckbox label="Select all" checked={selectAllState} onCheckedChange={onSelectAllChange} />
+				<DsCheckboxGroup value={value} onValueChange={setValue} name="framework">
+					{frameworkItems.map((item) => (
+						<DsCheckbox key={item.value} label={item.label} value={item.value} />
+					))}
+				</DsCheckboxGroup>
+			</DsStack>
+		);
+	},
 }
 
 ### MCP manifest
 const SelectAll = function Render() {
-    const [value, setValue] = useState<string[]>([]);
-    const frameworkItems = [
-        { label: 'React', value: 'react' },
-        { label: 'Solid', value: 'solid' },
-        { label: 'Vue', value: 'vue' },
-    ];
-    const { selectAllState, onSelectAllChange } = useCheckboxSelectAll({
-        value,
-        allValues: frameworkItems.map((item) => item.value),
-        onValueChange: setValue,
-    });
+	const [value, setValue] = useState<string[]>([]);
+	const frameworkItems = [
+		{ label: 'React', value: 'react' },
+		{ label: 'Solid', value: 'solid' },
+		{ label: 'Vue', value: 'vue' },
+	];
+	const { selectAllState, onSelectAllChange } = useCheckboxSelectAll({
+		value,
+		allValues: frameworkItems.map((item) => item.value),
+		onValueChange: setValue,
+	});
 
-    return (
-        <DsStack gap="var(--3xs)">
-            <DsCheckbox label="Select all" checked={selectAllState} onCheckedChange={onSelectAllChange} />
-            <DsCheckboxGroup value={value} onValueChange={setValue} name="framework">
-                {frameworkItems.map((item) => (
-                    <DsCheckbox key={item.value} label={item.label} value={item.value} />
-                ))}
-            </DsCheckboxGroup>
-        </DsStack>
-    );
+	return (
+		<DsStack gap="var(--3xs)">
+			<DsCheckbox label="Select all" checked={selectAllState} onCheckedChange={onSelectAllChange} />
+			<DsCheckboxGroup value={value} onValueChange={setValue} name="framework">
+				{frameworkItems.map((item) => (
+					<DsCheckbox key={item.value} label={item.label} value={item.value} />
+				))}
+			</DsCheckboxGroup>
+		</DsStack>
+	);
 };

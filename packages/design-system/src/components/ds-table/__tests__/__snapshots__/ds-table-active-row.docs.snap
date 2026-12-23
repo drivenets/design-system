@@ -137,7 +137,8 @@
 />
 
 ### MCP manifest
-const ActiveRow = () => <DsTable
+const ActiveRow = () => (
+  <DsTable
     columns={columns}
     data={defaultData.slice(0, 10)}
     stickyHeader
@@ -145,185 +146,204 @@ const ActiveRow = () => <DsTable
     fullWidth
     expandable={false}
     onRowClick={fn()}
-    activeRowId="3" />;
+    activeRowId="3"
+  />
+);
 
 ## Active Row with Drawer
 
 ### Show code
 {
-  name: 'Active Row with Drawer',
-  args: {
-    data: defaultData.slice(0, 10)
-  },
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render(args) {
-    const [selectedPerson, setSelectedPerson] = useState<Person | null>(null);
-    const activeRowId = selectedPerson?.id;
-    const isDrawerOpen = !!activeRowId;
-    const handleRowClick = (person: Person) => {
-      const isSameRow = activeRowId === person.id;
-      setSelectedPerson(isSameRow ? null : person);
-    };
-    return <>
-                <DsTable {...args} activeRowId={activeRowId} onRowClick={handleRowClick} />
+	name: 'Active Row with Drawer',
+	args: {
+		data: defaultData.slice(0, 10),
+	},
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const [selectedPerson, setSelectedPerson] = useState<Person | null>(null);
 
-                <DsDrawer open={isDrawerOpen} onOpenChange={open => {
-        if (!open) {
-          setSelectedPerson(null);
-        }
-      }} columns={4} position="end">
-                    {selectedPerson && <div className={styles.drawerContent}>
-                            <DsStack direction="column" gap={24}>
-                                <DsStack direction="row" justifyContent="space-between" alignItems="center">
-                                    <DsTypography variant="heading2">Person Details</DsTypography>
-                                    <DsButtonV3 variant="tertiary" size="small" icon="close" aria-label="Close drawer" onClick={() => setSelectedPerson(null)} />
-                                </DsStack>
+		const activeRowId = selectedPerson?.id;
+		const isDrawerOpen = !!activeRowId;
 
-                                <DsStack direction="column" gap={16}>
-                                    <DsStack direction="column" gap={4}>
-                                        <DsTypography variant="body-sm-md" color="secondary">
-                                            Full Name
-                                        </DsTypography>
-                                        <DsTypography variant="body-md-reg">
-                                            {selectedPerson.firstName} {selectedPerson.lastName}
-                                        </DsTypography>
-                                    </DsStack>
+		const handleRowClick = (person: Person) => {
+			const isSameRow = activeRowId === person.id;
 
-                                    <DsStack direction="column" gap={4}>
-                                        <DsTypography variant="body-sm-md" color="secondary">
-                                            Age
-                                        </DsTypography>
-                                        <DsTypography variant="body-md-reg">{selectedPerson.age} years old</DsTypography>
-                                    </DsStack>
+			setSelectedPerson(isSameRow ? null : person);
+		};
 
-                                    <DsStack direction="column" gap={4}>
-                                        <DsTypography variant="body-sm-md" color="secondary">
-                                            Visits
-                                        </DsTypography>
-                                        <DsTypography variant="body-md-reg">{selectedPerson.visits} visits</DsTypography>
-                                    </DsStack>
+		return (
+			<>
+				<DsTable {...args} activeRowId={activeRowId} onRowClick={handleRowClick} />
 
-                                    <DsStack direction="column" gap={4}>
-                                        <DsTypography variant="body-sm-md" color="secondary">
-                                            Status
-                                        </DsTypography>
-                                        <DsTypography variant="body-md-reg">
-                                            {selectedPerson.status.charAt(0).toUpperCase() + selectedPerson.status.slice(1)}
-                                        </DsTypography>
-                                    </DsStack>
+				<DsDrawer
+					open={isDrawerOpen}
+					onOpenChange={(open) => {
+						if (!open) {
+							setSelectedPerson(null);
+						}
+					}}
+					columns={4}
+					position="end"
+				>
+					{selectedPerson && (
+						<div className={styles.drawerContent}>
+							<DsStack direction="column" gap={24}>
+								<DsStack direction="row" justifyContent="space-between" alignItems="center">
+									<DsTypography variant="heading2">Person Details</DsTypography>
+									<DsButtonV3
+										variant="tertiary"
+										size="small"
+										icon="close"
+										aria-label="Close drawer"
+										onClick={() => setSelectedPerson(null)}
+									/>
+								</DsStack>
 
-                                    <DsStack direction="column" gap={4}>
-                                        <DsTypography variant="body-sm-md" color="secondary">
-                                            Profile Progress
-                                        </DsTypography>
-                                        <ProgressInfographic value={selectedPerson.progress} />
-                                    </DsStack>
-                                </DsStack>
-                            </DsStack>
-                        </div>}
-                </DsDrawer>
-            </>;
-  }
+								<DsStack direction="column" gap={16}>
+									<DsStack direction="column" gap={4}>
+										<DsTypography variant="body-sm-md" color="secondary">
+											Full Name
+										</DsTypography>
+										<DsTypography variant="body-md-reg">
+											{selectedPerson.firstName} {selectedPerson.lastName}
+										</DsTypography>
+									</DsStack>
+
+									<DsStack direction="column" gap={4}>
+										<DsTypography variant="body-sm-md" color="secondary">
+											Age
+										</DsTypography>
+										<DsTypography variant="body-md-reg">{selectedPerson.age} years old</DsTypography>
+									</DsStack>
+
+									<DsStack direction="column" gap={4}>
+										<DsTypography variant="body-sm-md" color="secondary">
+											Visits
+										</DsTypography>
+										<DsTypography variant="body-md-reg">{selectedPerson.visits} visits</DsTypography>
+									</DsStack>
+
+									<DsStack direction="column" gap={4}>
+										<DsTypography variant="body-sm-md" color="secondary">
+											Status
+										</DsTypography>
+										<DsTypography variant="body-md-reg">
+											{selectedPerson.status.charAt(0).toUpperCase() + selectedPerson.status.slice(1)}
+										</DsTypography>
+									</DsStack>
+
+									<DsStack direction="column" gap={4}>
+										<DsTypography variant="body-sm-md" color="secondary">
+											Profile Progress
+										</DsTypography>
+										<ProgressInfographic value={selectedPerson.progress} />
+									</DsStack>
+								</DsStack>
+							</DsStack>
+						</div>
+					)}
+				</DsDrawer>
+			</>
+		);
+	},
 }
 
 ### MCP manifest
 const WithDrawerAndActiveRow = () => {
-    const [selectedPerson, setSelectedPerson] = useState<Person | null>(null);
+	const [selectedPerson, setSelectedPerson] = useState<Person | null>(null);
 
-    const activeRowId = selectedPerson?.id;
-    const isDrawerOpen = !!activeRowId;
+	const activeRowId = selectedPerson?.id;
+	const isDrawerOpen = !!activeRowId;
 
-    const handleRowClick = (person: Person) => {
-        const isSameRow = activeRowId === person.id;
+	const handleRowClick = (person: Person) => {
+		const isSameRow = activeRowId === person.id;
 
-        setSelectedPerson(isSameRow ? null : person);
-    };
+		setSelectedPerson(isSameRow ? null : person);
+	};
 
-    return (
-        <>
-            <DsTable
-                columns={columns}
-                data={defaultData.slice(0, 10)}
-                stickyHeader
-                bordered
-                fullWidth
-                expandable={false}
-                activeRowId={activeRowId}
-                onRowClick={handleRowClick} />
+	return (
+		<>
+			<DsTable
+			  columns={columns}
+			  data={defaultData.slice(0, 10)}
+			  stickyHeader
+			  bordered
+			  fullWidth
+			  expandable={false}
+			  activeRowId={activeRowId}
+			  onRowClick={handleRowClick}
+			/>
 
-            <DsDrawer
-                open={isDrawerOpen}
-                onOpenChange={(open) => {
-                    if (!open) {
-                        setSelectedPerson(null);
-                    }
-                }}
-                columns={4}
-                position="end">
-                {selectedPerson && (
-                    <div className={styles.drawerContent}>
-                        <DsStack direction="column" gap={24}>
-                            <DsStack direction="row" justifyContent="space-between" alignItems="center">
-                                <DsTypography variant="heading2">Person Details</DsTypography>
-                                <DsButtonV3
-                                    variant="tertiary"
-                                    size="small"
-                                    icon="close"
-                                    aria-label="Close drawer"
-                                    onClick={() => setSelectedPerson(null)}
-                                />
-                            </DsStack>
+			<DsDrawer
+				open={isDrawerOpen}
+				onOpenChange={(open) => {
+					if (!open) {
+						setSelectedPerson(null);
+					}
+				}}
+				columns={4}
+				position="end"
+			>
+				{selectedPerson && (
+					<div className={styles.drawerContent}>
+						<DsStack direction="column" gap={24}>
+							<DsStack direction="row" justifyContent="space-between" alignItems="center">
+								<DsTypography variant="heading2">Person Details</DsTypography>
+								<DsButtonV3
+									variant="tertiary"
+									size="small"
+									icon="close"
+									aria-label="Close drawer"
+									onClick={() => setSelectedPerson(null)}
+								/>
+							</DsStack>
 
-                            <DsStack direction="column" gap={16}>
-                                <DsStack direction="column" gap={4}>
-                                    <DsTypography variant="body-sm-md" color="secondary">
-                                        Full Name
-                                    </DsTypography>
-                                    <DsTypography variant="body-md-reg">
-                                        {selectedPerson.firstName} {selectedPerson.lastName}
-                                    </DsTypography>
-                                </DsStack>
+							<DsStack direction="column" gap={16}>
+								<DsStack direction="column" gap={4}>
+									<DsTypography variant="body-sm-md" color="secondary">
+										Full Name
+									</DsTypography>
+									<DsTypography variant="body-md-reg">
+										{selectedPerson.firstName} {selectedPerson.lastName}
+									</DsTypography>
+								</DsStack>
 
-                                <DsStack direction="column" gap={4}>
-                                    <DsTypography variant="body-sm-md" color="secondary">
-                                        Age
-                                    </DsTypography>
-                                    <DsTypography variant="body-md-reg">{selectedPerson.age} years old</DsTypography>
-                                </DsStack>
+								<DsStack direction="column" gap={4}>
+									<DsTypography variant="body-sm-md" color="secondary">
+										Age
+									</DsTypography>
+									<DsTypography variant="body-md-reg">{selectedPerson.age} years old</DsTypography>
+								</DsStack>
 
-                                <DsStack direction="column" gap={4}>
-                                    <DsTypography variant="body-sm-md" color="secondary">
-                                        Visits
-                                    </DsTypography>
-                                    <DsTypography variant="body-md-reg">{selectedPerson.visits} visits</DsTypography>
-                                </DsStack>
+								<DsStack direction="column" gap={4}>
+									<DsTypography variant="body-sm-md" color="secondary">
+										Visits
+									</DsTypography>
+									<DsTypography variant="body-md-reg">{selectedPerson.visits} visits</DsTypography>
+								</DsStack>
 
-                                <DsStack direction="column" gap={4}>
-                                    <DsTypography variant="body-sm-md" color="secondary">
-                                        Status
-                                    </DsTypography>
-                                    <DsTypography variant="body-md-reg">
-                                        {selectedPerson.status.charAt(0).toUpperCase() + selectedPerson.status.slice(1)}
-                                    </DsTypography>
-                                </DsStack>
+								<DsStack direction="column" gap={4}>
+									<DsTypography variant="body-sm-md" color="secondary">
+										Status
+									</DsTypography>
+									<DsTypography variant="body-md-reg">
+										{selectedPerson.status.charAt(0).toUpperCase() + selectedPerson.status.slice(1)}
+									</DsTypography>
+								</DsStack>
 
-                                <DsStack direction="column" gap={4}>
-                                    <DsTypography variant="body-sm-md" color="secondary">
-                                        Profile Progress
-                                    </DsTypography>
-                                    <ProgressInfographic value={selectedPerson.progress} />
-                                </DsStack>
-                            </DsStack>
-                        </DsStack>
-                    </div>
-                )}
-            </DsDrawer>
-        </>
-    );
+								<DsStack direction="column" gap={4}>
+									<DsTypography variant="body-sm-md" color="secondary">
+										Profile Progress
+									</DsTypography>
+									<ProgressInfographic value={selectedPerson.progress} />
+								</DsStack>
+							</DsStack>
+						</DsStack>
+					</div>
+				)}
+			</DsDrawer>
+		</>
+	);
 };

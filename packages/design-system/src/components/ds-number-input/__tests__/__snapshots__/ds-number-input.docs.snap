@@ -9,7 +9,9 @@
 />
 
 ### MCP manifest
-const Default = () => <DsNumberInput placeholder="Enter number" defaultValue={0} />;
+const Default = () => (
+  <DsNumberInput placeholder="Enter number" defaultValue={0} />
+);
 
 ## With Min Max
 
@@ -23,59 +25,75 @@ const Default = () => <DsNumberInput placeholder="Enter number" defaultValue={0}
 />
 
 ### MCP manifest
-const WithMinMax = () => <DsNumberInput placeholder="Enter number" defaultValue={50} min={0} max={100} step={1} />;
+const WithMinMax = () => (
+  <DsNumberInput
+    placeholder="Enter number"
+    defaultValue={50}
+    min={0}
+    max={100}
+    step={1}
+  />
+);
 
 ## Controlled
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [value, setValue] = useState(42);
-    return <DsStack direction="column" gap="var(--sm)" alignItems="center">
-                <DsNumberInput placeholder="Enter number" min={0} max={100} step={1} value={value} onValueChange={setValue} />
-                <DsStack gap="var(--2xs)">
-                    <DsButtonV3 variant="secondary" size="small" onClick={() => setValue(0)}>
-                        Reset to 0
-                    </DsButtonV3>
-                    <DsButtonV3 variant="secondary" size="small" onClick={() => setValue(100)}>
-                        Set to 100
-                    </DsButtonV3>
-                </DsStack>
-            </DsStack>;
-  }
+	parameters: {
+		docs: {
+			source: { type: 'code' },
+		},
+	},
+	render: function Render() {
+		const [value, setValue] = useState(42);
+
+		return (
+			<DsStack direction="column" gap="var(--sm)" alignItems="center">
+				<DsNumberInput
+					placeholder="Enter number"
+					min={0}
+					max={100}
+					step={1}
+					value={value}
+					onValueChange={setValue}
+				/>
+				<DsStack gap="var(--2xs)">
+					<DsButtonV3 variant="secondary" size="small" onClick={() => setValue(0)}>
+						Reset to 0
+					</DsButtonV3>
+					<DsButtonV3 variant="secondary" size="small" onClick={() => setValue(100)}>
+						Set to 100
+					</DsButtonV3>
+				</DsStack>
+			</DsStack>
+		);
+	},
 }
 
 ### MCP manifest
 const Controlled = function Render() {
-    const [value, setValue] = useState(42);
+	const [value, setValue] = useState(42);
 
-    return (
-        <DsStack direction="column" gap="var(--sm)" alignItems="center">
-            <DsNumberInput
-                placeholder="Enter number"
-                min={0}
-                max={100}
-                step={1}
-                value={value}
-                onValueChange={setValue}
-            />
-            <DsStack gap="var(--2xs)">
-                <DsButtonV3 variant="secondary" size="small" onClick={() => setValue(0)}>
-                    Reset to 0
-                </DsButtonV3>
-                <DsButtonV3 variant="secondary" size="small" onClick={() => setValue(100)}>
-                    Set to 100
-                </DsButtonV3>
-            </DsStack>
-        </DsStack>
-    );
+	return (
+		<DsStack direction="column" gap="var(--sm)" alignItems="center">
+			<DsNumberInput
+				placeholder="Enter number"
+				min={0}
+				max={100}
+				step={1}
+				value={value}
+				onValueChange={setValue}
+			/>
+			<DsStack gap="var(--2xs)">
+				<DsButtonV3 variant="secondary" size="small" onClick={() => setValue(0)}>
+					Reset to 0
+				</DsButtonV3>
+				<DsButtonV3 variant="secondary" size="small" onClick={() => setValue(100)}>
+					Set to 100
+				</DsButtonV3>
+			</DsStack>
+		</DsStack>
+	);
 };
 
 ## Small
@@ -88,7 +106,13 @@ const Controlled = function Render() {
 />
 
 ### MCP manifest
-const Small = () => <DsNumberInput size="small" placeholder="Small number input" defaultValue={10} />;
+const Small = () => (
+  <DsNumberInput
+    size="small"
+    placeholder="Small number input"
+    defaultValue={10}
+  />
+);
 
 ## Disabled
 
@@ -100,4 +124,6 @@ const Small = () => <DsNumberInput size="small" placeholder="Small number input"
 />
 
 ### MCP manifest
-const Disabled = () => <DsNumberInput placeholder="Disabled input" defaultValue={25} disabled />;
+const Disabled = () => (
+  <DsNumberInput placeholder="Disabled input" defaultValue={25} disabled />
+);

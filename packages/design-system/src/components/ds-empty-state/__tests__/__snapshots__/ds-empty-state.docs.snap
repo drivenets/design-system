@@ -25,7 +25,10 @@ const NoMatches = () => <DsEmptyState variant="noMatches" />;
 />
 
 ### MCP manifest
-const WithAction = () => <DsEmptyState variant="noData" action={<DsButtonV3 size="small">Add</DsButtonV3>} />;
+const WithAction = () => <DsEmptyState
+  variant="noData"
+  action={<DsButtonV3 size="small">Add</DsButtonV3>}
+/>;
 
 ## Message
 
@@ -36,7 +39,9 @@ const WithAction = () => <DsEmptyState variant="noData" action={<DsButtonV3 size
 />
 
 ### MCP manifest
-const Message = () => <DsEmptyState variant="noMatches" message="No records match this search." />;
+const Message = () => (
+  <DsEmptyState variant="noMatches" message="No records match this search." />
+);
 
 ## Custom Illustration
 
@@ -47,4 +52,7 @@ const Message = () => <DsEmptyState variant="noMatches" message="No records matc
 />
 
 ### MCP manifest
-const CustomIllustration = () => <DsEmptyState variant="noData" illustration={<DsIllustration variant="no-documents" />} />;
+const CustomIllustration = () => <DsEmptyState
+  variant="noData"
+  illustration={<DsIllustration variant="no-documents" />}
+/>;

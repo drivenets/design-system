@@ -20,8 +20,8 @@
 
 ### MCP manifest
 const Default = () => <DsCanvasControl aria-label="Canvas controls">
-    <DsButtonV3 variant="tertiary" size="small" icon="add" aria-label="Zoom in" />
-    <DsButtonV3 variant="tertiary" size="small" icon="remove" aria-label="Zoom out" />
+	<DsButtonV3 variant="tertiary" size="small" icon="add" aria-label="Zoom in" />
+	<DsButtonV3 variant="tertiary" size="small" icon="remove" aria-label="Zoom out" />
 </DsCanvasControl>;
 
 ## Grouped
@@ -57,67 +57,74 @@ const Default = () => <DsCanvasControl aria-label="Canvas controls">
 
 ### MCP manifest
 const Grouped = () => <DsCanvasControl aria-label="Canvas controls">
-    <DsButtonV3 variant="tertiary" size="small" icon="add" aria-label="Zoom in" />
-    <DsButtonV3 variant="tertiary" size="small" icon="remove" aria-label="Zoom out" />
-    <DsDivider />
-    <DsButtonV3
-        variant="tertiary"
-        size="small"
-        icon="fit_screen"
-        aria-label="Fit to screen" />
-    <DsButtonV3
-        variant="tertiary"
-        size="small"
-        icon="swap_vert"
-        aria-label="Change direction" />
+	<DsButtonV3 variant="tertiary" size="small" icon="add" aria-label="Zoom in" />
+	<DsButtonV3 variant="tertiary" size="small" icon="remove" aria-label="Zoom out" />
+	<DsDivider />
+	<DsButtonV3 variant="tertiary" size="small" icon="fit_screen" aria-label="Fit to screen" />
+	<DsButtonV3 variant="tertiary" size="small" icon="swap_vert" aria-label="Change direction" />
 </DsCanvasControl>;
 
 ## Toggles
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [labelsHidden, setLabelsHidden] = useState(false);
-    const [collapsed, setCollapsed] = useState(false);
-    return <DsCanvasControl aria-label="Canvas controls">
-                <DsButtonV3 variant="tertiary" size="small" icon={labelsHidden ? 'visibility_off' : 'visibility'} aria-label="Hide labels" selected={labelsHidden} onClick={() => setLabelsHidden(!labelsHidden)} />
-                <DsButtonV3 variant="tertiary" size="small" icon="collapse_all" aria-label="Collapse all" selected={collapsed} onClick={() => setCollapsed(!collapsed)} />
-            </DsCanvasControl>;
-  }
+	parameters: {
+		docs: {
+			source: { type: 'code' },
+		},
+	},
+	render: function Render() {
+		const [labelsHidden, setLabelsHidden] = useState(false);
+		const [collapsed, setCollapsed] = useState(false);
+
+		return (
+			<DsCanvasControl aria-label="Canvas controls">
+				<DsButtonV3
+					variant="tertiary"
+					size="small"
+					icon={labelsHidden ? 'visibility_off' : 'visibility'}
+					aria-label="Hide labels"
+					selected={labelsHidden}
+					onClick={() => setLabelsHidden(!labelsHidden)}
+				/>
+				<DsButtonV3
+					variant="tertiary"
+					size="small"
+					icon="collapse_all"
+					aria-label="Collapse all"
+					selected={collapsed}
+					onClick={() => setCollapsed(!collapsed)}
+				/>
+			</DsCanvasControl>
+		);
+	},
 }
 
 ### MCP manifest
 const Toggles = function Render() {
-    const [labelsHidden, setLabelsHidden] = useState(false);
-    const [collapsed, setCollapsed] = useState(false);
+	const [labelsHidden, setLabelsHidden] = useState(false);
+	const [collapsed, setCollapsed] = useState(false);
 
-    return (
-        <DsCanvasControl aria-label="Canvas controls">
-            <DsButtonV3
-                variant="tertiary"
-                size="small"
-                icon={labelsHidden ? 'visibility_off' : 'visibility'}
-                aria-label="Hide labels"
-                selected={labelsHidden}
-                onClick={() => setLabelsHidden(!labelsHidden)}
-            />
-            <DsButtonV3
-                variant="tertiary"
-                size="small"
-                icon="collapse_all"
-                aria-label="Collapse all"
-                selected={collapsed}
-                onClick={() => setCollapsed(!collapsed)}
-            />
-        </DsCanvasControl>
-    );
+	return (
+		<DsCanvasControl aria-label="Canvas controls">
+			<DsButtonV3
+				variant="tertiary"
+				size="small"
+				icon={labelsHidden ? 'visibility_off' : 'visibility'}
+				aria-label="Hide labels"
+				selected={labelsHidden}
+				onClick={() => setLabelsHidden(!labelsHidden)}
+			/>
+			<DsButtonV3
+				variant="tertiary"
+				size="small"
+				icon="collapse_all"
+				aria-label="Collapse all"
+				selected={collapsed}
+				onClick={() => setCollapsed(!collapsed)}
+			/>
+		</DsCanvasControl>
+	);
 };
 
 ## Disabled Action
@@ -147,16 +154,7 @@ const Toggles = function Render() {
 
 ### MCP manifest
 const DisabledAction = () => <DsCanvasControl aria-label="Canvas controls">
-    <DsButtonV3 variant="tertiary" size="small" icon="add" aria-label="Zoom in" />
-    <DsButtonV3
-        variant="tertiary"
-        size="small"
-        icon="remove"
-        aria-label="Zoom out"
-        disabled />
-    <DsButtonV3
-        variant="tertiary"
-        size="small"
-        icon="fit_screen"
-        aria-label="Fit to screen" />
+	<DsButtonV3 variant="tertiary" size="small" icon="add" aria-label="Zoom in" />
+	<DsButtonV3 variant="tertiary" size="small" icon="remove" aria-label="Zoom out" disabled />
+	<DsButtonV3 variant="tertiary" size="small" icon="fit_screen" aria-label="Fit to screen" />
 </DsCanvasControl>;

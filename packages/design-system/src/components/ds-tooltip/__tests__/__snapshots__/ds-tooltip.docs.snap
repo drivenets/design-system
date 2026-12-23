@@ -8,7 +8,11 @@
 </DsTooltip>
 
 ### MCP manifest
-const Default = () => <DsTooltip content="This is the mouse over tooltip message."><DsIcon icon="info" /></DsTooltip>;
+const Default = () => (
+  <DsTooltip content="This is the mouse over tooltip message.">
+    <DsIcon icon="info" />
+  </DsTooltip>
+);
 
 ## Long Text
 
@@ -18,8 +22,11 @@ const Default = () => <DsTooltip content="This is the mouse over tooltip message
 </DsTooltip>
 
 ### MCP manifest
-const LongText = () => <DsTooltip
-    content="This tooltip contains a long message that spans multiple lines to verify the content is fully visible without truncation. The tooltip should expand vertically to accommodate all text, regardless of length. Users rely on tooltips to reveal information that may be clipped elsewhere in the interface, so cutting off tooltip content defeats the purpose."><DsIcon icon="info" /></DsTooltip>;
+const LongText = () => (
+  <DsTooltip content="This tooltip contains a long message that spans multiple lines to verify the content is fully visible without truncation. The tooltip should expand vertically to accommodate all text, regardless of length. Users rely on tooltips to reveal information that may be clipped elsewhere in the interface, so cutting off tooltip content defeats the purpose.">
+    <DsIcon icon="info" />
+  </DsTooltip>
+);
 
 ## Rich Content
 
@@ -29,11 +36,16 @@ const LongText = () => <DsTooltip
 </DsTooltip>
 
 ### MCP manifest
-const RichContent = () => <DsTooltip
-    content={(<DsStack direction="column" gap="var(--3xs)">
-        <DsTypography variant="body-sm-md">Multi-line tooltip with JSX</DsTypography>
-        <DsTypography variant="body-xs-reg">No truncation should occur.</DsTypography>
-    </DsStack>)}><DsIcon icon="info" /></DsTooltip>;
+const RichContent = () => (
+  <DsTooltip
+    content={<DsStack direction="column" gap="var(--3xs)">
+    	<DsTypography variant="body-sm-md">Multi-line tooltip with JSX</DsTypography>
+    	<DsTypography variant="body-xs-reg">No truncation should occur.</DsTypography>
+    </DsStack>}
+  >
+    <DsIcon icon="info" />
+  </DsTooltip>
+);
 
 ## Placement End
 
@@ -46,7 +58,11 @@ const RichContent = () => <DsTooltip
 </DsTooltip>
 
 ### MCP manifest
-const PlacementEnd = () => <DsTooltip content="Anchored to the end of the trigger." placement="top-end"><DsIcon icon="info" /></DsTooltip>;
+const PlacementEnd = () => (
+  <DsTooltip content="Anchored to the end of the trigger." placement="top-end">
+    <DsIcon icon="info" />
+  </DsTooltip>
+);
 
 ## Disabled
 
@@ -59,7 +75,11 @@ const PlacementEnd = () => <DsTooltip content="Anchored to the end of the trigge
 </DsTooltip>
 
 ### MCP manifest
-const Disabled = () => <DsTooltip content="You should not see this tooltip." disabled><DsIcon icon="info" /></DsTooltip>;
+const Disabled = () => (
+  <DsTooltip content="You should not see this tooltip." disabled>
+    <DsIcon icon="info" />
+  </DsTooltip>
+);
 
 ## Interactive
 
@@ -73,11 +93,17 @@ const Disabled = () => <DsTooltip content="You should not see this tooltip." dis
 </DsTooltip>
 
 ### MCP manifest
-const Interactive = () => <DsTooltip
-    content={(<DsButtonV3 variant="tertiary" color="light" size="tiny">Open in catalog
-                    </DsButtonV3>)}
+const Interactive = () => (
+  <DsTooltip
+    content={<DsButtonV3 variant="tertiary" color="light" size="tiny">
+    	Open in catalog
+    </DsButtonV3>}
     interactive
-    closeDelay={150}><DsIcon icon="info" /></DsTooltip>;
+    closeDelay={150}
+  >
+    <DsIcon icon="info" />
+  </DsTooltip>
+);
 
 ## Custom Width With Ellipsis
 
@@ -99,61 +125,64 @@ const Interactive = () => <DsTooltip
 </DsTooltip>
 
 ### MCP manifest
-const CustomWidthWithEllipsis = () => <DsTooltip
+const CustomWidthWithEllipsis = () => (
+  <DsTooltip
     content="Narrow tooltip with custom max-width and text overflow ellipsis applied via slotProps."
     slotProps={{
-        content: {
-            style: {
-                maxWidth: 200,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-            },
-        },
-    }}><DsIcon icon="info" /></DsTooltip>;
+    	content: {
+    		style: {
+    			maxWidth: 200,
+    			overflow: 'hidden',
+    			textOverflow: 'ellipsis',
+    			whiteSpace: 'nowrap',
+    		},
+    	},
+    }}
+  >
+    <DsIcon icon="info" />
+  </DsTooltip>
+);
 
 ## Controlled
 
 ### Show code
 {
-  args: {
-    content: 'Opened from outside the trigger.'
-  },
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render(args) {
-    const [open, setOpen] = useState(false);
-    return <DsStack direction="row" alignItems="center" gap="var(--sm)">
-                <DsButtonV3 variant="secondary" size="small" onClick={() => setOpen(!open)}>
-                    {open ? 'Hide tooltip' : 'Show tooltip'}
-                </DsButtonV3>
-                <DsTooltip {...args} open={open} onOpenChange={setOpen}>
-                    <DsIcon icon="info" />
-                </DsTooltip>
-            </DsStack>;
-  }
+	args: {
+		content: 'Opened from outside the trigger.',
+	},
+	parameters: { docs: { source: { type: 'code' } } },
+	render: function Render(args) {
+		const [open, setOpen] = useState(false);
+
+		return (
+			<DsStack direction="row" alignItems="center" gap="var(--sm)">
+				<DsButtonV3 variant="secondary" size="small" onClick={() => setOpen(!open)}>
+					{open ? 'Hide tooltip' : 'Show tooltip'}
+				</DsButtonV3>
+				<DsTooltip {...args} open={open} onOpenChange={setOpen}>
+					<DsIcon icon="info" />
+				</DsTooltip>
+			</DsStack>
+		);
+	},
 }
 
 ### MCP manifest
 const Controlled = () => {
-    const [open, setOpen] = useState(false);
+	const [open, setOpen] = useState(false);
 
-    return (
-        <DsStack direction="row" alignItems="center" gap="var(--sm)">
-            <DsButtonV3 variant="secondary" size="small" onClick={() => setOpen(!open)}>
-                {open ? 'Hide tooltip' : 'Show tooltip'}
-            </DsButtonV3>
-            <DsTooltip
-                content="Opened from outside the trigger."
-                open={open}
-                onOpenChange={setOpen}>
-                <DsIcon icon="info" />
-            </DsTooltip>
-        </DsStack>
-    );
+	return (
+		<DsStack direction="row" alignItems="center" gap="var(--sm)">
+			<DsButtonV3 variant="secondary" size="small" onClick={() => setOpen(!open)}>
+				{open ? 'Hide tooltip' : 'Show tooltip'}
+			</DsButtonV3>
+			<DsTooltip
+			  content="Opened from outside the trigger."
+			  open={open}
+			  onOpenChange={setOpen}
+			>
+				<DsIcon icon="info" />
+			</DsTooltip>
+		</DsStack>
+	);
 };

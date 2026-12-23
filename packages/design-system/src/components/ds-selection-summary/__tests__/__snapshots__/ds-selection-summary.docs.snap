@@ -4,51 +4,57 @@
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [selected, setSelected] = useState(['IOF', 'TIE']);
-    return <DsSelectionSummary label="Cables" count={selected.length} onOpen={() => {
-      console.log('Open the list of cables');
-    }}>
-                {selected.map(value => <DsTag key={value} label={value} locale={{
-        deleteAriaLabel: `Remove ${value}`
-      }} onDelete={() => {
-        setSelected(current => current.filter(item => item !== value));
-      }} />)}
-            </DsSelectionSummary>;
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	render: function Render() {
+		const [selected, setSelected] = useState(['IOF', 'TIE']);
+
+		return (
+			<DsSelectionSummary
+				label="Cables"
+				count={selected.length}
+				onOpen={() => {
+					console.log('Open the list of cables');
+				}}
+			>
+				{selected.map((value) => (
+					<DsTag
+						key={value}
+						label={value}
+						locale={{ deleteAriaLabel: `Remove ${value}` }}
+						onDelete={() => {
+							setSelected((current) => current.filter((item) => item !== value));
+						}}
+					/>
+				))}
+			</DsSelectionSummary>
+		);
+	},
 }
 
 ### MCP manifest
 const Default = function Render() {
-    const [selected, setSelected] = useState(['IOF', 'TIE']);
+	const [selected, setSelected] = useState(['IOF', 'TIE']);
 
-    return (
-        <DsSelectionSummary
-            label="Cables"
-            count={selected.length}
-            onOpen={() => {
-                console.log('Open the list of cables');
-            }}
-        >
-            {selected.map((value) => (
-                <DsTag
-                    key={value}
-                    label={value}
-                    locale={{ deleteAriaLabel: `Remove ${value}` }}
-                    onDelete={() => {
-                        setSelected((current) => current.filter((item) => item !== value));
-                    }}
-                />
-            ))}
-        </DsSelectionSummary>
-    );
+	return (
+		<DsSelectionSummary
+			label="Cables"
+			count={selected.length}
+			onOpen={() => {
+				console.log('Open the list of cables');
+			}}
+		>
+			{selected.map((value) => (
+				<DsTag
+					key={value}
+					label={value}
+					locale={{ deleteAriaLabel: `Remove ${value}` }}
+					onDelete={() => {
+						setSelected((current) => current.filter((item) => item !== value));
+					}}
+				/>
+			))}
+		</DsSelectionSummary>
+	);
 };
 
 ## Empty
@@ -61,121 +67,140 @@ const Default = function Render() {
 />
 
 ### MCP manifest
-const Empty = () => <DsSelectionSummary label="Markets" count={0} onOpen={fn()} />;
+const Empty = () => (
+  <DsSelectionSummary label="Markets" count={0} onOpen={fn()} />
+);
 
 ## With Icons
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [selected, setSelected] = useState<TechnologyType[]>(['och', 'odu', 'oms']);
-    return <DsSelectionSummary label="Technology" count={selected.length} onOpen={() => {
-      console.log('Open the list of technologies');
-    }}>
-                {selected.map(type => <DsTag key={type} label={type.toUpperCase()} slots={{
-        icon: <DsTechnology type={type} className={styles.tagIcon} />
-      }} locale={{
-        deleteAriaLabel: `Remove ${type.toUpperCase()}`
-      }} onDelete={() => {
-        setSelected(current => current.filter(item => item !== type));
-      }} />)}
-            </DsSelectionSummary>;
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	render: function Render() {
+		const [selected, setSelected] = useState<TechnologyType[]>(['och', 'odu', 'oms']);
+
+		return (
+			<DsSelectionSummary
+				label="Technology"
+				count={selected.length}
+				onOpen={() => {
+					console.log('Open the list of technologies');
+				}}
+			>
+				{selected.map((type) => (
+					<DsTag
+						key={type}
+						label={type.toUpperCase()}
+						slots={{ icon: <DsTechnology type={type} className={styles.tagIcon} /> }}
+						locale={{ deleteAriaLabel: `Remove ${type.toUpperCase()}` }}
+						onDelete={() => {
+							setSelected((current) => current.filter((item) => item !== type));
+						}}
+					/>
+				))}
+			</DsSelectionSummary>
+		);
+	},
 }
 
 ### MCP manifest
 const WithIcons = function Render() {
-    const [selected, setSelected] = useState<TechnologyType[]>(['och', 'odu', 'oms']);
+	const [selected, setSelected] = useState<TechnologyType[]>(['och', 'odu', 'oms']);
 
-    return (
-        <DsSelectionSummary
-            label="Technology"
-            count={selected.length}
-            onOpen={() => {
-                console.log('Open the list of technologies');
-            }}
-        >
-            {selected.map((type) => (
-                <DsTag
-                    key={type}
-                    label={type.toUpperCase()}
-                    slots={{ icon: <DsTechnology type={type} className={styles.tagIcon} /> }}
-                    locale={{ deleteAriaLabel: `Remove ${type.toUpperCase()}` }}
-                    onDelete={() => {
-                        setSelected((current) => current.filter((item) => item !== type));
-                    }}
-                />
-            ))}
-        </DsSelectionSummary>
-    );
+	return (
+		<DsSelectionSummary
+			label="Technology"
+			count={selected.length}
+			onOpen={() => {
+				console.log('Open the list of technologies');
+			}}
+		>
+			{selected.map((type) => (
+				<DsTag
+					key={type}
+					label={type.toUpperCase()}
+					slots={{ icon: <DsTechnology type={type} className={styles.tagIcon} /> }}
+					locale={{ deleteAriaLabel: `Remove ${type.toUpperCase()}` }}
+					onDelete={() => {
+						setSelected((current) => current.filter((item) => item !== type));
+					}}
+				/>
+			))}
+		</DsSelectionSummary>
+	);
 };
 
 ## Many Tags
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [selected, setSelected] = useState(['OCH', 'ODU', 'OMS', 'OTS', 'FBB GPON', 'Carrier Ethernet customer network to network interface']);
-    return <DsSelectionSummary label="Technology" count={selected.length} onOpen={() => {
-      console.log('Open the list of technologies');
-    }}>
-                {selected.map(value => <DsTooltip key={value} content={value}>
-                        <DsTag label={value} locale={{
-          deleteAriaLabel: `Remove ${value}`
-        }} onDelete={() => {
-          setSelected(current => current.filter(item => item !== value));
-        }} />
-                    </DsTooltip>)}
-            </DsSelectionSummary>;
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	render: function Render() {
+		const [selected, setSelected] = useState([
+			'OCH',
+			'ODU',
+			'OMS',
+			'OTS',
+			'FBB GPON',
+			'Carrier Ethernet customer network to network interface',
+		]);
+
+		return (
+			<DsSelectionSummary
+				label="Technology"
+				count={selected.length}
+				onOpen={() => {
+					console.log('Open the list of technologies');
+				}}
+			>
+				{selected.map((value) => (
+					<DsTooltip key={value} content={value}>
+						<DsTag
+							label={value}
+							locale={{ deleteAriaLabel: `Remove ${value}` }}
+							onDelete={() => {
+								setSelected((current) => current.filter((item) => item !== value));
+							}}
+						/>
+					</DsTooltip>
+				))}
+			</DsSelectionSummary>
+		);
+	},
 }
 
 ### MCP manifest
 const ManyTags = function Render() {
-    const [selected, setSelected] = useState([
-        'OCH',
-        'ODU',
-        'OMS',
-        'OTS',
-        'FBB GPON',
-        'Carrier Ethernet customer network to network interface',
-    ]);
+	const [selected, setSelected] = useState([
+		'OCH',
+		'ODU',
+		'OMS',
+		'OTS',
+		'FBB GPON',
+		'Carrier Ethernet customer network to network interface',
+	]);
 
-    return (
-        <DsSelectionSummary
-            label="Technology"
-            count={selected.length}
-            onOpen={() => {
-                console.log('Open the list of technologies');
-            }}
-        >
-            {selected.map((value) => (
-                <DsTooltip key={value} content={value}>
-                    <DsTag
-                        label={value}
-                        locale={{ deleteAriaLabel: `Remove ${value}` }}
-                        onDelete={() => {
-                            setSelected((current) => current.filter((item) => item !== value));
-                        }}
-                    />
-                </DsTooltip>
-            ))}
-        </DsSelectionSummary>
-    );
+	return (
+		<DsSelectionSummary
+			label="Technology"
+			count={selected.length}
+			onOpen={() => {
+				console.log('Open the list of technologies');
+			}}
+		>
+			{selected.map((value) => (
+				<DsTooltip key={value} content={value}>
+					<DsTag
+						label={value}
+						locale={{ deleteAriaLabel: `Remove ${value}` }}
+						onDelete={() => {
+							setSelected((current) => current.filter((item) => item !== value));
+						}}
+					/>
+				</DsTooltip>
+			))}
+		</DsSelectionSummary>
+	);
 };
 
 ## Without Count
@@ -189,7 +214,11 @@ const ManyTags = function Render() {
 </DsSelectionSummary>
 
 ### MCP manifest
-const WithoutCount = () => <DsSelectionSummary label="Planning status" onOpen={fn()}><DsTag label="Planned" /></DsSelectionSummary>;
+const WithoutCount = () => (
+  <DsSelectionSummary label="Planning status" onOpen={fn()}>
+    <DsTag label="Planned" />
+  </DsSelectionSummary>
+);
 
 ## Read Only Tags
 
@@ -203,7 +232,11 @@ const WithoutCount = () => <DsSelectionSummary label="Planning status" onOpen={f
 </DsSelectionSummary>
 
 ### MCP manifest
-const ReadOnlyTags = () => <DsSelectionSummary label="Markets" count={1} onOpen={fn()}><DsTag label="Kansas" /></DsSelectionSummary>;
+const ReadOnlyTags = () => (
+  <DsSelectionSummary label="Markets" count={1} onOpen={fn()}>
+    <DsTag label="Kansas" />
+  </DsSelectionSummary>
+);
 
 ## Disabled
 
@@ -216,7 +249,9 @@ const ReadOnlyTags = () => <DsSelectionSummary label="Markets" count={1} onOpen=
 />
 
 ### MCP manifest
-const Disabled = () => <DsSelectionSummary label="Sites" count={0} disabled onOpen={fn()} />;
+const Disabled = () => (
+  <DsSelectionSummary label="Sites" count={0} disabled onOpen={fn()} />
+);
 
 ## Disabled With Tags
 
@@ -234,7 +269,11 @@ const Disabled = () => <DsSelectionSummary label="Sites" count={0} disabled onOp
 </DsSelectionSummary>
 
 ### MCP manifest
-const DisabledWithTags = () => <DsSelectionSummary label="Sites" count={1} disabled onOpen={fn()}><DsTag label="Tier-1" disabled /></DsSelectionSummary>;
+const DisabledWithTags = () => (
+  <DsSelectionSummary label="Sites" count={1} disabled onOpen={fn()}>
+    <DsTag label="Tier-1" disabled />
+  </DsSelectionSummary>
+);
 
 ## Localized
 
@@ -252,175 +291,193 @@ const DisabledWithTags = () => <DsSelectionSummary label="Sites" count={1} disab
 </DsSelectionSummary>
 
 ### MCP manifest
-const Localized = () => <DsSelectionSummary
+const Localized = () => (
+  <DsSelectionSummary
     label="Sites"
     count={1}
     locale={{
-        openLabel: (label) => `Show ${label} values`,
-        selectedCount: (count) => `${String(count)} chosen`,
+    	openLabel: (label) => `Show ${label} values`,
+    	selectedCount: (count) => `${String(count)} chosen`,
     }}
-    onOpen={fn()}><DsTag label="Tier-1" /></DsSelectionSummary>;
+    onOpen={fn()}
+  >
+    <DsTag label="Tier-1" />
+  </DsSelectionSummary>
+);
 
 ## Layers Panel
 
 ### Show code
 {
-  parameters: {
-    panel: true,
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const layers = [{
-      id: 'planning-status',
-      label: 'Planning status',
-      values: ['Planned', 'Deployed']
-    }, {
-      id: 'markets',
-      label: 'Markets',
-      values: ['Kansas', 'Texas', 'Ohio']
-    }, {
-      id: 'sites',
-      label: 'Sites',
-      values: ['Tier-1', 'Tier-2', 'FST', 'SFU']
-    }, {
-      id: 'cables',
-      label: 'Cables',
-      values: ['IOF', 'TIE', 'Drop']
-    }, {
-      id: 'technology',
-      label: 'Technology',
-      values: ['OCH', 'ODU']
-    }];
-    const [selected, setSelected] = useState<Record<string, string[]>>({
-      'planning-status': ['Planned'],
-      markets: ['Kansas'],
-      sites: ['Tier-1', 'Tier-2', 'FST', 'SFU'],
-      cables: ['IOF', 'TIE']
-    });
-    const [openLayerId, setOpenLayerId] = useState<string>();
-    const selectedValues = (layerId: string) => selected[layerId] ?? [];
-    const toggle = (layerId: string, value: string, checked: boolean) => {
-      setSelected(current => {
-        const others = (current[layerId] ?? []).filter(item => item !== value);
-        return {
-          ...current,
-          [layerId]: checked ? [...others, value] : others
-        };
-      });
-    };
-    const openLayer = layers.find(layer => layer.id === openLayerId);
-    if (openLayer) {
-      return <>
-                    <DsButtonV3 className={styles.back} variant="tertiary" size="small" onClick={() => {
-          setOpenLayerId(undefined);
-        }}>
-                        Back to layers
-                    </DsButtonV3>
-                    {openLayer.values.map(value => <DsCheckbox key={value} label={value} checked={selectedValues(openLayer.id).includes(value)} onCheckedChange={checked => {
-          toggle(openLayer.id, value, checked === true);
-        }} />)}
-                </>;
-    }
-    return <>
-                {layers.map(layer => <DsSelectionSummary key={layer.id} label={layer.label} count={selectedValues(layer.id).length} onOpen={() => {
-        setOpenLayerId(layer.id);
-      }}>
-                        {layer.values.filter(value => selectedValues(layer.id).includes(value)).map(value => <DsTag key={value} label={value} locale={{
-          deleteAriaLabel: `Remove ${value}`
-        }} onDelete={() => {
-          toggle(layer.id, value, false);
-        }} />)}
-                    </DsSelectionSummary>)}
-            </>;
-  }
+	parameters: { panel: true, docs: { source: { type: 'code' } } },
+	render: function Render() {
+		const layers = [
+			{ id: 'planning-status', label: 'Planning status', values: ['Planned', 'Deployed'] },
+			{ id: 'markets', label: 'Markets', values: ['Kansas', 'Texas', 'Ohio'] },
+			{ id: 'sites', label: 'Sites', values: ['Tier-1', 'Tier-2', 'FST', 'SFU'] },
+			{ id: 'cables', label: 'Cables', values: ['IOF', 'TIE', 'Drop'] },
+			{ id: 'technology', label: 'Technology', values: ['OCH', 'ODU'] },
+		];
+
+		const [selected, setSelected] = useState<Record<string, string[]>>({
+			'planning-status': ['Planned'],
+			markets: ['Kansas'],
+			sites: ['Tier-1', 'Tier-2', 'FST', 'SFU'],
+			cables: ['IOF', 'TIE'],
+		});
+		const [openLayerId, setOpenLayerId] = useState<string>();
+
+		const selectedValues = (layerId: string) => selected[layerId] ?? [];
+
+		const toggle = (layerId: string, value: string, checked: boolean) => {
+			setSelected((current) => {
+				const others = (current[layerId] ?? []).filter((item) => item !== value);
+
+				return { ...current, [layerId]: checked ? [...others, value] : others };
+			});
+		};
+
+		const openLayer = layers.find((layer) => layer.id === openLayerId);
+
+		if (openLayer) {
+			return (
+				<>
+					<DsButtonV3
+						className={styles.back}
+						variant="tertiary"
+						size="small"
+						onClick={() => {
+							setOpenLayerId(undefined);
+						}}
+					>
+						Back to layers
+					</DsButtonV3>
+					{openLayer.values.map((value) => (
+						<DsCheckbox
+							key={value}
+							label={value}
+							checked={selectedValues(openLayer.id).includes(value)}
+							onCheckedChange={(checked) => {
+								toggle(openLayer.id, value, checked === true);
+							}}
+						/>
+					))}
+				</>
+			);
+		}
+
+		return (
+			<>
+				{layers.map((layer) => (
+					<DsSelectionSummary
+						key={layer.id}
+						label={layer.label}
+						count={selectedValues(layer.id).length}
+						onOpen={() => {
+							setOpenLayerId(layer.id);
+						}}
+					>
+						{layer.values
+							.filter((value) => selectedValues(layer.id).includes(value))
+							.map((value) => (
+								<DsTag
+									key={value}
+									label={value}
+									locale={{ deleteAriaLabel: `Remove ${value}` }}
+									onDelete={() => {
+										toggle(layer.id, value, false);
+									}}
+								/>
+							))}
+					</DsSelectionSummary>
+				))}
+			</>
+		);
+	},
 }
 
 ### MCP manifest
 const LayersPanel = function Render() {
-    const layers = [
-        { id: 'planning-status', label: 'Planning status', values: ['Planned', 'Deployed'] },
-        { id: 'markets', label: 'Markets', values: ['Kansas', 'Texas', 'Ohio'] },
-        { id: 'sites', label: 'Sites', values: ['Tier-1', 'Tier-2', 'FST', 'SFU'] },
-        { id: 'cables', label: 'Cables', values: ['IOF', 'TIE', 'Drop'] },
-        { id: 'technology', label: 'Technology', values: ['OCH', 'ODU'] },
-    ];
+	const layers = [
+		{ id: 'planning-status', label: 'Planning status', values: ['Planned', 'Deployed'] },
+		{ id: 'markets', label: 'Markets', values: ['Kansas', 'Texas', 'Ohio'] },
+		{ id: 'sites', label: 'Sites', values: ['Tier-1', 'Tier-2', 'FST', 'SFU'] },
+		{ id: 'cables', label: 'Cables', values: ['IOF', 'TIE', 'Drop'] },
+		{ id: 'technology', label: 'Technology', values: ['OCH', 'ODU'] },
+	];
 
-    const [selected, setSelected] = useState<Record<string, string[]>>({
-        'planning-status': ['Planned'],
-        markets: ['Kansas'],
-        sites: ['Tier-1', 'Tier-2', 'FST', 'SFU'],
-        cables: ['IOF', 'TIE'],
-    });
-    const [openLayerId, setOpenLayerId] = useState<string>();
+	const [selected, setSelected] = useState<Record<string, string[]>>({
+		'planning-status': ['Planned'],
+		markets: ['Kansas'],
+		sites: ['Tier-1', 'Tier-2', 'FST', 'SFU'],
+		cables: ['IOF', 'TIE'],
+	});
+	const [openLayerId, setOpenLayerId] = useState<string>();
 
-    const selectedValues = (layerId: string) => selected[layerId] ?? [];
+	const selectedValues = (layerId: string) => selected[layerId] ?? [];
 
-    const toggle = (layerId: string, value: string, checked: boolean) => {
-        setSelected((current) => {
-            const others = (current[layerId] ?? []).filter((item) => item !== value);
+	const toggle = (layerId: string, value: string, checked: boolean) => {
+		setSelected((current) => {
+			const others = (current[layerId] ?? []).filter((item) => item !== value);
 
-            return { ...current, [layerId]: checked ? [...others, value] : others };
-        });
-    };
+			return { ...current, [layerId]: checked ? [...others, value] : others };
+		});
+	};
 
-    const openLayer = layers.find((layer) => layer.id === openLayerId);
+	const openLayer = layers.find((layer) => layer.id === openLayerId);
 
-    if (openLayer) {
-        return (
-            <>
-                <DsButtonV3
-                    className={styles.back}
-                    variant="tertiary"
-                    size="small"
-                    onClick={() => {
-                        setOpenLayerId(undefined);
-                    }}
-                >
-                    Back to layers
-                </DsButtonV3>
-                {openLayer.values.map((value) => (
-                    <DsCheckbox
-                        key={value}
-                        label={value}
-                        checked={selectedValues(openLayer.id).includes(value)}
-                        onCheckedChange={(checked) => {
-                            toggle(openLayer.id, value, checked === true);
-                        }}
-                    />
-                ))}
-            </>
-        );
-    }
+	if (openLayer) {
+		return (
+			<>
+				<DsButtonV3
+					className={styles.back}
+					variant="tertiary"
+					size="small"
+					onClick={() => {
+						setOpenLayerId(undefined);
+					}}
+				>
+					Back to layers
+				</DsButtonV3>
+				{openLayer.values.map((value) => (
+					<DsCheckbox
+						key={value}
+						label={value}
+						checked={selectedValues(openLayer.id).includes(value)}
+						onCheckedChange={(checked) => {
+							toggle(openLayer.id, value, checked === true);
+						}}
+					/>
+				))}
+			</>
+		);
+	}
 
-    return (
-        <>
-            {layers.map((layer) => (
-                <DsSelectionSummary
-                    key={layer.id}
-                    label={layer.label}
-                    count={selectedValues(layer.id).length}
-                    onOpen={() => {
-                        setOpenLayerId(layer.id);
-                    }}
-                >
-                    {layer.values
-                        .filter((value) => selectedValues(layer.id).includes(value))
-                        .map((value) => (
-                            <DsTag
-                                key={value}
-                                label={value}
-                                locale={{ deleteAriaLabel: `Remove ${value}` }}
-                                onDelete={() => {
-                                    toggle(layer.id, value, false);
-                                }}
-                            />
-                        ))}
-                </DsSelectionSummary>
-            ))}
-        </>
-    );
+	return (
+		<>
+			{layers.map((layer) => (
+				<DsSelectionSummary
+					key={layer.id}
+					label={layer.label}
+					count={selectedValues(layer.id).length}
+					onOpen={() => {
+						setOpenLayerId(layer.id);
+					}}
+				>
+					{layer.values
+						.filter((value) => selectedValues(layer.id).includes(value))
+						.map((value) => (
+							<DsTag
+								key={value}
+								label={value}
+								locale={{ deleteAriaLabel: `Remove ${value}` }}
+								onDelete={() => {
+									toggle(layer.id, value, false);
+								}}
+							/>
+						))}
+				</DsSelectionSummary>
+			))}
+		</>
+	);
 };

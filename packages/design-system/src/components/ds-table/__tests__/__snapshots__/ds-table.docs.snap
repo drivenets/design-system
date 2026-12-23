@@ -181,14 +181,17 @@
 />
 
 ### MCP manifest
-const Default = () => <DsTable
+const Default = () => (
+  <DsTable
     columns={columns}
     stickyHeader
     bordered
     fullWidth
     expandable={false}
     onRowClick={fn()}
-    data={defaultData} />;
+    data={defaultData}
+  />
+);
 
 ## With Controls
 
@@ -372,7 +375,8 @@ const Default = () => <DsTable
 />
 
 ### MCP manifest
-const WithControls = () => <DsTable
+const WithControls = () => (
+  <DsTable
     columns={columns}
     stickyHeader
     bordered
@@ -380,20 +384,22 @@ const WithControls = () => <DsTable
     expandable={false}
     onRowClick={fn()}
     data={defaultData}
-    controls={(<DsStack direction="row" justifyContent="space-between" alignItems="center" width="100%">
-        <DsButtonV3 variant="secondary" size="small">
-            RED version V2
-        </DsButtonV3>
-        <DsStack direction="row" gap={8} alignItems="center">
-            <DsButtonV3 variant="secondary" size="small">
-                Import RED
-            </DsButtonV3>
-            <DsButtonV3 variant="secondary" size="small">
-                Export RED
-            </DsButtonV3>
-            <DsButtonV3 size="small">Actions</DsButtonV3>
-        </DsStack>
-    </DsStack>)} />;
+    controls={<DsStack direction="row" justifyContent="space-between" alignItems="center" width="100%">
+    	<DsButtonV3 variant="secondary" size="small">
+    		RED version V2
+    	</DsButtonV3>
+    	<DsStack direction="row" gap={8} alignItems="center">
+    		<DsButtonV3 variant="secondary" size="small">
+    			Import RED
+    		</DsButtonV3>
+    		<DsButtonV3 variant="secondary" size="small">
+    			Export RED
+    		</DsButtonV3>
+    		<DsButtonV3 size="small">Actions</DsButtonV3>
+    	</DsStack>
+    </DsStack>}
+  />
+);
 
 ## Empty State
 
@@ -440,14 +446,17 @@ const WithControls = () => <DsTable
 />
 
 ### MCP manifest
-const EmptyState = () => <DsTable
+const EmptyState = () => (
+  <DsTable
     columns={columns}
     stickyHeader
     bordered
     fullWidth
     expandable={false}
     onRowClick={fn()}
-    data={[]} />;
+    data={[]}
+  />
+);
 
 ## No Border
 
@@ -630,14 +639,17 @@ const EmptyState = () => <DsTable
 />
 
 ### MCP manifest
-const NoBorder = () => <DsTable
+const NoBorder = () => (
+  <DsTable
     columns={columns}
     stickyHeader
     bordered={false}
     fullWidth
     expandable={false}
     onRowClick={fn()}
-    data={defaultData} />;
+    data={defaultData}
+  />
+);
 
 ## Horizontal Scroll
 
@@ -826,33 +838,36 @@ const NoBorder = () => <DsTable
 />
 
 ### MCP manifest
-const HorizontalScroll = () => <DsTable
+const HorizontalScroll = () => (
+  <DsTable
     columns={[
-        { accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 250 },
-        { accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 250 },
-        { accessorKey: 'age', header: 'Age (years)', cell: (info) => info.getValue(), size: 200 },
-        {
-            accessorKey: 'visits',
-            header: 'Number of Visits',
-            cell: (info) => info.getValue(),
-            size: 250,
-        },
-        {
-            accessorKey: 'status',
-            header: 'Relationship Status',
-            cell: (info) => info.getValue(),
-            size: 250,
-        },
-        {
-            accessorKey: 'progress',
-            header: 'Profile Progress',
-            cell: (info) => `${String(info.getValue())}%`,
-            size: 250,
-        },
+    	{ accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 250 },
+    	{ accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 250 },
+    	{ accessorKey: 'age', header: 'Age (years)', cell: (info) => info.getValue(), size: 200 },
+    	{
+    		accessorKey: 'visits',
+    		header: 'Number of Visits',
+    		cell: (info) => info.getValue(),
+    		size: 250,
+    	},
+    	{
+    		accessorKey: 'status',
+    		header: 'Relationship Status',
+    		cell: (info) => info.getValue(),
+    		size: 250,
+    	},
+    	{
+    		accessorKey: 'progress',
+    		header: 'Profile Progress',
+    		cell: (info) => `${String(info.getValue())}%`,
+    		size: 250,
+    	},
     ]}
     stickyHeader
     bordered
     fullWidth
     expandable={false}
     onRowClick={fn()}
-    data={defaultData} />;
+    data={defaultData}
+  />
+);

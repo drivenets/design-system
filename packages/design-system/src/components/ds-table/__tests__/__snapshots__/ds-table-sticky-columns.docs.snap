@@ -191,23 +191,26 @@
 />
 
 ### MCP manifest
-const Default = () => <DsTable
+const Default = () => (
+  <DsTable
     columns={[
-        { accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },
-        { accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },
-        { accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },
-        { accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },
-        {
-            accessorKey: 'progress',
-            header: 'Profile Progress',
-            cell: (info) => `${String(info.getValue())}%`,
-            size: 200,
-        },
-        { accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
+    	{ accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },
+    	{ accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },
+    	{ accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },
+    	{ accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },
+    	{
+    		accessorKey: 'progress',
+    		header: 'Profile Progress',
+    		cell: (info) => `${String(info.getValue())}%`,
+    		size: 200,
+    	},
+    	{ accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
     ]}
     data={defaultData}
     onRowClick={fn()}
-    stickyColumns={{ left: ['firstName'], right: ['status'] }} />;
+    stickyColumns={{ left: ['firstName'], right: ['status'] }}
+  />
+);
 
 ## With Row Actions
 
@@ -420,29 +423,32 @@ const Default = () => <DsTable
 />
 
 ### MCP manifest
-const WithRowActions = () => <DsTable
+const WithRowActions = () => (
+  <DsTable
     columns={[
-        { accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },
-        { accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },
-        { accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },
-        { accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },
-        {
-            accessorKey: 'progress',
-            header: 'Profile Progress',
-            cell: (info) => `${String(info.getValue())}%`,
-            size: 200,
-        },
-        { accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
+    	{ accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },
+    	{ accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },
+    	{ accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },
+    	{ accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },
+    	{
+    		accessorKey: 'progress',
+    		header: 'Profile Progress',
+    		cell: (info) => `${String(info.getValue())}%`,
+    		size: 200,
+    	},
+    	{ accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
     ]}
     data={defaultData}
     onRowClick={fn()}
     stickyColumns={{ left: ['firstName'], right: ['status'] }}
     selectable
     primaryRowActions={[
-        { icon: 'edit', label: 'Edit', onClick: fn() },
-        { icon: 'download', label: 'Download', onClick: fn() },
+    	{ icon: 'edit', label: 'Edit', onClick: fn() },
+    	{ icon: 'download', label: 'Download', onClick: fn() },
     ]}
-    secondaryRowActions={[{ icon: 'delete', label: 'Delete', onClick: fn() }]} />;
+    secondaryRowActions={[{ icon: 'delete', label: 'Delete', onClick: fn() }]}
+  />
+);
 
 ## Column Display
 
@@ -640,212 +646,205 @@ const WithRowActions = () => <DsTable
 />
 
 ### MCP manifest
-const ColumnDisplay = () => <DsTable
+const ColumnDisplay = () => (
+  <DsTable
     columns={[
-        { accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },
-        { accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },
-        { accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },
-        { accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },
-        {
-            accessorKey: 'progress',
-            header: 'Profile Progress',
-            cell: (info) => `${String(info.getValue())}%`,
-            size: 200,
-        },
-        { accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
+    	{ accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },
+    	{ accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },
+    	{ accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },
+    	{ accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },
+    	{
+    		accessorKey: 'progress',
+    		header: 'Profile Progress',
+    		cell: (info) => `${String(info.getValue())}%`,
+    		size: 200,
+    	},
+    	{ accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
     ]}
     data={defaultData}
     onRowClick={fn()}
     columnDisplay
     primaryRowActions={[
-        { icon: 'edit', label: 'Edit', onClick: fn() },
-        { icon: 'download', label: 'Download', onClick: fn() },
-    ]} />;
+    	{ icon: 'edit', label: 'Edit', onClick: fn() },
+    	{ icon: 'download', label: 'Download', onClick: fn() },
+    ]}
+  />
+);
 
 ## Column Display With Saved State
 
 ### Show code
 {
-  args: {
-    columnDisplay: true,
-    primaryRowActions: [{
-      icon: 'edit',
-      label: 'Edit',
-      onClick: fn()
-    }, {
-      icon: 'download',
-      label: 'Download',
-      onClick: fn()
-    }]
-  },
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render(args) {
-    const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({
-      lastName: false
-    });
-    const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({
-      left: ['firstName', 'lastName']
-    });
-    return <DsTable {...args} columnVisibility={columnVisibility} onColumnVisibilityChange={setColumnVisibility} stickyColumns={stickyColumns} onStickyColumnsChange={setStickyColumns} />;
-  }
+	args: {
+		columnDisplay: true,
+		primaryRowActions: [
+			{ icon: 'edit', label: 'Edit', onClick: fn() },
+			{ icon: 'download', label: 'Download', onClick: fn() },
+		],
+	},
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({ lastName: false });
+		const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({
+			left: ['firstName', 'lastName'],
+		});
+
+		return (
+			<DsTable
+				{...args}
+				columnVisibility={columnVisibility}
+				onColumnVisibilityChange={setColumnVisibility}
+				stickyColumns={stickyColumns}
+				onStickyColumnsChange={setStickyColumns}
+			/>
+		);
+	},
 }
 
 ### MCP manifest
 const ColumnDisplayWithSavedState = () => {
-    const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({ lastName: false });
-    const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({
-        left: ['firstName', 'lastName'],
-    });
+	const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({ lastName: false });
+	const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({
+		left: ['firstName', 'lastName'],
+	});
 
-    return (
-        <DsTable
-            columns={[
-                { accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },
-                { accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },
-                { accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },
-                { accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },
-                {
-                    accessorKey: 'progress',
-                    header: 'Profile Progress',
-                    cell: (info) => `${String(info.getValue())}%`,
-                    size: 200,
-                },
-                { accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
-            ]}
-            data={defaultData}
-            onRowClick={fn()}
-            columnDisplay
-            primaryRowActions={[
-                { icon: 'edit', label: 'Edit', onClick: fn() },
-                { icon: 'download', label: 'Download', onClick: fn() },
-            ]}
-            columnVisibility={columnVisibility}
-            onColumnVisibilityChange={setColumnVisibility}
-            stickyColumns={stickyColumns}
-            onStickyColumnsChange={setStickyColumns} />
-    );
+	return (
+		<DsTable
+			columns={[
+				{ accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },
+				{ accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },
+				{ accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },
+				{ accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },
+				{
+					accessorKey: 'progress',
+					header: 'Profile Progress',
+					cell: (info) => `${String(info.getValue())}%`,
+					size: 200,
+				},
+				{ accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
+			]} data={defaultData} onRowClick={fn()} columnDisplay primaryRowActions={[
+				{ icon: 'edit', label: 'Edit', onClick: fn() },
+				{ icon: 'download', label: 'Download', onClick: fn() },
+			]}
+			columnVisibility={columnVisibility}
+			onColumnVisibilityChange={setColumnVisibility}
+			stickyColumns={stickyColumns}
+			onStickyColumnsChange={setStickyColumns}
+		/>
+	);
 };
 
 ## Column Display With Column Groups
 
 ### Show code
 {
-  args: {
-    columns: [{
-      id: 'identity',
-      header: 'Identity',
-      columns: [{
-        accessorKey: 'firstName',
-        header: 'First Name',
-        cell: info => info.getValue<string>(),
-        size: 160
-      }, {
-        accessorKey: 'lastName',
-        header: 'Last Name',
-        cell: info => info.getValue<string>(),
-        size: 160
-      }]
-    }, {
-      id: 'activity',
-      header: 'Activity',
-      columns: [{
-        accessorKey: 'age',
-        header: 'Age',
-        cell: info => info.getValue<number>(),
-        size: 140
-      }, {
-        accessorKey: 'visits',
-        header: 'Visits',
-        cell: info => info.getValue<number>(),
-        size: 160
-      }, {
-        accessorKey: 'progress',
-        header: 'Profile Progress',
-        cell: info => `${String(info.getValue<number>())}%`,
-        size: 200
-      }]
-    }, {
-      accessorKey: 'status',
-      header: 'Status',
-      cell: info => info.getValue(),
-      size: 160
-    }],
-    columnDisplay: true
-  },
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render(args) {
-    const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({
-      visits: false
-    });
-    const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({
-      left: ['identity']
-    });
-    return <DsTable {...args} columnVisibility={columnVisibility} onColumnVisibilityChange={setColumnVisibility} stickyColumns={stickyColumns} onStickyColumnsChange={setStickyColumns} />;
-  }
+	args: {
+		columns: [
+			{
+				id: 'identity',
+				header: 'Identity',
+				columns: [
+					{
+						accessorKey: 'firstName',
+						header: 'First Name',
+						cell: (info) => info.getValue<string>(),
+						size: 160,
+					},
+					{
+						accessorKey: 'lastName',
+						header: 'Last Name',
+						cell: (info) => info.getValue<string>(),
+						size: 160,
+					},
+				],
+			},
+			{
+				id: 'activity',
+				header: 'Activity',
+				columns: [
+					{ accessorKey: 'age', header: 'Age', cell: (info) => info.getValue<number>(), size: 140 },
+					{ accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue<number>(), size: 160 },
+					{
+						accessorKey: 'progress',
+						header: 'Profile Progress',
+						cell: (info) => `${String(info.getValue<number>())}%`,
+						size: 200,
+					},
+				],
+			},
+			{ accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
+		],
+		columnDisplay: true,
+	},
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({ visits: false });
+		const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({ left: ['identity'] });
+
+		return (
+			<DsTable
+				{...args}
+				columnVisibility={columnVisibility}
+				onColumnVisibilityChange={setColumnVisibility}
+				stickyColumns={stickyColumns}
+				onStickyColumnsChange={setStickyColumns}
+			/>
+		);
+	},
 }
 
 ### MCP manifest
 const ColumnDisplayWithColumnGroups = () => {
-    const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({ visits: false });
-    const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({ left: ['identity'] });
+	const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({ visits: false });
+	const [stickyColumns, setStickyColumns] = useState<DsTableStickyColumns>({ left: ['identity'] });
 
-    return (
-        <DsTable
-            columns={[
-                {
-                    id: 'identity',
-                    header: 'Identity',
-                    columns: [
-                        {
-                            accessorKey: 'firstName',
-                            header: 'First Name',
-                            cell: (info) => info.getValue<string>(),
-                            size: 160,
-                        },
-                        {
-                            accessorKey: 'lastName',
-                            header: 'Last Name',
-                            cell: (info) => info.getValue<string>(),
-                            size: 160,
-                        },
-                    ],
-                },
-                {
-                    id: 'activity',
-                    header: 'Activity',
-                    columns: [
-                        { accessorKey: 'age', header: 'Age', cell: (info) => info.getValue<number>(), size: 140 },
-                        { accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue<number>(), size: 160 },
-                        {
-                            accessorKey: 'progress',
-                            header: 'Profile Progress',
-                            cell: (info) => `${String(info.getValue<number>())}%`,
-                            size: 200,
-                        },
-                    ],
-                },
-                { accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
-            ]}
-            data={defaultData}
-            onRowClick={fn()}
-            columnDisplay
-            columnVisibility={columnVisibility}
-            onColumnVisibilityChange={setColumnVisibility}
-            stickyColumns={stickyColumns}
-            onStickyColumnsChange={setStickyColumns} />
-    );
+	return (
+		<DsTable
+			columns={[
+				{
+					id: 'identity',
+					header: 'Identity',
+					columns: [
+						{
+							accessorKey: 'firstName',
+							header: 'First Name',
+							cell: (info) => info.getValue<string>(),
+							size: 160,
+						},
+						{
+							accessorKey: 'lastName',
+							header: 'Last Name',
+							cell: (info) => info.getValue<string>(),
+							size: 160,
+						},
+					],
+				},
+				{
+					id: 'activity',
+					header: 'Activity',
+					columns: [
+						{ accessorKey: 'age', header: 'Age', cell: (info) => info.getValue<number>(), size: 140 },
+						{ accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue<number>(), size: 160 },
+						{
+							accessorKey: 'progress',
+							header: 'Profile Progress',
+							cell: (info) => `${String(info.getValue<number>())}%`,
+							size: 200,
+						},
+					],
+				},
+				{ accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
+			]} data={defaultData} onRowClick={fn()} columnDisplay
+			columnVisibility={columnVisibility}
+			onColumnVisibilityChange={setColumnVisibility}
+			stickyColumns={stickyColumns}
+			onStickyColumnsChange={setStickyColumns}
+		/>
+	);
 };
 
 ## Column Groups
@@ -1048,45 +1047,48 @@ const ColumnDisplayWithColumnGroups = () => {
 />
 
 ### MCP manifest
-const ColumnGroups = () => <DsTable
+const ColumnGroups = () => (
+  <DsTable
     columns={[
-        {
-            id: 'identity',
-            header: 'Identity',
-            columns: [
-                {
-                    accessorKey: 'firstName',
-                    header: 'First Name',
-                    cell: (info) => info.getValue<string>(),
-                    size: 160,
-                },
-                {
-                    accessorKey: 'lastName',
-                    header: 'Last Name',
-                    cell: (info) => info.getValue<string>(),
-                    size: 160,
-                },
-            ],
-        },
-        {
-            id: 'activity',
-            header: 'Activity',
-            columns: [
-                { accessorKey: 'age', header: 'Age', cell: (info) => info.getValue<number>(), size: 140 },
-                { accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue<number>(), size: 160 },
-                {
-                    accessorKey: 'progress',
-                    header: 'Profile Progress',
-                    cell: (info) => `${String(info.getValue<number>())}%`,
-                    size: 200,
-                },
-            ],
-        },
-        { accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
+    	{
+    		id: 'identity',
+    		header: 'Identity',
+    		columns: [
+    			{
+    				accessorKey: 'firstName',
+    				header: 'First Name',
+    				cell: (info) => info.getValue<string>(),
+    				size: 160,
+    			},
+    			{
+    				accessorKey: 'lastName',
+    				header: 'Last Name',
+    				cell: (info) => info.getValue<string>(),
+    				size: 160,
+    			},
+    		],
+    	},
+    	{
+    		id: 'activity',
+    		header: 'Activity',
+    		columns: [
+    			{ accessorKey: 'age', header: 'Age', cell: (info) => info.getValue<number>(), size: 140 },
+    			{ accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue<number>(), size: 160 },
+    			{
+    				accessorKey: 'progress',
+    				header: 'Profile Progress',
+    				cell: (info) => `${String(info.getValue<number>())}%`,
+    				size: 200,
+    			},
+    		],
+    	},
+    	{ accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
     ]}
     data={defaultData}
     onRowClick={fn()}
-    stickyColumns={{ left: ['identity'] }} />;
+    stickyColumns={{ left: ['identity'] }}
+  />
+);
 
 ## Resizable
 
@@ -1281,253 +1283,237 @@ const ColumnGroups = () => <DsTable
 />
 
 ### MCP manifest
-const Resizable = () => <DsTable
+const Resizable = () => (
+  <DsTable
     columns={[
-        { accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },
-        { accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },
-        { accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },
-        { accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },
-        {
-            accessorKey: 'progress',
-            header: 'Profile Progress',
-            cell: (info) => `${String(info.getValue())}%`,
-            size: 200,
-        },
-        { accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
+    	{ accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },
+    	{ accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },
+    	{ accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },
+    	{ accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },
+    	{
+    		accessorKey: 'progress',
+    		header: 'Profile Progress',
+    		cell: (info) => `${String(info.getValue())}%`,
+    		size: 200,
+    	},
+    	{ accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
     ]}
     data={defaultData}
     onRowClick={fn()}
     resizableColumns
-    stickyColumns={{ left: ['firstName', 'lastName'], right: ['status'] }} />;
+    stickyColumns={{ left: ['firstName', 'lastName'], right: ['status'] }}
+  />
+);
 
 ## Virtualized
 
 ### Show code
 {
-  args: {
-    virtualized: true,
-    selectable: true,
-    stickyColumns: {
-      left: ['firstName'],
-      right: ['status']
-    }
-  },
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render(args) {
-    const [data] = useState(() => generatePersonData(0, 1_000, []).data);
-    return <DsTable {...args} data={data} />;
-  }
+	args: {
+		virtualized: true,
+		selectable: true,
+		stickyColumns: { left: ['firstName'], right: ['status'] },
+	},
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const [data] = useState(() => generatePersonData(0, 1_000, []).data);
+
+		return <DsTable {...args} data={data} />;
+	},
 }
 
 ### MCP manifest
 const Virtualized = () => {
-    const [data] = useState(() => generatePersonData(0, 1_000, []).data);
+	const [data] = useState(() => generatePersonData(0, 1_000, []).data);
 
-    return (
-        <DsTable
-            columns={[
-                { accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },
-                { accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },
-                { accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },
-                { accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },
-                {
-                    accessorKey: 'progress',
-                    header: 'Profile Progress',
-                    cell: (info) => `${String(info.getValue())}%`,
-                    size: 200,
-                },
-                { accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
-            ]}
-            onRowClick={fn()}
-            virtualized
-            selectable
-            stickyColumns={{ left: ['firstName'], right: ['status'] }}
-            data={data} />
-    );
+	return <DsTable
+	  columns={[
+	  	{ accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },
+	  	{ accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },
+	  	{ accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },
+	  	{ accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },
+	  	{
+	  		accessorKey: 'progress',
+	  		header: 'Profile Progress',
+	  		cell: (info) => `${String(info.getValue())}%`,
+	  		size: 200,
+	  	},
+	  	{ accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
+	  ]}
+	  onRowClick={fn()}
+	  virtualized
+	  selectable
+	  stickyColumns={{ left: ['firstName'], right: ['status'] }}
+	  data={data}
+	/>;
 };
 
 ## Expandable
 
 ### Show code
 {
-  args: {
-    stickyColumns: {
-      left: ['firstName']
-    },
-    expandable: true
-  },
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render(args) {
-    const tableRef = useRef<DsTableApi<Person>>(null);
-    useEffect(() => {
-      tableRef.current?.expandRows(['1']);
-    }, []);
-    return <DsTable {...args} ref={tableRef} renderExpandedRow={row => <DsStack direction="column" gap="var(--xs)">
-                        <DsTypography variant="body-sm-semi-bold">
-                            Recent visits for {row.firstName} {row.lastName}
-                        </DsTypography>
-                        <DsTable columns={[{
-        accessorKey: 'firstName',
-        header: 'First Name',
-        size: 180
-      }, {
-        accessorKey: 'lastName',
-        header: 'Last Name',
-        size: 180
-      }, {
-        accessorKey: 'age',
-        header: 'Age',
-        size: 140
-      }, {
-        accessorKey: 'visits',
-        header: 'Visits',
-        size: 160
-      }, {
-        accessorKey: 'status',
-        header: 'Status',
-        size: 160
-      }]} data={defaultData.slice(0, 2)} stickyColumns={{
-        left: ['firstName']
-      }} />
-                    </DsStack>} />;
-  }
+	args: {
+		stickyColumns: { left: ['firstName'] },
+		expandable: true,
+	},
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const tableRef = useRef<DsTableApi<Person>>(null);
+
+		useEffect(() => {
+			tableRef.current?.expandRows(['1']);
+		}, []);
+
+		return (
+			<DsTable
+				{...args}
+				ref={tableRef}
+				renderExpandedRow={(row) => (
+					<DsStack direction="column" gap="var(--xs)">
+						<DsTypography variant="body-sm-semi-bold">
+							Recent visits for {row.firstName} {row.lastName}
+						</DsTypography>
+						<DsTable
+							columns={[
+								{ accessorKey: 'firstName', header: 'First Name', size: 180 },
+								{ accessorKey: 'lastName', header: 'Last Name', size: 180 },
+								{ accessorKey: 'age', header: 'Age', size: 140 },
+								{ accessorKey: 'visits', header: 'Visits', size: 160 },
+								{ accessorKey: 'status', header: 'Status', size: 160 },
+							]}
+							data={defaultData.slice(0, 2)}
+							stickyColumns={{ left: ['firstName'] }}
+						/>
+					</DsStack>
+				)}
+			/>
+		);
+	},
 }
 
 ### MCP manifest
 const Expandable = () => {
-    const tableRef = useRef<DsTableApi<Person>>(null);
+	const tableRef = useRef<DsTableApi<Person>>(null);
 
-    useEffect(() => {
-        tableRef.current?.expandRows(['1']);
-    }, []);
+	useEffect(() => {
+		tableRef.current?.expandRows(['1']);
+	}, []);
 
-    return (
-        <DsTable
-            columns={[
-                { accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },
-                { accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },
-                { accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },
-                { accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },
-                {
-                    accessorKey: 'progress',
-                    header: 'Profile Progress',
-                    cell: (info) => `${String(info.getValue())}%`,
-                    size: 200,
-                },
-                { accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
-            ]}
-            data={defaultData}
-            onRowClick={fn()}
-            stickyColumns={{ left: ['firstName'] }}
-            expandable
-            ref={tableRef}
-            renderExpandedRow={(row) => (
-                <DsStack direction="column" gap="var(--xs)">
-                    <DsTypography variant="body-sm-semi-bold">
-                        Recent visits for {row.firstName} {row.lastName}
-                    </DsTypography>
-                    <DsTable
-                        columns={[
-                            { accessorKey: 'firstName', header: 'First Name', size: 180 },
-                            { accessorKey: 'lastName', header: 'Last Name', size: 180 },
-                            { accessorKey: 'age', header: 'Age', size: 140 },
-                            { accessorKey: 'visits', header: 'Visits', size: 160 },
-                            { accessorKey: 'status', header: 'Status', size: 160 },
-                        ]}
-                        data={defaultData.slice(0, 2)}
-                        stickyColumns={{ left: ['firstName'] }}
-                    />
-                </DsStack>
-            )} />
-    );
+	return (
+		<DsTable
+			columns={[
+				{ accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },
+				{ accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },
+				{ accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },
+				{ accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },
+				{
+					accessorKey: 'progress',
+					header: 'Profile Progress',
+					cell: (info) => `${String(info.getValue())}%`,
+					size: 200,
+				},
+				{ accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
+			]} data={defaultData} onRowClick={fn()} stickyColumns={{ left: ['firstName'] }} expandable
+			ref={tableRef}
+			renderExpandedRow={(row) => (
+				<DsStack direction="column" gap="var(--xs)">
+					<DsTypography variant="body-sm-semi-bold">
+						Recent visits for {row.firstName} {row.lastName}
+					</DsTypography>
+					<DsTable
+						columns={[
+							{ accessorKey: 'firstName', header: 'First Name', size: 180 },
+							{ accessorKey: 'lastName', header: 'Last Name', size: 180 },
+							{ accessorKey: 'age', header: 'Age', size: 140 },
+							{ accessorKey: 'visits', header: 'Visits', size: 160 },
+							{ accessorKey: 'status', header: 'Status', size: 160 },
+						]}
+						data={defaultData.slice(0, 2)}
+						stickyColumns={{ left: ['firstName'] }}
+					/>
+				</DsStack>
+			)}
+		/>
+	);
 };
 
 ## Sticky Utility Columns
 
 ### Show code
 {
-  args: {
-    expandable: true,
-    secondaryRowActions: [{
-      icon: 'delete',
-      label: 'Delete',
-      onClick: fn()
-    }]
-  },
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render(args) {
-    const tableRef = useRef<DsTableApi<Person>>(null);
-    useEffect(() => {
-      tableRef.current?.expandRows(['1']);
-    }, []);
-    return <DsTable {...args} ref={tableRef} renderExpandedRow={() => <DsTable columns={wideColumns} data={defaultData.slice(0, 2)} expandable renderExpandedRow={() => null} secondaryRowActions={[{
-      icon: 'delete',
-      label: 'Delete',
-      onClick: fn()
-    }]} stickyUtilityColumns={{
-      left: false,
-      right: false
-    }} />} />;
-  }
+	args: {
+		expandable: true,
+		secondaryRowActions: [{ icon: 'delete', label: 'Delete', onClick: fn() }],
+	},
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: function Render(args) {
+		const tableRef = useRef<DsTableApi<Person>>(null);
+
+		useEffect(() => {
+			tableRef.current?.expandRows(['1']);
+		}, []);
+
+		return (
+			<DsTable
+				{...args}
+				ref={tableRef}
+				renderExpandedRow={() => (
+					<DsTable
+						columns={wideColumns}
+						data={defaultData.slice(0, 2)}
+						expandable
+						renderExpandedRow={() => null}
+						secondaryRowActions={[{ icon: 'delete', label: 'Delete', onClick: fn() }]}
+						stickyUtilityColumns={{ left: false, right: false }}
+					/>
+				)}
+			/>
+		);
+	},
 }
 
 ### MCP manifest
 const StickyUtilityColumns = () => {
-    const tableRef = useRef<DsTableApi<Person>>(null);
+	const tableRef = useRef<DsTableApi<Person>>(null);
 
-    useEffect(() => {
-        tableRef.current?.expandRows(['1']);
-    }, []);
+	useEffect(() => {
+		tableRef.current?.expandRows(['1']);
+	}, []);
 
-    return (
-        <DsTable
-            columns={[
-                { accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },
-                { accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },
-                { accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },
-                { accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },
-                {
-                    accessorKey: 'progress',
-                    header: 'Profile Progress',
-                    cell: (info) => `${String(info.getValue())}%`,
-                    size: 200,
-                },
-                { accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
-            ]}
-            data={defaultData}
-            onRowClick={fn()}
-            expandable
-            secondaryRowActions={[{ icon: 'delete', label: 'Delete', onClick: fn() }]}
-            ref={tableRef}
-            renderExpandedRow={() => (
-                <DsTable
-                    columns={wideColumns}
-                    data={defaultData.slice(0, 2)}
-                    expandable
-                    renderExpandedRow={() => null}
-                    secondaryRowActions={[{ icon: 'delete', label: 'Delete', onClick: fn() }]}
-                    stickyUtilityColumns={{ left: false, right: false }}
-                />
-            )} />
-    );
+	return (
+		<DsTable
+			columns={[
+				{ accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },
+				{ accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },
+				{ accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },
+				{ accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },
+				{
+					accessorKey: 'progress',
+					header: 'Profile Progress',
+					cell: (info) => `${String(info.getValue())}%`,
+					size: 200,
+				},
+				{ accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
+			]} data={defaultData} onRowClick={fn()} expandable secondaryRowActions={[{ icon: 'delete', label: 'Delete', onClick: fn() }]}
+			ref={tableRef}
+			renderExpandedRow={() => (
+				<DsTable
+					columns={wideColumns}
+					data={defaultData.slice(0, 2)}
+					expandable
+					renderExpandedRow={() => null}
+					secondaryRowActions={[{ icon: 'delete', label: 'Delete', onClick: fn() }]}
+					stickyUtilityColumns={{ left: false, right: false }}
+				/>
+			)}
+		/>
+	);
 };
 
 ## Reorderable
@@ -1720,22 +1706,25 @@ const StickyUtilityColumns = () => {
 />
 
 ### MCP manifest
-const Reorderable = () => <DsTable
+const Reorderable = () => (
+  <DsTable
     columns={[
-        { accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },
-        { accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },
-        { accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },
-        { accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },
-        {
-            accessorKey: 'progress',
-            header: 'Profile Progress',
-            cell: (info) => `${String(info.getValue())}%`,
-            size: 200,
-        },
-        { accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
+    	{ accessorKey: 'firstName', header: 'First Name', cell: (info) => info.getValue(), size: 180 },
+    	{ accessorKey: 'lastName', header: 'Last Name', cell: (info) => info.getValue(), size: 180 },
+    	{ accessorKey: 'age', header: 'Age', cell: (info) => info.getValue(), size: 140 },
+    	{ accessorKey: 'visits', header: 'Visits', cell: (info) => info.getValue(), size: 160 },
+    	{
+    		accessorKey: 'progress',
+    		header: 'Profile Progress',
+    		cell: (info) => `${String(info.getValue())}%`,
+    		size: 200,
+    	},
+    	{ accessorKey: 'status', header: 'Status', cell: (info) => info.getValue(), size: 160 },
     ]}
     data={defaultData}
     onRowClick={fn()}
     stickyColumns={{ left: ['firstName'] }}
     reorderable
-    onOrderChange={fn()} />;
+    onOrderChange={fn()}
+  />
+);

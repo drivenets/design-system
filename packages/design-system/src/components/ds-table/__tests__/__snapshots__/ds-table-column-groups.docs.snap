@@ -209,13 +209,16 @@
 />
 
 ### MCP manifest
-const Default = () => <DsTable
+const Default = () => (
+  <DsTable
     columns={buildColumns()}
     data={defaultData}
     stickyHeader
     bordered
     fullWidth
-    selectable />;
+    selectable
+  />
+);
 
 ## Initially Collapsed
 
@@ -426,13 +429,16 @@ const Default = () => <DsTable
 />
 
 ### MCP manifest
-const InitiallyCollapsed = () => <DsTable
+const InitiallyCollapsed = () => (
+  <DsTable
     columns={buildColumns(true)}
     data={defaultData}
     stickyHeader
     bordered
     fullWidth
-    selectable />;
+    selectable
+  />
+);
 
 ## Controlled
 
@@ -648,19 +654,20 @@ const InitiallyCollapsed = () => <DsTable
 
 ### MCP manifest
 const Controlled = () => {
-    const [collapsed, setCollapsed] = useState<string[]>(['activity']);
+	const [collapsed, setCollapsed] = useState<string[]>(['activity']);
 
-    return (
-        <DsTable
-            columns={buildColumns()}
-            data={defaultData}
-            stickyHeader
-            bordered
-            fullWidth
-            selectable
-            collapsedColumnGroups={collapsed}
-            onCollapsedColumnGroupsChange={setCollapsed} />
-    );
+	return (
+		<DsTable
+		  columns={buildColumns()}
+		  data={defaultData}
+		  stickyHeader
+		  bordered
+		  fullWidth
+		  selectable
+		  collapsedColumnGroups={collapsed}
+		  onCollapsedColumnGroupsChange={setCollapsed}
+		/>
+	);
 };
 
 ## With Controls
@@ -873,27 +880,30 @@ const Controlled = () => {
 />
 
 ### MCP manifest
-const WithControls = () => <DsTable
+const WithControls = () => (
+  <DsTable
     columns={buildColumns()}
     data={defaultData}
     stickyHeader
     bordered
     fullWidth
     selectable
-    controls={(<DsStack direction="row" justifyContent="space-between" alignItems="center" width="100%">
-        <DsButtonV3 variant="secondary" size="small">
-            RED version V2
-        </DsButtonV3>
-        <DsStack direction="row" gap={8} alignItems="center">
-            <DsButtonV3 variant="secondary" size="small">
-                Import RED
-            </DsButtonV3>
-            <DsButtonV3 variant="secondary" size="small">
-                Export RED
-            </DsButtonV3>
-            <DsButtonV3 size="small">Actions</DsButtonV3>
-        </DsStack>
-    </DsStack>)} />;
+    controls={<DsStack direction="row" justifyContent="space-between" alignItems="center" width="100%">
+    	<DsButtonV3 variant="secondary" size="small">
+    		RED version V2
+    	</DsButtonV3>
+    	<DsStack direction="row" gap={8} alignItems="center">
+    		<DsButtonV3 variant="secondary" size="small">
+    			Import RED
+    		</DsButtonV3>
+    		<DsButtonV3 variant="secondary" size="small">
+    			Export RED
+    		</DsButtonV3>
+    		<DsButtonV3 size="small">Actions</DsButtonV3>
+    	</DsStack>
+    </DsStack>}
+  />
+);
 
 ## With Column Display
 
@@ -1099,37 +1109,40 @@ const WithControls = () => <DsTable
 />
 
 ### MCP manifest
-const WithColumnDisplay = () => <DsTable
+const WithColumnDisplay = () => (
+  <DsTable
     columns={[
-        {
-            id: 'identity',
-            header: 'Identity',
-            meta: { group: { collapsible: true } },
-            columns: [
-                {
-                    accessorKey: 'firstName',
-                    header: 'First Name',
-                    enableHiding: false,
-                    meta: { keepVisibleWhenCollapsed: true },
-                },
-                { accessorKey: 'lastName', header: 'Last Name' },
-                { accessorKey: 'age', header: 'Age' },
-            ],
-        },
-        {
-            id: 'activity',
-            header: 'Activity',
-            meta: { group: { collapsible: true } },
-            columns: [
-                { accessorKey: 'visits', header: 'Visits', meta: { keepVisibleWhenCollapsed: true } },
-                { accessorKey: 'status', header: 'Status' },
-                { accessorKey: 'progress', header: 'Profile Progress' },
-            ],
-        },
+    	{
+    		id: 'identity',
+    		header: 'Identity',
+    		meta: { group: { collapsible: true } },
+    		columns: [
+    			{
+    				accessorKey: 'firstName',
+    				header: 'First Name',
+    				enableHiding: false,
+    				meta: { keepVisibleWhenCollapsed: true },
+    			},
+    			{ accessorKey: 'lastName', header: 'Last Name' },
+    			{ accessorKey: 'age', header: 'Age' },
+    		],
+    	},
+    	{
+    		id: 'activity',
+    		header: 'Activity',
+    		meta: { group: { collapsible: true } },
+    		columns: [
+    			{ accessorKey: 'visits', header: 'Visits', meta: { keepVisibleWhenCollapsed: true } },
+    			{ accessorKey: 'status', header: 'Status' },
+    			{ accessorKey: 'progress', header: 'Profile Progress' },
+    		],
+    	},
     ]}
     data={defaultData}
     stickyHeader
     bordered
     fullWidth
     selectable
-    columnDisplay />;
+    columnDisplay
+  />
+);
