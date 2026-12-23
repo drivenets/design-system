@@ -23,39 +23,38 @@ const Literal = () => <DsCodeChip type="literal" value="\{{vendor}}" />;
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  argTypes: {
-    value: {
-      control: false
-    },
-    type: {
-      control: false
-    }
-  },
-  render: function Render(args) {
-    const [value, setValue] = useState('{{order.id}}');
-    const type = value.startsWith('\\') ? 'literal' : 'variable';
-    return <DsCodeChip {...args} value={value} type={type} onTypeChange={nextType => setValue(nextType === 'literal' ? `\\${value}` : value.slice(1))} />;
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	argTypes: {
+		value: { control: false },
+		type: { control: false },
+	},
+	render: function Render(args) {
+		const [value, setValue] = useState('{{order.id}}');
+		const type = value.startsWith('\\') ? 'literal' : 'variable';
+
+		return (
+			<DsCodeChip
+				{...args}
+				value={value}
+				type={type}
+				onTypeChange={(nextType) => setValue(nextType === 'literal' ? `\\${value}` : value.slice(1))}
+			/>
+		);
+	},
 }
 
 ### MCP manifest
 const TypeToggle = () => {
-    const [value, setValue] = useState('{{order.id}}');
-    const type = value.startsWith('\\') ? 'literal' : 'variable';
+	const [value, setValue] = useState('{{order.id}}');
+	const type = value.startsWith('\\') ? 'literal' : 'variable';
 
-    return (
-        <DsCodeChip
-            value={value}
-            type={type}
-            onTypeChange={(nextType) => setValue(nextType === 'literal' ? `\\${value}` : value.slice(1))} />
-    );
+	return (
+		<DsCodeChip
+			value={value}
+			type={type}
+			onTypeChange={(nextType) => setValue(nextType === 'literal' ? `\\${value}` : value.slice(1))}
+		/>
+	);
 };
 
 ## In Text
@@ -72,7 +71,8 @@ const TypeToggle = () => {
 </>
 
 ### MCP manifest
-const InText = () => <>Order <DsCodeChip value="{{order.id}}" />, vendor <DsCodeChip value="\{{vendor}}" type="literal" />
+const InText = () => <>
+	Order <DsCodeChip value="{{order.id}}" />, vendor <DsCodeChip value="\{{vendor}}" type="literal" />
 </>;
 
 ## Long Value
@@ -81,62 +81,64 @@ const InText = () => <>Order <DsCodeChip value="{{order.id}}" />, vendor <DsCode
 <DsCodeChip value="{{order.shipping.address.postalCode}}" />
 
 ### MCP manifest
-const LongValue = () => <DsCodeChip value="{{order.shipping.address.postalCode}}" />;
+const LongValue = () => (
+  <DsCodeChip value="{{order.shipping.address.postalCode}}" />
+);
 
 ## Localized
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  argTypes: {
-    value: {
-      control: false
-    },
-    type: {
-      control: false
-    }
-  },
-  render: function Render(args) {
-    const [value, setValue] = useState('{{order.id}}');
-    const type = value.startsWith('\\') ? 'literal' : 'variable';
-    return <DsCodeChip {...args} value={value} type={type} locale={{
-      variableLabel: 'workflow variable',
-      literalLabel: 'task literal',
-      variableTooltip: 'Resolved by the workflow at runtime',
-      literalTooltip: 'Passed to the task unchanged',
-      variableOption: 'Resolve as workflow variable',
-      variableOptionDescription: 'Replaced with the workflow value at runtime',
-      literalOption: 'Pass to the task as-is',
-      literalOptionDescription: 'Passed to the task unchanged'
-    }} onTypeChange={nextType => setValue(nextType === 'literal' ? `\\${value}` : value.slice(1))} />;
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	argTypes: {
+		value: { control: false },
+		type: { control: false },
+	},
+	render: function Render(args) {
+		const [value, setValue] = useState('{{order.id}}');
+		const type = value.startsWith('\\') ? 'literal' : 'variable';
+
+		return (
+			<DsCodeChip
+				{...args}
+				value={value}
+				type={type}
+				locale={{
+					variableLabel: 'workflow variable',
+					literalLabel: 'task literal',
+					variableTooltip: 'Resolved by the workflow at runtime',
+					literalTooltip: 'Passed to the task unchanged',
+					variableOption: 'Resolve as workflow variable',
+					variableOptionDescription: 'Replaced with the workflow value at runtime',
+					literalOption: 'Pass to the task as-is',
+					literalOptionDescription: 'Passed to the task unchanged',
+				}}
+				onTypeChange={(nextType) => setValue(nextType === 'literal' ? `\\${value}` : value.slice(1))}
+			/>
+		);
+	},
 }
 
 ### MCP manifest
 const Localized = () => {
-    const [value, setValue] = useState('{{order.id}}');
-    const type = value.startsWith('\\') ? 'literal' : 'variable';
+	const [value, setValue] = useState('{{order.id}}');
+	const type = value.startsWith('\\') ? 'literal' : 'variable';
 
-    return (
-        <DsCodeChip
-            value={value}
-            type={type}
-            locale={{
-                variableLabel: 'workflow variable',
-                literalLabel: 'task literal',
-                variableTooltip: 'Resolved by the workflow at runtime',
-                literalTooltip: 'Passed to the task unchanged',
-                variableOption: 'Resolve as workflow variable',
-                variableOptionDescription: 'Replaced with the workflow value at runtime',
-                literalOption: 'Pass to the task as-is',
-                literalOptionDescription: 'Passed to the task unchanged',
-            }}
-            onTypeChange={(nextType) => setValue(nextType === 'literal' ? `\\${value}` : value.slice(1))} />
-    );
+	return (
+		<DsCodeChip
+			value={value}
+			type={type}
+			locale={{
+				variableLabel: 'workflow variable',
+				literalLabel: 'task literal',
+				variableTooltip: 'Resolved by the workflow at runtime',
+				literalTooltip: 'Passed to the task unchanged',
+				variableOption: 'Resolve as workflow variable',
+				variableOptionDescription: 'Replaced with the workflow value at runtime',
+				literalOption: 'Pass to the task as-is',
+				literalOptionDescription: 'Passed to the task unchanged',
+			}}
+			onTypeChange={(nextType) => setValue(nextType === 'literal' ? `\\${value}` : value.slice(1))}
+		/>
+	);
 };
