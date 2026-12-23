@@ -1,10 +1,5 @@
-import type { DatePickerRootProps, DateValue } from '@ark-ui/react/date-picker';
+import { type DateValue } from '@ark-ui/react/date-picker';
 import { fromDate, getLocalTimeZone } from '@internationalized/date';
-import type { DsDatePickerDayState, DsDatePickerLocale } from './ds-date-picker.types';
-
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-const FULL_YEAR = /\d{4}/;
-const MIN_YEAR = 1000;
 
 export const toIntlDate = <T extends Date | null | undefined>(date: T): T extends Date ? DateValue : T =>
 	date ? (fromDate(date, getLocalTimeZone()) as never) : (date as never);
@@ -40,18 +35,13 @@ export const formatDate = (date: DateValue | null, withTime = false): string => 
  * Parse a date string (MM/DD/YYYY or MM/DD/YYYY, hh:mm AM/PM) to DateValue
  */
 export const parseDate = (dateStr: string): DateValue | null => {
-	const text = dateStr.trim();
-	// `new Date` reads a bare ISO date as UTC midnight, which is the previous day west of Greenwich.
-	const parsed = new Date(ISO_DATE.test(text) ? `${text}T00:00` : text);
-
+	const parsed = new Date(dateStr);
 	if (isNaN(parsed.getTime())) {
 		return null;
 	}
 
 	return fromDate(parsed, getLocalTimeZone());
 };
-
-export const hasFullYear = (text: string): boolean => FULL_YEAR.test(text);
 
 /**
  * Validate date string
@@ -71,7 +61,7 @@ export const validateDateString = ({
 	}
 
 	const date = parseDate(text);
-	if (!date || date.year < MIN_YEAR) {
+	if (!date) {
 		return false;
 	}
 
@@ -94,26 +84,4 @@ export const isSameDay = (
 	}
 
 	return date1.year === date2.year && date1.month === date2.month && date1.day === date2.day;
-};
-
-const getDayState = (cell: { unavailable: boolean; selected: boolean }): DsDatePickerDayState => {
-	if (cell.unavailable) {
-		return 'unavailable';
-	}
-
-	return cell.selected ? 'selected' : 'available';
-};
-
-export const toCalendarTranslations = (
-	locale: DsDatePickerLocale | undefined,
-): DatePickerRootProps['translations'] => {
-	const { calendarLabel, previousLabel, nextLabel, switchViewLabel, dayLabel } = locale ?? {};
-
-	return {
-		content: calendarLabel,
-		prevTrigger: previousLabel,
-		nextTrigger: nextLabel,
-		viewTrigger: switchViewLabel && ((view, nextView) => switchViewLabel(nextView ?? view)),
-		dayCell: dayLabel && ((cell) => dayLabel(cell.valueText, getDayState(cell))),
-	};
 };

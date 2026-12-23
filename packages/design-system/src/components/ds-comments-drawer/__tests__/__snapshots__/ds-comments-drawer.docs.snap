@@ -301,7 +301,6 @@ const Customized = () => <DsCommentsDrawer
 					author: 'Autor',
 					apply: 'Anwenden',
 					clearAll: 'Alle löschen',
-					datePicker: { language: 'de-DE', openCalendarLabel: 'Kalender öffnen' },
 				},
 			}}
 			comments={[
@@ -346,7 +345,6 @@ const Localized = () => <DsCommentsDrawer
 			author: 'Autor',
 			apply: 'Anwenden',
 			clearAll: 'Alle löschen',
-			datePicker: { language: 'de-DE', openCalendarLabel: 'Kalender öffnen' },
 		},
 	}}
 	comments={[
