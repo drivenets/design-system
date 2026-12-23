@@ -2,4 +2,4 @@
 '@drivenets/design-system': patch
 ---
 
-Fix `DsCommentsDrawer` ignoring `ref`.
+Fix `DsCommentsDrawer` ignoring `ref`, now typed as `Ref<HTMLDivElement>`.

@@ -330,6 +330,21 @@ describe('DsDatePicker', () => {
 		expect(onSubmit).toHaveBeenCalledExactlyOnceWith(new Date(2027, 2, 20));
 	});
 
+	it('should not save again when the text was not edited', async () => {
+		const onChange = vi.fn();
+
+		await page.render(<DsDatePicker value={new Date(2026, 2, 20, 14, 30)} onChange={onChange} />);
+
+		const input = page.getByPlaceholder('mm/dd/yyyy');
+
+		await input.click();
+		await userEvent.keyboard('{Enter}');
+		input.element().blur();
+
+		await expect.element(input).toHaveValue('03/20/2026');
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
 	it('should keep the calendar at its own width, aligned to the start of a wide input', async () => {
 		await page.viewport(1280, 720);
 		await page.render(

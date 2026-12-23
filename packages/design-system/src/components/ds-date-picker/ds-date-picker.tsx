@@ -106,8 +106,10 @@ const DsDatePicker = ({
 		const text = inputRef.current?.value || '';
 		const isValid = validateDateString({ text, min, max, withTime });
 
-		if (isValid) {
-			setValue(parseDate(text));
+		const parsedValue = parseDate(text);
+
+		if (isValid && formatDate(parsedValue, withTime) !== formattedValue) {
+			setValue(parsedValue);
 		}
 
 		return isValid;
