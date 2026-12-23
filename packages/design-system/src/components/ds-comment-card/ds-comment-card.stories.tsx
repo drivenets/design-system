@@ -326,7 +326,7 @@ export const WithTitle: Story = {
 
 /**
  * Add your own actions with `slots.actions`. With `actionsVisibility="always"` they do not
- * depend on hover, which touch and keyboard users do not have.
+ * depend on hover, which touch users do not have.
  */
 export const WithCustomActions: Story = {
 	args: {

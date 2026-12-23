@@ -97,116 +97,52 @@ export const DsCommentCard = ({
 		onEdit || onToggleActionRequired || onForward || onMarkUnread || onCopyLink || onDelete;
 
 	return (
-		<button
+		<div
 			{...rest}
-			ref={ref}
-			type="button"
 			className={classNames(
 				styles.card,
 				{ [styles.resolved]: isResolved, [styles.selected]: selected },
 				className,
 			)}
 			style={style}
-			onClick={onClick}
-			disabled={disabled}
 			data-disabled={disabled ? '' : undefined}
 			data-resolved={isResolved ? '' : undefined}
 			data-selected={selected ? '' : undefined}
-			aria-current={selected || undefined}
-			aria-label={labels.cardLabel(comment)}
 			data-comment-id={comment.id}
 		>
-			<div
-				className={classNames(styles.sideColor, {
-					[styles.actionRequired]: isActionRequired,
-				})}
-			/>
+			<button
+				ref={ref}
+				type="button"
+				className={styles.button}
+				onClick={onClick}
+				disabled={disabled}
+				aria-current={selected || undefined}
+				aria-label={labels.cardLabel(comment)}
+			>
+				<div
+					className={classNames(styles.sideColor, {
+						[styles.actionRequired]: isActionRequired,
+					})}
+				/>
 
-			<div className={styles.content}>
 				<div className={styles.header}>
-					<div className={styles.headerTop}>
-						<div className={styles.headerLeft}>
-							<DsAvatarGroup avatars={avatars} size="sm" max={4} />
+					<DsAvatarGroup avatars={avatars} size="sm" max={4} />
 
-							<div className={styles.commentInfo}>
-								<span className={styles.commentId}>#{numericId}</span>
-								{renderReferenceTag()}
-							</div>
+					<div className={styles.commentInfo}>
+						<span className={styles.commentId}>#{numericId}</span>
+						{renderReferenceTag()}
+					</div>
 
-							{(title || subtitle) && (
-								<div className={styles.titles}>
-									{title && <span className={styles.title}>{title}</span>}
-									{subtitle && <span className={styles.subtitle}>{subtitle}</span>}
-								</div>
-							)}
-
-							<div className={styles.authorInfo}>
-								<span className={styles.authorName}>{author.name}</span>
-								<span className={styles.timestamp}>{formatTimestamp(createdAt)}</span>
-							</div>
+					{(title || subtitle) && (
+						<div className={styles.titles}>
+							{title && <span className={styles.title}>{title}</span>}
+							{subtitle && <span className={styles.subtitle}>{subtitle}</span>}
 						</div>
+					)}
 
-						<div
-							role="presentation"
-							className={classNames(styles.actions, {
-								[styles.actionsVisible]: actionsVisibility === 'always',
-							})}
-							onClick={(event) => event.stopPropagation()}
-						>
-							{slots?.actions}
-
-							{showMoreMenu && (
-								<DsDropdownMenu.Root>
-									<DsDropdownMenu.Trigger asChild>
-										<DsButton design="v1.2" buttonType="tertiary" size="tiny" aria-label={labels.moreActions}>
-											<DsIcon icon="more_vert" size="tiny" />
-										</DsButton>
-									</DsDropdownMenu.Trigger>
-									<DsDropdownMenu.Content className={styles.dropdownContent}>
-										{onEdit && (
-											<DsDropdownMenu.Item value="edit" onClick={() => onEdit()}>
-												{labels.edit}
-											</DsDropdownMenu.Item>
-										)}
-										{onToggleActionRequired && (
-											<DsDropdownMenu.Item value="toggle-action" onClick={() => onToggleActionRequired()}>
-												{isActionRequired ? labels.removeActionRequirement : labels.requireAction}
-											</DsDropdownMenu.Item>
-										)}
-										{onForward && (
-											<DsDropdownMenu.Item value="forward" onClick={() => onForward()}>
-												{labels.forward}
-											</DsDropdownMenu.Item>
-										)}
-										{onMarkUnread && (
-											<DsDropdownMenu.Item value="mark-unread" onClick={() => onMarkUnread()}>
-												{labels.markUnread}
-											</DsDropdownMenu.Item>
-										)}
-										{onCopyLink && (
-											<DsDropdownMenu.Item value="copy-link" onClick={() => onCopyLink()}>
-												{labels.copyLink}
-											</DsDropdownMenu.Item>
-										)}
-										{onDelete && (
-											<DsDropdownMenu.Item value="delete" onClick={() => onDelete()}>
-												{labels.delete}
-											</DsDropdownMenu.Item>
-										)}
-									</DsDropdownMenu.Content>
-								</DsDropdownMenu.Root>
-							)}
-
-							<CommentResolveButton
-								resolved={isResolved}
-								onResolve={onResolve}
-								onUnresolve={onUnresolve}
-								resolveLabel={labels.resolveComment}
-								unresolveLabel={labels.unresolveComment}
-								resolveTooltip={labels.resolve}
-								unresolveTooltip={labels.unresolve}
-							/>
-						</div>
+					<div className={styles.authorInfo}>
+						<span className={styles.authorName}>{author.name}</span>
+						<span className={styles.timestamp}>{formatTimestamp(createdAt)}</span>
 					</div>
 				</div>
 
@@ -221,8 +157,68 @@ export const DsCommentCard = ({
 
 					{replyCount > 0 && <span className={styles.replyCount}>{labels.replyCount(replyCount)}</span>}
 				</div>
+			</button>
+
+			<div
+				className={classNames(styles.actions, {
+					[styles.actionsVisible]: actionsVisibility === 'always',
+				})}
+			>
+				{slots?.actions}
+
+				{showMoreMenu && (
+					<DsDropdownMenu.Root>
+						<DsDropdownMenu.Trigger asChild>
+							<DsButton design="v1.2" buttonType="tertiary" size="tiny" aria-label={labels.moreActions}>
+								<DsIcon icon="more_vert" size="tiny" />
+							</DsButton>
+						</DsDropdownMenu.Trigger>
+						<DsDropdownMenu.Content className={styles.dropdownContent}>
+							{onEdit && (
+								<DsDropdownMenu.Item value="edit" onClick={() => onEdit()}>
+									{labels.edit}
+								</DsDropdownMenu.Item>
+							)}
+							{onToggleActionRequired && (
+								<DsDropdownMenu.Item value="toggle-action" onClick={() => onToggleActionRequired()}>
+									{isActionRequired ? labels.removeActionRequirement : labels.requireAction}
+								</DsDropdownMenu.Item>
+							)}
+							{onForward && (
+								<DsDropdownMenu.Item value="forward" onClick={() => onForward()}>
+									{labels.forward}
+								</DsDropdownMenu.Item>
+							)}
+							{onMarkUnread && (
+								<DsDropdownMenu.Item value="mark-unread" onClick={() => onMarkUnread()}>
+									{labels.markUnread}
+								</DsDropdownMenu.Item>
+							)}
+							{onCopyLink && (
+								<DsDropdownMenu.Item value="copy-link" onClick={() => onCopyLink()}>
+									{labels.copyLink}
+								</DsDropdownMenu.Item>
+							)}
+							{onDelete && (
+								<DsDropdownMenu.Item value="delete" onClick={() => onDelete()}>
+									{labels.delete}
+								</DsDropdownMenu.Item>
+							)}
+						</DsDropdownMenu.Content>
+					</DsDropdownMenu.Root>
+				)}
+
+				<CommentResolveButton
+					resolved={isResolved}
+					onResolve={onResolve}
+					onUnresolve={onUnresolve}
+					resolveLabel={labels.resolveComment}
+					unresolveLabel={labels.unresolveComment}
+					resolveTooltip={labels.resolve}
+					unresolveTooltip={labels.unresolve}
+				/>
 			</div>
-		</button>
+		</div>
 	);
 };
 DsCommentCard.displayName = 'DsCommentCard';

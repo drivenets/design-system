@@ -369,7 +369,7 @@ describe('DsCommentsDrawer', () => {
 		const card = page.getByRole('button', { name: /comment #63/i });
 
 		await card.hover();
-		await card.getByRole('button', { name: 'More actions' }).click();
+		await page.getByRole('button', { name: 'More actions' }).first().click();
 
 		await expect.element(page.getByRole('menuitem', { name: 'Forward' })).not.toBeInTheDocument();
 
