@@ -104,17 +104,6 @@ const preview: Preview = {
 			theme: lightTheme,
 			extractComponentDescription,
 		},
-		options: {
-			storySort: {
-				order: [
-					'Overview',
-					'Guidelines',
-					['Colors', 'Typography', 'Layouts', 'Forms', 'Token Migration'],
-					'Components',
-					'*',
-				],
-			},
-		},
 		controls: {
 			matchers: {
 				color: /(background|color)$/i,

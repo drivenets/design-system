@@ -20,19 +20,19 @@
 
 ### MCP manifest
 const Default = (args) =>
-    args.orientation === 'vertical' ? (
-        <DsStack direction="row" gap="var(--sm)" alignItems="center" className={styles.verticalDemo}>
-            <DsTypography variant="body-md-reg">Left content</DsTypography>
-            <DsDivider {...args} />
-            <DsTypography variant="body-md-reg">Right content</DsTypography>
-        </DsStack>
-    ) : (
-        <DsStack direction="column" gap="var(--sm)" alignItems="center" className={styles.horizontalDemo}>
-            <DsTypography variant="body-md-reg">Top content</DsTypography>
-            <DsDivider {...args} />
-            <DsTypography variant="body-md-reg">Bottom content</DsTypography>
-        </DsStack>
-    );
+	args.orientation === 'vertical' ? (
+		<DsStack direction="row" gap="var(--sm)" alignItems="center" className={styles.verticalDemo}>
+			<DsTypography variant="body-md-reg">Left content</DsTypography>
+			<DsDivider {...args} />
+			<DsTypography variant="body-md-reg">Right content</DsTypography>
+		</DsStack>
+	) : (
+		<DsStack direction="column" gap="var(--sm)" alignItems="center" className={styles.horizontalDemo}>
+			<DsTypography variant="body-md-reg">Top content</DsTypography>
+			<DsDivider {...args} />
+			<DsTypography variant="body-md-reg">Bottom content</DsTypography>
+		</DsStack>
+	);
 
 ## Horizontal
 
@@ -53,14 +53,10 @@ const Default = (args) =>
 </DsStack>
 
 ### MCP manifest
-const Horizontal = () => <DsStack
-    direction="column"
-    gap="var(--sm)"
-    alignItems="center"
-    className={styles.horizontalDemo}>
-    <DsTypography variant="body-md-reg">Above</DsTypography>
-    <DsDivider orientation="horizontal" />
-    <DsTypography variant="body-md-reg">Below</DsTypography>
+const Horizontal = () => <DsStack direction="column" gap="var(--sm)" alignItems="center" className={styles.horizontalDemo}>
+	<DsTypography variant="body-md-reg">Above</DsTypography>
+	<DsDivider orientation="horizontal" />
+	<DsTypography variant="body-md-reg">Below</DsTypography>
 </DsStack>;
 
 ## Vertical
@@ -82,14 +78,10 @@ const Horizontal = () => <DsStack
 </DsStack>
 
 ### MCP manifest
-const Vertical = () => <DsStack
-    direction="row"
-    gap="var(--sm)"
-    alignItems="center"
-    className={styles.verticalDemo}>
-    <DsTypography variant="body-md-reg">Left</DsTypography>
-    <DsDivider orientation="vertical" />
-    <DsTypography variant="body-md-reg">Right</DsTypography>
+const Vertical = () => <DsStack direction="row" gap="var(--sm)" alignItems="center" className={styles.verticalDemo}>
+	<DsTypography variant="body-md-reg">Left</DsTypography>
+	<DsDivider orientation="vertical" />
+	<DsTypography variant="body-md-reg">Right</DsTypography>
 </DsStack>;
 
 ## With Custom Component
@@ -114,12 +106,8 @@ const Vertical = () => <DsStack
 </DsStack>
 
 ### MCP manifest
-const WithCustomComponent = () => <DsStack
-    direction="column"
-    gap="var(--sm)"
-    alignItems="center"
-    className={styles.horizontalDemo}>
-    <DsTypography variant="body-md-reg">Above</DsTypography>
-    <DsDivider orientation="horizontal" component="span" />
-    <DsTypography variant="body-md-reg">Below</DsTypography>
+const WithCustomComponent = () => <DsStack direction="column" gap="var(--sm)" alignItems="center" className={styles.horizontalDemo}>
+	<DsTypography variant="body-md-reg">Above</DsTypography>
+	<DsDivider orientation="horizontal" component="span" />
+	<DsTypography variant="body-md-reg">Below</DsTypography>
 </DsStack>;

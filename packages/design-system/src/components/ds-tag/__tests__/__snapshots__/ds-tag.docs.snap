@@ -26,40 +26,43 @@ const Clickable = () => <DsTag label="Clickable Tag" onClick={fn()} />;
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [deleted, setDeleted] = useState(false);
-    const [selected, setSelected] = useState(true);
-    if (deleted) {
-      return <DsTypography variant="body-md-reg">Poof! Deleted!</DsTypography>;
-    }
-    return <DsTag selected={selected} label="Controlled" onDelete={() => setDeleted(true)} onClick={() => setSelected(!selected)} />;
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	render: function Render() {
+		const [deleted, setDeleted] = useState(false);
+		const [selected, setSelected] = useState(true);
+
+		if (deleted) {
+			return <DsTypography variant="body-md-reg">Poof! Deleted!</DsTypography>;
+		}
+
+		return (
+			<DsTag
+				selected={selected}
+				label="Controlled"
+				onDelete={() => setDeleted(true)}
+				onClick={() => setSelected(!selected)}
+			/>
+		);
+	},
 }
 
 ### MCP manifest
 const Controlled = function Render() {
-    const [deleted, setDeleted] = useState(false);
-    const [selected, setSelected] = useState(true);
+	const [deleted, setDeleted] = useState(false);
+	const [selected, setSelected] = useState(true);
 
-    if (deleted) {
-        return <DsTypography variant="body-md-reg">Poof! Deleted!</DsTypography>;
-    }
+	if (deleted) {
+		return <DsTypography variant="body-md-reg">Poof! Deleted!</DsTypography>;
+	}
 
-    return (
-        <DsTag
-            selected={selected}
-            label="Controlled"
-            onDelete={() => setDeleted(true)}
-            onClick={() => setSelected(!selected)}
-        />
-    );
+	return (
+		<DsTag
+			selected={selected}
+			label="Controlled"
+			onDelete={() => setDeleted(true)}
+			onClick={() => setSelected(!selected)}
+		/>
+	);
 };
 
 ## Include
@@ -73,7 +76,9 @@ const Controlled = function Render() {
 />
 
 ### MCP manifest
-const Include = () => <DsTag label="Include Tag" variant="include" onDelete={fn()} />;
+const Include = () => (
+  <DsTag label="Include Tag" variant="include" onDelete={fn()} />
+);
 
 ## Exclude
 
@@ -86,7 +91,9 @@ const Include = () => <DsTag label="Include Tag" variant="include" onDelete={fn(
 />
 
 ### MCP manifest
-const Exclude = () => <DsTag label="Exclude Tag" variant="exclude" onDelete={fn()} />;
+const Exclude = () => (
+  <DsTag label="Exclude Tag" variant="exclude" onDelete={fn()} />
+);
 
 ## Small
 
@@ -111,7 +118,9 @@ const Small = () => <DsTag label="Small Tag" size="small" />;
 />
 
 ### MCP manifest
-const KeyValue = () => <DsTag variant="key-value" label="Category" value="Networking" />;
+const KeyValue = () => (
+  <DsTag variant="key-value" label="Category" value="Networking" />
+);
 
 ## Key Value Selected
 
@@ -125,12 +134,15 @@ const KeyValue = () => <DsTag variant="key-value" label="Category" value="Networ
 />
 
 ### MCP manifest
-const KeyValueSelected = () => <DsTag
+const KeyValueSelected = () => (
+  <DsTag
     variant="key-value"
     label="Category"
     value="Networking"
     selected
-    onClick={fn()} />;
+    onClick={fn()}
+  />
+);
 
 ## Key Value Disabled
 
@@ -144,7 +156,9 @@ const KeyValueSelected = () => <DsTag
 />
 
 ### MCP manifest
-const KeyValueDisabled = () => <DsTag variant="key-value" label="Category" value="Networking" disabled />;
+const KeyValueDisabled = () => (
+  <DsTag variant="key-value" label="Category" value="Networking" disabled />
+);
 
 ## Key Value With Delete
 
@@ -158,7 +172,14 @@ const KeyValueDisabled = () => <DsTag variant="key-value" label="Category" value
 />
 
 ### MCP manifest
-const KeyValueWithDelete = () => <DsTag variant="key-value" label="Category" value="Networking" onDelete={fn()} />;
+const KeyValueWithDelete = () => (
+  <DsTag
+    variant="key-value"
+    label="Category"
+    value="Networking"
+    onDelete={fn()}
+  />
+);
 
 ## Key Value Small
 
@@ -172,125 +193,132 @@ const KeyValueWithDelete = () => <DsTag variant="key-value" label="Category" val
 />
 
 ### MCP manifest
-const KeyValueSmall = () => <DsTag variant="key-value" label="Category" value="Networking" size="small" />;
+const KeyValueSmall = () => (
+  <DsTag variant="key-value" label="Category" value="Networking" size="small" />
+);
 
 ## Operator Filter
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [operator, setOperator] = useState('ne');
-    return <DsTag variant="operator-filter" label="Latency" value="120 ms" slots={{
-      operator: <DsSelect size="small" value={operator} onValueChange={setOperator} options={[{
-        label: '=',
-        value: 'eq'
-      }, {
-        label: '≠',
-        value: 'ne'
-      }, {
-        label: '>',
-        value: 'gt'
-      }, {
-        label: '<',
-        value: 'lt'
-      }]} />
-    }} />;
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	render: function Render() {
+		const [operator, setOperator] = useState('ne');
+
+		return (
+			<DsTag
+				variant="operator-filter"
+				label="Latency"
+				value="120 ms"
+				slots={{
+					operator: (
+						<DsSelect
+							size="small"
+							value={operator}
+							onValueChange={setOperator}
+							options={[
+								{ label: '=', value: 'eq' },
+								{ label: '≠', value: 'ne' },
+								{ label: '>', value: 'gt' },
+								{ label: '<', value: 'lt' },
+							]}
+						/>
+					),
+				}}
+			/>
+		);
+	},
 }
 
 ### MCP manifest
 const OperatorFilter = function Render() {
-    const [operator, setOperator] = useState('ne');
+	const [operator, setOperator] = useState('ne');
 
-    return (
-        <DsTag
-            variant="operator-filter"
-            label="Latency"
-            value="120 ms"
-            slots={{
-                operator: (
-                    <DsSelect
-                        size="small"
-                        value={operator}
-                        onValueChange={setOperator}
-                        options={[
-                            { label: '=', value: 'eq' },
-                            { label: '≠', value: 'ne' },
-                            { label: '>', value: 'gt' },
-                            { label: '<', value: 'lt' },
-                        ]}
-                    />
-                ),
-            }}
-        />
-    );
+	return (
+		<DsTag
+			variant="operator-filter"
+			label="Latency"
+			value="120 ms"
+			slots={{
+				operator: (
+					<DsSelect
+						size="small"
+						value={operator}
+						onValueChange={setOperator}
+						options={[
+							{ label: '=', value: 'eq' },
+							{ label: '≠', value: 'ne' },
+							{ label: '>', value: 'gt' },
+							{ label: '<', value: 'lt' },
+						]}
+					/>
+				),
+			}}
+		/>
+	);
 };
 
 ## Operator Filter Small
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [operator, setOperator] = useState('ne');
-    return <DsTag variant="operator-filter" label="Latency" value="120 ms" size="small" slots={{
-      operator: <DsSelect size="small" value={operator} onValueChange={setOperator} options={[{
-        label: '=',
-        value: 'eq'
-      }, {
-        label: '≠',
-        value: 'ne'
-      }, {
-        label: '>',
-        value: 'gt'
-      }, {
-        label: '<',
-        value: 'lt'
-      }]} />
-    }} />;
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	render: function Render() {
+		const [operator, setOperator] = useState('ne');
+
+		return (
+			<DsTag
+				variant="operator-filter"
+				label="Latency"
+				value="120 ms"
+				size="small"
+				slots={{
+					operator: (
+						<DsSelect
+							size="small"
+							value={operator}
+							onValueChange={setOperator}
+							options={[
+								{ label: '=', value: 'eq' },
+								{ label: '≠', value: 'ne' },
+								{ label: '>', value: 'gt' },
+								{ label: '<', value: 'lt' },
+							]}
+						/>
+					),
+				}}
+			/>
+		);
+	},
 }
 
 ### MCP manifest
 const OperatorFilterSmall = function Render() {
-    const [operator, setOperator] = useState('ne');
+	const [operator, setOperator] = useState('ne');
 
-    return (
-        <DsTag
-            variant="operator-filter"
-            label="Latency"
-            value="120 ms"
-            size="small"
-            slots={{
-                operator: (
-                    <DsSelect
-                        size="small"
-                        value={operator}
-                        onValueChange={setOperator}
-                        options={[
-                            { label: '=', value: 'eq' },
-                            { label: '≠', value: 'ne' },
-                            { label: '>', value: 'gt' },
-                            { label: '<', value: 'lt' },
-                        ]}
-                    />
-                ),
-            }}
-        />
-    );
+	return (
+		<DsTag
+			variant="operator-filter"
+			label="Latency"
+			value="120 ms"
+			size="small"
+			slots={{
+				operator: (
+					<DsSelect
+						size="small"
+						value={operator}
+						onValueChange={setOperator}
+						options={[
+							{ label: '=', value: 'eq' },
+							{ label: '≠', value: 'ne' },
+							{ label: '>', value: 'gt' },
+							{ label: '<', value: 'lt' },
+						]}
+					/>
+				),
+			}}
+		/>
+	);
 };
 
 ## Operator Filter Without Operator
@@ -304,7 +332,9 @@ const OperatorFilterSmall = function Render() {
 />
 
 ### MCP manifest
-const OperatorFilterWithoutOperator = () => <DsTag variant="operator-filter" label="Latency" value="120 ms" />;
+const OperatorFilterWithoutOperator = () => (
+  <DsTag variant="operator-filter" label="Latency" value="120 ms" />
+);
 
 ## Query Filter
 
@@ -317,7 +347,9 @@ const OperatorFilterWithoutOperator = () => <DsTag variant="operator-filter" lab
 />
 
 ### MCP manifest
-const QueryFilter = () => <DsTag variant="query-filter" label="Region" value="us-east-1" />;
+const QueryFilter = () => (
+  <DsTag variant="query-filter" label="Region" value="us-east-1" />
+);
 
 ## Query Filter Small
 
@@ -331,7 +363,9 @@ const QueryFilter = () => <DsTag variant="query-filter" label="Region" value="us
 />
 
 ### MCP manifest
-const QueryFilterSmall = () => <DsTag variant="query-filter" label="Region" value="us-east-1" size="small" />;
+const QueryFilterSmall = () => (
+  <DsTag variant="query-filter" label="Region" value="us-east-1" size="small" />
+);
 
 ## Round
 
@@ -345,7 +379,14 @@ const QueryFilterSmall = () => <DsTag variant="query-filter" label="Region" valu
 />
 
 ### MCP manifest
-const Round = () => <DsTag variant="key-value" label="Category" value="Networking" shape="round" />;
+const Round = () => (
+  <DsTag
+    variant="key-value"
+    label="Category"
+    value="Networking"
+    shape="round"
+  />
+);
 
 ## Round Small
 
@@ -372,7 +413,9 @@ const RoundSmall = () => <DsTag label="Round Tag" shape="round" size="small" />;
 />
 
 ### MCP manifest
-const Warning = () => <DsTag variant="query-filter" label="Region" value="us-east-1" warning />;
+const Warning = () => (
+  <DsTag variant="query-filter" label="Region" value="us-east-1" warning />
+);
 
 ## Warning Localized
 
@@ -389,12 +432,15 @@ const Warning = () => <DsTag variant="query-filter" label="Region" value="us-eas
 />
 
 ### MCP manifest
-const WarningLocalized = () => <DsTag
+const WarningLocalized = () => (
+  <DsTag
     variant="key-value"
     label="Threshold"
     value="95%"
     warning
-    locale={{ warningAriaLabel: 'Threshold is above the configured limit' }} />;
+    locale={{ warningAriaLabel: 'Threshold is above the configured limit' }}
+  />
+);
 
 ## Expandable
 
@@ -408,11 +454,14 @@ const WarningLocalized = () => <DsTag
 />
 
 ### MCP manifest
-const Expandable = () => <DsTag
+const Expandable = () => (
+  <DsTag
     variant="operator-filter"
     label="Latency"
     value="120 ms"
-    onExpandClick={fn()} />;
+    onExpandClick={fn()}
+  />
+);
 
 ## Expandable Small
 
@@ -426,7 +475,9 @@ const Expandable = () => <DsTag
 />
 
 ### MCP manifest
-const ExpandableSmall = () => <DsTag label="Expandable Tag" size="small" warning onExpandClick={fn()} />;
+const ExpandableSmall = () => (
+  <DsTag label="Expandable Tag" size="small" warning onExpandClick={fn()} />
+);
 
 ## Disabled
 
@@ -440,7 +491,15 @@ const ExpandableSmall = () => <DsTag label="Expandable Tag" size="small" warning
 />
 
 ### MCP manifest
-const Disabled = () => <DsTag label="Disabled Tag" selected disabled onClick={fn()} onDelete={fn()} />;
+const Disabled = () => (
+  <DsTag
+    label="Disabled Tag"
+    selected
+    disabled
+    onClick={fn()}
+    onDelete={fn()}
+  />
+);
 
 ## Custom Icon
 
@@ -455,9 +514,12 @@ const Disabled = () => <DsTag label="Disabled Tag" selected disabled onClick={fn
 />
 
 ### MCP manifest
-const CustomIcon = () => <DsTag
+const CustomIcon = () => (
+  <DsTag
     label="Custom Icon Tag"
     variant="include"
     slots={{
-        icon: <DsIcon icon="star" size="tiny" />,
-    }} />;
+    	icon: <DsIcon icon="star" size="tiny" />,
+    }}
+  />
+);

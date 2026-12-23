@@ -18,8 +18,9 @@ AND lastSeen > now() - 24h"
  />
 
 ### MCP manifest
-const WithValue = () => <DsCodeInput
-    defaultValue="Status = Active AND trigger = Scheduled\nAND site IN (\"tel-aviv\", \"tokyo\", \"haifa\")\nAND lastSeen > now() - 24h" />;
+const WithValue = () => (
+  <DsCodeInput defaultValue={'Status = Active AND trigger = Scheduled\nAND site IN ("tel-aviv", "tokyo", "haifa")\nAND lastSeen > now() - 24h'} />
+);
 
 ## Expanded
 
@@ -32,9 +33,12 @@ AND lastSeen > now() - 24h"
 />
 
 ### MCP manifest
-const Expanded = () => <DsCodeInput
+const Expanded = () => (
+  <DsCodeInput
     defaultExpanded
-    defaultValue="Status = Active AND trigger = Scheduled\nAND site IN (\"tel-aviv\", \"tokyo\", \"haifa\")\nAND lastSeen > now() - 24h" />;
+    defaultValue={'Status = Active AND trigger = Scheduled\nAND site IN ("tel-aviv", "tokyo", "haifa")\nAND lastSeen > now() - 24h'}
+  />
+);
 
 ## Small
 
@@ -45,7 +49,12 @@ const Expanded = () => <DsCodeInput
 />
 
 ### MCP manifest
-const Small = () => <DsCodeInput size="small" defaultValue="Status = Active AND trigger = Scheduled" />;
+const Small = () => (
+  <DsCodeInput
+    size="small"
+    defaultValue="Status = Active AND trigger = Scheduled"
+  />
+);
 
 ## Large
 
@@ -56,7 +65,12 @@ const Small = () => <DsCodeInput size="small" defaultValue="Status = Active AND 
 />
 
 ### MCP manifest
-const Large = () => <DsCodeInput size="large" defaultValue="Status = Active AND trigger = Scheduled" />;
+const Large = () => (
+  <DsCodeInput
+    size="large"
+    defaultValue="Status = Active AND trigger = Scheduled"
+  />
+);
 
 ## Read Only
 
@@ -67,7 +81,12 @@ const Large = () => <DsCodeInput size="large" defaultValue="Status = Active AND 
 />
 
 ### MCP manifest
-const ReadOnly = () => <DsCodeInput readOnly defaultValue="Status = Active AND trigger = Scheduled" />;
+const ReadOnly = () => (
+  <DsCodeInput
+    readOnly
+    defaultValue="Status = Active AND trigger = Scheduled"
+  />
+);
 
 ## Disabled
 
@@ -79,62 +98,63 @@ AND trigger = Scheduled"
 />
 
 ### MCP manifest
-const Disabled = () => <DsCodeInput disabled defaultValue="Status = Active\nAND trigger = Scheduled" />;
+const Disabled = () => (
+  <DsCodeInput
+    disabled
+    defaultValue={'Status = Active\nAND trigger = Scheduled'}
+  />
+);
 
 ## With Help Adornment
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: () => <DsCodeInput defaultValue="Status = Active AND trigger = Scheduled" slots={{
-    endAdornment: <DsTooltip content="Query syntax">
-                        <DsButtonV3 variant="tertiary" size="small" icon="help" aria-label="Query syntax" />
-                    </DsTooltip>
-  }} />
+	parameters: { docs: { source: { type: 'code' } } },
+	render: () => (
+		<DsCodeInput
+			defaultValue="Status = Active AND trigger = Scheduled"
+			slots={{
+				endAdornment: (
+					<DsTooltip content="Query syntax">
+						<DsButtonV3 variant="tertiary" size="small" icon="help" aria-label="Query syntax" />
+					</DsTooltip>
+				),
+			}}
+		/>
+	),
 }
 
 ### MCP manifest
 const WithHelpAdornment = () => (
-    <DsCodeInput
-        defaultValue="Status = Active AND trigger = Scheduled"
-        slots={{
-            endAdornment: (
-                <DsTooltip content="Query syntax">
-                    <DsButtonV3 variant="tertiary" size="small" icon="help" aria-label="Query syntax" />
-                </DsTooltip>
-            ),
-        }}
-    />
+	<DsCodeInput
+		defaultValue="Status = Active AND trigger = Scheduled"
+		slots={{
+			endAdornment: (
+				<DsTooltip content="Query syntax">
+					<DsButtonV3 variant="tertiary" size="small" icon="help" aria-label="Query syntax" />
+				</DsTooltip>
+			),
+		}}
+	/>
 );
 
 ## Controlled
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [value, setValue] = useState('Status = Active AND trigger = Scheduled');
-    return <DsCodeInput value={value} onValueChange={setValue} />;
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	render: function Render() {
+		const [value, setValue] = useState('Status = Active AND trigger = Scheduled');
+
+		return <DsCodeInput value={value} onValueChange={setValue} />;
+	},
 }
 
 ### MCP manifest
 const Controlled = function Render() {
-    const [value, setValue] = useState('Status = Active AND trigger = Scheduled');
+	const [value, setValue] = useState('Status = Active AND trigger = Scheduled');
 
-    return <DsCodeInput value={value} onValueChange={setValue} />;
+	return <DsCodeInput value={value} onValueChange={setValue} />;
 };
 
 ## Invalid
@@ -153,10 +173,10 @@ const Controlled = function Render() {
 
 ### MCP manifest
 const Invalid = () => (
-    <>
-        <DsCodeInput invalid defaultValue="Status = Active AND" aria-describedby="code-input-error" />
-        <span id="code-input-error">The query is incomplete</span>
-    </>
+	<>
+		<DsCodeInput invalid defaultValue="Status = Active AND" aria-describedby="code-input-error" />
+		<span id="code-input-error">The query is incomplete</span>
+	</>
 );
 
 ## Localized
@@ -172,10 +192,13 @@ const Invalid = () => (
 />
 
 ### MCP manifest
-const Localized = () => <DsCodeInput
+const Localized = () => (
+  <DsCodeInput
     placeholder="Enter query"
     locale={{
-        expand: 'Open editor',
-        collapse: 'Close editor',
-        searchPlaceholder: 'Find in code',
-    }} />;
+    	expand: 'Open editor',
+    	collapse: 'Close editor',
+    	searchPlaceholder: 'Find in code',
+    }}
+  />
+);

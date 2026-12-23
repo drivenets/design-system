@@ -35,6 +35,18 @@ export default defineConfig(
 	storybook.configs['flat/recommended'],
 
 	{
+		name: 'design-system/storybook-main-overrides',
+		files: ['.storybook/main.ts'],
+		rules: {
+			// The rule reads a subpath addon as a package name.
+			'storybook/no-uninstalled-addons': [
+				'error',
+				{ ignore: ['@github-ui/storybook-addon-performance-panel/react'] },
+			],
+		},
+	},
+
+	{
 		name: 'design-system/general-overrides',
 		settings: {
 			react: {

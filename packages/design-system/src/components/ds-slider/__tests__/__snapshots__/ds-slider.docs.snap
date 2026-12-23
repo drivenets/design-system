@@ -12,7 +12,15 @@
 />
 
 ### MCP manifest
-const Default = () => <DsSlider label="Input label" type="value" defaultValue={36} min={0} max={100} />;
+const Default = () => (
+  <DsSlider
+    label="Input label"
+    type="value"
+    defaultValue={36}
+    min={0}
+    max={100}
+  />
+);
 
 ## Range
 
@@ -33,13 +41,16 @@ const Default = () => <DsSlider label="Input label" type="value" defaultValue={3
 />
 
 ### MCP manifest
-const Range = () => <DsSlider
+const Range = () => (
+  <DsSlider
     label="Input label"
     type="range"
     defaultValue={[36, 60]}
     min={0}
     max={100}
-    thumbLabels={['Minimum', 'Maximum']} />;
+    thumbLabels={['Minimum', 'Maximum']}
+  />
+);
 
 ## Small
 
@@ -51,7 +62,9 @@ const Range = () => <DsSlider
 />
 
 ### MCP manifest
-const Small = () => <DsSlider label="Input label" size="small" defaultValue={36} />;
+const Small = () => (
+  <DsSlider label="Input label" size="small" defaultValue={36} />
+);
 
 ## Large
 
@@ -63,7 +76,9 @@ const Small = () => <DsSlider label="Input label" size="small" defaultValue={36}
 />
 
 ### MCP manifest
-const Large = () => <DsSlider label="Input label" size="large" defaultValue={36} />;
+const Large = () => (
+  <DsSlider label="Input label" size="large" defaultValue={36} />
+);
 
 ## Disabled
 
@@ -75,35 +90,39 @@ const Large = () => <DsSlider label="Input label" size="large" defaultValue={36}
 />
 
 ### MCP manifest
-const Disabled = () => <DsSlider label="Input label" defaultValue={36} disabled />;
+const Disabled = () => (
+  <DsSlider label="Input label" defaultValue={36} disabled />
+);
 
 ## Controlled
 
 ### Show code
 {
-  parameters: {
-    docs: {
-      source: {
-        type: 'code'
-      }
-    }
-  },
-  render: function Render() {
-    const [value, setValue] = useState<DsSliderValue>(40);
-    return <DsSlider label="Volume" value={value} onValueChange={setValue} formatValue={current => `${String(current)}%`} />;
-  }
+	parameters: { docs: { source: { type: 'code' } } },
+	render: function Render() {
+		const [value, setValue] = useState<DsSliderValue>(40);
+
+		return (
+			<DsSlider
+				label="Volume"
+				value={value}
+				onValueChange={setValue}
+				formatValue={(current) => `${String(current)}%`}
+			/>
+		);
+	},
 }
 
 ### MCP manifest
 const Controlled = function Render() {
-    const [value, setValue] = useState<DsSliderValue>(40);
+	const [value, setValue] = useState<DsSliderValue>(40);
 
-    return (
-        <DsSlider
-            label="Volume"
-            value={value}
-            onValueChange={setValue}
-            formatValue={(current) => `${String(current)}%`}
-        />
-    );
+	return (
+		<DsSlider
+			label="Volume"
+			value={value}
+			onValueChange={setValue}
+			formatValue={(current) => `${String(current)}%`}
+		/>
+	);
 };
