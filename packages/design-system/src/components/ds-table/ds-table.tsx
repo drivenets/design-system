@@ -270,7 +270,15 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 			columnOrder: tableColumnOrder,
 			...(controlledRowSelection ? { rowSelection: controlledRowSelection } : {}),
 		},
-		...(isSelectionControlled ? { onRowSelectionChange: handleRowSelectionChange } : {}),
+		// Always passed: TanStack merges options, so an omitted handler would keep the controlled one.
+		onRowSelectionChange: (updater) => {
+			if (isSelectionControlled) {
+				handleRowSelectionChange(updater);
+				return;
+			}
+
+			table.baseAtoms.rowSelection.set((old) => functionalUpdate(updater, old));
+		},
 		enableRowSelection: typeof selectable === 'function' ? (row) => selectable(row.original) : selectable,
 	});
 

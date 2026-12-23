@@ -383,6 +383,35 @@ describe('DsTable controlled and initial selection', () => {
 			expect(onSelectionChange).toHaveBeenCalledExactlyOnceWith({ '2': true, '3': true });
 		});
 
+		it('should keep selecting rows from the last selection after rowSelection is removed', async () => {
+			const onSelectionChange = vi.fn();
+
+			const { rerender } = await page.render(
+				<DsTable
+					columns={columns}
+					data={data}
+					selectable
+					rowSelection={{ '1': true }}
+					onSelectionChange={onSelectionChange}
+				/>,
+			);
+
+			await rerender(
+				<DsTable columns={columns} data={data} selectable onSelectionChange={onSelectionChange} />,
+			);
+
+			await clickRowCheckbox(2);
+
+			await expect.element(rowCheckbox(1)).toBeChecked();
+			await expect.element(rowCheckbox(2)).toBeChecked();
+			expect(onSelectionChange).toHaveBeenCalledExactlyOnceWith({ '1': true, '2': true });
+
+			await clickRowCheckbox(1);
+
+			await expect.element(rowCheckbox(1)).not.toBeChecked();
+			expect(onSelectionChange).toHaveBeenLastCalledWith({ '2': true });
+		});
+
 		it('should work in a virtualized table', async () => {
 			function ControlledVirtualized() {
 				const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({ '1': true });
