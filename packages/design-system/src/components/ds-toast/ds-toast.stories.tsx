@@ -452,7 +452,7 @@ const extendedToasts = (withActions: boolean): DsToastProps[] =>
  * Every type in the extended layout with a tertiary and a secondary action.
  */
 export const ExtendedWithActionsMatrix: Story = {
-	tags: ['!manifest', 'visual'],
+	tags: ['!autodocs', '!manifest', 'visual'],
 	render: () => renderMatrix(extendedToasts(true)),
 };
 
@@ -460,7 +460,7 @@ export const ExtendedWithActionsMatrix: Story = {
  * Every type in the extended layout without actions.
  */
 export const ExtendedMatrix: Story = {
-	tags: ['!manifest', 'visual'],
+	tags: ['!autodocs', '!manifest', 'visual'],
 	render: () => renderMatrix(extendedToasts(false)),
 };
 
@@ -468,7 +468,7 @@ export const ExtendedMatrix: Story = {
  * Every type in the minimal layout, with and without an inline secondary action.
  */
 export const MinimalMatrix: Story = {
-	tags: ['!manifest', 'visual'],
+	tags: ['!autodocs', '!manifest', 'visual'],
 	render: () =>
 		renderMatrix(
 			toastVariants.flatMap((variant) => [
