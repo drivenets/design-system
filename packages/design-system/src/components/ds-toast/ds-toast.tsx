@@ -9,8 +9,8 @@ import { DsTypography } from '../ds-typography';
 const variantIcons = {
 	success: 'check_circle',
 	info: 'info',
-	warning: 'error',
-	error: 'cancel',
+	warning: 'warning',
+	error: 'do_not_disturb_on',
 } satisfies Record<ToastVariant, IconType>;
 
 /**
@@ -27,9 +27,9 @@ const DsToast = ({
 	actions,
 }: DsToastProps) => (
 	<Toast.Root style={style} className={className}>
-		<DsIcon icon={variantIcons[variant]} size="small" filled className={styles.icon} />
+		<DsIcon icon={variantIcons[variant]} size="tiny" filled className={styles.icon} />
 		{title && (
-			<DsTypography variant="body-sm-md" asChild>
+			<DsTypography variant="heading4" asChild>
 				<Toast.Title>{title}</Toast.Title>
 			</DsTypography>
 		)}
