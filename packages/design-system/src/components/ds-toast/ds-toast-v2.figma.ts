@@ -3,7 +3,6 @@
 // component=DsToast
 import figma from 'figma';
 
-// The `DsToastV2` component set maps onto the same code component as the older set (see ds-toast.figma.ts).
 const instance = figma.selectedInstance;
 
 const variant = instance.getEnum('type', {

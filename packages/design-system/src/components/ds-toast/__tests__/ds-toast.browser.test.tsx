@@ -481,6 +481,19 @@ describe('DsToast', () => {
 				expect(root.getBoundingClientRect().bottom - rectOf('description').bottom).toBeCloseTo(8, 0);
 			});
 
+			it('ends 8px below the title when there is no message', async () => {
+				const root = await showToast({ ...props, description: undefined, actions: undefined });
+
+				expect(root.getBoundingClientRect().bottom - rectOf('close-trigger').bottom).toBeCloseTo(8, 0);
+			});
+
+			it('puts actions 12px below the title when there is no message', async () => {
+				await showToast({ ...props, description: undefined });
+				const undo = page.getByRole('button', { name: 'Undo' }).element().getBoundingClientRect();
+
+				expect(undo.top - rectOf('close-trigger').bottom).toBeCloseTo(12, 0);
+			});
+
 			it('wraps long titles instead of overflowing', async () => {
 				const root = await showToast({ ...props, title: 'A very long title '.repeat(10) });
 
@@ -603,7 +616,7 @@ describe('DsToast', () => {
 	});
 
 	describe('keyboard', () => {
-		it('tabs from the toast through the actions to the close button', async () => {
+		it('tabs from the toast through the close button to the actions in the extended layout', async () => {
 			await page.render(
 				<DsToastProvider>
 					<ToastWithActions />
@@ -620,6 +633,32 @@ describe('DsToast', () => {
 			await expect.element(page.getByRole('button', { name: 'Cancel' })).toHaveFocus();
 			await userEvent.tab();
 			await expect.element(page.getByRole('button', { name: 'Retry' })).toHaveFocus();
+		});
+
+		it('tabs from the toast through the inline action to the close button in the minimal layout', async () => {
+			await page.render(
+				<DsToastProvider>
+					<ToastTrigger
+						variant="success"
+						description="Item deleted."
+						persistent
+						actions={
+							<DsButtonV3 variant="secondary" color="light" size="small">
+								Undo
+							</DsButtonV3>
+						}
+					/>
+				</DsToastProvider>,
+			);
+			await page.getByRole('button', { name: 'Show toast' }).click();
+			await waitForOpen();
+
+			await userEvent.tab();
+			await expect.element(page.getByRole('status')).toHaveFocus();
+			await userEvent.tab();
+			await expect.element(page.getByRole('button', { name: 'Undo' })).toHaveFocus();
+			await userEvent.tab();
+			await expect.element(page.getByRole('button', { name: 'Dismiss notification' })).toHaveFocus();
 		});
 
 		it.each(['{Enter}', ' '])('runs an action with %s', async (key) => {

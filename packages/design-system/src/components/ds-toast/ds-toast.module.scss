@@ -63,6 +63,18 @@ $toast-extended-min-width: 480px;
 			'. description description';
 	}
 
+	&:not(:has([data-scope='toast'][data-part='description'])) {
+		grid-template-rows: auto auto;
+		grid-template-areas:
+			'icon title close'
+			'actions actions actions';
+
+		&:not(:has(.actions)) {
+			grid-template-rows: auto;
+			grid-template-areas: 'icon title close';
+		}
+	}
+
 	&:not(:has([data-scope='toast'][data-part='title'])) {
 		grid-template-columns: auto 1fr auto auto;
 		grid-template-rows: minmax(0, 1fr);
