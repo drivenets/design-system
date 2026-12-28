@@ -1,9 +1,11 @@
+// cspell:ignore weitere aktionen bearbeiten löschen erledigen kommentar antwort antworten
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { DsCommentCard } from './index';
+import { DsButtonV3 } from '../ds-button-v3';
 import { DsStack } from '../ds-stack';
 import { DsTypography } from '../ds-typography';
-import type { CommentData } from './ds-comment-card.types';
+import { commentCardActionsVisibilities, type CommentData } from './ds-comment-card.types';
 
 const author = {
 	id: 'user-1',
@@ -55,6 +57,7 @@ const meta: Meta<typeof DsCommentCard> = {
 			control: 'select',
 			options: ['hidden', 'displayed'],
 		},
+		actionsVisibility: { control: 'select', options: commentCardActionsVisibilities },
 		comment: { table: { disable: true } },
 		className: { table: { disable: true } },
 		style: { table: { disable: true } },
@@ -285,6 +288,120 @@ export const CustomFormatter: Story = {
 			formatTimestamp={(date) =>
 				date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
 			}
+		/>
+	),
+};
+
+/**
+ * Name the commented item with `title` and `subtitle`. Long text is cut off after one line.
+ */
+export const WithTitle: Story = {
+	args: {
+		comment: {
+			id: 'comment-1',
+			numericId: 63,
+			author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+			createdAt: new Date('2026-02-09T09:00:00Z'),
+			isResolved: false,
+			title: 'Core router replacement',
+			subtitle: 'Migration workflow, step 4',
+			messages: [
+				{
+					id: 'msg-1',
+					author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+					content: 'We need to review the resource allocation for this project.',
+					createdAt: new Date('2026-02-09T09:00:00Z'),
+					isInitialMessage: true,
+				},
+				{
+					id: 'msg-2',
+					author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+					content: 'That makes sense. I can help coordinate with the team.',
+					createdAt: new Date('2026-02-09T11:00:00Z'),
+				},
+			],
+		},
+	},
+};
+
+/**
+ * Add your own actions with `slots.actions`. With `actionsVisibility="always"` they do not
+ * depend on hover, which touch and keyboard users do not have.
+ */
+export const WithCustomActions: Story = {
+	args: {
+		actionsVisibility: 'always',
+		slots: {
+			actions: <DsButtonV3 variant="tertiary" size="tiny" icon="keep" aria-label="Pin comment" />,
+		},
+		comment: {
+			id: 'comment-1',
+			numericId: 63,
+			author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+			createdAt: new Date('2026-02-09T09:00:00Z'),
+			isResolved: false,
+			messages: [
+				{
+					id: 'msg-1',
+					author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+					content: 'We need to review the resource allocation for this project.',
+					createdAt: new Date('2026-02-09T09:00:00Z'),
+					isInitialMessage: true,
+				},
+				{
+					id: 'msg-2',
+					author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+					content: 'That makes sense. I can help coordinate with the team.',
+					createdAt: new Date('2026-02-09T11:00:00Z'),
+				},
+			],
+		},
+	},
+};
+
+/**
+ * Translate every text and accessible name with `locale`, and times with `formatTimestamp`.
+ */
+export const Localized: Story = {
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: (args) => (
+		<DsCommentCard
+			actionsVisibility="always"
+			{...args}
+			formatTimestamp={(date) => date.toLocaleDateString('de-DE')}
+			locale={{
+				moreActions: 'Weitere Aktionen',
+				edit: 'Bearbeiten',
+				delete: 'Löschen',
+				resolve: 'Erledigen',
+				resolveComment: 'Kommentar erledigen',
+				replyCount: (count) => (count === 1 ? '1 Antwort' : `${String(count)} Antworten`),
+				cardLabel: (comment) => `Kommentar ${String(comment.numericId)} von ${comment.author.name}`,
+			}}
+			comment={{
+				id: 'comment-1',
+				numericId: 63,
+				author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+				createdAt: new Date('2026-02-09T09:00:00Z'),
+				isResolved: false,
+				messages: [
+					{
+						id: 'msg-1',
+						author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+						content: 'We need to review the resource allocation for this project.',
+						createdAt: new Date('2026-02-09T09:00:00Z'),
+						isInitialMessage: true,
+					},
+					{
+						id: 'msg-2',
+						author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+						content: 'That makes sense. I can help coordinate with the team.',
+						createdAt: new Date('2026-02-09T11:00:00Z'),
+					},
+				],
+			}}
 		/>
 	),
 };

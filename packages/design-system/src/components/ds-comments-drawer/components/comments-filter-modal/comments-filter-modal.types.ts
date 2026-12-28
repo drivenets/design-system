@@ -1,3 +1,4 @@
+import type { CommentsFiltersLocale } from '../../comments-filters.locale';
 import type { CommentsFilterState } from '../../comments-filters.types';
 
 export interface CommentsFilterModalProps {
@@ -45,4 +46,5 @@ export interface CommentsFilterModalProps {
 	 * the visible comment list.
 	 */
 	availableLabels: string[];
+	locale: Required<CommentsFiltersLocale>;
 }

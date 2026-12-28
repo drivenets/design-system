@@ -1,3 +1,5 @@
+@use '../../../../styles/mixins/visually-hidden' as *;
+
 $header-height: 24px;
 $dropdown-min-width: 180px;
 $transition-duration: 0.2s;
@@ -83,6 +85,10 @@ $transition-duration: 0.2s;
 .editContainer {
 	width: 100%;
 	align-self: stretch;
+}
+
+.visuallyHidden {
+	@include visually-hidden;
 }
 
 .editTextarea {

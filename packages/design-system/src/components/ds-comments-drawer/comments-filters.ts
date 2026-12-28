@@ -1,5 +1,7 @@
 import type { CommentData } from '../ds-comment-card';
 import type { FilterTag, CommentsFilterState } from './comments-filters.types';
+import { parseFilterDate } from './comments-filters.dates';
+import { defaultCommentsFiltersLocale, type CommentsFiltersLocale } from './comments-filters.locale';
 
 export type { FilterTag, CommentsFilterState } from './comments-filters.types';
 
@@ -41,14 +43,14 @@ export const applyFilters = (
 		}
 
 		if (filters.dateFrom) {
-			const fromDate = new Date(filters.dateFrom);
+			const fromDate = parseFilterDate(filters.dateFrom);
 			if (comment.createdAt < fromDate) {
 				return false;
 			}
 		}
 
 		if (filters.dateTo) {
-			const toDate = new Date(filters.dateTo);
+			const toDate = parseFilterDate(filters.dateTo);
 			toDate.setHours(23, 59, 59, 999);
 			if (comment.createdAt > toDate) {
 				return false;
@@ -64,15 +66,22 @@ export const applyFilters = (
 	});
 };
 
-export const filtersToTags = (filters: CommentsFilterState, authorMap: Map<string, string>): FilterTag[] => {
+export const filtersToTags = (
+	filters: CommentsFilterState,
+	authorMap: Map<string, string>,
+	locale: Required<CommentsFiltersLocale> = defaultCommentsFiltersLocale,
+): FilterTag[] => {
+	const statusLabels = {
+		unresolved: locale.unresolved,
+		resolved: locale.resolved,
+		'action-required': locale.actionRequired,
+	};
 	const tags: FilterTag[] = [];
 
 	filters.statuses.forEach((status) => {
-		const label =
-			status === 'action-required' ? 'Action required' : status.charAt(0).toUpperCase() + status.slice(1);
 		tags.push({
 			id: `status-${status}`,
-			label: `Status: ${label}`,
+			label: `${locale.status}: ${statusLabels[status]}`,
 			filterId: 'statuses',
 			value: status,
 		});
@@ -82,18 +91,16 @@ export const filtersToTags = (filters: CommentsFilterState, authorMap: Map<strin
 		const authorName = authorMap.get(authorId) || authorId;
 		tags.push({
 			id: `author-${authorId}`,
-			label: `Author: ${authorName}`,
+			label: `${locale.author}: ${authorName}`,
 			filterId: 'authors',
 			value: authorId,
 		});
 	});
 
 	if (filters.dateFrom || filters.dateTo) {
-		const from = filters.dateFrom || '...';
-		const to = filters.dateTo || '...';
 		tags.push({
 			id: 'date-range',
-			label: `Date: ${from} to ${to}`,
+			label: `${locale.date}: ${locale.dateRangeValue(filters.dateFrom, filters.dateTo)}`,
 			filterId: 'date',
 			value: 'range',
 		});
@@ -102,7 +109,7 @@ export const filtersToTags = (filters: CommentsFilterState, authorMap: Map<strin
 	filters.labels.forEach((label) => {
 		tags.push({
 			id: `label-${label}`,
-			label: `Label: ${label}`,
+			label: `${locale.label}: ${label}`,
 			filterId: 'labels',
 			value: label,
 		});

@@ -266,6 +266,349 @@ const ThreadWithActionRequired = () => (
   />
 );
 
+## Max Height
+
+### Show code
+<DsCommentBubble
+  comment={{
+    author: {
+      avatarSrc: 'https://i.pravatar.cc/40?img=1',
+      id: 'user-1',
+      name: 'Karen J.'
+    },
+    createdAt: new Date('2026-02-09T09:00:00.000Z'),
+    id: 'comment-1',
+    isResolved: false,
+    messages: [
+      {
+        author: {
+          avatarSrc: 'https://i.pravatar.cc/40?img=1',
+          id: 'user-1',
+          name: 'Karen J.'
+        },
+        content: 'We need to review the resource allocation for this project.',
+        createdAt: new Date('2026-02-09T09:00:00.000Z'),
+        id: 'msg-1',
+        isInitialMessage: true
+      },
+      {
+        author: {
+          avatarSrc: 'https://i.pravatar.cc/40?img=2',
+          id: 'user-2',
+          name: 'John D.'
+        },
+        content: 'That makes sense. I can help coordinate with the team.',
+        createdAt: new Date('2026-02-09T11:00:00.000Z'),
+        id: 'msg-2'
+      }
+    ],
+    numericId: 63
+  }}
+  currentUser={{
+    avatarSrc: 'https://i.pravatar.cc/40?img=1',
+    id: 'user-1',
+    name: 'Karen J.'
+  }}
+  maxHeight={240}
+  onActionRequiredChange={() => {}}
+  onClose={() => {}}
+  onSend={() => {}}
+  onValueChange={() => {}}
+  referenceTag="Resource allocation"
+/>
+
+### MCP manifest
+const MaxHeight = () => (
+  <DsCommentBubble
+    referenceTag="Resource allocation"
+    onSend={fn()}
+    onClose={fn()}
+    onValueChange={fn()}
+    onActionRequiredChange={fn()}
+    maxHeight={240}
+    currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}
+    comment={{
+    	id: 'comment-1',
+    	numericId: 63,
+    	author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+    	createdAt: new Date('2026-02-09T09:00:00Z'),
+    	isResolved: false,
+    	messages: [
+    		{
+    			id: 'msg-1',
+    			author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+    			content: 'We need to review the resource allocation for this project.',
+    			createdAt: new Date('2026-02-09T09:00:00Z'),
+    			isInitialMessage: true,
+    		},
+    		{
+    			id: 'msg-2',
+    			author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+    			content: 'That makes sense. I can help coordinate with the team.',
+    			createdAt: new Date('2026-02-09T11:00:00Z'),
+    		},
+    	],
+    }}
+  />
+);
+
+## Sending
+
+### Show code
+<DsCommentBubble
+  comment={{
+    author: {
+      avatarSrc: 'https://i.pravatar.cc/40?img=1',
+      id: 'user-1',
+      name: 'Karen J.'
+    },
+    createdAt: new Date('2026-02-09T09:00:00.000Z'),
+    id: 'comment-1',
+    isResolved: false,
+    messages: [
+      {
+        author: {
+          avatarSrc: 'https://i.pravatar.cc/40?img=1',
+          id: 'user-1',
+          name: 'Karen J.'
+        },
+        content: 'We need to review the resource allocation for this project.',
+        createdAt: new Date('2026-02-09T09:00:00.000Z'),
+        id: 'msg-1',
+        isInitialMessage: true
+      },
+      {
+        author: {
+          avatarSrc: 'https://i.pravatar.cc/40?img=2',
+          id: 'user-2',
+          name: 'John D.'
+        },
+        content: 'That makes sense. I can help coordinate with the team.',
+        createdAt: new Date('2026-02-09T11:00:00.000Z'),
+        id: 'msg-2'
+      }
+    ],
+    numericId: 63
+  }}
+  currentUser={{
+    avatarSrc: 'https://i.pravatar.cc/40?img=1',
+    id: 'user-1',
+    name: 'Karen J.'
+  }}
+  onActionRequiredChange={() => {}}
+  onClose={() => {}}
+  onSend={() => {}}
+  onValueChange={() => {}}
+  referenceTag="Resource allocation"
+  sending
+  value="I will update the plan."
+/>
+
+### MCP manifest
+const Sending = () => (
+  <DsCommentBubble
+    referenceTag="Resource allocation"
+    onSend={fn()}
+    onClose={fn()}
+    onValueChange={fn()}
+    onActionRequiredChange={fn()}
+    sending
+    value="I will update the plan."
+    currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}
+    comment={{
+    	id: 'comment-1',
+    	numericId: 63,
+    	author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+    	createdAt: new Date('2026-02-09T09:00:00Z'),
+    	isResolved: false,
+    	messages: [
+    		{
+    			id: 'msg-1',
+    			author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+    			content: 'We need to review the resource allocation for this project.',
+    			createdAt: new Date('2026-02-09T09:00:00Z'),
+    			isInitialMessage: true,
+    		},
+    		{
+    			id: 'msg-2',
+    			author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+    			content: 'That makes sense. I can help coordinate with the team.',
+    			createdAt: new Date('2026-02-09T11:00:00Z'),
+    		},
+    	],
+    }}
+  />
+);
+
+## Read Only
+
+### Show code
+<DsCommentBubble
+  comment={{
+    author: {
+      avatarSrc: 'https://i.pravatar.cc/40?img=1',
+      id: 'user-1',
+      name: 'Karen J.'
+    },
+    createdAt: new Date('2026-02-09T09:00:00.000Z'),
+    id: 'comment-1',
+    isResolved: true,
+    messages: [
+      {
+        author: {
+          avatarSrc: 'https://i.pravatar.cc/40?img=1',
+          id: 'user-1',
+          name: 'Karen J.'
+        },
+        content: 'We need to review the resource allocation for this project.',
+        createdAt: new Date('2026-02-09T09:00:00.000Z'),
+        id: 'msg-1',
+        isInitialMessage: true
+      },
+      {
+        author: {
+          avatarSrc: 'https://i.pravatar.cc/40?img=2',
+          id: 'user-2',
+          name: 'John D.'
+        },
+        content: 'That makes sense. I can help coordinate with the team.',
+        createdAt: new Date('2026-02-09T11:00:00.000Z'),
+        id: 'msg-2'
+      }
+    ],
+    numericId: 63
+  }}
+  currentUser={{
+    avatarSrc: 'https://i.pravatar.cc/40?img=1',
+    id: 'user-1',
+    name: 'Karen J.'
+  }}
+  maxHeight={320}
+  onActionRequiredChange={() => {}}
+  onClose={() => {}}
+  onSend={() => {}}
+  onValueChange={() => {}}
+  readOnly
+  referenceTag="Resource allocation"
+/>
+
+### MCP manifest
+const ReadOnly = () => (
+  <DsCommentBubble
+    referenceTag="Resource allocation"
+    onSend={fn()}
+    onClose={fn()}
+    onValueChange={fn()}
+    onActionRequiredChange={fn()}
+    readOnly
+    maxHeight={320}
+    currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}
+    comment={{
+    	id: 'comment-1',
+    	numericId: 63,
+    	author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+    	createdAt: new Date('2026-02-09T09:00:00Z'),
+    	isResolved: true,
+    	messages: [
+    		{
+    			id: 'msg-1',
+    			author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+    			content: 'We need to review the resource allocation for this project.',
+    			createdAt: new Date('2026-02-09T09:00:00Z'),
+    			isInitialMessage: true,
+    		},
+    		{
+    			id: 'msg-2',
+    			author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+    			content: 'That makes sense. I can help coordinate with the team.',
+    			createdAt: new Date('2026-02-09T11:00:00Z'),
+    		},
+    	],
+    }}
+  />
+);
+
+## Localized
+
+### Show code
+{
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+	render: (args) => (
+		<DsCommentBubble
+			{...args}
+			formatTimestamp={(date) => date.toLocaleDateString('de-DE')}
+			locale={{
+				reply: 'Antworten',
+				send: 'Senden',
+				close: 'Schließen',
+				threadLabel: (numericId) => `Unterhaltung ${String(numericId)}`,
+				message: { edit: 'Bearbeiten', save: 'Speichern', cancel: 'Abbrechen' },
+			}}
+			currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}
+			comment={{
+				id: 'comment-1',
+				numericId: 63,
+				author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+				createdAt: new Date('2026-02-09T09:00:00Z'),
+				isResolved: false,
+				messages: [
+					{
+						id: 'msg-1',
+						author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+						content: 'We need to review the resource allocation for this project.',
+						createdAt: new Date('2026-02-09T09:00:00Z'),
+						isInitialMessage: true,
+					},
+					{
+						id: 'msg-2',
+						author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+						content: 'That makes sense. I can help coordinate with the team.',
+						createdAt: new Date('2026-02-09T11:00:00Z'),
+					},
+				],
+			}}
+		/>
+	),
+}
+
+### MCP manifest
+const Localized = () => <DsCommentBubble
+	referenceTag="Resource allocation" onSend={fn()} onClose={fn()} onValueChange={fn()} onActionRequiredChange={fn()}
+	formatTimestamp={(date) => date.toLocaleDateString('de-DE')}
+	locale={{
+		reply: 'Antworten',
+		send: 'Senden',
+		close: 'Schließen',
+		threadLabel: (numericId) => `Unterhaltung ${String(numericId)}`,
+		message: { edit: 'Bearbeiten', save: 'Speichern', cancel: 'Abbrechen' },
+	}}
+	currentUser={{ id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' }}
+	comment={{
+		id: 'comment-1',
+		numericId: 63,
+		author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+		createdAt: new Date('2026-02-09T09:00:00Z'),
+		isResolved: false,
+		messages: [
+			{
+				id: 'msg-1',
+				author: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },
+				content: 'We need to review the resource allocation for this project.',
+				createdAt: new Date('2026-02-09T09:00:00Z'),
+				isInitialMessage: true,
+			},
+			{
+				id: 'msg-2',
+				author: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },
+				content: 'That makes sense. I can help coordinate with the team.',
+				createdAt: new Date('2026-02-09T11:00:00Z'),
+			},
+		],
+	}}
+/>;
+
 # DsThreadItem docs snippets
 
 ## Default

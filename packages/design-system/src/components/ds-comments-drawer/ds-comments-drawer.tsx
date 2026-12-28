@@ -1,22 +1,41 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import styles from './ds-comments-drawer.module.scss';
-import type { DsCommentsDrawerProps } from './ds-comments-drawer.types';
+import type { DsCommentsDrawerLocale, DsCommentsDrawerProps } from './ds-comments-drawer.types';
 import { DsDrawer } from '../ds-drawer';
 import { DsCommentCard } from '../ds-comment-card';
 import { DsButton } from '../ds-button';
+import { DsButtonV3 } from '../ds-button-v3';
 import { DsIcon } from '../ds-icon';
 import { DsTextInput } from '../ds-text-input';
 import { DsTagFilter, type TagFilterItem } from '../ds-tag-filter';
 import { initialFilterState, applyFilters, filtersToTags, removeTag } from './comments-filters';
+import { defaultCommentsFiltersLocale } from './comments-filters.locale';
 import { CommentsFilterModal } from './components/comments-filter-modal';
 
 const withCommentId = <R,>(callback: ((commentId: string) => R) | undefined, commentId: string) =>
 	callback && (() => callback(commentId));
 
+const defaultLocale: Required<Omit<DsCommentsDrawerLocale, 'filters' | 'card'>> = Object.freeze({
+	title: (unresolvedCount: number) => `${String(unresolvedCount)} Comments`,
+	close: 'Close',
+	search: 'Search',
+	clearSearch: 'Clear search',
+	filter: 'Filter',
+	showResolved: (resolvedCount: number) => `Show resolved (${String(resolvedCount)})`,
+	hideResolved: (resolvedCount: number) => `Hide resolved (${String(resolvedCount)})`,
+	noComments: 'No comments yet',
+});
+
 export const DsCommentsDrawer = ({
 	open,
 	onOpenChange,
 	comments,
+	title,
+	width,
+	overflow = 'displayed',
+	actionsVisibility,
+	formatTimestamp,
+	locale,
 	showResolved = false,
 	onShowResolvedChange,
 	searchQuery = '',
@@ -32,12 +51,18 @@ export const DsCommentsDrawer = ({
 	onCopyLink,
 	onDelete,
 	noCommentsMessage,
+	renderCardActions,
 	className,
 	style,
 }: DsCommentsDrawerProps) => {
+	const labels = { ...defaultLocale, ...locale };
+	const filtersLocale = { ...defaultCommentsFiltersLocale, ...locale?.filters };
+
 	const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
 	const [pendingFilters, setPendingFilters] = useState(initialFilterState);
 	const [appliedFilters, setAppliedFilters] = useState(initialFilterState);
+
+	const searchInputRef = useRef<HTMLInputElement>(null);
 
 	const authorsMap = new Map<string, string>();
 	const labelsSet = new Set<string>();
@@ -68,18 +93,26 @@ export const DsCommentsDrawer = ({
 			const matchesContent = comment.messages.some((m) => m.content.toLowerCase().includes(query));
 			const matchesAuthor = comment.author.name.toLowerCase().includes(query);
 			const matchesId = `#${String(comment.numericId)}`.includes(query);
-			return matchesContent || matchesAuthor || matchesId;
+			const matchesTitle = [comment.title, comment.subtitle].some((text) =>
+				text?.toLowerCase().includes(query),
+			);
+			return matchesContent || matchesAuthor || matchesId || matchesTitle;
 		});
 	}
 
 	const commentCount = comments.filter((c) => !c.isResolved).length;
 	const resolvedCount = comments.filter((c) => c.isResolved).length;
-	const hasResolved = resolvedCount > 0;
+	const showResolvedToggle = resolvedCount > 0 && onShowResolvedChange;
 
-	const filterTags = filtersToTags(appliedFilters, authorsMap);
+	const filterTags = filtersToTags(appliedFilters, authorsMap, filtersLocale);
 
 	const handleShowResolvedToggle = () => {
 		onShowResolvedChange?.(!showResolved);
+	};
+
+	const handleSearchClear = () => {
+		onSearchChange?.('');
+		searchInputRef.current?.focus();
 	};
 
 	const handleFilterClick = () => {
@@ -114,30 +147,31 @@ export const DsCommentsDrawer = ({
 				position="start"
 				columns={4}
 				className={className}
-				style={style}
+				style={{ width, ...style }}
 			>
 				<DsDrawer.Header>
-					<DsDrawer.Title>{commentCount} Comments</DsDrawer.Title>
-
-					<div className={styles.headerActions}>
-						<DsButton design="v1.2" buttonType="tertiary" size="small" aria-label="More actions">
-							<DsIcon icon="more_vert" size="tiny" />
-						</DsButton>
-
-						<div className={styles.divider} />
-
-						<DsDrawer.CloseTrigger />
-					</div>
+					<DsDrawer.Title>{title ?? labels.title(commentCount)}</DsDrawer.Title>
+					<DsDrawer.CloseTrigger locale={{ close: labels.close }} />
 				</DsDrawer.Header>
 
 				<DsDrawer.Toolbar>
 					<DsTextInput
-						placeholder="Search"
+						ref={searchInputRef}
+						placeholder={labels.search}
 						value={searchQuery}
 						onValueChange={onSearchChange}
 						className={styles.searchInput}
 						slots={{
 							startAdornment: <DsIcon icon="search" size="tiny" />,
+							endAdornment: searchQuery && onSearchChange && (
+								<DsButtonV3
+									variant="tertiary"
+									size="tiny"
+									icon="close"
+									aria-label={labels.clearSearch}
+									onClick={handleSearchClear}
+								/>
+							),
 						}}
 					/>
 
@@ -145,17 +179,17 @@ export const DsCommentsDrawer = ({
 						design="v1.2"
 						buttonType="tertiary"
 						size="small"
-						aria-label="Filter"
+						aria-label={labels.filter}
 						onClick={handleFilterClick}
 					>
 						<DsIcon icon="filter_list" size="tiny" />
 					</DsButton>
 				</DsDrawer.Toolbar>
 
-				{hasResolved && (
+				{showResolvedToggle && (
 					<DsDrawer.Toolbar>
 						<DsButton design="v1.2" buttonType="tertiary" size="small" onClick={handleShowResolvedToggle}>
-							{showResolved ? 'Hide' : 'Show'} resolved ({resolvedCount})
+							{showResolved ? labels.hideResolved(resolvedCount) : labels.showResolved(resolvedCount)}
 						</DsButton>
 					</DsDrawer.Toolbar>
 				)}
@@ -163,7 +197,15 @@ export const DsCommentsDrawer = ({
 				{filterTags.length > 0 && (
 					<DsDrawer.Toolbar className={styles.filterTagsToolbar}>
 						<DsTagFilter
-							items={filterTags}
+							items={filterTags.map((tag) => ({
+								...tag,
+								slotProps: { tag: { locale: { deleteAriaLabel: filtersLocale.removeFilter } } },
+							}))}
+							locale={{
+								clearButton: filtersLocale.clearAllFilters,
+								showMore: filtersLocale.showMore,
+								showLess: filtersLocale.showLess,
+							}}
 							onClearAll={handleClearAllFilters}
 							onItemDelete={handleDeleteTag}
 							className={styles.tagFilter}
@@ -177,7 +219,7 @@ export const DsCommentsDrawer = ({
 							{noCommentsMessage || (
 								<>
 									<DsIcon icon="chat_bubble_outline" size="large" className={styles.emptyIcon} />
-									<span>No comments yet</span>
+									<span>{labels.noComments}</span>
 								</>
 							)}
 						</div>
@@ -186,7 +228,11 @@ export const DsCommentsDrawer = ({
 							<DsCommentCard
 								key={comment.id}
 								comment={comment}
-								overflow="displayed"
+								overflow={overflow}
+								actionsVisibility={actionsVisibility}
+								formatTimestamp={formatTimestamp}
+								locale={locale?.card}
+								slots={{ actions: renderCardActions?.(comment) }}
 								selected={comment.id === selectedCommentId}
 								onClick={() => onCommentClick?.(comment)}
 								onResolve={withCommentId(onResolveComment, comment.id)}
@@ -212,6 +258,7 @@ export const DsCommentsDrawer = ({
 				onClearAll={handleClearAllFilters}
 				availableAuthors={availableAuthors}
 				availableLabels={availableLabels}
+				locale={filtersLocale}
 			/>
 		</>
 	);

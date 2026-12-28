@@ -1,5 +1,6 @@
 .container {
 	display: flex;
+	flex-wrap: var(--tag-filter-wrap, nowrap);
 	align-items: flex-start;
 	gap: var(--xs);
 	padding: var(--xs) var(--standard);
@@ -12,7 +13,8 @@
 .tagsArea {
 	display: flex;
 	align-items: center;
-	flex: 1;
+	// Stacks on container width alone; wrapping on content would toggle "Show more" back and forth.
+	flex: 1 1 calc((var(--tag-filter-stack-below, 0px) - 100%) * 999);
 	min-width: 0;
 	gap: var(--xs);
 	flex-wrap: wrap;
@@ -20,9 +22,11 @@
 
 .actions {
 	display: flex;
+	flex-wrap: var(--tag-filter-wrap, nowrap);
 	align-items: center;
 	gap: var(--xs);
 	flex-shrink: 0;
+	max-width: 100%;
 }
 
 .actionButton {

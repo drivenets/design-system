@@ -1,19 +1,6 @@
-$divider-width: 1px;
-$divider-height: 16px;
+$filter-tags-stack-below: 400px;
 $scrollbar-width: 8px;
 $scrollbar-border-radius-pill: 9999px;
-
-.headerActions {
-	display: flex;
-	align-items: center;
-	gap: var(--xs);
-}
-
-.divider {
-	width: $divider-width;
-	height: $divider-height;
-	background: var(--border-secondary);
-}
 
 .searchInput {
 	flex: 1;
@@ -63,5 +50,9 @@ $scrollbar-border-radius-pill: 9999px;
 }
 
 .tagFilter {
+	--tag-filter-wrap: wrap;
+	--tag-filter-stack-below: #{$filter-tags-stack-below};
+
+	flex: 1;
 	min-width: 0;
 }
