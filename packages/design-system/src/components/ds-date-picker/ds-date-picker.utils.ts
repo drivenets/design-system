@@ -54,7 +54,6 @@ export const validateDateString = ({
 	text: string;
 	min?: DateValue | null;
 	max?: DateValue | null;
-	withTime?: boolean;
 }): boolean => {
 	if (!text.trim()) {
 		return true;
