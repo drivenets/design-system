@@ -24,6 +24,12 @@ export interface DsTableBodyVirtualizedProps<TData extends RowData> {
 	 */
 	overscan?: number;
 	/**
+	 * Space in pixels kept free below the last row, for example under the bulk
+	 * actions bar.
+	 * @default 0
+	 */
+	paddingEnd?: number;
+	/**
 	 * Called on every scroll event with the current scroll metrics. Useful for
 	 * infinite-scroll hooks and scroll-position indicators.
 	 */
