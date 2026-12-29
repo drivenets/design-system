@@ -9,8 +9,8 @@ import { DsTypography } from '../ds-typography';
 const variantIcons = {
 	success: 'check_circle',
 	info: 'info',
-	warning: 'error',
-	error: 'cancel',
+	warning: 'warning',
+	error: 'do_not_disturb_on',
 } satisfies Record<ToastVariant, IconType>;
 
 /**
@@ -25,25 +25,31 @@ const DsToast = ({
 	description,
 	onDismiss,
 	actions,
-}: DsToastProps) => (
-	<Toast.Root style={style} className={className}>
-		<DsIcon icon={variantIcons[variant]} size="small" filled className={styles.icon} />
-		{title && (
-			<DsTypography variant="body-sm-md" asChild>
-				<Toast.Title>{title}</Toast.Title>
-			</DsTypography>
-		)}
-		{description && (
-			<DsTypography variant="body-sm-reg" asChild>
-				<Toast.Description>{description}</Toast.Description>
-			</DsTypography>
-		)}
-		<Toast.CloseTrigger onClick={onDismiss} asChild>
-			<DsButtonV3 variant="tertiary" color="light" size="small" icon="close" />
-		</Toast.CloseTrigger>
-		{actions && <div className={styles.actions}>{actions}</div>}
-	</Toast.Root>
-);
+}: DsToastProps) => {
+	// Tab order follows the reading order: the minimal layout draws actions before the close button.
+	const actionsSlot = actions && <div className={styles.actions}>{actions}</div>;
+
+	return (
+		<Toast.Root style={style} className={className}>
+			<DsIcon icon={variantIcons[variant]} size="tiny" filled className={styles.icon} />
+			{title && (
+				<DsTypography variant="heading4" asChild>
+					<Toast.Title>{title}</Toast.Title>
+				</DsTypography>
+			)}
+			{description && (
+				<DsTypography variant="body-sm-reg" asChild>
+					<Toast.Description>{description}</Toast.Description>
+				</DsTypography>
+			)}
+			{!title && actionsSlot}
+			<Toast.CloseTrigger onClick={onDismiss} asChild>
+				<DsButtonV3 variant="tertiary" color="light" size="small" icon="close" />
+			</Toast.CloseTrigger>
+			{title && actionsSlot}
+		</Toast.Root>
+	);
+};
 
 /**
  * Design system Toast Group component that wraps the Toaster
