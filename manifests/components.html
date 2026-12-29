@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">119 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">70/119 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/119 without API description</a><span class="filter-pill ok" aria-disabled="true">775 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/775 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">119 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">70/119 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/119 without API description</a><span class="filter-pill ok" aria-disabled="true">776 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/776 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.4s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>3.6s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -37091,7 +37091,7 @@ the consumer sticky columns.</div>
       <div class="badges">
         <label for="c-100-components-table-virtualized-props" class="badge ok as-toggle">56 prop types</label>
         
-        <label for="c-100-components-table-virtualized-stories" class="badge ok as-toggle">9 stories</label>
+        <label for="c-100-components-table-virtualized-stories" class="badge ok as-toggle">10 stories</label>
         
         
       </div>
@@ -37659,7 +37659,7 @@ zebra?: boolean</code></pre>
   DsTableEditCellText,
   DsTypography,
 } from '@drivenets/design-system';
-import { columns } from './common/story-data';
+import { columns, defaultData } from './common/story-data';
 import { fn } from 'storybook/test';</code></pre>
               </div>
           
@@ -37702,7 +37702,8 @@ performant even for very large datasets.</div>
 	const {
 		data: infiniteQueryData,
 		fetchNextPage,
-		isFetching,
+		isFetchingNextPage,
+		isRefetching,
 		isLoading,
 	} = useInfiniteQuery(
 		{
@@ -37742,9 +37743,9 @@ performant even for very large datasets.</div>
 				onSortingChange={setSorting}
 				virtualized={true}
 				infiniteScroll={{
-					hasMore,
-					isLoadingMore: isFetching,
-					onLoadMore: fetchNextPage,
+					hasMore: hasMore &amp;&amp; !isRefetching,
+					isLoadingMore: isFetchingNextPage,
+					onLoadMore: () =&gt; fetchNextPage({ cancelRefetch: false }),
 				}}
 			/&gt;
 			{isLoading &amp;&amp; (
@@ -37777,7 +37778,8 @@ the detail content for each expanded row while the body stays virtualized.</div>
 	const {
 		data: infiniteQueryData,
 		fetchNextPage,
-		isFetching,
+		isFetchingNextPage,
+		isRefetching,
 		isLoading,
 	} = useInfiniteQuery(
 		{
@@ -37818,9 +37820,9 @@ the detail content for each expanded row while the body stays virtualized.</div>
 				virtualized={true}
 				expandable={true}
 				infiniteScroll={{
-					hasMore,
-					isLoadingMore: isFetching,
-					onLoadMore: fetchNextPage,
+					hasMore: hasMore &amp;&amp; !isRefetching,
+					isLoadingMore: isFetchingNextPage,
+					onLoadMore: () =&gt; fetchNextPage({ cancelRefetch: false }),
 				}}
 				renderExpandedRow={(row) =&gt; (
 					&lt;DsStack direction=&quot;column&quot; gap={8}&gt;
@@ -37886,7 +37888,8 @@ so infinite scroll can take over. Wire `infiniteScroll` to your query&#39;s
 	const {
 		data: infiniteQueryData,
 		fetchNextPage,
-		isFetching,
+		isFetchingNextPage,
+		isRefetching,
 	} = useInfiniteQuery(
 		{
 			queryKey: [&#39;people-autofill&#39;, sorting],
@@ -37917,14 +37920,42 @@ so infinite scroll can take over. Wire `infiniteScroll` to your query&#39;s
 				onSortingChange={setSorting}
 				virtualized={true}
 				infiniteScroll={{
-					hasMore,
-					isLoadingMore: isFetching,
-					onLoadMore: fetchNextPage,
+					hasMore: hasMore &amp;&amp; !isRefetching,
+					isLoadingMore: isFetchingNextPage,
+					onLoadMore: () =&gt; fetchNextPage({ cancelRefetch: false }),
 				}}
 			/&gt;
 		&lt;/div&gt;
 	);
 };</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Loading More</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">While `infiniteScroll.isLoadingMore` is `true`, a skeleton row below the last
+row shows that more rows are coming. Set `loadingCell` on a column to change
+its skeleton.</div>
+              <pre><code>const LoadingMore = () =&gt; (
+  &lt;DsTable
+    columns={columns}
+    data={defaultData.slice(0, 5)}
+    stickyHeader
+    bordered
+    fullWidth
+    expandable={false}
+    onRowClick={fn()}
+    virtualized
+    infiniteScroll={{
+    	hasMore: true,
+    	isLoadingMore: true,
+    	onLoadMore: fn(),
+    }}
+  /&gt;
+);</code></pre>
               
             </div>
             <div class="note ok">
