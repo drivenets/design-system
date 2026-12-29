@@ -601,14 +601,17 @@ describe('DsTable infinite scroll bottom content', () => {
 	});
 
 	it('shows the empty state in place of custom content unless the first rows load', async () => {
-		const renderTable = (isLoadingMore: boolean) => (
+		const renderTable = (
+			isLoadingMore: boolean,
+			bottomContent: InfiniteScrollConfig['bottomContent'] = 'Custom content',
+		) => (
 			<div style={{ height: '600px' }}>
 				<DsTable
 					columns={columns}
 					data={[]}
 					virtualized
 					emptyState="Nothing here"
-					infiniteScroll={createInfiniteScroll({ isLoadingMore, bottomContent: 'Custom content' })}
+					infiniteScroll={createInfiniteScroll({ isLoadingMore, bottomContent })}
 				/>
 			</div>
 		);
@@ -620,6 +623,10 @@ describe('DsTable infinite scroll bottom content', () => {
 		await rerender(renderTable(false));
 		await expect.element(page.getByText('Nothing here')).toBeVisible();
 		await expect.element(page.getByText('Custom content')).not.toBeInTheDocument();
+
+		await rerender(renderTable(true, null));
+		await expect.poll(() => getBody().getAttribute('aria-busy')).toBe('true');
+		await expect.element(page.getByText('Nothing here')).toBeVisible();
 	});
 
 	it('lets the user scroll content of any height fully into view, also after it grows', async () => {
@@ -648,7 +655,6 @@ describe('DsTable infinite scroll bottom content', () => {
 		const expectContentInView = async (height: number) => {
 			await expect
 				.poll(() => {
-					container.scrollTop = container.scrollHeight;
 					const content = page.getByRole('button', { name: 'Show details' }).query();
 					if (!content) {
 						return null;
@@ -669,8 +675,14 @@ describe('DsTable infinite scroll bottom content', () => {
 				.toEqual({ height, isFullyVisible: true, gapToLastRow: 0 });
 		};
 
+		await expect.element(page.getByText('First1', { exact: true })).toBeVisible();
+		container.scrollTop = container.scrollHeight;
 		await expectContentInView(150);
+
+		const heightBeforeGrowth = container.scrollHeight;
 		await page.getByRole('button', { name: 'Show details' }).click();
+		await expect.poll(() => container.scrollHeight - heightBeforeGrowth).toBe(130);
+		container.scrollTop = container.scrollHeight;
 		await expectContentInView(280);
 	});
 
@@ -712,6 +724,43 @@ describe('DsTable infinite scroll bottom content', () => {
 			await expect.poll(() => Math.round(container.scrollLeft)).toBe(scrollLeft);
 			await expect.poll(getOffsets).toEqual({ isCentered: true, isInView: true, stickyLeft: 0 });
 		}
+	});
+
+	it('keeps focus on a control in custom content when new rows push it out of view', async () => {
+		const Paginated = () => {
+			const [count, setCount] = useState(20);
+
+			return (
+				<div style={{ height: '400px' }}>
+					<DsTable
+						columns={columns}
+						data={generateTestData(count)}
+						virtualized
+						infiniteScroll={createInfiniteScroll({
+							hasMore: false,
+							isLoadingMore: false,
+							bottomContent: (
+								<button type="button" onClick={() => setCount((current) => current + 100)}>
+									Load more
+								</button>
+							),
+						})}
+					/>
+				</div>
+			);
+		};
+
+		await page.render(<Paginated />);
+
+		const container = getScrollContainer();
+		const button = page.getByRole('button', { name: 'Load more' });
+		await button.click();
+
+		await expect.poll(() => container.scrollHeight).toBeGreaterThan(5000);
+		await expect
+			.poll(() => button.element().getBoundingClientRect().top - container.getBoundingClientRect().bottom)
+			.toBeGreaterThan(1000);
+		await expect.element(button).toHaveFocus();
 	});
 
 	it('runs the controls in custom content without row callbacks', async () => {

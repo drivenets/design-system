@@ -128,9 +128,9 @@ export interface InfiniteScrollConfig {
 	 * To load pages only from a button in it, keep `hasMore` `false`, so scrolling
 	 * requests nothing.
 	 *
-	 * `undefined` keeps the built-in loading row; `null` shows nothing. It is hidden
-	 * while the whole table is `loading`, and a table without rows shows its
-	 * `emptyState` unless the next page is loading.
+	 * `undefined` keeps the built-in loading row; `null` and `false` show nothing. It
+	 * is hidden while the whole table is `loading`. A table without rows shows it only
+	 * while the next page is loading, and its `emptyState` otherwise.
 	 *
 	 * @example
 	 * ```tsx

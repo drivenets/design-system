@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type RefObject, type ReactNode } from 'react';
 import { constructRow, type RowSelectionState, type RowData } from '@tanstack/react-table';
-import { useVirtualizer, type Virtualizer } from '@tanstack/react-virtual';
+import { defaultRangeExtractor, useVirtualizer, type Range, type Virtualizer } from '@tanstack/react-virtual';
 import styles from './ds-table-body-virtualized.module.scss';
 import { DsTableRowVirtualized } from '../ds-table-row-virtualized';
 import { DsTableBottomRow } from '../ds-table-bottom-row';
@@ -74,6 +74,14 @@ export const DsTableBodyVirtualized = <TData extends RowData>({
 		items.push({ key: LOADING_ROW_ID, row: loadingRow, isLoadingRow: true });
 	}
 
+	// Out of view, the bottom row must keep its measured height and the focus or state in its content.
+	const extractRange = (range: Range) => {
+		const indexes = defaultRangeExtractor(range);
+		const lastIndex = range.count - 1;
+
+		return showBottomContent && indexes.at(-1) !== lastIndex ? [...indexes, lastIndex] : indexes;
+	};
+
 	const getItemKey = (index: number) => items[index]?.key ?? String(index);
 
 	const { loadDataIfNeeded } = useInfiniteScroll(
@@ -99,6 +107,7 @@ export const DsTableBodyVirtualized = <TData extends RowData>({
 				? (element) => element.getBoundingClientRect().height
 				: undefined,
 		overscan: overscan ?? 5,
+		rangeExtractor: extractRange,
 		onChange: (instance, sync) => {
 			requestAnimationFrame(() => {
 				instance.getVirtualItems().forEach((virtualRow) => {
@@ -187,11 +196,9 @@ export function DsTableBody<TData extends RowData>({
 
 	const registerRow = (key: string, row: HTMLTableRowElement | null) => {
 		if (row) {
-			rowVirtualizer.measureElement(row); // measure dynamic row height
-			rowsMapRef.current.set(key, row); // store ref for virtualizer to apply scrolling transforms
-
-			const height = row.getBoundingClientRect().height;
-			rowHeightsMapRef.current.set(key, height); // store height for virtualizer to estimate size
+			rowVirtualizer.measureElement(row);
+			rowsMapRef.current.set(key, row);
+			rowHeightsMapRef.current.set(key, row.getBoundingClientRect().height);
 		} else {
 			rowsMapRef.current.delete(key);
 		}
