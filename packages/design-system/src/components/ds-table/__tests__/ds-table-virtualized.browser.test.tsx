@@ -296,5 +296,26 @@ describe('DsTable Virtualized', () => {
 				})
 				.toBe(0);
 		});
+
+		it('still loads more rows when the first page does not fill the table', async () => {
+			const onLoadMore = vi.fn();
+
+			await page.render(
+				<div style={{ height: '400px' }}>
+					<DsTable
+						columns={columns}
+						data={largeData.slice(0, 3)}
+						virtualized
+						selectable
+						defaultRowSelection={{ '1': true }}
+						actions={bulkActions}
+						infiniteScroll={{ hasMore: true, isLoadingMore: false, onLoadMore }}
+					/>
+				</div>,
+			);
+
+			await expect.element(page.getByRole('toolbar')).toBeVisible();
+			await expect.poll(() => onLoadMore.mock.calls.length).toBeGreaterThan(0);
+		});
 	});
 });

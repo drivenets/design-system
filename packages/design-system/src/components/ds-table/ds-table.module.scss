@@ -250,7 +250,8 @@ $expanded-content-inset: calc(var(--standard) + #{vars.$border-width});
 }
 
 .bulkActionsVisible {
-	tbody {
+	// Virtualized bodies reserve this space through the virtualizer.
+	.dataTableContainer tbody {
 		padding-bottom: $bulk-actions-reserved-space;
 	}
 }
