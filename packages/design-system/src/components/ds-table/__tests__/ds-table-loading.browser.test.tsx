@@ -27,6 +27,23 @@ describe('DsTable loading', () => {
 		expect(getSkeletons().length).toBe(0);
 	});
 
+	it.each([false, true])(
+		'marks the body as busy only while loading (virtualized: %s)',
+		async (virtualized) => {
+			const renderTable = (loading: boolean) => (
+				<div style={{ height: '600px' }}>
+					<DsTable columns={columns} data={defaultData} virtualized={virtualized} loading={loading} />
+				</div>
+			);
+
+			const { rerender } = await page.render(renderTable(true));
+			await expect.poll(() => document.querySelector('tbody')?.getAttribute('aria-busy')).toBe('true');
+
+			await rerender(renderTable(false));
+			await expect.poll(() => document.querySelector('tbody')?.hasAttribute('aria-busy')).toBe(false);
+		},
+	);
+
 	it('does not fire onRowClick while loading', async () => {
 		const onRowClick = vi.fn();
 

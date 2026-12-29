@@ -19,6 +19,7 @@ interface UseInfiniteScrollResult {
 export const useInfiniteScroll = (
 	scrollElementRef: RefObject<HTMLElement | null>,
 	rowCount: number,
+	lastRowId: string | undefined,
 	config: InfiniteScrollConfig | undefined,
 ): UseInfiniteScrollResult => {
 	const hasMore = config?.hasMore ?? false;
@@ -46,9 +47,9 @@ export const useInfiniteScroll = (
 	useEffect(() => {
 		loadDataIfNeeded();
 		// loadDataIfNeeded reads the latest config values from closure; deps cover
-		// the meaningful inputs (data growth, hasMore, loading state).
+		// the meaningful inputs (data growth or replacement, hasMore, loading state).
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [rowCount, hasMore, isLoadingMore]);
+	}, [rowCount, lastRowId, hasMore, isLoadingMore]);
 
 	return { loadDataIfNeeded };
 };
