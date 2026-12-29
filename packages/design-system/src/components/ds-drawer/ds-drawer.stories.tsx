@@ -9,8 +9,7 @@ import { DsTextInput } from '../ds-text-input';
 import { DsIcon } from '../ds-icon';
 import { DsDivider } from '../ds-divider';
 import { DsStack } from '../ds-stack';
-// TODO: Use DsStatusBadge instead.
-import { DsSystemStatus } from '../ds-system-status';
+import { DsStatusBadgeV2 } from '../ds-status-badge-v2';
 import styles from './ds-drawer.stories.module.scss';
 import { DsTypography } from '../ds-typography';
 import type { DsDrawerColumns, DsDrawerProps } from './ds-drawer.types';
@@ -90,7 +89,7 @@ export const Default: Story = {
 			<>
 				<DsDrawer.Header>
 					<DsDrawer.Title>
-						Default Drawer <DsSystemStatus status="healthy" label="Active" />
+						Default Drawer <DsStatusBadgeV2 phase="active" label="Active" />
 					</DsDrawer.Title>
 					<DsStack direction="row" alignItems="center" gap="var(--xs)">
 						<DsButtonV3 variant="tertiary" icon="open_in_full" size="small" aria-label="Expand" />
@@ -172,7 +171,7 @@ export const WithTabs: Story = {
 			<>
 				<DsDrawer.Header>
 					<DsDrawer.Title>
-						Drawer with Tabs <DsSystemStatus status="healthy" label="Active" />
+						Drawer with Tabs <DsStatusBadgeV2 phase="active" label="Active" />
 					</DsDrawer.Title>
 					<DsStack direction="row" alignItems="center" gap="var(--xs)">
 						<DsButtonV3 variant="tertiary" icon="open_in_full" size="small" aria-label="Expand" />

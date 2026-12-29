@@ -11,7 +11,7 @@
 			<>
 				<DsDrawer.Header>
 					<DsDrawer.Title>
-						Default Drawer <DsSystemStatus status="healthy" label="Active" />
+						Default Drawer <DsStatusBadgeV2 phase="active" label="Active" />
 					</DsDrawer.Title>
 					<DsStack direction="row" alignItems="center" gap="var(--xs)">
 						<DsButtonV3 variant="tertiary" icon="open_in_full" size="small" aria-label="Expand" />
@@ -78,7 +78,7 @@ const Default = () => {
 				<>
 					<DsDrawer.Header>
 						<DsDrawer.Title>
-							Default Drawer <DsSystemStatus status="healthy" label="Active" />
+							Default Drawer <DsStatusBadgeV2 phase="active" label="Active" />
 						</DsDrawer.Title>
 						<DsStack direction="row" alignItems="center" gap="var(--xs)">
 							<DsButtonV3 variant="tertiary" icon="open_in_full" size="small" aria-label="Expand" />
@@ -146,7 +146,7 @@ const Default = () => {
 			<>
 				<DsDrawer.Header>
 					<DsDrawer.Title>
-						Drawer with Tabs <DsSystemStatus status="healthy" label="Active" />
+						Drawer with Tabs <DsStatusBadgeV2 phase="active" label="Active" />
 					</DsDrawer.Title>
 					<DsStack direction="row" alignItems="center" gap="var(--xs)">
 						<DsButtonV3 variant="tertiary" icon="open_in_full" size="small" aria-label="Expand" />
@@ -197,7 +197,7 @@ const WithTabs = () => {
 				<>
 					<DsDrawer.Header>
 						<DsDrawer.Title>
-							Drawer with Tabs <DsSystemStatus status="healthy" label="Active" />
+							Drawer with Tabs <DsStatusBadgeV2 phase="active" label="Active" />
 						</DsDrawer.Title>
 						<DsStack direction="row" alignItems="center" gap="var(--xs)">
 							<DsButtonV3 variant="tertiary" icon="open_in_full" size="small" aria-label="Expand" />
