@@ -196,3 +196,113 @@ describe('DsTable sorting ref API', () => {
 		expect(tableApi().getSorting()).toEqual(AGE_DESCENDING);
 	});
 });
+
+describe('DsTable enableSortingRemoval', () => {
+	it.each([
+		{ layout: 'regular', virtualized: false },
+		{ layout: 'virtualized', virtualized: true },
+	])('should only alternate directions in a $layout table when it is false', async ({ virtualized }) => {
+		const onSortingChange = vi.fn();
+
+		await page.render(
+			<div style={{ height: '400px' }}>
+				<DsTable
+					columns={columns}
+					data={defaultData}
+					virtualized={virtualized}
+					initialSorting={AGE_DESCENDING}
+					enableSortingRemoval={false}
+					onSortingChange={onSortingChange}
+				/>
+			</div>,
+		);
+
+		await expect.element(firstDataRow()).toMatchTextContent(AGE_DESCENDING_FIRST_NAME);
+
+		await page.getByText('Age').click();
+		await expect.element(firstDataRow()).toMatchTextContent(AGE_ASCENDING_FIRST_NAME);
+
+		await page.getByText('Age').click();
+		await expect.element(firstDataRow()).toMatchTextContent(AGE_DESCENDING_FIRST_NAME);
+		await expect.element(page.getByText(SORT_DESCENDING_ICON)).toBeVisible();
+
+		await page.getByText('Age').click();
+		await expect.element(firstDataRow()).toMatchTextContent(AGE_ASCENDING_FIRST_NAME);
+
+		expect(onSortingChange.mock.calls).toEqual([[AGE_ASCENDING], [AGE_DESCENDING], [AGE_ASCENDING]]);
+	});
+
+	it('should keep a sort when the user moves to another header and it is false', async () => {
+		const onSortingChange = vi.fn();
+
+		await page.render(
+			<DsTable
+				columns={columns}
+				data={defaultData}
+				initialSorting={AGE_DESCENDING}
+				enableSortingRemoval={false}
+				onSortingChange={onSortingChange}
+			/>,
+		);
+
+		await page.getByText('First Name').click();
+		await expect.element(page.getByText(SORT_ASCENDING_ICON)).toBeVisible();
+
+		await page.getByText('First Name').click();
+		await expect.element(page.getByText(SORT_DESCENDING_ICON)).toBeVisible();
+
+		await page.getByText('First Name').click();
+		await expect.element(page.getByText(SORT_ASCENDING_ICON)).toBeVisible();
+
+		expect(onSortingChange.mock.calls).toEqual([
+			[[{ id: 'firstName', desc: false }]],
+			[[{ id: 'firstName', desc: true }]],
+			[[{ id: 'firstName', desc: false }]],
+		]);
+	});
+
+	it('should clear the sort after the second direction by default', async () => {
+		const onSortingChange = vi.fn();
+
+		await page.render(
+			<DsTable
+				columns={columns}
+				data={defaultData}
+				initialSorting={AGE_DESCENDING}
+				onSortingChange={onSortingChange}
+			/>,
+		);
+
+		await page.getByText('Age').click();
+		await expect.element(firstDataRow()).toMatchTextContent(AGE_ASCENDING_FIRST_NAME);
+
+		await page.getByText('Age').click();
+		await expect.element(firstDataRow()).toMatchTextContent(UNSORTED_FIRST_NAME);
+
+		await page.getByText('Age').click();
+		await expect.element(firstDataRow()).toMatchTextContent(AGE_DESCENDING_FIRST_NAME);
+
+		expect(onSortingChange.mock.calls).toEqual([[AGE_ASCENDING], [[]], [AGE_DESCENDING]]);
+	});
+
+	it('should still clear the sort with setSorting when it is false', async () => {
+		const tableRef: { current: DsTableApi<Person> | null } = { current: null };
+
+		await page.render(
+			<DsTable
+				columns={columns}
+				data={defaultData}
+				ref={tableRef}
+				initialSorting={AGE_DESCENDING}
+				enableSortingRemoval={false}
+			/>,
+		);
+
+		await expect.element(firstDataRow()).toMatchTextContent(AGE_DESCENDING_FIRST_NAME);
+
+		tableRef.current?.setSorting([]);
+
+		await expect.element(firstDataRow()).toMatchTextContent(UNSORTED_FIRST_NAME);
+		await expect.element(page.getByText(SORT_DESCENDING_ICON)).not.toBeInTheDocument();
+	});
+});

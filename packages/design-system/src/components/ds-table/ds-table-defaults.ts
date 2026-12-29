@@ -16,7 +16,8 @@ type DefaultedDsTableProp =
 	| 'reorderable'
 	| 'resizableColumns'
 	| 'columnDisplay'
-	| 'reorderableColumns';
+	| 'reorderableColumns'
+	| 'enableSortingRemoval';
 
 export type DsTablePropsWithDefaults<TData extends RowData, TValue> = DsDataTableProps<TData, TValue> &
 	Required<Pick<DsDataTableProps<TData, TValue>, DefaultedDsTableProp>>;
@@ -44,4 +45,5 @@ export const applyDsTableDefaults = <TData extends RowData, TValue>(
 	resizableColumns: props.resizableColumns ?? false,
 	columnDisplay: props.columnDisplay ?? false,
 	reorderableColumns: props.reorderableColumns ?? false,
+	enableSortingRemoval: props.enableSortingRemoval ?? true,
 });
