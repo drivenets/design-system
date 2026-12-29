@@ -47,8 +47,9 @@ export const DsTableBodyVirtualized = <TData extends RowData>({
 
 	const { rows } = table.getRowModel();
 
-	const isLoadingMore = !loading && !!infiniteScroll?.hasMore && !!infiniteScroll.isLoadingMore;
 	const bottomContent = infiniteScroll?.bottomContent;
+	const isLoadingMore =
+		!loading && !!infiniteScroll?.isLoadingMore && (infiniteScroll.hasMore || bottomContent !== undefined);
 	const showBottomContent = !loading && !isEmptyContent(bottomContent) && (rows.length > 0 || isLoadingMore);
 
 	const items: VirtualizedBodyItem<TData>[] = rows.flatMap((row) =>

@@ -580,6 +580,45 @@ describe('DsTable infinite scroll bottom content', () => {
 		expect(getBody().hasAttribute('aria-busy')).toBe(false);
 	});
 
+	it.each([0, 3])('treats a page loaded from a button as loading with %i rows', async (rowCount) => {
+		await page.render(
+			<div style={{ height: '600px' }}>
+				<DsTable
+					columns={columns}
+					data={generateTestData(rowCount)}
+					virtualized
+					emptyState="Nothing here"
+					infiniteScroll={createInfiniteScroll({ hasMore: false, bottomContent: 'Loading more people' })}
+				/>
+			</div>,
+		);
+
+		await expect.element(page.getByText('Loading more people')).toBeVisible();
+		await expect.element(page.getByText('Nothing here')).not.toBeInTheDocument();
+		expect(getBody().getAttribute('aria-busy')).toBe('true');
+	});
+
+	it('keeps the start of content wider than the table in view', async () => {
+		await page.render(
+			<div style={{ height: '600px', width: '300px' }}>
+				<DsTable
+					columns={columns}
+					data={generateTestData(3)}
+					virtualized
+					infiniteScroll={createInfiniteScroll({
+						bottomContent: <div style={{ flex: 'none', width: 900 }}>Loading more people</div>,
+					})}
+				/>
+			</div>,
+		);
+
+		const content = page.getByText('Loading more people');
+		await expect.element(content).toBeVisible();
+		expect(content.element().getBoundingClientRect().left).toBeGreaterThanOrEqual(
+			getScrollContainer().getBoundingClientRect().left,
+		);
+	});
+
 	it('hides custom content while the whole table is loading', async () => {
 		const renderTable = (loading: boolean) => (
 			<div style={{ height: '600px' }}>

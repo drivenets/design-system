@@ -129,8 +129,12 @@ export interface InfiniteScrollConfig {
 	 * requests nothing.
 	 *
 	 * `undefined` keeps the built-in loading row; `null` and `false` show nothing. It
-	 * is hidden while the whole table is `loading`. A table without rows shows it only
-	 * while the next page is loading, and its `emptyState` otherwise.
+	 * is hidden while the whole table is `loading`. A table without rows, also when
+	 * filters hide them all, shows it only while the next page is loading, and its
+	 * `emptyState` otherwise.
+	 *
+	 * `thresholdPx` is measured from below this content, so tall content delays the
+	 * next `onLoadMore`.
 	 *
 	 * @example
 	 * ```tsx
