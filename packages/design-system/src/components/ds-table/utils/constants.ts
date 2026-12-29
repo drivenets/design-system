@@ -87,6 +87,11 @@ export const BUILTIN_COLUMN_IDS: ReadonlySet<string> = Object.freeze(
 export const SKELETON_ROW_COUNT = 5;
 
 /**
+ * Id of the placeholder row rendered below the data while infinite scroll loads more rows.
+ */
+export const LOADING_ROW_ID = 'ds-table-loading-more';
+
+/**
  * Default minimum width (in px) a column can be dragged to when
  * `resizableColumns` is enabled. Overridable per column via `columnDef.minSize`
  * (including values below this default). There is no default max; set

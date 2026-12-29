@@ -19,6 +19,7 @@ export const DsTableRowVirtualized = <TData extends RowData>({
 	rowVirtualizer,
 	virtualRow,
 	isExpandedRowContent,
+	isLoadingRow,
 }: DsTableRowVirtualizedProps<TData>) => {
 	const {
 		bordered,
@@ -31,7 +32,8 @@ export const DsTableRowVirtualized = <TData extends RowData>({
 		resizeSizingReady,
 		editing,
 	} = useDsTableContext<TData, unknown>();
-	const isExpanded = isRowExpanded(row);
+	const isExpanded = !isLoadingRow && isRowExpanded(row);
+	const isInteractive = !isExpandedRowContent && !isLoadingRow;
 	const isActive = activeRowId === row.id;
 	const visibleCells = row.getVisibleCells();
 	const groupBoundaryIds = getGroupBoundaryColumnIds(visibleCells.map((cell) => cell.column));
@@ -39,6 +41,7 @@ export const DsTableRowVirtualized = <TData extends RowData>({
 	return (
 		<TableRow
 			data-index={virtualRow.index}
+			aria-hidden={isLoadingRow || undefined}
 			ref={(row) => {
 				const key = String(virtualRow.key);
 
@@ -62,13 +65,13 @@ export const DsTableRowVirtualized = <TData extends RowData>({
 					[styles.sizeAuto]: rowSize === 'auto',
 				},
 				isExpandedRowContent && styles.expandedRowContent,
-				onRowClick && styles.clickableRow,
+				onRowClick && !isLoadingRow && styles.clickableRow,
 				!bordered && styles.rowNoBorder,
 				isExpanded && styles.expanded,
-				loading && styles.loadingRow,
+				(loading || isLoadingRow) && styles.loadingRow,
 			)}
-			onClick={isExpandedRowContent ? undefined : () => onRowClick?.(row.original)}
-			onDoubleClick={isExpandedRowContent ? undefined : () => onRowDoubleClick?.(row.original)}
+			onClick={isInteractive ? () => onRowClick?.(row.original) : undefined}
+			onDoubleClick={isInteractive ? () => onRowDoubleClick?.(row.original) : undefined}
 		>
 			{isExpandedRowContent ? (
 				<TableCell>
@@ -91,10 +94,12 @@ export const DsTableRowVirtualized = <TData extends RowData>({
 									cell.column.id === SELECT_COLUMN_ID && styles.selectableCell,
 									cell.column.id === ROW_ACTIONS_COLUMN_ID && styles.rowActionsCell,
 									groupBoundaryIds.has(cell.column.id) && styles.groupStart,
-									typeof cell.column.columnDef.editCell === 'function' && styles.editableCell,
+									!isLoadingRow &&
+										typeof cell.column.columnDef.editCell === 'function' &&
+										styles.editableCell,
 								)}
 							>
-								<DsTableCell row={row} cell={cell} />
+								<DsTableCell row={row} cell={cell} isLoadingRow={isLoadingRow} />
 							</TableCell>
 						);
 					})}
