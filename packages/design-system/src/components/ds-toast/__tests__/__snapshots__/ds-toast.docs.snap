@@ -315,6 +315,75 @@ const NoTitle = () => {
 	);
 };
 
+## Minimal With Action
+
+### Show code
+{
+	parameters: { docs: { source: { type: 'code' } } },
+	render: () => {
+		const ToastTrigger = () => {
+			const { createToast, dismissToast } = useToaster();
+
+			const showToast = () => {
+				const id = createToast({
+					variant: 'success',
+					description: 'Item deleted.',
+					persistent: true,
+					actions: (
+						<DsButtonV3 variant="secondary" color="light" size="small" onClick={() => dismissToast(id)}>
+							Undo
+						</DsButtonV3>
+					),
+				});
+			};
+
+			return (
+				<DsButton design="v1.2" variant="filled" onClick={showToast}>
+					Show toast with inline action
+				</DsButton>
+			);
+		};
+
+		return (
+			<DsToastProvider>
+				<ToastTrigger />
+			</DsToastProvider>
+		);
+	},
+}
+
+### MCP manifest
+const MinimalWithAction = () => {
+	const ToastTrigger = () => {
+		const { createToast, dismissToast } = useToaster();
+
+		const showToast = () => {
+			const id = createToast({
+				variant: 'success',
+				description: 'Item deleted.',
+				persistent: true,
+				actions: (
+					<DsButtonV3 variant="secondary" color="light" size="small" onClick={() => dismissToast(id)}>
+						Undo
+					</DsButtonV3>
+				),
+			});
+		};
+
+		return (
+			<DsButton design="v1.2" variant="filled" onClick={showToast}>
+				Show toast with inline action
+			</DsButton>
+		);
+	};
+
+	return (
+		<DsToastProvider>
+			<ToastTrigger />
+		</DsToastProvider>
+	);
+};
+
 ## With Actions
 
 ### Show code

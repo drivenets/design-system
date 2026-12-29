@@ -1,4 +1,6 @@
 $toast-max-height: 400px;
+$toast-max-width: 560px;
+$toast-extended-min-width: 480px;
 
 [data-scope='toast'][data-part='root'] {
 	display: grid;
@@ -7,19 +9,17 @@ $toast-max-height: 400px;
 	grid-template-rows: auto minmax(0, 1fr) auto;
 	grid-template-areas:
 		'icon title close'
-		'description description description'
+		'. description description'
 		'actions actions actions';
-	align-items: start;
-	padding: var(--standard);
-	border-radius: 4px;
+	align-items: center;
+	padding: var(--xs) var(--standard);
+	border-radius: var(--3xs);
 	column-gap: var(--xs);
-	row-gap: var(--4xs);
+	row-gap: var(--2xs);
 	color: var(--font-on-action);
 	box-shadow: 0 1.25px 4px 0 rgba(0, 0, 0, 0.25);
-	// approx. 6 columns (64 * 2)
-	min-width: 384px;
-	// approx. 10 columns (64 * 10)
-	max-width: 640px;
+	min-width: $toast-extended-min-width;
+	max-width: $toast-max-width;
 	// Never taller than the viewport (between the toaster's offsets), so the close trigger stays reachable.
 	max-height: min(
 		#{$toast-max-height},
@@ -56,11 +56,34 @@ $toast-max-height: 400px;
 		background: var(--background-error);
 	}
 
+	&:not(:has(.actions)) {
+		grid-template-rows: auto minmax(0, 1fr);
+		grid-template-areas:
+			'icon title close'
+			'. description description';
+	}
+
+	&:not(:has([data-scope='toast'][data-part='description'])) {
+		grid-template-rows: auto auto;
+		grid-template-areas:
+			'icon title close'
+			'actions actions actions';
+
+		&:not(:has(.actions)) {
+			grid-template-rows: auto;
+			grid-template-areas: 'icon title close';
+		}
+	}
+
 	&:not(:has([data-scope='toast'][data-part='title'])) {
 		grid-template-columns: auto 1fr auto auto;
 		grid-template-rows: minmax(0, 1fr);
 		grid-template-areas: 'icon description actions close';
-		align-items: center;
+		min-width: 0;
+
+		[data-scope='toast'][data-part='description'] {
+			align-self: center;
+		}
 
 		.actions {
 			margin: 0;
@@ -70,8 +93,7 @@ $toast-max-height: 400px;
 
 [data-scope='toast'][data-part='close-trigger'] {
 	grid-area: close;
-	// Lets the 28px button sit in the design's 20px close slot.
-	margin: calc(-1 * var(--3xs));
+	align-self: start;
 }
 
 [data-scope='toast'][data-part='title'] {
@@ -80,12 +102,16 @@ $toast-max-height: 400px;
 
 [data-scope='toast'][data-part='description'] {
 	grid-area: description;
+	align-self: start;
 	max-height: 100%;
 	overflow-y: auto;
 }
 
 .icon {
 	grid-area: icon;
+	align-self: start;
+	margin-block-start: var(--2xs);
+	margin-inline-end: calc(var(--2xs) - var(--xs));
 	color: var(--icon-inverse);
 }
 
@@ -94,7 +120,7 @@ $toast-max-height: 400px;
 	display: flex;
 	justify-content: flex-end;
 	gap: var(--xs);
-	margin-top: var(--sm);
+	margin-top: calc(var(--sm) - var(--2xs));
 }
 
 @media (max-width: 640px) {
@@ -105,6 +131,7 @@ $toast-max-height: 400px;
 	[data-scope='toast'][data-part='root'] {
 		inset-inline: 0;
 		width: calc(100% - var(--gap) * 2);
+		min-width: 0;
 	}
 }
 
