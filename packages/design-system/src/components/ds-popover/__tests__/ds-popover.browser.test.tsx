@@ -1188,4 +1188,46 @@ describe.each(modalContainers)('DsPopover inside $container', ({ Container }) =>
 
 		await expect.element(getPanel()).toBeVisible();
 	});
+
+	it('reports the clicked element to onInteractOutside', async () => {
+		const onInteractOutside = vi.fn<NonNullable<DsPopoverRootProps['onInteractOutside']>>();
+
+		await page.render(
+			<>
+				<button type="button">Outside</button>
+				<DsPopover.Root defaultOpen onInteractOutside={onInteractOutside}>
+					<DsPopover.Trigger>
+						<button type="button">Open details</button>
+					</DsPopover.Trigger>
+					<DsPopover.Panel aria-label="Details">Content</DsPopover.Panel>
+				</DsPopover.Root>
+			</>,
+		);
+
+		await expect.element(page.getByRole('dialog', { name: 'Details' })).toBeVisible();
+
+		const outside = page.getByRole('button', { name: 'Outside' });
+
+		await outside.click();
+
+		expect(onInteractOutside.mock.calls[0]?.[0].detail.target).toBe(outside.element());
+	});
+
+	it('fits the panel to its content when width is auto', async () => {
+		await page.render(
+			<DsPopover.Root defaultOpen>
+				<DsPopover.Trigger>
+					<button type="button">Open details</button>
+				</DsPopover.Trigger>
+				<DsPopover.Panel aria-label="Details" width="auto">
+					<div style={{ width: 240 }}>Content</div>
+				</DsPopover.Panel>
+			</DsPopover.Root>,
+		);
+
+		const panel = page.getByRole('dialog', { name: 'Details' });
+
+		await expect.element(panel).toBeVisible();
+		expect((panel.element() as HTMLElement).clientWidth).toBe(240);
+	});
 });

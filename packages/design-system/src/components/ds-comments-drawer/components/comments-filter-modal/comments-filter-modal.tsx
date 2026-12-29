@@ -18,6 +18,7 @@ export const CommentsFilterModal = ({
 	onClearAll,
 	availableAuthors,
 	availableLabels,
+	locale,
 }: CommentsFilterModalProps) => {
 	const [selectedTab, setSelectedTab] = useState('statuses');
 
@@ -43,11 +44,11 @@ export const CommentsFilterModal = ({
 	};
 
 	const handleDateFromChange = (value: string | undefined) => {
-		onFiltersChange({ ...filters, dateFrom: value });
+		onFiltersChange({ ...filters, dateFrom: value || undefined });
 	};
 
 	const handleDateToChange = (value: string | undefined) => {
-		onFiltersChange({ ...filters, dateTo: value });
+		onFiltersChange({ ...filters, dateTo: value || undefined });
 	};
 
 	const filterCounts = {
@@ -62,9 +63,9 @@ export const CommentsFilterModal = ({
 			<DsModal.Header className={styles.header}>
 				<div className={styles.headerLeft}>
 					<DsIcon icon="filter_list" size="small" />
-					<DsModal.Title>Filters</DsModal.Title>
+					<DsModal.Title>{locale.title}</DsModal.Title>
 				</div>
-				<DsModal.CloseTrigger />
+				<DsModal.CloseTrigger locale={{ close: locale.close }} />
 			</DsModal.Header>
 
 			<DsModal.Body className={styles.body}>
@@ -80,7 +81,7 @@ export const CommentsFilterModal = ({
 				>
 					<DsTabs.List className={styles.tabList}>
 						<DsTabs.Tab value="statuses">
-							<DsTypography variant="body-sm-md">Status</DsTypography>
+							<DsTypography variant="body-sm-md">{locale.status}</DsTypography>
 							{filterCounts.statuses > 0 && (
 								<div className={styles.badge}>
 									<span className={styles.dot} />
@@ -89,7 +90,7 @@ export const CommentsFilterModal = ({
 							)}
 						</DsTabs.Tab>
 						<DsTabs.Tab value="authors">
-							<DsTypography variant="body-sm-md">Author</DsTypography>
+							<DsTypography variant="body-sm-md">{locale.author}</DsTypography>
 							{filterCounts.authors > 0 && (
 								<div className={styles.badge}>
 									<span className={styles.dot} />
@@ -98,7 +99,7 @@ export const CommentsFilterModal = ({
 							)}
 						</DsTabs.Tab>
 						<DsTabs.Tab value="dateRange">
-							<DsTypography variant="body-sm-md">Date range</DsTypography>
+							<DsTypography variant="body-sm-md">{locale.dateRange}</DsTypography>
 							{filterCounts.dateRange > 0 && (
 								<div className={styles.badge}>
 									<span className={styles.dot} />
@@ -107,7 +108,7 @@ export const CommentsFilterModal = ({
 							)}
 						</DsTabs.Tab>
 						<DsTabs.Tab value="labels">
-							<DsTypography variant="body-sm-md">Labels</DsTypography>
+							<DsTypography variant="body-sm-md">{locale.labels}</DsTypography>
 							{filterCounts.labels > 0 && (
 								<div className={styles.badge}>
 									<span className={styles.dot} />
@@ -120,17 +121,17 @@ export const CommentsFilterModal = ({
 					<DsTabs.Content value="statuses" className={styles.tabContent}>
 						<div className={styles.filterSection}>
 							<DsCheckbox
-								label="Unresolved"
+								label={locale.unresolved}
 								checked={filters.statuses.includes('unresolved')}
 								onCheckedChange={(checked) => handleStatusToggle('unresolved', checked === true)}
 							/>
 							<DsCheckbox
-								label="Resolved"
+								label={locale.resolved}
 								checked={filters.statuses.includes('resolved')}
 								onCheckedChange={(checked) => handleStatusToggle('resolved', checked === true)}
 							/>
 							<DsCheckbox
-								label="Action required"
+								label={locale.actionRequired}
 								checked={filters.statuses.includes('action-required')}
 								onCheckedChange={(checked) => handleStatusToggle('action-required', checked === true)}
 							/>
@@ -140,7 +141,7 @@ export const CommentsFilterModal = ({
 						<div className={styles.filterSection}>
 							{availableAuthors.length === 0 ? (
 								<DsTypography variant="body-sm-reg" className={styles.emptyMessage}>
-									No authors available
+									{locale.noAuthors}
 								</DsTypography>
 							) : (
 								availableAuthors.map((author) => (
@@ -158,25 +159,25 @@ export const CommentsFilterModal = ({
 						<div className={styles.filterSection}>
 							<div className={styles.dateField}>
 								<DsTypography variant="body-sm-md" className={styles.dateLabel}>
-									From
+									{locale.from}
 								</DsTypography>
 								<DsDateInput
 									value={filters.dateFrom}
 									onValueChange={handleDateFromChange}
 									max={filters.dateTo}
-									placeholder="Select start date"
+									placeholder={locale.selectStartDate}
 									disablePortal
 								/>
 							</div>
 							<div className={styles.dateField}>
 								<DsTypography variant="body-sm-md" className={styles.dateLabel}>
-									To
+									{locale.to}
 								</DsTypography>
 								<DsDateInput
 									value={filters.dateTo}
 									onValueChange={handleDateToChange}
 									min={filters.dateFrom}
-									placeholder="Select end date"
+									placeholder={locale.selectEndDate}
 									disablePortal
 								/>
 							</div>
@@ -186,7 +187,7 @@ export const CommentsFilterModal = ({
 						<div className={styles.filterSection}>
 							{availableLabels.length === 0 ? (
 								<DsTypography variant="body-sm-reg" className={styles.emptyMessage}>
-									No labels available
+									{locale.noLabels}
 								</DsTypography>
 							) : (
 								availableLabels.map((label) => (
@@ -206,11 +207,11 @@ export const CommentsFilterModal = ({
 			<DsModal.Footer className={styles.footer}>
 				<DsButton design="v1.2" variant="filled" buttonType="secondary" onClick={onClearAll}>
 					<DsIcon icon="close" size="tiny" />
-					Clear all
+					{locale.clearAll}
 				</DsButton>
 				<DsModal.Actions>
 					<DsButton design="v1.2" variant="filled" buttonType="primary" onClick={onApply}>
-						Apply
+						{locale.apply}
 					</DsButton>
 				</DsModal.Actions>
 			</DsModal.Footer>
