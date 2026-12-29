@@ -85,6 +85,7 @@ export interface InfiniteScrollConfig {
 	 * Whether the next page is being fetched. While `true`, the Table will not call
 	 * `onLoadMore` again and, if `hasMore` is `true`, shows a loading row below the
 	 * last row, built from each column's `loadingCell` (a text skeleton by default).
+	 * Set `bottomContent` to show your own content instead.
 	 *
 	 * Pass a next-page flag (e.g. React Query's `isFetchingNextPage`) rather than a
 	 * general fetching flag, so a refetch does not show the loading row. To keep a
@@ -118,4 +119,28 @@ export interface InfiniteScrollConfig {
 	 * @default true
 	 */
 	autoFill?: boolean;
+
+	/**
+	 * Content shown below the last row, inside the scroll area, in place of the
+	 * built-in loading row: a spinner with text, a "Load more" button, an end-of-list
+	 * message. It stays there until you change it, whatever `hasMore` and
+	 * `isLoadingMore` are, so pass the content that fits the current state.
+	 * To load pages only from a button in it, keep `hasMore` `false`, so scrolling
+	 * requests nothing.
+	 *
+	 * `undefined` keeps the built-in loading row; `null` shows nothing. It is hidden
+	 * while the whole table is `loading`, and a table without rows shows its
+	 * `emptyState` unless the next page is loading.
+	 *
+	 * @example
+	 * ```tsx
+	 * infiniteScroll={{
+	 *   hasMore,
+	 *   isLoadingMore,
+	 *   onLoadMore: fetchNextPage,
+	 *   bottomContent: hasMore ? undefined : 'End of list',
+	 * }}
+	 * ```
+	 */
+	bottomContent?: ReactNode;
 }

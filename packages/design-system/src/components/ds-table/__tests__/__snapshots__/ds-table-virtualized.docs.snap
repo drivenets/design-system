@@ -641,6 +641,128 @@ const LoadingMore = () => (
   />
 );
 
+## Custom Bottom Content
+
+### Show code
+<DsTable
+  bordered
+  columns={[
+    {
+      accessorKey: 'firstName',
+      cell: () => {},
+      header: 'First Name'
+    },
+    {
+      accessorKey: 'lastName',
+      cell: () => {},
+      header: 'Last Name'
+    },
+    {
+      accessorKey: 'age',
+      cell: () => {},
+      header: 'Age'
+    },
+    {
+      accessorKey: 'visits',
+      cell: () => {},
+      header: 'Visits'
+    },
+    {
+      accessorKey: 'status',
+      cell: () => {},
+      header: 'Status'
+    },
+    {
+      accessorKey: 'progress',
+      cell: () => {},
+      header: 'Profile Progress'
+    }
+  ]}
+  data={[
+    {
+      age: 33,
+      firstName: 'Tanner',
+      id: '1',
+      lastName: 'Linsley',
+      progress: 75,
+      status: 'single',
+      visits: 100
+    },
+    {
+      age: 28,
+      firstName: 'Kevin',
+      id: '2',
+      lastName: 'Fine',
+      progress: 50,
+      status: 'relationship',
+      visits: 200
+    },
+    {
+      age: 45,
+      firstName: 'John',
+      id: '3',
+      lastName: 'Doe',
+      progress: 90,
+      status: 'complicated',
+      visits: 50
+    },
+    {
+      age: 30,
+      firstName: 'Jane',
+      id: '4',
+      lastName: 'Smith',
+      progress: 60,
+      status: 'single',
+      visits: 150
+    },
+    {
+      age: 22,
+      firstName: 'Peter',
+      id: '5',
+      lastName: 'Jones',
+      progress: 30,
+      status: 'relationship',
+      visits: 250
+    }
+  ]}
+  expandable={false}
+  fullWidth
+  infiniteScroll={{
+    bottomContent: <DsStack alignItems="center" direction="row" gap={8}><DsSpinner size="small" /><DsTypography variant="body-sm-reg">Loading more people…</DsTypography></DsStack>,
+    hasMore: true,
+    isLoadingMore: true,
+    onLoadMore: () => {}
+  }}
+  onRowClick={() => {}}
+  stickyHeader
+  virtualized
+/>
+
+### MCP manifest
+const CustomBottomContent = () => (
+  <DsTable
+    columns={columns}
+    data={defaultData.slice(0, 5)}
+    stickyHeader
+    bordered
+    fullWidth
+    expandable={false}
+    onRowClick={fn()}
+    virtualized
+    infiniteScroll={{
+    	hasMore: true,
+    	isLoadingMore: true,
+    	onLoadMore: fn(),
+    	bottomContent: (
+    		<DsStack direction="row" gap={8} alignItems="center">
+    			<DsSpinner size="small" />
+    			<DsTypography variant="body-sm-reg">Loading more people…</DsTypography>
+    		</DsStack>
+    	),
+    }}
+  />
+);
+
 ## Virtualized Editable Table
 
 ### Show code

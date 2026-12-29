@@ -499,3 +499,251 @@ describe('DsTable infinite scroll loading row', () => {
 			.toBe(true);
 	});
 });
+
+describe('DsTable infinite scroll bottom content', () => {
+	const getContentRow = (text: string): HTMLElement => {
+		const row = page.getByText(text).element().closest('tr');
+		if (!row) {
+			throw new Error(`Expected a table row around "${text}"`);
+		}
+		return row;
+	};
+
+	it('shows custom content in place of the loading row, below the last row and across the table', async () => {
+		await page.render(
+			<div style={{ height: '600px' }}>
+				<DsTable
+					columns={columns}
+					data={generateTestData(3)}
+					virtualized
+					infiniteScroll={createInfiniteScroll({ bottomContent: 'Loading more people' })}
+				/>
+			</div>,
+		);
+
+		await expect.element(page.getByText('Loading more people')).toBeVisible();
+		expect(getLoadingRows()).toHaveLength(0);
+		expect(getBody().getAttribute('aria-busy')).toBe('true');
+
+		await expect
+			.poll(() => {
+				const lastRow = getContentRow('First3').getBoundingClientRect();
+				const { top, left, right } = getContentRow('Loading more people').getBoundingClientRect();
+				return [top - lastRow.bottom, left - lastRow.left, right - lastRow.right].map(Math.round);
+			})
+			.toEqual([0, 0, 0]);
+	});
+
+	it('replaces the built-in loading row only when it is set', async () => {
+		const renderTable = (bottomContent: InfiniteScrollConfig['bottomContent']) => (
+			<div style={{ height: '600px' }}>
+				<DsTable
+					columns={columns}
+					data={generateTestData(3)}
+					virtualized
+					infiniteScroll={createInfiniteScroll({ bottomContent })}
+				/>
+			</div>
+		);
+
+		const { rerender } = await page.render(renderTable(undefined));
+		await expect.poll(() => getLoadingRows().length).toBe(1);
+
+		await rerender(renderTable('Loading more people'));
+		await expect.element(page.getByText('Loading more people')).toBeVisible();
+		expect(getLoadingRows()).toHaveLength(0);
+
+		await rerender(renderTable(null));
+		await expect.element(page.getByText('Loading more people')).not.toBeInTheDocument();
+		await expect.element(page.getByText('First3')).toBeVisible();
+		expect(getLoadingRows()).toHaveLength(0);
+		expect(page.getByRole('row').all()).toHaveLength(4);
+	});
+
+	it('shows custom content when no page is loading', async () => {
+		await page.render(
+			<div style={{ height: '600px' }}>
+				<DsTable
+					columns={columns}
+					data={generateTestData(3)}
+					virtualized
+					infiniteScroll={createInfiniteScroll({
+						hasMore: false,
+						isLoadingMore: false,
+						bottomContent: 'End of list',
+					})}
+				/>
+			</div>,
+		);
+
+		await expect.element(page.getByText('End of list')).toBeVisible();
+		expect(getBody().hasAttribute('aria-busy')).toBe(false);
+	});
+
+	it('hides custom content while the whole table is loading', async () => {
+		const renderTable = (loading: boolean) => (
+			<div style={{ height: '600px' }}>
+				<DsTable
+					columns={columns}
+					data={generateTestData(3)}
+					virtualized
+					loading={loading}
+					infiniteScroll={createInfiniteScroll({ bottomContent: 'Loading more people' })}
+				/>
+			</div>
+		);
+
+		const { rerender } = await page.render(renderTable(false));
+		await expect.element(page.getByText('Loading more people')).toBeVisible();
+
+		await rerender(renderTable(true));
+		await expect.element(page.getByText('Loading more people')).not.toBeInTheDocument();
+	});
+
+	it('shows the empty state in place of custom content unless the first rows load', async () => {
+		const renderTable = (isLoadingMore: boolean) => (
+			<div style={{ height: '600px' }}>
+				<DsTable
+					columns={columns}
+					data={[]}
+					virtualized
+					emptyState="Nothing here"
+					infiniteScroll={createInfiniteScroll({ isLoadingMore, bottomContent: 'Custom content' })}
+				/>
+			</div>
+		);
+
+		const { rerender } = await page.render(renderTable(true));
+		await expect.element(page.getByText('Custom content')).toBeVisible();
+		await expect.element(page.getByText('Nothing here')).not.toBeInTheDocument();
+
+		await rerender(renderTable(false));
+		await expect.element(page.getByText('Nothing here')).toBeVisible();
+		await expect.element(page.getByText('Custom content')).not.toBeInTheDocument();
+	});
+
+	it('lets the user scroll content of any height fully into view, also after it grows', async () => {
+		const GrowingContent = () => {
+			const [height, setHeight] = useState(150);
+
+			return (
+				<button type="button" style={{ height }} onClick={() => setHeight(280)}>
+					Show details
+				</button>
+			);
+		};
+
+		await page.render(
+			<div style={{ height: '400px' }}>
+				<DsTable
+					columns={columns}
+					data={generateTestData(200)}
+					virtualized
+					infiniteScroll={createInfiniteScroll({ bottomContent: <GrowingContent /> })}
+				/>
+			</div>,
+		);
+
+		const container = getScrollContainer();
+		const expectContentInView = async (height: number) => {
+			await expect
+				.poll(() => {
+					container.scrollTop = container.scrollHeight;
+					const content = page.getByRole('button', { name: 'Show details' }).query();
+					if (!content) {
+						return null;
+					}
+
+					const { top, bottom } = content.getBoundingClientRect();
+					const headerBottom = getContentRow('First Name').getBoundingClientRect().bottom;
+					const contentRow = getContentRow('Show details').getBoundingClientRect();
+
+					return {
+						height: Math.round(bottom - top),
+						isFullyVisible: top >= headerBottom && bottom <= container.getBoundingClientRect().bottom + 1,
+						gapToLastRow: Math.round(
+							contentRow.top - getContentRow('First200').getBoundingClientRect().bottom,
+						),
+					};
+				})
+				.toEqual({ height, isFullyVisible: true, gapToLastRow: 0 });
+		};
+
+		await expectContentInView(150);
+		await page.getByRole('button', { name: 'Show details' }).click();
+		await expectContentInView(280);
+	});
+
+	it('keeps content in the visible width and sticky columns in place on horizontal scroll', async () => {
+		const wideColumns = columns.map((column) => Object.assign({}, column, { size: 300 }));
+
+		await page.render(
+			<div style={{ height: '600px', width: '700px' }}>
+				<DsTable
+					columns={wideColumns}
+					data={generateTestData(3)}
+					virtualized
+					stickyColumns={{ left: ['firstName'] }}
+					infiniteScroll={createInfiniteScroll({
+						bottomContent: <div style={{ width: '100%' }}>Loading more people</div>,
+					})}
+				/>
+			</div>,
+		);
+
+		const content = page.getByText('Loading more people');
+		await expect.element(content).toBeVisible();
+
+		const container = getScrollContainer();
+		const getOffsets = () => {
+			const bounds = container.getBoundingClientRect();
+			const { left, right } = content.element().getBoundingClientRect();
+			return {
+				isCentered: Math.abs(left - bounds.left - (bounds.right - right)) <= 1,
+				isInView: left >= bounds.left && right <= bounds.right,
+				stickyLeft: Math.round(
+					page.getByRole('cell', { name: 'First1' }).element().getBoundingClientRect().left - bounds.left,
+				),
+			};
+		};
+
+		for (const scrollLeft of [0, 200, container.scrollWidth - container.clientWidth]) {
+			container.scrollLeft = scrollLeft;
+			await expect.poll(() => Math.round(container.scrollLeft)).toBe(scrollLeft);
+			await expect.poll(getOffsets).toEqual({ isCentered: true, isInView: true, stickyLeft: 0 });
+		}
+	});
+
+	it('runs the controls in custom content without row callbacks', async () => {
+		const onLoadMore = vi.fn();
+		const onRowClick = vi.fn();
+		const onRowDoubleClick = vi.fn();
+
+		await page.render(
+			<div style={{ height: '600px' }}>
+				<DsTable
+					columns={columns}
+					data={generateTestData(3)}
+					virtualized
+					onRowClick={onRowClick}
+					onRowDoubleClick={onRowDoubleClick}
+					infiniteScroll={createInfiniteScroll({
+						hasMore: false,
+						isLoadingMore: false,
+						bottomContent: (
+							<button type="button" onClick={onLoadMore}>
+								Load more
+							</button>
+						),
+					})}
+				/>
+			</div>,
+		);
+
+		await page.getByRole('button', { name: 'Load more' }).dblClick();
+
+		expect(onLoadMore).toHaveBeenCalledTimes(2);
+		expect(onRowClick).not.toHaveBeenCalled();
+		expect(onRowDoubleClick).not.toHaveBeenCalled();
+	});
+});

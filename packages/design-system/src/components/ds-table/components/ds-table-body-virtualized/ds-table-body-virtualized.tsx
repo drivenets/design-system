@@ -3,6 +3,7 @@ import { constructRow, type RowSelectionState, type RowData } from '@tanstack/re
 import { useVirtualizer, type Virtualizer } from '@tanstack/react-virtual';
 import styles from './ds-table-body-virtualized.module.scss';
 import { DsTableRowVirtualized } from '../ds-table-row-virtualized';
+import { DsTableBottomRow } from '../ds-table-bottom-row';
 import type { DsTableBodyVirtualizedProps } from './ds-table-body-virtualized.types';
 import { TableBody, TableRow, TableCell } from '../core-table';
 import { useInfiniteScroll } from './use-infinite-scroll';
@@ -10,13 +11,24 @@ import { useBodyOffsetTop } from './use-body-offset-top';
 import { useDsTableContext } from '../../context/ds-table-context';
 import type { DsRow } from '../../ds-table-features';
 import { isRowExpanded } from '../../utils/row-expansion';
-import { LOADING_ROW_ID } from '../../utils/constants';
+import { BOTTOM_CONTENT_KEY, LOADING_ROW_ID } from '../../utils/constants';
 
-interface VirtualizedBodyItem<TData extends RowData> {
+interface VirtualizedRowItem<TData extends RowData> {
+	key: string;
 	row: DsRow<TData>;
 	isExpandedRowContent?: boolean;
 	isLoadingRow?: boolean;
 }
+
+interface VirtualizedBottomContentItem {
+	key: string;
+	bottomContent: ReactNode;
+}
+
+type VirtualizedBodyItem<TData extends RowData> = VirtualizedRowItem<TData> | VirtualizedBottomContentItem;
+
+const isEmptyContent = (content: ReactNode) =>
+	content === undefined || content === null || typeof content === 'boolean' || content === '';
 
 export const DsTableBodyVirtualized = <TData extends RowData>({
 	table,
@@ -35,13 +47,22 @@ export const DsTableBodyVirtualized = <TData extends RowData>({
 
 	const { rows } = table.getRowModel();
 
-	const showLoadingRow = !loading && !!infiniteScroll?.hasMore && !!infiniteScroll.isLoadingMore;
+	const isLoadingMore = !loading && !!infiniteScroll?.hasMore && !!infiniteScroll.isLoadingMore;
+	const bottomContent = infiniteScroll?.bottomContent;
+	const showBottomContent = !loading && !isEmptyContent(bottomContent) && (rows.length > 0 || isLoadingMore);
 
 	const items: VirtualizedBodyItem<TData>[] = rows.flatMap((row) =>
-		isRowExpanded(row) ? [{ row }, { row, isExpandedRowContent: true }] : [{ row }],
+		isRowExpanded(row)
+			? [
+					{ key: row.id, row },
+					{ key: `${row.id}-expanded-content`, row, isExpandedRowContent: true },
+				]
+			: [{ key: row.id, row }],
 	);
 
-	if (showLoadingRow) {
+	if (showBottomContent) {
+		items.push({ key: BOTTOM_CONTENT_KEY, bottomContent });
+	} else if (isLoadingMore && bottomContent === undefined) {
 		// Built outside the row model, so selection and row counts ignore it.
 		const loadingRow = constructRow(
 			table,
@@ -50,13 +71,10 @@ export const DsTableBodyVirtualized = <TData extends RowData>({
 			rows.length,
 			0,
 		);
-		items.push({ row: loadingRow, isLoadingRow: true });
+		items.push({ key: LOADING_ROW_ID, row: loadingRow, isLoadingRow: true });
 	}
 
-	const getItemKey = (index: number) => {
-		const item = items[index];
-		return item ? `${item.row.id}${item.isExpandedRowContent ? '-expanded-content' : ''}` : String(index);
-	};
+	const getItemKey = (index: number) => items[index]?.key ?? String(index);
 
 	const { loadDataIfNeeded } = useInfiniteScroll(
 		scrollContainerRef,
@@ -128,7 +146,8 @@ export const DsTableBodyVirtualized = <TData extends RowData>({
 			rowHeightsMapRef={rowHeightsMapRef}
 			rowVirtualizer={rowVirtualizer}
 			items={items}
-			isBusy={loading || showLoadingRow}
+			columnCount={table.getVisibleLeafColumns().length}
+			isBusy={loading || isLoadingMore}
 			emptyState={emptyState}
 			rowSelection={rowSelection}
 		/>
@@ -141,6 +160,7 @@ interface DsTableBodyProps<TData extends RowData> {
 	rowsMapRef: RefObject<Map<string, HTMLTableRowElement>>;
 	rowHeightsMapRef: RefObject<Map<string, number>>;
 	items: VirtualizedBodyItem<TData>[];
+	columnCount: number;
 	isBusy?: boolean;
 	emptyState?: ReactNode;
 	rowSelection: RowSelectionState;
@@ -152,6 +172,7 @@ export function DsTableBody<TData extends RowData>({
 	rowsMapRef,
 	rowHeightsMapRef,
 	items,
+	columnCount,
 	isBusy,
 	emptyState,
 	rowSelection,
@@ -163,6 +184,18 @@ export function DsTableBody<TData extends RowData>({
 	// getVirtualItems() transiently returns [] while the virtualizer re-measures
 	// after a `data` swap; rendering nothing for that frame avoids an empty-state flash.
 	const hasNoItems = items.length === 0;
+
+	const registerRow = (key: string, row: HTMLTableRowElement | null) => {
+		if (row) {
+			rowVirtualizer.measureElement(row); // measure dynamic row height
+			rowsMapRef.current.set(key, row); // store ref for virtualizer to apply scrolling transforms
+
+			const height = row.getBoundingClientRect().height;
+			rowHeightsMapRef.current.set(key, height); // store height for virtualizer to estimate size
+		} else {
+			rowsMapRef.current.delete(key);
+		}
+	};
 
 	return (
 		// The body takes the full virtual height so the scroll container (and the
@@ -181,6 +214,21 @@ export function DsTableBody<TData extends RowData>({
 						return null;
 					}
 
+					const rowRef = (row: HTMLTableRowElement | null) => registerRow(String(virtualRow.key), row);
+
+					if ('bottomContent' in item) {
+						return (
+							<DsTableBottomRow
+								key={virtualRow.key}
+								ref={rowRef}
+								index={virtualRow.index}
+								columnCount={columnCount}
+							>
+								{item.bottomContent}
+							</DsTableBottomRow>
+						);
+					}
+
 					return (
 						<DsTableRowVirtualized
 							key={virtualRow.key}
@@ -188,9 +236,7 @@ export function DsTableBody<TData extends RowData>({
 							isSelected={!!rowSelection[item.row.id]}
 							isExpandedRowContent={item.isExpandedRowContent}
 							isLoadingRow={item.isLoadingRow}
-							rowsMapRef={rowsMapRef}
-							rowHeightsMapRef={rowHeightsMapRef}
-							rowVirtualizer={rowVirtualizer}
+							rowRef={rowRef}
 							virtualRow={virtualRow}
 						/>
 					);
