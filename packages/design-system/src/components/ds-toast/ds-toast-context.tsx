@@ -43,7 +43,7 @@ const DsToastContext = createContext<DsToastContextType | null>(null);
 const createToastFactory = (toaster: CreateToasterReturn) => (toast: DsToastProps) =>
 	toaster.create({
 		...toast,
-		type: toast.variant,
+		type: toast.variant ?? 'info',
 		duration: toast.persistent ? Infinity : toast.duration || 6000,
 	});
 
