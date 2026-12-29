@@ -37745,13 +37745,19 @@
           "id": "components-toast--no-title",
           "name": "No Title",
           "snippet": "const NoTitle = () => {\n\tconst ToastTrigger = () => {\n\t\tconst { createToast } = useToaster();\n\n\t\treturn (\n\t\t\t<DsButton\n\t\t\t\tdesign=\"v1.2\"\n\t\t\t\tvariant=\"filled\"\n\t\t\t\tonClick={() =>\n\t\t\t\t\tcreateToast({\n\t\t\t\t\t\tvariant: 'warning',\n\t\t\t\t\t\tdescription: 'Something went wrong. Please try again.',\n\t\t\t\t\t})\n\t\t\t\t}\n\t\t\t>\n\t\t\t\tShow toast without title\n\t\t\t</DsButton>\n\t\t);\n\t};\n\n\treturn (\n\t\t<DsToastProvider>\n\t\t\t<ToastTrigger />\n\t\t</DsToastProvider>\n\t);\n};",
-          "description": "Omit `title` for a compact, single-line toast that shows only the description."
+          "description": "Omit `title` for the minimal layout: a single line with the icon, the message and the close button."
+        },
+        {
+          "id": "components-toast--minimal-with-action",
+          "name": "Minimal With Action",
+          "snippet": "const MinimalWithAction = () => {\n\tconst ToastTrigger = () => {\n\t\tconst { createToast, dismissToast } = useToaster();\n\n\t\tconst showToast = () => {\n\t\t\tconst id = createToast({\n\t\t\t\tvariant: 'success',\n\t\t\t\tdescription: 'Item deleted.',\n\t\t\t\tpersistent: true,\n\t\t\t\tactions: (\n\t\t\t\t\t<DsButtonV3 variant=\"secondary\" color=\"light\" size=\"small\" onClick={() => dismissToast(id)}>\n\t\t\t\t\t\tUndo\n\t\t\t\t\t</DsButtonV3>\n\t\t\t\t),\n\t\t\t});\n\t\t};\n\n\t\treturn (\n\t\t\t<DsButton design=\"v1.2\" variant=\"filled\" onClick={showToast}>\n\t\t\t\tShow toast with inline action\n\t\t\t</DsButton>\n\t\t);\n\t};\n\n\treturn (\n\t\t<DsToastProvider>\n\t\t\t<ToastTrigger />\n\t\t</DsToastProvider>\n\t);\n};",
+          "description": "Without a title, pass a single small secondary action. It sits inline, before the close button."
         },
         {
           "id": "components-toast--with-actions",
           "name": "With Actions",
           "snippet": "const WithActions = () => {\n\tconst ToastTrigger = () => {\n\t\tconst { createToast, dismissToast } = useToaster();\n\n\t\tconst showToast = () => {\n\t\t\tconst id = createToast({\n\t\t\t\tvariant: 'warning',\n\t\t\t\ttitle: 'File upload failed',\n\t\t\t\tdescription: 'Your file could not be uploaded.',\n\t\t\t\tpersistent: true,\n\t\t\t\tactions: (\n\t\t\t\t\t<>\n\t\t\t\t\t\t<DsButtonV3 variant=\"tertiary\" color=\"light\" size=\"small\" onClick={() => dismissToast(id)}>\n\t\t\t\t\t\t\tCancel\n\t\t\t\t\t\t</DsButtonV3>\n\t\t\t\t\t\t<DsButtonV3 variant=\"secondary\" color=\"light\" size=\"small\" onClick={() => dismissToast(id)}>\n\t\t\t\t\t\t\tRetry\n\t\t\t\t\t\t</DsButtonV3>\n\t\t\t\t\t</>\n\t\t\t\t),\n\t\t\t});\n\t\t};\n\n\t\treturn (\n\t\t\t<DsButton design=\"v1.2\" variant=\"filled\" onClick={showToast}>\n\t\t\t\tShow toast with actions\n\t\t\t</DsButton>\n\t\t);\n\t};\n\n\treturn (\n\t\t<DsToastProvider>\n\t\t\t<ToastTrigger />\n\t\t</DsToastProvider>\n\t);\n};",
-          "description": "Pass up to two small `color=\"light\"` `DsButtonV3` actions: tertiary first, secondary last.\nHandlers usually call `dismissToast(id)`; pair actions with `persistent` so the toast waits."
+          "description": "With a title, pass up to two small `color=\"light\"` `DsButtonV3` actions: tertiary first, secondary last.\nThey sit right-aligned below the message. Handlers usually call `dismissToast(id)`; pair actions with\n`persistent` so the toast waits."
         },
         {
           "id": "components-toast--long-content",
@@ -39377,6 +39383,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 3591
+    "durationMs": 3989
   }
 }
