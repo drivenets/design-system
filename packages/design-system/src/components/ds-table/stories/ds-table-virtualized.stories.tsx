@@ -353,11 +353,11 @@ export const LoadingMore: Story = {
 };
 
 /**
- * Set `infiniteScroll.bottomContent` to show your own content below the last row
+ * Set `infiniteScroll.loadingComponent` to show your own content below the last row
  * in place of the skeleton row, such as a spinner with text. It stays there until
  * you change it, so it also suits a "Load more" button or an end-of-list message.
  */
-export const CustomBottomContent: Story = {
+export const CustomLoadingComponent: Story = {
 	args: {
 		virtualized: true,
 		data: defaultData.slice(0, 5),
@@ -365,7 +365,7 @@ export const CustomBottomContent: Story = {
 			hasMore: true,
 			isLoadingMore: true,
 			onLoadMore: fn(),
-			bottomContent: (
+			loadingComponent: (
 				<DsStack direction="row" gap={8} alignItems="center">
 					<DsSpinner size="small" />
 					<DsTypography variant="body-sm-reg">Loading more people…</DsTypography>

@@ -641,7 +641,7 @@ const LoadingMore = () => (
   />
 );
 
-## Custom Bottom Content
+## Custom Loading Component
 
 ### Show code
 <DsTable
@@ -728,9 +728,9 @@ const LoadingMore = () => (
   expandable={false}
   fullWidth
   infiniteScroll={{
-    bottomContent: <DsStack alignItems="center" direction="row" gap={8}><DsSpinner size="small" /><DsTypography variant="body-sm-reg">Loading more people…</DsTypography></DsStack>,
     hasMore: true,
     isLoadingMore: true,
+    loadingComponent: <DsStack alignItems="center" direction="row" gap={8}><DsSpinner size="small" /><DsTypography variant="body-sm-reg">Loading more people…</DsTypography></DsStack>,
     onLoadMore: () => {}
   }}
   onRowClick={() => {}}
@@ -739,7 +739,7 @@ const LoadingMore = () => (
 />
 
 ### MCP manifest
-const CustomBottomContent = () => (
+const CustomLoadingComponent = () => (
   <DsTable
     columns={columns}
     data={defaultData.slice(0, 5)}
@@ -753,7 +753,7 @@ const CustomBottomContent = () => (
     	hasMore: true,
     	isLoadingMore: true,
     	onLoadMore: fn(),
-    	bottomContent: (
+    	loadingComponent: (
     		<DsStack direction="row" gap={8} alignItems="center">
     			<DsSpinner size="small" />
     			<DsTypography variant="body-sm-reg">Loading more people…</DsTypography>

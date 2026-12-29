@@ -11,7 +11,7 @@ import { useBodyOffsetTop } from './use-body-offset-top';
 import { useDsTableContext } from '../../context/ds-table-context';
 import type { DsRow } from '../../ds-table-features';
 import { isRowExpanded } from '../../utils/row-expansion';
-import { BOTTOM_CONTENT_KEY, LOADING_ROW_ID } from '../../utils/constants';
+import { LOADING_COMPONENT_KEY, LOADING_ROW_ID } from '../../utils/constants';
 
 interface VirtualizedRowItem<TData extends RowData> {
 	key: string;
@@ -20,12 +20,12 @@ interface VirtualizedRowItem<TData extends RowData> {
 	isLoadingRow?: boolean;
 }
 
-interface VirtualizedBottomContentItem {
+interface VirtualizedLoadingComponentItem {
 	key: string;
-	bottomContent: ReactNode;
+	loadingComponent: ReactNode;
 }
 
-type VirtualizedBodyItem<TData extends RowData> = VirtualizedRowItem<TData> | VirtualizedBottomContentItem;
+type VirtualizedBodyItem<TData extends RowData> = VirtualizedRowItem<TData> | VirtualizedLoadingComponentItem;
 
 const isEmptyContent = (content: ReactNode) =>
 	content === undefined || content === null || typeof content === 'boolean' || content === '';
@@ -47,10 +47,11 @@ export const DsTableBodyVirtualized = <TData extends RowData>({
 
 	const { rows } = table.getRowModel();
 
-	const bottomContent = infiniteScroll?.bottomContent;
+	const loadingComponent = infiniteScroll?.loadingComponent;
 	const isLoadingMore =
-		!loading && !!infiniteScroll?.isLoadingMore && (infiniteScroll.hasMore || bottomContent !== undefined);
-	const showBottomContent = !loading && !isEmptyContent(bottomContent) && (rows.length > 0 || isLoadingMore);
+		!loading && !!infiniteScroll?.isLoadingMore && (infiniteScroll.hasMore || loadingComponent !== undefined);
+	const showLoadingComponent =
+		!loading && !isEmptyContent(loadingComponent) && (rows.length > 0 || isLoadingMore);
 
 	const items: VirtualizedBodyItem<TData>[] = rows.flatMap((row) =>
 		isRowExpanded(row)
@@ -61,9 +62,9 @@ export const DsTableBodyVirtualized = <TData extends RowData>({
 			: [{ key: row.id, row }],
 	);
 
-	if (showBottomContent) {
-		items.push({ key: BOTTOM_CONTENT_KEY, bottomContent });
-	} else if (isLoadingMore && bottomContent === undefined) {
+	if (showLoadingComponent) {
+		items.push({ key: LOADING_COMPONENT_KEY, loadingComponent });
+	} else if (isLoadingMore && loadingComponent === undefined) {
 		// Built outside the row model, so selection and row counts ignore it.
 		const loadingRow = constructRow(
 			table,
@@ -80,7 +81,7 @@ export const DsTableBodyVirtualized = <TData extends RowData>({
 		const indexes = defaultRangeExtractor(range);
 		const lastIndex = range.count - 1;
 
-		return showBottomContent && indexes.at(-1) !== lastIndex ? [...indexes, lastIndex] : indexes;
+		return showLoadingComponent && indexes.at(-1) !== lastIndex ? [...indexes, lastIndex] : indexes;
 	};
 
 	const getItemKey = (index: number) => items[index]?.key ?? String(index);
@@ -224,7 +225,7 @@ export function DsTableBody<TData extends RowData>({
 
 					const rowRef = (row: HTMLTableRowElement | null) => registerRow(String(virtualRow.key), row);
 
-					if ('bottomContent' in item) {
+					if ('loadingComponent' in item) {
 						return (
 							<DsTableBottomRow
 								key={virtualRow.key}
@@ -232,7 +233,7 @@ export function DsTableBody<TData extends RowData>({
 								index={virtualRow.index}
 								columnCount={columnCount}
 							>
-								{item.bottomContent}
+								{item.loadingComponent}
 							</DsTableBottomRow>
 						);
 					}

@@ -92,9 +92,9 @@ export const SKELETON_ROW_COUNT = 5;
 export const LOADING_ROW_ID = 'ds-table-loading-more';
 
 /**
- * Virtualizer key of the row that holds `infiniteScroll.bottomContent`.
+ * Virtualizer key of the row that holds `infiniteScroll.loadingComponent`.
  */
-export const BOTTOM_CONTENT_KEY = 'ds-table-bottom-content';
+export const LOADING_COMPONENT_KEY = 'ds-table-loading-component';
 
 /**
  * Default minimum width (in px) a column can be dragged to when

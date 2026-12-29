@@ -85,7 +85,7 @@ export interface InfiniteScrollConfig {
 	 * Whether the next page is being fetched. While `true`, the Table will not call
 	 * `onLoadMore` again and, if `hasMore` is `true`, shows a loading row below the
 	 * last row, built from each column's `loadingCell` (a text skeleton by default).
-	 * Set `bottomContent` to show your own content instead.
+	 * Set `loadingComponent` to show your own content instead.
 	 *
 	 * Pass a next-page flag (e.g. React Query's `isFetchingNextPage`) rather than a
 	 * general fetching flag, so a refetch does not show the loading row. To keep a
@@ -142,9 +142,9 @@ export interface InfiniteScrollConfig {
 	 *   hasMore,
 	 *   isLoadingMore,
 	 *   onLoadMore: fetchNextPage,
-	 *   bottomContent: hasMore ? undefined : 'End of list',
+	 *   loadingComponent: hasMore ? undefined : 'End of list',
 	 * }}
 	 * ```
 	 */
-	bottomContent?: ReactNode;
+	loadingComponent?: ReactNode;
 }

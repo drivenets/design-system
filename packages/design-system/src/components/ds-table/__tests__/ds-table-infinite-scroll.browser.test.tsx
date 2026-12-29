@@ -500,7 +500,7 @@ describe('DsTable infinite scroll loading row', () => {
 	});
 });
 
-describe('DsTable infinite scroll bottom content', () => {
+describe('DsTable infinite scroll loading component', () => {
 	const getContentRow = (text: string): HTMLElement => {
 		const row = page.getByText(text).element().closest('tr');
 		if (!row) {
@@ -516,7 +516,7 @@ describe('DsTable infinite scroll bottom content', () => {
 					columns={columns}
 					data={generateTestData(3)}
 					virtualized
-					infiniteScroll={createInfiniteScroll({ bottomContent: 'Loading more people' })}
+					infiniteScroll={createInfiniteScroll({ loadingComponent: 'Loading more people' })}
 				/>
 			</div>,
 		);
@@ -535,13 +535,13 @@ describe('DsTable infinite scroll bottom content', () => {
 	});
 
 	it('replaces the built-in loading row only when it is set', async () => {
-		const renderTable = (bottomContent: InfiniteScrollConfig['bottomContent']) => (
+		const renderTable = (loadingComponent: InfiniteScrollConfig['loadingComponent']) => (
 			<div style={{ height: '600px' }}>
 				<DsTable
 					columns={columns}
 					data={generateTestData(3)}
 					virtualized
-					infiniteScroll={createInfiniteScroll({ bottomContent })}
+					infiniteScroll={createInfiniteScroll({ loadingComponent })}
 				/>
 			</div>
 		);
@@ -570,7 +570,7 @@ describe('DsTable infinite scroll bottom content', () => {
 					infiniteScroll={createInfiniteScroll({
 						hasMore: false,
 						isLoadingMore: false,
-						bottomContent: 'End of list',
+						loadingComponent: 'End of list',
 					})}
 				/>
 			</div>,
@@ -588,7 +588,7 @@ describe('DsTable infinite scroll bottom content', () => {
 					data={generateTestData(rowCount)}
 					virtualized
 					emptyState="Nothing here"
-					infiniteScroll={createInfiniteScroll({ hasMore: false, bottomContent: 'Loading more people' })}
+					infiniteScroll={createInfiniteScroll({ hasMore: false, loadingComponent: 'Loading more people' })}
 				/>
 			</div>,
 		);
@@ -606,7 +606,7 @@ describe('DsTable infinite scroll bottom content', () => {
 					data={generateTestData(3)}
 					virtualized
 					infiniteScroll={createInfiniteScroll({
-						bottomContent: <div style={{ flex: 'none', width: 900 }}>Loading more people</div>,
+						loadingComponent: <div style={{ flex: 'none', width: 900 }}>Loading more people</div>,
 					})}
 				/>
 			</div>,
@@ -627,7 +627,7 @@ describe('DsTable infinite scroll bottom content', () => {
 					data={generateTestData(3)}
 					virtualized
 					loading={loading}
-					infiniteScroll={createInfiniteScroll({ bottomContent: 'Loading more people' })}
+					infiniteScroll={createInfiniteScroll({ loadingComponent: 'Loading more people' })}
 				/>
 			</div>
 		);
@@ -642,7 +642,7 @@ describe('DsTable infinite scroll bottom content', () => {
 	it('shows the empty state in place of custom content unless the first rows load', async () => {
 		const renderTable = (
 			isLoadingMore: boolean,
-			bottomContent: InfiniteScrollConfig['bottomContent'] = 'Custom content',
+			loadingComponent: InfiniteScrollConfig['loadingComponent'] = 'Custom content',
 		) => (
 			<div style={{ height: '600px' }}>
 				<DsTable
@@ -650,7 +650,7 @@ describe('DsTable infinite scroll bottom content', () => {
 					data={[]}
 					virtualized
 					emptyState="Nothing here"
-					infiniteScroll={createInfiniteScroll({ isLoadingMore, bottomContent })}
+					infiniteScroll={createInfiniteScroll({ isLoadingMore, loadingComponent })}
 				/>
 			</div>
 		);
@@ -685,7 +685,7 @@ describe('DsTable infinite scroll bottom content', () => {
 					columns={columns}
 					data={generateTestData(200)}
 					virtualized
-					infiniteScroll={createInfiniteScroll({ bottomContent: <GrowingContent /> })}
+					infiniteScroll={createInfiniteScroll({ loadingComponent: <GrowingContent /> })}
 				/>
 			</div>,
 		);
@@ -736,7 +736,7 @@ describe('DsTable infinite scroll bottom content', () => {
 					virtualized
 					stickyColumns={{ left: ['firstName'] }}
 					infiniteScroll={createInfiniteScroll({
-						bottomContent: <div style={{ width: '100%' }}>Loading more people</div>,
+						loadingComponent: <div style={{ width: '100%' }}>Loading more people</div>,
 					})}
 				/>
 			</div>,
@@ -778,7 +778,7 @@ describe('DsTable infinite scroll bottom content', () => {
 						infiniteScroll={createInfiniteScroll({
 							hasMore: false,
 							isLoadingMore: false,
-							bottomContent: (
+							loadingComponent: (
 								<button type="button" onClick={() => setCount((current) => current + 100)}>
 									Load more
 								</button>
@@ -818,7 +818,7 @@ describe('DsTable infinite scroll bottom content', () => {
 					infiniteScroll={createInfiniteScroll({
 						hasMore: false,
 						isLoadingMore: false,
-						bottomContent: (
+						loadingComponent: (
 							<button type="button" onClick={onLoadMore}>
 								Load more
 							</button>
