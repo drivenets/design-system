@@ -157,7 +157,7 @@ describe('DsTable Virtualized', () => {
 			</div>,
 		);
 
-		await page.getByRole('button', { name: 'chevron_right' }).nth(0).click();
+		await page.getByRole('button', { name: 'Expand row' }).nth(0).click();
 		await expect.element(page.getByText('Expanded: First1')).toBeVisible();
 
 		const scrollContainer = document.querySelector('[class*="virtualizedContainer"]');
@@ -199,9 +199,41 @@ describe('DsTable Virtualized', () => {
 		await expect.element(page.getByText('Expanded: First1')).not.toBeInTheDocument();
 		await expect.element(page.getByText('Expanded: First2')).toBeVisible();
 
-		await page.getByRole('button', { name: 'chevron_right' }).nth(1).click();
+		await page.getByRole('button', { name: 'Collapse row' }).click();
 		await expect.element(page.getByText('Expanded: First2')).not.toBeInTheDocument();
 		expect(tableRef.current?.getExpandedRowIds()).toEqual([]);
+	});
+
+	it('should name the expander per row and expose its state when virtualized', async () => {
+		const tableRef: { current: DsTableApi<Person> | null } = { current: null };
+
+		await page.render(
+			<div style={{ height: '400px' }}>
+				<DsTable
+					ref={tableRef}
+					columns={columns}
+					data={largeData}
+					virtualized
+					expandable
+					renderExpandedRow={(row) => <div>Expanded: {row.firstName}</div>}
+					locale={{
+						expandRow: (row) => `Expand row ${row.id}`,
+						collapseRow: (row) => `Collapse row ${row.id}`,
+					}}
+				/>
+			</div>,
+		);
+
+		const expandSecond = page.getByRole('button', { name: 'Expand row 2', exact: true });
+		const collapseSecond = page.getByRole('button', { name: 'Collapse row 2', exact: true });
+
+		await expect.element(expandSecond).toHaveAttribute('aria-expanded', 'false');
+
+		await expandSecond.click();
+		await expect.element(collapseSecond).toHaveAttribute('aria-expanded', 'true');
+
+		tableRef.current?.collapseAllRows();
+		await expect.element(expandSecond).toHaveAttribute('aria-expanded', 'false');
 	});
 
 	it('should render expanded content only for expandable rows after expandAllRows when virtualized', async () => {
