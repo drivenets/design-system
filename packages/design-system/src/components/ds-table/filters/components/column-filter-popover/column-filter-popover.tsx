@@ -68,7 +68,13 @@ export const DsTableColumnFilterPopover = ({
 					data-active={hasActiveFilter ? 'true' : undefined}
 					onClick={(event) => event.stopPropagation()}
 				>
-					<DsIcon icon="filter_alt" variant="outlined" filled={hasActiveFilter} size="tiny" />
+					<DsIcon
+						icon="filter_alt"
+						variant="outlined"
+						filled={hasActiveFilter}
+						color={hasActiveFilter ? 'action' : undefined}
+						size="tiny"
+					/>
 				</DsButtonV3>
 			</Popover.Trigger>
 

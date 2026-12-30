@@ -1,7 +1,9 @@
 import { createRef, type FormEvent } from 'react';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { buttonV3Colors, buttonV3Variants, DsButtonV3 } from '../index';
+import { buttonV3Colors, buttonV3Sizes, buttonV3Variants, DsButtonV3 } from '../index';
+import { DsDropdownMenu } from '../../ds-dropdown-menu';
+import { DsPopover } from '../../ds-popover';
 import { DsTooltip } from '../../ds-tooltip';
 
 describe('DsButtonV3', () => {
@@ -274,13 +276,208 @@ describe('DsButtonV3', () => {
 	});
 });
 
-const REASON = 'You need edit access to delete this item';
-
 // `userEvent.tab()` presses Tab in the top-level page, which reaches the test frame only once it has focus.
 const tabIntoFrame = async () => {
 	window.focus();
 	await userEvent.tab();
 };
+
+const TRAILING_ICON = 'keyboard_arrow_down';
+
+describe('DsButtonV3 trailingIcon', () => {
+	it('renders after the label without joining the accessible name', async () => {
+		await page.render(
+			<DsButtonV3 icon="add" trailingIcon={TRAILING_ICON}>
+				Create
+			</DsButtonV3>,
+		);
+
+		const button = page.getByRole('button', { name: 'Create' });
+
+		await expect.element(button).toHaveAccessibleName('Create');
+		expect(button.element().textContent).toBe(`addCreate${TRAILING_ICON}`);
+	});
+
+	it('is not the icon-only layout when set next to a leading icon without a label', async () => {
+		await page.render(<DsButtonV3 icon="filter_list" trailingIcon={TRAILING_ICON} aria-label="Filters" />);
+
+		await expect.element(page.getByRole('button', { name: 'Filters' })).not.toHaveAttribute('data-icon-only');
+	});
+
+	it('stays while the spinner replaces the leading icon', async () => {
+		await page.render(
+			<DsButtonV3 loading icon="add" trailingIcon={TRAILING_ICON}>
+				Create
+			</DsButtonV3>,
+		);
+
+		expect(page.getByRole('button', { name: 'Create' }).element().textContent).toBe(`Create${TRAILING_ICON}`);
+	});
+
+	it('opens the menu of the DsDropdownMenu.Trigger around the button when clicked', async () => {
+		await page.render(
+			<DsDropdownMenu.Root>
+				<DsDropdownMenu.Trigger asChild>
+					<DsButtonV3 trailingIcon={TRAILING_ICON}>Actions</DsButtonV3>
+				</DsDropdownMenu.Trigger>
+				<DsDropdownMenu.Content>
+					<DsDropdownMenu.Item value="edit">Edit</DsDropdownMenu.Item>
+				</DsDropdownMenu.Content>
+			</DsDropdownMenu.Root>,
+		);
+
+		const button = page.getByRole('button', { name: 'Actions' });
+
+		await expect.element(button).toHaveAttribute('aria-haspopup', 'menu');
+
+		await button.getByText(TRAILING_ICON).click();
+
+		await expect.element(page.getByRole('menuitem', { name: 'Edit' })).toBeVisible();
+		await expect.element(button).toHaveAttribute('aria-expanded', 'true');
+	});
+
+	it('opens the panel of the DsPopover.Trigger around the button when clicked', async () => {
+		await page.render(
+			<DsPopover.Root>
+				<DsPopover.Trigger>
+					<DsButtonV3 trailingIcon={TRAILING_ICON}>Details</DsButtonV3>
+				</DsPopover.Trigger>
+				<DsPopover.Panel>
+					<DsPopover.Content>Last updated today</DsPopover.Content>
+				</DsPopover.Panel>
+			</DsPopover.Root>,
+		);
+
+		const button = page.getByRole('button', { name: 'Details' });
+
+		await button.getByText(TRAILING_ICON).click();
+
+		await expect.element(page.getByText('Last updated today')).toBeVisible();
+		await expect.element(button).toHaveAttribute('aria-expanded', 'true');
+	});
+});
+
+const tokenColor = (token: string) => {
+	const probe = document.createElement('span');
+
+	probe.style.color = `var(--${token})`;
+	document.body.append(probe);
+
+	const { color } = getComputedStyle(probe);
+
+	probe.remove();
+
+	return color;
+};
+
+describe('DsButtonV3 look', () => {
+	it.each([
+		{
+			color: 'default',
+			variant: 'secondary',
+			text: 'font-action',
+			hover: 'background-tertiary-hover',
+			pressed: 'background-tertiary-selected-weak',
+			ring: 'border-action-primary',
+		},
+		{
+			color: 'default',
+			variant: 'tertiary',
+			text: 'font-secondary',
+			hover: 'background-tertiary-hover',
+			pressed: 'background-tertiary-selected-weak',
+			ring: 'border-action-primary',
+		},
+		{
+			color: 'light',
+			variant: 'primary',
+			text: 'font-on-action',
+			hover: 'background-light-hover',
+			pressed: 'background-light-active',
+			ring: 'outline-inverse',
+		},
+		{
+			color: 'light',
+			variant: 'secondary',
+			text: 'font-on-action',
+			hover: 'background-secondary-subtle-light-hover',
+			pressed: 'background-secondary-subtle-light-active',
+			ring: 'outline-inverse',
+		},
+		{
+			color: 'light',
+			variant: 'tertiary',
+			text: 'font-on-action',
+			hover: 'background-secondary-subtle-light-hover',
+			pressed: 'background-secondary-subtle-light-active',
+			ring: 'outline-inverse',
+		},
+	] as const)(
+		'$color $variant keeps its text color and changes background on hover, focus and selected',
+		async ({ color, variant, text, hover, pressed, ring }) => {
+			await page.render(
+				<>
+					<DsButtonV3 color={color} variant={variant}>
+						Plain
+					</DsButtonV3>
+					<DsButtonV3 color={color} variant={variant} selected>
+						Pressed
+					</DsButtonV3>
+				</>,
+			);
+
+			const plain = page.getByRole('button', { name: 'Plain' });
+			const textColor = tokenColor(text);
+
+			await expect.element(plain).toHaveStyle({ color: textColor });
+			await expect
+				.element(page.getByRole('button', { name: 'Pressed' }))
+				.toHaveStyle({ color: textColor, backgroundColor: tokenColor(pressed) });
+
+			await plain.hover();
+			await expect.element(plain).toHaveStyle({ color: textColor, backgroundColor: tokenColor(hover) });
+			await plain.unhover();
+
+			await tabIntoFrame();
+			await expect.element(plain).toHaveFocus();
+			await expect.element(plain).toHaveStyle({
+				color: textColor,
+				backgroundColor: tokenColor(hover),
+				outlineColor: tokenColor(ring),
+			});
+		},
+	);
+
+	it('tiny with a label is as high as its icon', async () => {
+		await page.render(
+			<DsButtonV3 size="tiny" variant="secondary" icon="add" trailingIcon={TRAILING_ICON}>
+				Create
+			</DsButtonV3>,
+		);
+
+		expect(page.getByRole('button', { name: 'Create' }).element().getBoundingClientRect().height).toBe(16);
+	});
+
+	it('shows a 16px spinner in every size', async () => {
+		await page.render(
+			<>
+				{buttonV3Sizes.map((size) => (
+					<DsButtonV3 key={size} size={size} loading>
+						{size}
+					</DsButtonV3>
+				))}
+			</>,
+		);
+
+		for (const size of buttonV3Sizes) {
+			const spinner = page.getByRole('button', { name: size }).element().querySelector('svg');
+
+			expect(spinner && getComputedStyle(spinner).width).toBe('16px');
+		}
+	});
+});
+
+const REASON = 'You need edit access to delete this item';
 
 // `color="light"` has no `primary-subtle`.
 const colorVariantPairs = buttonV3Colors.flatMap((color) =>

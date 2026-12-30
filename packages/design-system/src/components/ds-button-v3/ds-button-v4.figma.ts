@@ -49,6 +49,8 @@ const highEmphasis =
 	structure.type === 'INSTANCE' ? structure.getEnum('high-emphasis', { true: true, false: false }) : false;
 
 const showIcon = structure.type === 'INSTANCE' ? structure.getBoolean('isIconBefore') : false;
+const showIconAfter = structure.type === 'INSTANCE' ? structure.getBoolean('isIconAfter') : false;
+const showChevron = structure.type === 'INSTANCE' ? structure.getBoolean('dropdown') : false;
 
 // `DsButtonV3.icon` is an icon-name string. Swapped icons keep the placeholder layer
 // name (e.g. `DAP_GM_O_check_circle`), so resolve via Code Connect ID or metadata.
@@ -101,10 +103,16 @@ const iconFromChild =
 		: undefined;
 const icon = iconFromSwap ?? (iconFromChild ? resolveIcon(iconFromChild) : undefined);
 
+const iconAfter = structure.type === 'INSTANCE' ? structure.getInstanceSwap('iconAfter') : undefined;
+const iconAfterName = showIconAfter && iconAfter?.type === 'INSTANCE' ? resolveIcon(iconAfter) : undefined;
+// Figma can show both; `DsButtonV3` has one trailing icon, and the chevron says what the button does.
+const trailingIcon = showChevron ? 'keyboard_arrow_down' : iconAfterName;
+
 const labelNode = instance.findText('Button', { traverseInstances: true });
 const label = labelNode.type === 'TEXT' ? labelNode.textContent : 'Button';
 
 const iconProp = icon ? figma.code` icon="${icon}"` : '';
+const trailingIconProp = trailingIcon ? figma.code` trailingIcon="${trailingIcon}"` : '';
 const disabledProp = disabled ? ' disabled' : '';
 const loadingProp = loading ? ' loading' : '';
 const highEmphasisProp = highEmphasis ? ' highEmphasis' : '';
@@ -113,8 +121,8 @@ export default {
 	example: iconOnly
 		? figma.code`<DsButtonV3 variant="${variant}" color="${color}" size="${size}"${disabledProp}${loadingProp}${highEmphasisProp}${iconProp} aria-label="${label}" />`
 		: showIcon && icon
-			? figma.code`<DsButtonV3 variant="${variant}" color="${color}" size="${size}"${disabledProp}${loadingProp}${highEmphasisProp} icon="${icon}">${label}</DsButtonV3>`
-			: figma.code`<DsButtonV3 variant="${variant}" color="${color}" size="${size}"${disabledProp}${loadingProp}${highEmphasisProp}>${label}</DsButtonV3>`,
+			? figma.code`<DsButtonV3 variant="${variant}" color="${color}" size="${size}"${disabledProp}${loadingProp}${highEmphasisProp} icon="${icon}"${trailingIconProp}>${label}</DsButtonV3>`
+			: figma.code`<DsButtonV3 variant="${variant}" color="${color}" size="${size}"${disabledProp}${loadingProp}${highEmphasisProp}${trailingIconProp}>${label}</DsButtonV3>`,
 	imports: ["import { DsButtonV3 } from '@drivenets/design-system';"],
 	id: 'ds-button-v4',
 	metadata: { nestable: true },

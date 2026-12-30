@@ -10,6 +10,8 @@ import {
 	buttonV3Variants,
 } from './ds-button-v3.types';
 import storyStyles from './ds-button-v3.stories.module.scss';
+import { DsDropdownMenu } from '../ds-dropdown-menu';
+import { DsPopover } from '../ds-popover';
 import { DsStack } from '../ds-stack';
 import { DsTooltip } from '../ds-tooltip';
 
@@ -100,6 +102,59 @@ export const IconOnly: Story = {
 		icon: 'check_circle',
 		'aria-label': 'Confirm',
 	},
+};
+
+/**
+ * Decorative icon after the label. Use a chevron to show that the button opens something, or
+ * another icon to support the label.
+ */
+export const TrailingIcon: Story = {
+	args: {
+		color: 'default',
+		variant: 'secondary',
+		size: 'medium',
+		trailingIcon: 'arrow_forward',
+		children: 'Next step',
+	},
+};
+
+/**
+ * The button only draws the chevron. `DsDropdownMenu.Trigger` with `asChild` opens the menu on a
+ * click anywhere on the button, chevron included, and sets `aria-haspopup` and `aria-expanded`.
+ */
+export const MenuTrigger: Story = {
+	render: () => (
+		<DsDropdownMenu.Root>
+			<DsDropdownMenu.Trigger asChild>
+				<DsButtonV3 variant="secondary" trailingIcon="keyboard_arrow_down">
+					Actions
+				</DsButtonV3>
+			</DsDropdownMenu.Trigger>
+			<DsDropdownMenu.Content>
+				<DsDropdownMenu.Item value="edit">Edit</DsDropdownMenu.Item>
+				<DsDropdownMenu.Item value="delete">Delete</DsDropdownMenu.Item>
+			</DsDropdownMenu.Content>
+		</DsDropdownMenu.Root>
+	),
+};
+
+/**
+ * Same as the menu: `DsPopover.Trigger` wraps the button and opens the panel.
+ */
+export const PopoverTrigger: Story = {
+	render: () => (
+		<DsPopover.Root>
+			<DsPopover.Trigger>
+				<DsButtonV3 variant="secondary" trailingIcon="keyboard_arrow_down">
+					Details
+				</DsButtonV3>
+			</DsPopover.Trigger>
+			<DsPopover.Panel>
+				<DsPopover.Header>Details</DsPopover.Header>
+				<DsPopover.Content>Last updated today.</DsPopover.Content>
+			</DsPopover.Panel>
+		</DsPopover.Root>
+	),
 };
 
 /**

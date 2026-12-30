@@ -5,7 +5,9 @@ $height-medium: 36px;
 $height-small: 28px;
 $border-radius: var(--3xs);
 $border-radius-high-emphasis: var(--sm);
+$border-width: 1px;
 $focus-ring-width: 2px;
+$light-disabled-opacity: 0.6;
 
 @mixin focus-ring($outer-color) {
 	outline: $focus-ring-width solid $outer-color;
@@ -18,7 +20,7 @@ $focus-ring-width: 2px;
 	justify-content: center;
 	gap: var(--3xs);
 	margin: 0;
-	border: 1px solid transparent;
+	border: $border-width solid transparent;
 	border-radius: $border-radius;
 	background: transparent;
 	font-family: var(--font-family-base);
@@ -75,7 +77,7 @@ $focus-ring-width: 2px;
 
 	&[data-size='tiny'] {
 		min-height: var(--icon-width-tiny);
-		padding: 0 var(--3xs);
+		padding: 0 var(--2xs);
 		font-size: var(--body-font-size-xs);
 		line-height: var(--body-line-height-xs);
 	}
@@ -99,6 +101,18 @@ $focus-ring-width: 2px;
 		padding: 0;
 		min-width: var(--icon-width-tiny);
 	}
+
+	&[data-size='tiny']:not([data-icon-only]) {
+		line-height: calc(var(--icon-width-tiny) - 2 * #{$border-width});
+
+		> * {
+			margin-block: -$border-width;
+		}
+	}
+}
+
+.spinner {
+	font-size: var(--icon-width-tiny);
 }
 
 .root[data-color='default'][data-variant='primary'] {
@@ -168,29 +182,22 @@ $focus-ring-width: 2px;
 	border-color: var(--border);
 
 	&:hover:not(:disabled, [data-disabled]):not(:active):not([data-selected='true']) {
-		background-color: var(--background-secondary-hover);
-		color: var(--font-action-secondary);
-		border-color: var(--border-secondary-hover);
+		background-color: var(--background-tertiary-hover);
 	}
 
 	&:active:not(:disabled, [data-disabled]) {
-		background-color: var(--background-action-secondary-hover);
-		color: var(--font-action-secondary);
-		border-color: var(--border-secondary-hover);
+		background-color: var(--background-tertiary-selected-weak);
 	}
 
 	&:focus-visible {
-		@include focus-ring(var(--border-action-primary-hover));
+		@include focus-ring(var(--border-action-primary));
 
-		background-color: var(--background-secondary-hover);
+		background-color: var(--background-tertiary-hover);
 		border-color: var(--border-inverse);
-		color: var(--font-action-secondary);
 	}
 
 	&[data-selected='true'] {
-		background-color: var(--background-action-secondary-hover);
-		color: var(--font-action-secondary);
-		border-color: var(--border-secondary-hover);
+		background-color: var(--background-tertiary-selected-weak);
 	}
 
 	&:is(:disabled, [data-disabled]):not([data-loading]) {
@@ -202,30 +209,25 @@ $focus-ring-width: 2px;
 
 .root[data-color='default'][data-variant='tertiary'] {
 	background-color: transparent;
-	color: var(--font-action);
+	color: var(--font-secondary);
 	border-color: transparent;
 
 	&:hover:not(:disabled, [data-disabled]):not(:active):not([data-selected='true']) {
-		background-color: var(--background-secondary-hover);
-		color: var(--font-action-secondary);
+		background-color: var(--background-tertiary-hover);
 	}
 
 	&:active:not(:disabled, [data-disabled]) {
-		background-color: var(--background-action-secondary-hover);
-		color: var(--font-action-secondary);
+		background-color: var(--background-tertiary-selected-weak);
 	}
 
 	&:focus-visible {
-		@include focus-ring(var(--border-action-primary-hover));
+		@include focus-ring(var(--border-action-primary));
 
-		background-color: var(--background-secondary-hover);
-		border-color: var(--border-inverse);
-		color: var(--font-action-secondary);
+		background-color: var(--background-tertiary-hover);
 	}
 
 	&[data-selected='true'] {
-		background-color: var(--background-action-secondary-hover);
-		color: var(--font-action-secondary);
+		background-color: var(--background-tertiary-selected-weak);
 	}
 
 	&:is(:disabled, [data-disabled]):not([data-loading]) {
@@ -373,9 +375,10 @@ $focus-ring-width: 2px;
 	}
 
 	&:focus-visible {
-		@include focus-ring(var(--border-action-primary));
+		@include focus-ring(var(--outline-inverse));
 
 		background-color: var(--background-light-hover);
+		border-color: var(--border-action-primary);
 	}
 
 	&[data-selected='true'] {
@@ -386,40 +389,38 @@ $focus-ring-width: 2px;
 		background-color: transparent;
 		color: var(--font-disabled);
 		border-color: var(--border-disabled);
+		opacity: $light-disabled-opacity;
 	}
 }
 
 .root[data-color='light'][data-variant='secondary'] {
 	background-color: transparent;
 	color: var(--font-on-action);
-	border-color: var(--border-light-secondary);
+	border-color: var(--border-light);
 
 	&:hover:not(:disabled, [data-disabled]):not(:active):not([data-selected='true']) {
-		background-color: var(--light-buttons-secondary-background);
-		color: var(--font-on-action);
+		background-color: var(--background-secondary-subtle-light-hover);
 	}
 
 	&:active:not(:disabled, [data-disabled]) {
-		background-color: var(--background-light-secondary-selected);
-		color: var(--font-on-action);
+		background-color: var(--background-secondary-subtle-light-active);
 	}
 
 	&:focus-visible {
 		@include focus-ring(var(--outline-inverse));
 
-		background-color: var(--light-buttons-secondary-background);
-		border-color: var(--border-action-secondary);
-		color: var(--font-on-action);
+		background-color: var(--background-secondary-subtle-light-hover);
 	}
 
 	&[data-selected='true'] {
-		background-color: var(--background-light-secondary-selected);
+		background-color: var(--background-secondary-subtle-light-active);
 	}
 
 	&:is(:disabled, [data-disabled]):not([data-loading]) {
 		background-color: transparent;
-		color: var(--font-light-disabled);
-		border-color: var(--border-light-disabled);
+		color: var(--font-disabled);
+		border-color: var(--border-disabled);
+		opacity: $light-disabled-opacity;
 	}
 }
 
@@ -429,29 +430,26 @@ $focus-ring-width: 2px;
 	border-color: transparent;
 
 	&:hover:not(:disabled, [data-disabled]):not(:active):not([data-selected='true']) {
-		background-color: var(--light-buttons-secondary-background);
-		color: var(--font-on-action);
+		background-color: var(--background-secondary-subtle-light-hover);
 	}
 
 	&:active:not(:disabled, [data-disabled]) {
-		background-color: var(--background-light-secondary-selected);
-		color: var(--font-on-action);
+		background-color: var(--background-secondary-subtle-light-active);
 	}
 
 	&:focus-visible {
 		@include focus-ring(var(--outline-inverse));
 
-		background-color: var(--light-buttons-secondary-background);
-		border-color: var(--border-action-secondary);
-		color: var(--font-on-action);
+		background-color: var(--background-secondary-subtle-light-hover);
 	}
 
 	&[data-selected='true'] {
-		background-color: var(--background-light-secondary-selected);
+		background-color: var(--background-secondary-subtle-light-active);
 	}
 
 	&:is(:disabled, [data-disabled]):not([data-loading]) {
 		background-color: transparent;
-		color: var(--font-light-disabled);
+		color: var(--font-disabled);
+		opacity: $light-disabled-opacity;
 	}
 }
