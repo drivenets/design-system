@@ -52,7 +52,10 @@ export interface DsTableBodyVirtualizedProps<TData extends RowData> {
 export interface ScrollParams {
 	/** The current vertical scroll position from the top of the scrollable content (in pixels) */
 	scrollOffset: number;
-	/** The total height of all content in the virtualized table (in pixels) */
+	/**
+	 * The total height of all content in the virtualized table (in pixels),
+	 * including the space kept free below the last row while the bulk actions bar is visible
+	 */
 	totalContentHeight: number;
 	/** The visible height of the table container (in pixels) */
 	viewportHeight: number;
