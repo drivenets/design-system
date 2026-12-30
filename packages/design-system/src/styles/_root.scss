@@ -13,7 +13,9 @@
  *        - Color: Hex
  *        - Unit: px
  *        - Tick only "Use root alias".
- *   5. Copy the plugin output and paste it over the contents of this file.
+ *   5. Copy the plugin output and paste it over the contents of this file, below this comment.
+ *   6. Replace each `#NaNNaNNaNNaN` with the 8-digit hex from Figma. The plugin cannot export a
+ *      variable that references another one with its own opacity.
  */
 
 /* DAP-root-colors */
