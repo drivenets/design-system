@@ -64,6 +64,7 @@ export const DsTableBodyVirtualized = <TData extends RowData>({
 		rows.length,
 		rows.at(-1)?.id,
 		infiniteScroll,
+		paddingEnd,
 	);
 
 	const rowVirtualizer = useVirtualizer<HTMLElement, HTMLTableRowElement>({

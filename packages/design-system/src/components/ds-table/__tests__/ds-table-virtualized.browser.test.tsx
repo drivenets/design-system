@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import DsTable from '../ds-table';
 import type { Action, DsTableApi } from '../ds-table.types';
 import type { ScrollParams } from '../components/ds-table-body-virtualized';
+import { BULK_ACTIONS_RESERVED_SPACE } from '../utils/constants';
 import { columns, type Person } from '../stories/common/story-data';
 
 const statuses: Person['status'][] = ['single', 'relationship', 'complicated'];
@@ -230,12 +232,17 @@ describe('DsTable Virtualized', () => {
 	describe('with the bulk actions bar', () => {
 		const bulkActions: Action<Person>[] = [{ icon: 'delete', label: 'Remove', onClick: () => {} }];
 
-		const scrollToEnd = () => {
+		const getScrollContainer = () => {
 			const scrollContainer = document.querySelector('[class*="virtualizedContainer"]');
 			if (!scrollContainer) {
 				throw new Error('Expected the virtualized scroll container');
 			}
 
+			return scrollContainer;
+		};
+
+		const scrollToEnd = () => {
+			const scrollContainer = getScrollContainer();
 			scrollContainer.scrollTop = scrollContainer.scrollHeight;
 		};
 
@@ -316,6 +323,47 @@ describe('DsTable Virtualized', () => {
 
 			await expect.element(page.getByRole('toolbar')).toBeVisible();
 			await expect.poll(() => onLoadMore.mock.calls.length).toBeGreaterThan(0);
+		});
+
+		it('keeps loading until the rows fill the table with a small threshold', async () => {
+			const PAGE_SIZE = 3;
+
+			const Paginated = () => {
+				const [count, setCount] = useState(PAGE_SIZE);
+				const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+				const loadMore = () => {
+					setIsLoadingMore(true);
+					setTimeout(() => {
+						setCount((current) => current + PAGE_SIZE);
+						setIsLoadingMore(false);
+					}, 10);
+				};
+
+				return (
+					<div style={{ height: '400px' }}>
+						<DsTable
+							columns={columns}
+							data={largeData.slice(0, count)}
+							virtualized
+							selectable
+							defaultRowSelection={{ '1': true }}
+							actions={bulkActions}
+							infiniteScroll={{ hasMore: count < 60, isLoadingMore, onLoadMore: loadMore, thresholdPx: 10 }}
+						/>
+					</div>
+				);
+			};
+
+			await page.render(<Paginated />);
+			await expect.element(page.getByRole('toolbar')).toBeVisible();
+
+			await expect
+				.poll(() => {
+					const scrollContainer = getScrollContainer();
+					return scrollContainer.scrollHeight - BULK_ACTIONS_RESERVED_SPACE > scrollContainer.clientHeight;
+				})
+				.toBe(true);
 		});
 	});
 });
