@@ -217,8 +217,7 @@ const DsSelect = ({
 					// with it. We're using the `DsFormControl` label handling instead, so we disable the
 					// automatic labelling here.
 					aria-labelledby={null as never}
-					// Not passed to `useSelect`: Zag would also make the hidden native select required,
-					// and a `display: none` invalid control blocks form submit with no visible message.
+					// Not via `useSelect`: a required hidden (display: none) select blocks submit with no message.
 					aria-required={!!required}
 				>
 					{renderTriggerValue()}
