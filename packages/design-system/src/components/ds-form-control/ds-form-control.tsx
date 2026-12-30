@@ -2,7 +2,7 @@ import { type ComponentType, createContext, useContext, useId } from 'react';
 import type React from 'react';
 import classNames from 'classnames';
 import { DsIcon } from '../ds-icon';
-import { DsSelect } from '../ds-select';
+import { type DsSelectProps, DsSelect } from '../ds-select';
 import { DsTextInput } from '../ds-text-input';
 import { DsCodeInput } from '../ds-code-input';
 import { DsTextarea } from '../ds-textarea';
@@ -20,6 +20,7 @@ const FormControlContext = createContext<{
 	 * Id of the message, while there is one
 	 */
 	messageId?: string;
+	required: boolean;
 } | null>(null);
 
 const useFormControlContext = () => {
@@ -71,6 +72,14 @@ const controlifyDescribed = <TProps extends { id?: string; 'aria-describedby'?: 
 	return WrappedFormControl;
 };
 
+const DsFormControlSelect = (props: DsSelectProps) => {
+	const { controlId, required } = useFormControlContext();
+
+	return <DsSelect id={controlId} required={required} {...props} />;
+};
+
+DsFormControlSelect.displayName = 'DsFormControl.Select';
+
 const DsFormControlDescription: React.FC<DsFormControlDescriptionProps> = ({ children, className }) => {
 	return <div className={classNames(styles.description, className)}>{children}</div>;
 };
@@ -94,7 +103,7 @@ const DsFormControlRoot = ({
 	const controlId = id || generatedId;
 
 	return (
-		<FormControlContext.Provider value={{ controlId, messageId: message ? messageId : undefined }}>
+		<FormControlContext.Provider value={{ controlId, messageId: message ? messageId : undefined, required }}>
 			<div
 				className={classNames(
 					styles.container,
@@ -154,7 +163,7 @@ const DsFormControl = Object.assign(DsFormControlRoot, {
 	DatePicker: controlify(DsDatePicker, 'DsFormControl.DatePicker'),
 	TimePicker: controlify(DsTimePicker, 'DsFormControl.TimePicker'),
 	Textarea: controlify(DsTextarea, 'DsFormControl.Textarea'),
-	Select: controlify(DsSelect, 'DsFormControl.Select'),
+	Select: DsFormControlSelect,
 	Description: DsFormControlDescription,
 });
 
