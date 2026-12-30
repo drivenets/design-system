@@ -14,9 +14,7 @@ import { isRowExpanded } from '../../utils/row-expansion';
 export const DsTableRowVirtualized = <TData extends RowData>({
 	row,
 	isSelected,
-	rowsMapRef,
-	rowHeightsMapRef,
-	rowVirtualizer,
+	rowRef,
 	virtualRow,
 	isExpandedRowContent,
 	isLoadingRow,
@@ -42,19 +40,7 @@ export const DsTableRowVirtualized = <TData extends RowData>({
 		<TableRow
 			data-index={virtualRow.index}
 			aria-hidden={isLoadingRow || undefined}
-			ref={(row) => {
-				const key = String(virtualRow.key);
-
-				if (row) {
-					rowVirtualizer.measureElement(row); // measure dynamic row height
-					rowsMapRef.current.set(key, row); // store ref for virtualizer to apply scrolling transforms
-
-					const height = row.getBoundingClientRect().height;
-					rowHeightsMapRef.current.set(key, height); // store height for virtualizer to estimate size
-				} else {
-					rowsMapRef.current.delete(key);
-				}
-			}}
+			ref={rowRef}
 			data-state={isActive ? 'active' : isSelected ? 'selected' : undefined}
 			className={classnames(
 				styles.row,

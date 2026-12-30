@@ -611,6 +611,15 @@ export interface DsDataTableProps<TData extends RowData, TValue> {
 	initialSorting?: SortingState;
 
 	/**
+	 * Whether clicking a sorted header past its second direction clears the sort. Set to `false` to
+	 * make header clicks only switch between ascending and descending, e.g. for a table with a
+	 * meaningful default order. `setSorting([])` on `ref` clears the sort either way.
+	 *
+	 * @default true
+	 */
+	enableSortingRemoval?: boolean;
+
+	/**
 	 * Function to handle sorting change
 	 */
 	onSortingChange?: (sorting: SortingState) => void;

@@ -68,6 +68,7 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 		rowSelection: externalRowSelection,
 		defaultRowSelection,
 		initialSorting,
+		enableSortingRemoval,
 		onSortingChange,
 		onScroll,
 		actions,
@@ -280,6 +281,7 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 
 			table.baseAtoms.rowSelection.set((old) => functionalUpdate(updater, old));
 		},
+		enableSortingRemoval,
 		enableRowSelection: typeof selectable === 'function' ? (row) => selectable(row.original) : selectable,
 	});
 
