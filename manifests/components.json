@@ -17498,6 +17498,13 @@
             },
             "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
           },
+          "enableSortingRemoval": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether clicking a sorted header past its second direction clears the sort. Set to `false` to\nmake header clicks only switch between ascending and descending, e.g. for a table with a\nmeaningful default order. `setSorting([])` on `ref` clears the sort either way.\n\n@default true"
+          },
           "onSortingChange": {
             "required": false,
             "tsType": {
@@ -18748,6 +18755,13 @@
             },
             "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
           },
+          "enableSortingRemoval": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether clicking a sorted header past its second direction clears the sort. Set to `false` to\nmake header clicks only switch between ascending and descending, e.g. for a table with a\nmeaningful default order. `setSorting([])` on `ref` clears the sort either way.\n\n@default true"
+          },
           "onSortingChange": {
             "required": false,
             "tsType": {
@@ -19984,6 +19998,13 @@
             },
             "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
           },
+          "enableSortingRemoval": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether clicking a sorted header past its second direction clears the sort. Set to `false` to\nmake header clicks only switch between ascending and descending, e.g. for a table with a\nmeaningful default order. `setSorting([])` on `ref` clears the sort either way.\n\n@default true"
+          },
           "onSortingChange": {
             "required": false,
             "tsType": {
@@ -21217,6 +21238,13 @@
               "name": "SortingState"
             },
             "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
+          },
+          "enableSortingRemoval": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether clicking a sorted header past its second direction clears the sort. Set to `false` to\nmake header clicks only switch between ascending and descending, e.g. for a table with a\nmeaningful default order. `setSorting([])` on `ref` clears the sort either way.\n\n@default true"
           },
           "onSortingChange": {
             "required": false,
@@ -22472,6 +22500,13 @@
               "name": "SortingState"
             },
             "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
+          },
+          "enableSortingRemoval": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether clicking a sorted header past its second direction clears the sort. Set to `false` to\nmake header clicks only switch between ascending and descending, e.g. for a table with a\nmeaningful default order. `setSorting([])` on `ref` clears the sort either way.\n\n@default true"
           },
           "onSortingChange": {
             "required": false,
@@ -23745,6 +23780,13 @@
             },
             "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
           },
+          "enableSortingRemoval": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether clicking a sorted header past its second direction clears the sort. Set to `false` to\nmake header clicks only switch between ascending and descending, e.g. for a table with a\nmeaningful default order. `setSorting([])` on `ref` clears the sort either way.\n\n@default true"
+          },
           "onSortingChange": {
             "required": false,
             "tsType": {
@@ -24991,6 +25033,13 @@
               "name": "SortingState"
             },
             "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
+          },
+          "enableSortingRemoval": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether clicking a sorted header past its second direction clears the sort. Set to `false` to\nmake header clicks only switch between ascending and descending, e.g. for a table with a\nmeaningful default order. `setSorting([])` on `ref` clears the sort either way.\n\n@default true"
           },
           "onSortingChange": {
             "required": false,
@@ -26239,6 +26288,13 @@
             },
             "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
           },
+          "enableSortingRemoval": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether clicking a sorted header past its second direction clears the sort. Set to `false` to\nmake header clicks only switch between ascending and descending, e.g. for a table with a\nmeaningful default order. `setSorting([])` on `ref` clears the sort either way.\n\n@default true"
+          },
           "onSortingChange": {
             "required": false,
             "tsType": {
@@ -27474,6 +27530,13 @@
               "name": "SortingState"
             },
             "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
+          },
+          "enableSortingRemoval": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether clicking a sorted header past its second direction clears the sort. Set to `false` to\nmake header clicks only switch between ascending and descending, e.g. for a table with a\nmeaningful default order. `setSorting([])` on `ref` clears the sort either way.\n\n@default true"
           },
           "onSortingChange": {
             "required": false,
@@ -28740,6 +28803,13 @@
               "name": "SortingState"
             },
             "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
+          },
+          "enableSortingRemoval": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether clicking a sorted header past its second direction clears the sort. Set to `false` to\nmake header clicks only switch between ascending and descending, e.g. for a table with a\nmeaningful default order. `setSorting([])` on `ref` clears the sort either way.\n\n@default true"
           },
           "onSortingChange": {
             "required": false,
@@ -30025,6 +30095,13 @@
             },
             "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
           },
+          "enableSortingRemoval": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether clicking a sorted header past its second direction clears the sort. Set to `false` to\nmake header clicks only switch between ascending and descending, e.g. for a table with a\nmeaningful default order. `setSorting([])` on `ref` clears the sort either way.\n\n@default true"
+          },
           "onSortingChange": {
             "required": false,
             "tsType": {
@@ -31260,6 +31337,13 @@
               "name": "SortingState"
             },
             "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
+          },
+          "enableSortingRemoval": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether clicking a sorted header past its second direction clears the sort. Set to `false` to\nmake header clicks only switch between ascending and descending, e.g. for a table with a\nmeaningful default order. `setSorting([])` on `ref` clears the sort either way.\n\n@default true"
           },
           "onSortingChange": {
             "required": false,
@@ -32520,6 +32604,13 @@
             },
             "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
           },
+          "enableSortingRemoval": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether clicking a sorted header past its second direction clears the sort. Set to `false` to\nmake header clicks only switch between ascending and descending, e.g. for a table with a\nmeaningful default order. `setSorting([])` on `ref` clears the sort either way.\n\n@default true"
+          },
           "onSortingChange": {
             "required": false,
             "tsType": {
@@ -33257,6 +33348,12 @@
           "description": "Start the table with a sort, for example one the user saved earlier. The table reads\n`initialSorting` once when it mounts and keeps owning the sort afterwards: clicking a header\nchanges it, and later changes to the prop are ignored."
         },
         {
+          "id": "components-table-sorting--without-unsorted-state",
+          "name": "Without Unsorted State",
+          "snippet": "const WithoutUnsortedState = () => (\n  <DsTable\n    columns={columns}\n    data={defaultData}\n    stickyHeader\n    bordered\n    fullWidth\n    expandable={false}\n    onRowClick={fn()}\n    initialSorting={[{ id: 'age', desc: true }]}\n    enableSortingRemoval={false}\n  />\n);",
+          "description": "Set `enableSortingRemoval` to `false` when the table has a meaningful default order that the user\nshould not lose: header clicks then only switch between ascending and descending, and never\nreturn the table to unsorted."
+        },
+        {
           "id": "components-table-sorting--save-and-restore-sorting",
           "name": "Save And Restore Sorting",
           "snippet": "const SaveAndRestoreSorting = function Render(args) {\n\tconst [sorting, setSorting] = useState<SortingState>([{ id: 'lastName', desc: false }]);\n\tconst [tableVisible, setTableVisible] = useState(true);\n\tconst [savedSort] = sorting;\n\n\treturn (\n\t\t<DsStack direction=\"column\" gap={16}>\n\t\t\t<DsStack direction=\"row\" gap={8} alignItems=\"center\">\n\t\t\t\t<DsButtonV3 variant=\"secondary\" size=\"small\" onClick={() => setTableVisible((visible) => !visible)}>\n\t\t\t\t\t{tableVisible ? 'Unmount table' : 'Mount table'}\n\t\t\t\t</DsButtonV3>\n\t\t\t\t<DsTypography variant=\"body-sm-reg\" color=\"secondary\">\n\t\t\t\t\tSaved sort: {savedSort ? `${savedSort.id} ${savedSort.desc ? 'desc' : 'asc'}` : 'None'}\n\t\t\t\t</DsTypography>\n\t\t\t</DsStack>\n\n\t\t\t{tableVisible && <DsTable {...args} initialSorting={sorting} onSortingChange={setSorting} />}\n\t\t</DsStack>\n\t);\n};",
@@ -33761,6 +33858,13 @@
               "name": "SortingState"
             },
             "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
+          },
+          "enableSortingRemoval": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether clicking a sorted header past its second direction clears the sort. Set to `false` to\nmake header clicks only switch between ascending and descending, e.g. for a table with a\nmeaningful default order. `setSorting([])` on `ref` clears the sort either way.\n\n@default true"
           },
           "onSortingChange": {
             "required": false,
@@ -35051,6 +35155,13 @@
               "name": "SortingState"
             },
             "description": "Sort the table starts with, e.g. one saved from `onSortingChange`. Read once when the table\nmounts: later changes are ignored, and sorting stays in the table's own state. Use the\n`setSorting` method of `ref` to change the sort of a mounted table.\n\n@example\n```tsx\n<DsTable initialSorting={[{ id: 'lastName', desc: true }]} onSortingChange={saveSorting} />\n```"
+          },
+          "enableSortingRemoval": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether clicking a sorted header past its second direction clears the sort. Set to `false` to\nmake header clicks only switch between ascending and descending, e.g. for a table with a\nmeaningful default order. `setSorting([])` on `ref` clears the sort either way.\n\n@default true"
           },
           "onSortingChange": {
             "required": false,
@@ -39389,6 +39500,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 3494
+    "durationMs": 4158
   }
 }

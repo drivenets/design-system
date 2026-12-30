@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">119 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">70/119 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/119 without API description</a><span class="filter-pill ok" aria-disabled="true">778 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/778 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">119 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">70/119 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/119 without API description</a><span class="filter-pill ok" aria-disabled="true">779 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/779 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>3.5s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.2s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -25709,7 +25709,7 @@ status: (typeof systemStatuses)[number]</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-86-components-table-props" class="badge ok as-toggle">56 prop types</label>
+        <label for="c-86-components-table-props" class="badge ok as-toggle">57 prop types</label>
         
         <label for="c-86-components-table-stories" class="badge ok as-toggle">5 stories</label>
         
@@ -25738,7 +25738,7 @@ status: (typeof systemStatuses)[number]</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">56 prop types</span>
+              <span class="badge ok">57 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -25892,6 +25892,15 @@ defaultRowSelection?: Record&lt;string, boolean&gt;
  * has rows but filters hide all of them.
  */
 emptyState?: React.ReactNode
+
+/**
+ * Whether clicking a sorted header past its second direction clears the sort. Set to `false` to
+ * make header clicks only switch between ascending and descending, e.g. for a table with a
+ * meaningful default order. `setSorting([])` on `ref` clears the sort either way.
+ * 
+ * @default true
+ */
+enableSortingRemoval?: boolean
 
 /**
  * Whether the table is expandable or if an individual row should be expandable
@@ -26433,7 +26442,7 @@ buttons on the right. The controls bar stays fixed while the table scrolls.</div
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-87-components-table-active-row-props" class="badge ok as-toggle">56 prop types</label>
+        <label for="c-87-components-table-active-row-props" class="badge ok as-toggle">57 prop types</label>
         
         <label for="c-87-components-table-active-row-stories" class="badge ok as-toggle">2 stories</label>
         
@@ -26462,7 +26471,7 @@ buttons on the right. The controls bar stays fixed while the table scrolls.</div
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">56 prop types</span>
+              <span class="badge ok">57 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -26616,6 +26625,15 @@ defaultRowSelection?: Record&lt;string, boolean&gt;
  * has rows but filters hide all of them.
  */
 emptyState?: React.ReactNode
+
+/**
+ * Whether clicking a sorted header past its second direction clears the sort. Set to `false` to
+ * make header clicks only switch between ascending and descending, e.g. for a table with a
+ * meaningful default order. `setSorting([])` on `ref` clears the sort either way.
+ * 
+ * @default true
+ */
+enableSortingRemoval?: boolean
 
 /**
  * Whether the table is expandable or if an individual row should be expandable
@@ -27150,7 +27168,7 @@ the drawer closes. Clicking the active row again toggles the drawer shut.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-88-components-table-filters-props" class="badge ok as-toggle">56 prop types</label>
+        <label for="c-88-components-table-filters-props" class="badge ok as-toggle">57 prop types</label>
         
         <label for="c-88-components-table-filters-stories" class="badge ok as-toggle">2 stories</label>
         
@@ -27179,7 +27197,7 @@ the drawer closes. Clicking the active row again toggles the drawer shut.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">56 prop types</span>
+              <span class="badge ok">57 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -27333,6 +27351,15 @@ defaultRowSelection?: Record&lt;string, boolean&gt;
  * has rows but filters hide all of them.
  */
 emptyState?: React.ReactNode
+
+/**
+ * Whether clicking a sorted header past its second direction clears the sort. Set to `false` to
+ * make header clicks only switch between ascending and descending, e.g. for a table with a
+ * meaningful default order. `setSorting([])` on `ref` clears the sort either way.
+ * 
+ * @default true
+ */
+enableSortingRemoval?: boolean
 
 /**
  * Whether the table is expandable or if an individual row should be expandable
@@ -27812,7 +27839,7 @@ zebra?: boolean</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-89-components-table-column-groups-props" class="badge ok as-toggle">56 prop types</label>
+        <label for="c-89-components-table-column-groups-props" class="badge ok as-toggle">57 prop types</label>
         
         <label for="c-89-components-table-column-groups-stories" class="badge ok as-toggle">5 stories · 4 incomplete</label>
         
@@ -27841,7 +27868,7 @@ zebra?: boolean</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">56 prop types</span>
+              <span class="badge ok">57 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -27995,6 +28022,15 @@ defaultRowSelection?: Record&lt;string, boolean&gt;
  * has rows but filters hide all of them.
  */
 emptyState?: React.ReactNode
+
+/**
+ * Whether clicking a sorted header past its second direction clears the sort. Set to `false` to
+ * make header clicks only switch between ascending and descending, e.g. for a table with a
+ * meaningful default order. `setSorting([])` on `ref` clears the sort either way.
+ * 
+ * @default true
+ */
+enableSortingRemoval?: boolean
 
 /**
  * Whether the table is expandable or if an individual row should be expandable
@@ -28542,7 +28578,7 @@ only some are visible. Columns with `enableHiding: false` are listed as locked.<
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-90-components-table-columns-props" class="badge ok as-toggle">56 prop types</label>
+        <label for="c-90-components-table-columns-props" class="badge ok as-toggle">57 prop types</label>
         
         <label for="c-90-components-table-columns-stories" class="badge ok as-toggle">8 stories · 1 incomplete</label>
         
@@ -28571,7 +28607,7 @@ only some are visible. Columns with `enableHiding: false` are listed as locked.<
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">56 prop types</span>
+              <span class="badge ok">57 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -28725,6 +28761,15 @@ defaultRowSelection?: Record&lt;string, boolean&gt;
  * has rows but filters hide all of them.
  */
 emptyState?: React.ReactNode
+
+/**
+ * Whether clicking a sorted header past its second direction clears the sort. Set to `false` to
+ * make header clicks only switch between ascending and descending, e.g. for a table with a
+ * meaningful default order. `setSorting([])` on `ref` clears the sort either way.
+ * 
+ * @default true
+ */
+enableSortingRemoval?: boolean
 
 /**
  * Whether the table is expandable or if an individual row should be expandable
@@ -29508,7 +29553,7 @@ a drag handle to each of its rows.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-91-components-table-editable-props" class="badge ok as-toggle">56 prop types</label>
+        <label for="c-91-components-table-editable-props" class="badge ok as-toggle">57 prop types</label>
         
         <label for="c-91-components-table-editable-stories" class="badge ok as-toggle">4 stories</label>
         
@@ -29537,7 +29582,7 @@ a drag handle to each of its rows.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">56 prop types</span>
+              <span class="badge ok">57 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -29691,6 +29736,15 @@ defaultRowSelection?: Record&lt;string, boolean&gt;
  * has rows but filters hide all of them.
  */
 emptyState?: React.ReactNode
+
+/**
+ * Whether clicking a sorted header past its second direction clears the sort. Set to `false` to
+ * make header clicks only switch between ascending and descending, e.g. for a table with a
+ * meaningful default order. `setSorting([])` on `ref` clears the sort either way.
+ * 
+ * @default true
+ */
+enableSortingRemoval?: boolean
 
 /**
  * Whether the table is expandable or if an individual row should be expandable
@@ -30424,7 +30478,7 @@ Double-click a cell to edit it.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-92-components-table-expansion-props" class="badge ok as-toggle">56 prop types</label>
+        <label for="c-92-components-table-expansion-props" class="badge ok as-toggle">57 prop types</label>
         
         <label for="c-92-components-table-expansion-stories" class="badge ok as-toggle">4 stories</label>
         
@@ -30453,7 +30507,7 @@ Double-click a cell to edit it.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">56 prop types</span>
+              <span class="badge ok">57 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -30607,6 +30661,15 @@ defaultRowSelection?: Record&lt;string, boolean&gt;
  * has rows but filters hide all of them.
  */
 emptyState?: React.ReactNode
+
+/**
+ * Whether clicking a sorted header past its second direction clears the sort. Set to `false` to
+ * make header clicks only switch between ascending and descending, e.g. for a table with a
+ * meaningful default order. `setSorting([])` on `ref` clears the sort either way.
+ * 
+ * @default true
+ */
+enableSortingRemoval?: boolean
 
 /**
  * Whether the table is expandable or if an individual row should be expandable
@@ -31236,7 +31299,7 @@ after the table remounts.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-93-components-table-loading-props" class="badge ok as-toggle">56 prop types</label>
+        <label for="c-93-components-table-loading-props" class="badge ok as-toggle">57 prop types</label>
         
         <label for="c-93-components-table-loading-stories" class="badge ok as-toggle">2 stories</label>
         
@@ -31265,7 +31328,7 @@ after the table remounts.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">56 prop types</span>
+              <span class="badge ok">57 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -31419,6 +31482,15 @@ defaultRowSelection?: Record&lt;string, boolean&gt;
  * has rows but filters hide all of them.
  */
 emptyState?: React.ReactNode
+
+/**
+ * Whether clicking a sorted header past its second direction clears the sort. Set to `false` to
+ * make header clicks only switch between ascending and descending, e.g. for a table with a
+ * meaningful default order. `setSorting([])` on `ref` clears the sort either way.
+ * 
+ * @default true
+ */
+enableSortingRemoval?: boolean
 
 /**
  * Whether the table is expandable or if an individual row should be expandable
@@ -31864,7 +31936,7 @@ of the default bar.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-94-components-table-resizable-columns-props" class="badge ok as-toggle">56 prop types</label>
+        <label for="c-94-components-table-resizable-columns-props" class="badge ok as-toggle">57 prop types</label>
         
         <label for="c-94-components-table-resizable-columns-stories" class="badge ok as-toggle">7 stories</label>
         
@@ -31893,7 +31965,7 @@ of the default bar.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">56 prop types</span>
+              <span class="badge ok">57 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -32047,6 +32119,15 @@ defaultRowSelection?: Record&lt;string, boolean&gt;
  * has rows but filters hide all of them.
  */
 emptyState?: React.ReactNode
+
+/**
+ * Whether clicking a sorted header past its second direction clears the sort. Set to `false` to
+ * make header clicks only switch between ascending and descending, e.g. for a table with a
+ * meaningful default order. `setSorting([])` on `ref` clears the sort either way.
+ * 
+ * @default true
+ */
+enableSortingRemoval?: boolean
 
 /**
  * Whether the table is expandable or if an individual row should be expandable
@@ -32707,7 +32788,7 @@ wraps onto more lines, growing the rows; widen it and the rows shrink back.</div
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-95-components-table-row-actions-props" class="badge ok as-toggle">56 prop types</label>
+        <label for="c-95-components-table-row-actions-props" class="badge ok as-toggle">57 prop types</label>
         
         <label for="c-95-components-table-row-actions-stories" class="badge ok as-toggle">11 stories · 1 incomplete</label>
         
@@ -32736,7 +32817,7 @@ wraps onto more lines, growing the rows; widen it and the rows shrink back.</div
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">56 prop types</span>
+              <span class="badge ok">57 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -32890,6 +32971,15 @@ defaultRowSelection?: Record&lt;string, boolean&gt;
  * has rows but filters hide all of them.
  */
 emptyState?: React.ReactNode
+
+/**
+ * Whether clicking a sorted header past its second direction clears the sort. Set to `false` to
+ * make header clicks only switch between ascending and descending, e.g. for a table with a
+ * meaningful default order. `setSorting([])` on `ref` clears the sort either way.
+ * 
+ * @default true
+ */
+enableSortingRemoval?: boolean
 
 /**
  * Whether the table is expandable or if an individual row should be expandable
@@ -33804,7 +33894,7 @@ drag-handle column needs more (or less) room. It is not user-resizable.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-96-components-table-search-props" class="badge ok as-toggle">56 prop types</label>
+        <label for="c-96-components-table-search-props" class="badge ok as-toggle">57 prop types</label>
         
         <label for="c-96-components-table-search-stories" class="badge ok as-toggle">2 stories</label>
         
@@ -33833,7 +33923,7 @@ drag-handle column needs more (or less) room. It is not user-resizable.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">56 prop types</span>
+              <span class="badge ok">57 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -33987,6 +34077,15 @@ defaultRowSelection?: Record&lt;string, boolean&gt;
  * has rows but filters hide all of them.
  */
 emptyState?: React.ReactNode
+
+/**
+ * Whether clicking a sorted header past its second direction clears the sort. Set to `false` to
+ * make header clicks only switch between ascending and descending, e.g. for a table with a
+ * meaningful default order. `setSorting([])` on `ref` clears the sort either way.
+ * 
+ * @default true
+ */
+enableSortingRemoval?: boolean
 
 /**
  * Whether the table is expandable or if an individual row should be expandable
@@ -34529,7 +34628,7 @@ controlled via `columnFilters` / `onColumnFiltersChange`.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-97-components-table-selection-props" class="badge ok as-toggle">56 prop types</label>
+        <label for="c-97-components-table-selection-props" class="badge ok as-toggle">57 prop types</label>
         
         <label for="c-97-components-table-selection-stories" class="badge ok as-toggle">6 stories</label>
         
@@ -34558,7 +34657,7 @@ controlled via `columnFilters` / `onColumnFiltersChange`.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">56 prop types</span>
+              <span class="badge ok">57 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -34712,6 +34811,15 @@ defaultRowSelection?: Record&lt;string, boolean&gt;
  * has rows but filters hide all of them.
  */
 emptyState?: React.ReactNode
+
+/**
+ * Whether clicking a sorted header past its second direction clears the sort. Set to `false` to
+ * make header clicks only switch between ascending and descending, e.g. for a table with a
+ * meaningful default order. `setSorting([])` on `ref` clears the sort either way.
+ * 
+ * @default true
+ */
+enableSortingRemoval?: boolean
 
 /**
  * Whether the table is expandable or if an individual row should be expandable
@@ -35342,9 +35450,9 @@ once the cap is reached.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-98-components-table-sorting-props" class="badge ok as-toggle">56 prop types</label>
+        <label for="c-98-components-table-sorting-props" class="badge ok as-toggle">57 prop types</label>
         
-        <label for="c-98-components-table-sorting-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-98-components-table-sorting-stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -35371,7 +35479,7 @@ once the cap is reached.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">56 prop types</span>
+              <span class="badge ok">57 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -35525,6 +35633,15 @@ defaultRowSelection?: Record&lt;string, boolean&gt;
  * has rows but filters hide all of them.
  */
 emptyState?: React.ReactNode
+
+/**
+ * Whether clicking a sorted header past its second direction clears the sort. Set to `false` to
+ * make header clicks only switch between ascending and descending, e.g. for a table with a
+ * meaningful default order. `setSorting([])` on `ref` clears the sort either way.
+ * 
+ * @default true
+ */
+enableSortingRemoval?: boolean
 
 /**
  * Whether the table is expandable or if an individual row should be expandable
@@ -35934,6 +36051,30 @@ changes it, and later changes to the prop are ignored.</div>
             </div>
             <div class="note ok">
               <div class="row">
+                <span class="ex-name">Without Unsorted State</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Set `enableSortingRemoval` to `false` when the table has a meaningful default order that the user
+should not lose: header clicks then only switch between ascending and descending, and never
+return the table to unsorted.</div>
+              <pre><code>const WithoutUnsortedState = () =&gt; (
+  &lt;DsTable
+    columns={columns}
+    data={defaultData}
+    stickyHeader
+    bordered
+    fullWidth
+    expandable={false}
+    onRowClick={fn()}
+    initialSorting={[{ id: &#39;age&#39;, desc: true }]}
+    enableSortingRemoval={false}
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
                 <span class="ex-name">Save And Restore Sorting</span>
                 <span class="badge ok">story ok</span>
               </div>
@@ -36040,7 +36181,7 @@ current sort.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-99-components-table-sticky-columns-props" class="badge ok as-toggle">56 prop types</label>
+        <label for="c-99-components-table-sticky-columns-props" class="badge ok as-toggle">57 prop types</label>
         
         <label for="c-99-components-table-sticky-columns-stories" class="badge ok as-toggle">11 stories</label>
         
@@ -36069,7 +36210,7 @@ current sort.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">56 prop types</span>
+              <span class="badge ok">57 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -36223,6 +36364,15 @@ defaultRowSelection?: Record&lt;string, boolean&gt;
  * has rows but filters hide all of them.
  */
 emptyState?: React.ReactNode
+
+/**
+ * Whether clicking a sorted header past its second direction clears the sort. Set to `false` to
+ * make header clicks only switch between ascending and descending, e.g. for a table with a
+ * meaningful default order. `setSorting([])` on `ref` clears the sort either way.
+ * 
+ * @default true
+ */
+enableSortingRemoval?: boolean
 
 /**
  * Whether the table is expandable or if an individual row should be expandable
@@ -37089,7 +37239,7 @@ the consumer sticky columns.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsTable</h2>
       <div class="badges">
-        <label for="c-100-components-table-virtualized-props" class="badge ok as-toggle">56 prop types</label>
+        <label for="c-100-components-table-virtualized-props" class="badge ok as-toggle">57 prop types</label>
         
         <label for="c-100-components-table-virtualized-stories" class="badge ok as-toggle">11 stories</label>
         
@@ -37118,7 +37268,7 @@ the consumer sticky columns.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">56 prop types</span>
+              <span class="badge ok">57 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-table/ds-table.tsx::default</code></pre>
             <pre><code>Props:</code></pre>
@@ -37272,6 +37422,15 @@ defaultRowSelection?: Record&lt;string, boolean&gt;
  * has rows but filters hide all of them.
  */
 emptyState?: React.ReactNode
+
+/**
+ * Whether clicking a sorted header past its second direction clears the sort. Set to `false` to
+ * make header clicks only switch between ascending and descending, e.g. for a table with a
+ * meaningful default order. `setSorting([])` on `ref` clears the sort either way.
+ * 
+ * @default true
+ */
+enableSortingRemoval?: boolean
 
 /**
  * Whether the table is expandable or if an individual row should be expandable
