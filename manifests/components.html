@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">119 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">70/119 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/119 without API description</a><span class="filter-pill ok" aria-disabled="true">777 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/777 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">119 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">70/119 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/119 without API description</a><span class="filter-pill ok" aria-disabled="true">778 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/778 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.2s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>3.5s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -37091,7 +37091,7 @@ the consumer sticky columns.</div>
       <div class="badges">
         <label for="c-100-components-table-virtualized-props" class="badge ok as-toggle">56 prop types</label>
         
-        <label for="c-100-components-table-virtualized-stories" class="badge ok as-toggle">10 stories</label>
+        <label for="c-100-components-table-virtualized-stories" class="badge ok as-toggle">11 stories</label>
         
         
       </div>
@@ -37953,6 +37953,40 @@ its skeleton.</div>
     	hasMore: true,
     	isLoadingMore: true,
     	onLoadMore: fn(),
+    }}
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Custom Loading Component</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Set `infiniteScroll.loadingComponent` to show your own content below the last row
+in place of the skeleton row, such as a spinner with text. It stays there until
+you change it, so it also suits a &quot;Load more&quot; button or an end-of-list message.</div>
+              <pre><code>const CustomLoadingComponent = () =&gt; (
+  &lt;DsTable
+    columns={columns}
+    data={defaultData.slice(0, 5)}
+    stickyHeader
+    bordered
+    fullWidth
+    expandable={false}
+    onRowClick={fn()}
+    virtualized
+    infiniteScroll={{
+    	hasMore: true,
+    	isLoadingMore: true,
+    	onLoadMore: fn(),
+    	loadingComponent: (
+    		&lt;DsStack direction=&quot;row&quot; gap={8} alignItems=&quot;center&quot;&gt;
+    			&lt;DsSpinner size=&quot;small&quot; /&gt;
+    			&lt;DsTypography variant=&quot;body-sm-reg&quot;&gt;Loading more people…&lt;/DsTypography&gt;
+    		&lt;/DsStack&gt;
+    	),
     }}
   /&gt;
 );</code></pre>

@@ -35813,6 +35813,12 @@
           "description": "While `infiniteScroll.isLoadingMore` is `true`, a skeleton row below the last\nrow shows that more rows are coming. Set `loadingCell` on a column to change\nits skeleton."
         },
         {
+          "id": "components-table-virtualized--custom-loading-component",
+          "name": "Custom Loading Component",
+          "snippet": "const CustomLoadingComponent = () => (\n  <DsTable\n    columns={columns}\n    data={defaultData.slice(0, 5)}\n    stickyHeader\n    bordered\n    fullWidth\n    expandable={false}\n    onRowClick={fn()}\n    virtualized\n    infiniteScroll={{\n    \thasMore: true,\n    \tisLoadingMore: true,\n    \tonLoadMore: fn(),\n    \tloadingComponent: (\n    \t\t<DsStack direction=\"row\" gap={8} alignItems=\"center\">\n    \t\t\t<DsSpinner size=\"small\" />\n    \t\t\t<DsTypography variant=\"body-sm-reg\">Loading more people…</DsTypography>\n    \t\t</DsStack>\n    \t),\n    }}\n  />\n);",
+          "description": "Set `infiniteScroll.loadingComponent` to show your own content below the last row\nin place of the skeleton row, such as a spinner with text. It stays there until\nyou change it, so it also suits a \"Load more\" button or an end-of-list message."
+        },
+        {
           "id": "components-table-virtualized--virtualized-editable",
           "name": "Virtualized Editable Table",
           "snippet": "const VirtualizedEditable = () => {\n\tconst [data, setData] = useState(() => generatePersonData(0, VIRTUALIZED_ROW_COUNT, []).data);\n\n\treturn (\n\t\t<div className={styles.virtualizedTableWrapper}>\n\t\t\t<DsTable\n\t\t\t\tstickyHeader bordered fullWidth expandable={false} onRowClick={fn()}\n\t\t\t\tdata={data}\n\t\t\t\tcolumns={editableColumns}\n\t\t\t\tvirtualized\n\t\t\t\tonCellEdit={(row: Person, columnId, value) => {\n\t\t\t\t\tsetData((rows) => updateRow(rows, row.id, columnId as keyof Person, value as never));\n\t\t\t\t}}\n\t\t\t/>\n\t\t</div>\n\t);\n};",
@@ -39383,6 +39389,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 4210
+    "durationMs": 3494
   }
 }
