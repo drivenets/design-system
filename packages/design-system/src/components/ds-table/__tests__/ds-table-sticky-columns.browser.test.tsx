@@ -155,6 +155,9 @@ const hasDivider = (element: HTMLElement): boolean => getComputedStyle(element).
 
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 
+/** Browsers serialize a color as `rgb()` only when it is fully opaque. */
+const OPAQUE_COLOR = /^rgb\(/;
+
 const expectSameBackgroundAsRow = (cell: HTMLElement): void => {
 	const row = cell.closest('tr');
 	if (!row) {
@@ -162,7 +165,7 @@ const expectSameBackgroundAsRow = (cell: HTMLElement): void => {
 	}
 
 	const cellBackground = getComputedStyle(cell).backgroundColor;
-	expect(cellBackground).not.toBe(TRANSPARENT);
+	expect(cellBackground).toMatch(OPAQUE_COLOR);
 	expect(cellBackground).toBe(getComputedStyle(row).backgroundColor);
 };
 
