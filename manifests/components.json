@@ -18109,10 +18109,16 @@
               "name": "Partial",
               "elements": [
                 {
-                  "name": "DsTableLocale"
+                  "name": "DsTableLocale",
+                  "elements": [
+                    {
+                      "name": "TData"
+                    }
+                  ],
+                  "raw": "DsTableLocale<TData>"
                 }
               ],
-              "raw": "Partial<DsTableLocale>"
+              "raw": "Partial<DsTableLocale<TData>>"
             },
             "description": "Overrides for user-facing strings (e.g. column-group toggle labels). Merged\nover the built-in English defaults."
           },
@@ -19366,10 +19372,16 @@
               "name": "Partial",
               "elements": [
                 {
-                  "name": "DsTableLocale"
+                  "name": "DsTableLocale",
+                  "elements": [
+                    {
+                      "name": "TData"
+                    }
+                  ],
+                  "raw": "DsTableLocale<TData>"
                 }
               ],
-              "raw": "Partial<DsTableLocale>"
+              "raw": "Partial<DsTableLocale<TData>>"
             },
             "description": "Overrides for user-facing strings (e.g. column-group toggle labels). Merged\nover the built-in English defaults."
           },
@@ -20609,10 +20621,16 @@
               "name": "Partial",
               "elements": [
                 {
-                  "name": "DsTableLocale"
+                  "name": "DsTableLocale",
+                  "elements": [
+                    {
+                      "name": "TData"
+                    }
+                  ],
+                  "raw": "DsTableLocale<TData>"
                 }
               ],
-              "raw": "Partial<DsTableLocale>"
+              "raw": "Partial<DsTableLocale<TData>>"
             },
             "description": "Overrides for user-facing strings (e.g. column-group toggle labels). Merged\nover the built-in English defaults."
           },
@@ -21850,10 +21868,16 @@
               "name": "Partial",
               "elements": [
                 {
-                  "name": "DsTableLocale"
+                  "name": "DsTableLocale",
+                  "elements": [
+                    {
+                      "name": "TData"
+                    }
+                  ],
+                  "raw": "DsTableLocale<TData>"
                 }
               ],
-              "raw": "Partial<DsTableLocale>"
+              "raw": "Partial<DsTableLocale<TData>>"
             },
             "description": "Overrides for user-facing strings (e.g. column-group toggle labels). Merged\nover the built-in English defaults."
           },
@@ -23112,10 +23136,16 @@
               "name": "Partial",
               "elements": [
                 {
-                  "name": "DsTableLocale"
+                  "name": "DsTableLocale",
+                  "elements": [
+                    {
+                      "name": "TData"
+                    }
+                  ],
+                  "raw": "DsTableLocale<TData>"
                 }
               ],
-              "raw": "Partial<DsTableLocale>"
+              "raw": "Partial<DsTableLocale<TData>>"
             },
             "description": "Overrides for user-facing strings (e.g. column-group toggle labels). Merged\nover the built-in English defaults."
           },
@@ -24391,10 +24421,16 @@
               "name": "Partial",
               "elements": [
                 {
-                  "name": "DsTableLocale"
+                  "name": "DsTableLocale",
+                  "elements": [
+                    {
+                      "name": "TData"
+                    }
+                  ],
+                  "raw": "DsTableLocale<TData>"
                 }
               ],
-              "raw": "Partial<DsTableLocale>"
+              "raw": "Partial<DsTableLocale<TData>>"
             },
             "description": "Overrides for user-facing strings (e.g. column-group toggle labels). Merged\nover the built-in English defaults."
           },
@@ -25645,10 +25681,16 @@
               "name": "Partial",
               "elements": [
                 {
-                  "name": "DsTableLocale"
+                  "name": "DsTableLocale",
+                  "elements": [
+                    {
+                      "name": "TData"
+                    }
+                  ],
+                  "raw": "DsTableLocale<TData>"
                 }
               ],
-              "raw": "Partial<DsTableLocale>"
+              "raw": "Partial<DsTableLocale<TData>>"
             },
             "description": "Overrides for user-facing strings (e.g. column-group toggle labels). Merged\nover the built-in English defaults."
           },
@@ -25781,6 +25823,12 @@
           "name": "Custom Expander Column Width",
           "snippet": "const CustomExpanderColumnWidth = () => (\n  <DsTable\n    columns={columns}\n    data={defaultData.slice(0, 5)}\n    stickyHeader\n    bordered\n    fullWidth\n    expandable\n    onRowClick={fn()}\n    expandableColumnWidth={48}\n    renderExpandedRow={(row) => (\n    \t<DsStack direction=\"column\" gap={4}>\n    \t\t<DsTypography variant=\"body-sm-reg\">Details for {row.firstName}</DsTypography>\n    \t</DsStack>\n    )}\n  />\n);",
           "description": "The expander utility column is 36px by default. Pass a pixel width when the\nchevron column needs more (or less) room. It is not user-resizable."
+        },
+        {
+          "id": "components-table-expansion--per-row-expander-names",
+          "name": "Per Row Expander Names",
+          "snippet": "const PerRowExpanderNames = () => (\n  <DsTable\n    columns={columns}\n    data={defaultData.slice(0, 5)}\n    stickyHeader\n    bordered\n    fullWidth\n    expandable\n    onRowClick={fn()}\n    renderExpandedRow={(row) => (\n    \t<DsTypography variant=\"body-sm-reg\">\n    \t\tDetails for {row.firstName} {row.lastName}\n    \t</DsTypography>\n    )}\n    locale={{\n    \texpandRow: (row) => `Expand row ${row.firstName} ${row.lastName}`,\n    \tcollapseRow: (row) => `Collapse row ${row.firstName} ${row.lastName}`,\n    }}\n  />\n);",
+          "description": "Name each expand button after its row, so screen reader users can tell the\nbuttons apart. `expandRow` and `collapseRow` in `locale` take a string, for\nexample a translation, or a function of the row."
         },
         {
           "id": "components-table-expansion--programmatic-expansion",
@@ -26899,10 +26947,16 @@
               "name": "Partial",
               "elements": [
                 {
-                  "name": "DsTableLocale"
+                  "name": "DsTableLocale",
+                  "elements": [
+                    {
+                      "name": "TData"
+                    }
+                  ],
+                  "raw": "DsTableLocale<TData>"
                 }
               ],
-              "raw": "Partial<DsTableLocale>"
+              "raw": "Partial<DsTableLocale<TData>>"
             },
             "description": "Overrides for user-facing strings (e.g. column-group toggle labels). Merged\nover the built-in English defaults."
           },
@@ -28142,10 +28196,16 @@
               "name": "Partial",
               "elements": [
                 {
-                  "name": "DsTableLocale"
+                  "name": "DsTableLocale",
+                  "elements": [
+                    {
+                      "name": "TData"
+                    }
+                  ],
+                  "raw": "DsTableLocale<TData>"
                 }
               ],
-              "raw": "Partial<DsTableLocale>"
+              "raw": "Partial<DsTableLocale<TData>>"
             },
             "description": "Overrides for user-facing strings (e.g. column-group toggle labels). Merged\nover the built-in English defaults."
           },
@@ -29415,10 +29475,16 @@
               "name": "Partial",
               "elements": [
                 {
-                  "name": "DsTableLocale"
+                  "name": "DsTableLocale",
+                  "elements": [
+                    {
+                      "name": "TData"
+                    }
+                  ],
+                  "raw": "DsTableLocale<TData>"
                 }
               ],
-              "raw": "Partial<DsTableLocale>"
+              "raw": "Partial<DsTableLocale<TData>>"
             },
             "description": "Overrides for user-facing strings (e.g. column-group toggle labels). Merged\nover the built-in English defaults."
           },
@@ -30706,10 +30772,16 @@
               "name": "Partial",
               "elements": [
                 {
-                  "name": "DsTableLocale"
+                  "name": "DsTableLocale",
+                  "elements": [
+                    {
+                      "name": "TData"
+                    }
+                  ],
+                  "raw": "DsTableLocale<TData>"
                 }
               ],
-              "raw": "Partial<DsTableLocale>"
+              "raw": "Partial<DsTableLocale<TData>>"
             },
             "description": "Overrides for user-facing strings (e.g. column-group toggle labels). Merged\nover the built-in English defaults."
           },
@@ -31949,10 +32021,16 @@
               "name": "Partial",
               "elements": [
                 {
-                  "name": "DsTableLocale"
+                  "name": "DsTableLocale",
+                  "elements": [
+                    {
+                      "name": "TData"
+                    }
+                  ],
+                  "raw": "DsTableLocale<TData>"
                 }
               ],
-              "raw": "Partial<DsTableLocale>"
+              "raw": "Partial<DsTableLocale<TData>>"
             },
             "description": "Overrides for user-facing strings (e.g. column-group toggle labels). Merged\nover the built-in English defaults."
           },
@@ -33215,10 +33293,16 @@
               "name": "Partial",
               "elements": [
                 {
-                  "name": "DsTableLocale"
+                  "name": "DsTableLocale",
+                  "elements": [
+                    {
+                      "name": "TData"
+                    }
+                  ],
+                  "raw": "DsTableLocale<TData>"
                 }
               ],
-              "raw": "Partial<DsTableLocale>"
+              "raw": "Partial<DsTableLocale<TData>>"
             },
             "description": "Overrides for user-facing strings (e.g. column-group toggle labels). Merged\nover the built-in English defaults."
           },
@@ -34470,10 +34554,16 @@
               "name": "Partial",
               "elements": [
                 {
-                  "name": "DsTableLocale"
+                  "name": "DsTableLocale",
+                  "elements": [
+                    {
+                      "name": "TData"
+                    }
+                  ],
+                  "raw": "DsTableLocale<TData>"
                 }
               ],
-              "raw": "Partial<DsTableLocale>"
+              "raw": "Partial<DsTableLocale<TData>>"
             },
             "description": "Overrides for user-facing strings (e.g. column-group toggle labels). Merged\nover the built-in English defaults."
           },
@@ -35767,10 +35857,16 @@
               "name": "Partial",
               "elements": [
                 {
-                  "name": "DsTableLocale"
+                  "name": "DsTableLocale",
+                  "elements": [
+                    {
+                      "name": "TData"
+                    }
+                  ],
+                  "raw": "DsTableLocale<TData>"
                 }
               ],
-              "raw": "Partial<DsTableLocale>"
+              "raw": "Partial<DsTableLocale<TData>>"
             },
             "description": "Overrides for user-facing strings (e.g. column-group toggle labels). Merged\nover the built-in English defaults."
           },
@@ -39500,6 +39596,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 4158
+    "durationMs": 2815
   }
 }

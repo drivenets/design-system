@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">119 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">70/119 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/119 without API description</a><span class="filter-pill ok" aria-disabled="true">779 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/779 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">119 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">70/119 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/119 without API description</a><span class="filter-pill ok" aria-disabled="true">780 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/780 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>4.2s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>2.8s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -25967,7 +25967,7 @@ loading?: boolean
  * Overrides for user-facing strings (e.g. column-group toggle labels). Merged
  * over the built-in English defaults.
  */
-locale?: Partial&lt;DsTableLocale&gt;
+locale?: Partial&lt;DsTableLocale&lt;TData&gt;&gt;
 
 /**
  * Commits an edited cell value. Runs when the user confirms (check button or
@@ -26700,7 +26700,7 @@ loading?: boolean
  * Overrides for user-facing strings (e.g. column-group toggle labels). Merged
  * over the built-in English defaults.
  */
-locale?: Partial&lt;DsTableLocale&gt;
+locale?: Partial&lt;DsTableLocale&lt;TData&gt;&gt;
 
 /**
  * Commits an edited cell value. Runs when the user confirms (check button or
@@ -27426,7 +27426,7 @@ loading?: boolean
  * Overrides for user-facing strings (e.g. column-group toggle labels). Merged
  * over the built-in English defaults.
  */
-locale?: Partial&lt;DsTableLocale&gt;
+locale?: Partial&lt;DsTableLocale&lt;TData&gt;&gt;
 
 /**
  * Commits an edited cell value. Runs when the user confirms (check button or
@@ -28097,7 +28097,7 @@ loading?: boolean
  * Overrides for user-facing strings (e.g. column-group toggle labels). Merged
  * over the built-in English defaults.
  */
-locale?: Partial&lt;DsTableLocale&gt;
+locale?: Partial&lt;DsTableLocale&lt;TData&gt;&gt;
 
 /**
  * Commits an edited cell value. Runs when the user confirms (check button or
@@ -28836,7 +28836,7 @@ loading?: boolean
  * Overrides for user-facing strings (e.g. column-group toggle labels). Merged
  * over the built-in English defaults.
  */
-locale?: Partial&lt;DsTableLocale&gt;
+locale?: Partial&lt;DsTableLocale&lt;TData&gt;&gt;
 
 /**
  * Commits an edited cell value. Runs when the user confirms (check button or
@@ -29811,7 +29811,7 @@ loading?: boolean
  * Overrides for user-facing strings (e.g. column-group toggle labels). Merged
  * over the built-in English defaults.
  */
-locale?: Partial&lt;DsTableLocale&gt;
+locale?: Partial&lt;DsTableLocale&lt;TData&gt;&gt;
 
 /**
  * Commits an edited cell value. Runs when the user confirms (check button or
@@ -30480,7 +30480,7 @@ Double-click a cell to edit it.</div>
       <div class="badges">
         <label for="c-92-components-table-expansion-props" class="badge ok as-toggle">57 prop types</label>
         
-        <label for="c-92-components-table-expansion-stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-92-components-table-expansion-stories" class="badge ok as-toggle">5 stories</label>
         
         
       </div>
@@ -30736,7 +30736,7 @@ loading?: boolean
  * Overrides for user-facing strings (e.g. column-group toggle labels). Merged
  * over the built-in English defaults.
  */
-locale?: Partial&lt;DsTableLocale&gt;
+locale?: Partial&lt;DsTableLocale&lt;TData&gt;&gt;
 
 /**
  * Commits an edited cell value. Runs when the user confirms (check button or
@@ -31126,6 +31126,37 @@ chevron column needs more (or less) room. It is not user-resizable.</div>
     		&lt;DsTypography variant=&quot;body-sm-reg&quot;&gt;Details for {row.firstName}&lt;/DsTypography&gt;
     	&lt;/DsStack&gt;
     )}
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Per Row Expander Names</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Name each expand button after its row, so screen reader users can tell the
+buttons apart. `expandRow` and `collapseRow` in `locale` take a string, for
+example a translation, or a function of the row.</div>
+              <pre><code>const PerRowExpanderNames = () =&gt; (
+  &lt;DsTable
+    columns={columns}
+    data={defaultData.slice(0, 5)}
+    stickyHeader
+    bordered
+    fullWidth
+    expandable
+    onRowClick={fn()}
+    renderExpandedRow={(row) =&gt; (
+    	&lt;DsTypography variant=&quot;body-sm-reg&quot;&gt;
+    		Details for {row.firstName} {row.lastName}
+    	&lt;/DsTypography&gt;
+    )}
+    locale={{
+    	expandRow: (row) =&gt; `Expand row ${row.firstName} ${row.lastName}`,
+    	collapseRow: (row) =&gt; `Collapse row ${row.firstName} ${row.lastName}`,
+    }}
   /&gt;
 );</code></pre>
               
@@ -31557,7 +31588,7 @@ loading?: boolean
  * Overrides for user-facing strings (e.g. column-group toggle labels). Merged
  * over the built-in English defaults.
  */
-locale?: Partial&lt;DsTableLocale&gt;
+locale?: Partial&lt;DsTableLocale&lt;TData&gt;&gt;
 
 /**
  * Commits an edited cell value. Runs when the user confirms (check button or
@@ -32194,7 +32225,7 @@ loading?: boolean
  * Overrides for user-facing strings (e.g. column-group toggle labels). Merged
  * over the built-in English defaults.
  */
-locale?: Partial&lt;DsTableLocale&gt;
+locale?: Partial&lt;DsTableLocale&lt;TData&gt;&gt;
 
 /**
  * Commits an edited cell value. Runs when the user confirms (check button or
@@ -33046,7 +33077,7 @@ loading?: boolean
  * Overrides for user-facing strings (e.g. column-group toggle labels). Merged
  * over the built-in English defaults.
  */
-locale?: Partial&lt;DsTableLocale&gt;
+locale?: Partial&lt;DsTableLocale&lt;TData&gt;&gt;
 
 /**
  * Commits an edited cell value. Runs when the user confirms (check button or
@@ -34152,7 +34183,7 @@ loading?: boolean
  * Overrides for user-facing strings (e.g. column-group toggle labels). Merged
  * over the built-in English defaults.
  */
-locale?: Partial&lt;DsTableLocale&gt;
+locale?: Partial&lt;DsTableLocale&lt;TData&gt;&gt;
 
 /**
  * Commits an edited cell value. Runs when the user confirms (check button or
@@ -34886,7 +34917,7 @@ loading?: boolean
  * Overrides for user-facing strings (e.g. column-group toggle labels). Merged
  * over the built-in English defaults.
  */
-locale?: Partial&lt;DsTableLocale&gt;
+locale?: Partial&lt;DsTableLocale&lt;TData&gt;&gt;
 
 /**
  * Commits an edited cell value. Runs when the user confirms (check button or
@@ -35708,7 +35739,7 @@ loading?: boolean
  * Overrides for user-facing strings (e.g. column-group toggle labels). Merged
  * over the built-in English defaults.
  */
-locale?: Partial&lt;DsTableLocale&gt;
+locale?: Partial&lt;DsTableLocale&lt;TData&gt;&gt;
 
 /**
  * Commits an edited cell value. Runs when the user confirms (check button or
@@ -36439,7 +36470,7 @@ loading?: boolean
  * Overrides for user-facing strings (e.g. column-group toggle labels). Merged
  * over the built-in English defaults.
  */
-locale?: Partial&lt;DsTableLocale&gt;
+locale?: Partial&lt;DsTableLocale&lt;TData&gt;&gt;
 
 /**
  * Commits an edited cell value. Runs when the user confirms (check button or
@@ -37497,7 +37528,7 @@ loading?: boolean
  * Overrides for user-facing strings (e.g. column-group toggle labels). Merged
  * over the built-in English defaults.
  */
-locale?: Partial&lt;DsTableLocale&gt;
+locale?: Partial&lt;DsTableLocale&lt;TData&gt;&gt;
 
 /**
  * Commits an edited cell value. Runs when the user confirms (check button or
