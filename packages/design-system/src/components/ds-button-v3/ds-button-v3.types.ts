@@ -59,7 +59,8 @@ export interface DsButtonV3BaseProps extends ButtonHTMLAttributes<HTMLButtonElem
 
 	/**
 	 * Decorative icon after the label, e.g. `keyboard_arrow_down` on a button that opens a menu.
-	 * It takes no clicks of its own: wrap the button in `DsDropdownMenu.Trigger` or `DsPopover.Trigger`.
+	 * It takes no clicks of its own: wrap the button in `DsDropdownMenu.Trigger` with
+	 * `asChild`, or in `DsPopover.Trigger`.
 	 */
 	trailingIcon?: IconType;
 
