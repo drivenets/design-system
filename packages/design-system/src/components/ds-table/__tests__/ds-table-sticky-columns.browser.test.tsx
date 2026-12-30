@@ -456,7 +456,7 @@ describe('DsTable sticky columns', () => {
 				</Frame>,
 			);
 
-			await page.getByRole('button', { name: 'chevron_right' }).nth(0).click();
+			await page.getByRole('button', { name: 'Expand row' }).nth(0).click();
 			await expect.poll(() => document.querySelectorAll('table').length).toBe(2);
 
 			const nestedTable = document.querySelectorAll('table')[1];
@@ -1283,7 +1283,7 @@ describe('DsTable sticky columns', () => {
 				</Frame>,
 			);
 
-			await page.getByRole('button', { name: 'chevron_right' }).nth(0).click();
+			await page.getByRole('button', { name: 'Expand row' }).nth(0).click();
 			const details = page.getByText('Details for First1');
 			await expect.element(details).toBeVisible();
 
@@ -1324,7 +1324,7 @@ describe('DsTable sticky columns', () => {
 				</Frame>,
 			);
 
-			await page.getByRole('button', { name: 'chevron_right' }).nth(0).click();
+			await page.getByRole('button', { name: 'Expand row' }).nth(0).click();
 			await expect.poll(() => document.querySelectorAll('table').length).toBe(2);
 
 			const outerContainer = getScrollContainer();
