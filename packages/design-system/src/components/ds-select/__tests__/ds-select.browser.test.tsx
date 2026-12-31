@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { type Locator, page, userEvent } from 'vitest/browser';
 import DsSelect from '../ds-select';
@@ -638,6 +638,27 @@ describe('DsSelect', () => {
 
 		await searchInput.clear();
 		await userEvent.keyboard('{Escape}');
+	});
+
+	it('marks the trigger as required when required is set', async () => {
+		await page.render(<DsSelect options={countryOptions} value="" required />);
+
+		await expect.element(page.getByRole('combobox')).toHaveAttribute('aria-required', 'true');
+	});
+
+	it('does not block native form submit when required and empty', async () => {
+		const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+
+		await page.render(
+			<form onSubmit={onSubmit}>
+				<DsSelect options={countryOptions} value="" required />
+				<button type="submit">Submit</button>
+			</form>,
+		);
+
+		await page.getByRole('button', { name: 'Submit' }).click();
+
+		expect(onSubmit).toHaveBeenCalledOnce();
 	});
 
 	describe('disabled options', () => {

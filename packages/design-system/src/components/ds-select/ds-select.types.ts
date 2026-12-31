@@ -60,6 +60,12 @@ export type DsSelectProps = {
 	 */
 	disabled?: boolean;
 	/**
+	 * Announces the select as required to assistive technology. It adds no native form validation.
+	 * Inside `DsFormControl`, defaults to the form control's `required`.
+	 * @default false
+	 */
+	required?: boolean;
+	/**
 	 * The size of the select component
 	 * @default 'default'
 	 */

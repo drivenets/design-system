@@ -33,6 +33,7 @@ const DsSelect = ({
 	className,
 	placeholder = 'Click to select a value',
 	disabled,
+	required,
 	renderOption,
 	...multiselectProps
 }: DsSelectProps) => {
@@ -216,6 +217,8 @@ const DsSelect = ({
 					// with it. We're using the `DsFormControl` label handling instead, so we disable the
 					// automatic labelling here.
 					aria-labelledby={null as never}
+					// Not via `useSelect`: a required hidden (display: none) select blocks submit with no message.
+					aria-required={!!required}
 				>
 					{renderTriggerValue()}
 

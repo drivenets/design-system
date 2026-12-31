@@ -203,6 +203,30 @@ describe('DsFormControl with TextInput', () => {
 	});
 });
 
+describe('DsFormControl with Select', () => {
+	const options = [{ label: 'One', value: 'one' }];
+
+	it('marks the select as required when the field is required', async () => {
+		await page.render(
+			<DsFormControl label="Secret type" required>
+				<DsFormControl.Select value="" options={options} />
+			</DsFormControl>,
+		);
+
+		await expect.element(page.getByRole('combobox')).toHaveAttribute('aria-required', 'true');
+	});
+
+	it('does not mark the select as required when the field is optional', async () => {
+		await page.render(
+			<DsFormControl label="Secret type">
+				<DsFormControl.Select value="" options={options} />
+			</DsFormControl>,
+		);
+
+		await expect.element(page.getByRole('combobox')).toHaveAttribute('aria-required', 'false');
+	});
+});
+
 describe('DsFormControl reserveMessageSpace', () => {
 	const controls: [string, ReactNode][] = [
 		['text input', <DsFormControl.TextInput key="c" />],
