@@ -76,7 +76,7 @@ const DsDatePicker = ({
 	const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
 		const text = e.target.value;
 
-		const isValid = validateDateString({ text, min, max, withTime });
+		const isValid = validateDateString({ text, min, max });
 
 		if (isValid) {
 			const parsedValue = parseDate(text);
@@ -98,7 +98,7 @@ const DsDatePicker = ({
 		setIsFocused(false);
 
 		const text = inputRef.current?.value || '';
-		const isValid = validateDateString({ text, min, max, withTime });
+		const isValid = validateDateString({ text, min, max });
 
 		if (isValid) {
 			setValue(parseDate(text));
