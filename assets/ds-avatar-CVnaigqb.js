@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{a as t,r}from"./ds-avatar.types-BmZMIARd.js";function e(){return(e=n((()=>{t(),r()})))()}export{e as t};

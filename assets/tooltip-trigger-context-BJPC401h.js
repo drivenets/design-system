@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{t}from"./react-DDri-pVZ.js";var e,r;function i(){return(i=n((()=>{e=t(),r=e.createContext(null)})))()}export{i as n,r as t};

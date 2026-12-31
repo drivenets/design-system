@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{n as t,r}from"./ds-segment-group-qgvteQGN.js";function e(){return(e=n((()=>{t(),r()})))()}export{e as t};

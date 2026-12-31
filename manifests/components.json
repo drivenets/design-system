@@ -443,7 +443,7 @@
           "variant": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "alertBannerVariants[number]",
               "raw": "(typeof alertBannerVariants)[number]"
             },
             "description": "The variant of the alert banner\n@default 'info-blue'",
@@ -635,7 +635,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "autocompleteSizes[number]",
               "raw": "(typeof autocompleteSizes)[number]"
             },
             "description": "The size of the autocomplete control\n@default 'default'"
@@ -970,7 +970,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "dsAvatarSizes[number]",
               "raw": "(typeof dsAvatarSizes)[number]"
             },
             "description": "Size of the avatars in the group\n@default 'regular'",
@@ -982,7 +982,7 @@
           "type": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "dsAvatarTypes[number]",
               "raw": "(typeof dsAvatarTypes)[number]"
             },
             "description": "Shape of the avatars in the group\n@default 'circle'",
@@ -1082,7 +1082,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "dsAvatarSizes[number]",
               "raw": "(typeof dsAvatarSizes)[number]"
             },
             "description": "Size of the avatar\n@default 'regular'",
@@ -1094,7 +1094,7 @@
           "type": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "dsAvatarTypes[number]",
               "raw": "(typeof dsAvatarTypes)[number]"
             },
             "description": "Shape of the avatar\n@default 'circle'",
@@ -1967,7 +1967,7 @@
           "placement": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "bulkActionsPlacements[number]",
               "raw": "(typeof bulkActionsPlacements)[number]"
             },
             "description": "Placement of the toolbar. `floating` anchors to the bottom center of a positioned\nancestor; `static` leaves placement to the consumer via `className` / `style`.\n\nAction overflow (\"More\") only activates when the toolbar width is bounded via\n`style.width`, `style.maxWidth`, or a CSS `max-width`; a bare `width` set through\n`className` is not detected (the default `fit-content` width is indistinguishable).\n@default 'static'",
@@ -1979,7 +1979,7 @@
           "menuPlacement": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "bulkActionsMenuPlacements[number]",
               "raw": "(typeof bulkActionsMenuPlacements)[number]"
             },
             "description": "Flyout direction for `menu` items and the overflow More menu.\n@default 'top' when `placement=\"floating\"`, otherwise `'bottom'`"
@@ -2125,7 +2125,7 @@
           "color": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "buttonV3Colors[number]",
               "raw": "(typeof buttonV3Colors)[number]"
             },
             "description": "- `default` — standard light-UI palette\n- `error` — destructive / danger palette (red tones)\n- `light` — palette for dark-background surfaces (Figma **Type** onDark)\n@default 'default'",
@@ -2137,7 +2137,7 @@
           "variant": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "buttonV3Variants[number]",
               "raw": "(typeof buttonV3Variants)[number]"
             },
             "description": "Visual variant of the button:\n- `primary` — highest-emphasis action; filled for `default`/`error`, subtle outline for `color=\"light\"`\n- `primary-subtle` — subtle-filled, colored border and text (emphasis outline); `default`/`error` only\n- `secondary` — outlined, medium-emphasis action\n- `tertiary` — borderless, low-emphasis action (text-like)\n@default 'primary'",
@@ -2149,7 +2149,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "buttonV3Sizes[number]",
               "raw": "(typeof buttonV3Sizes)[number]"
             },
             "description": "Size of the button. Controls height, padding, font size, and icon size.\n@default 'medium'",
@@ -2314,7 +2314,7 @@
           "schema": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "buttonSchemas[number]",
               "raw": "(typeof buttonSchemas)[number]"
             },
             "description": "Color schema of the button\n@default 'primary'",
@@ -2326,7 +2326,7 @@
           "variant": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "buttonVariants[number]",
               "raw": "(typeof buttonVariants)[number]"
             },
             "description": "Visual variant of the button\n@default 'filled'",
@@ -2338,7 +2338,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "buttonSizes[number]",
               "raw": "(typeof buttonSizes)[number]"
             },
             "description": "Size of the button\n@default 'medium'",
@@ -2398,7 +2398,7 @@
           "buttonType": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "buttonTypes[number]",
               "raw": "(typeof buttonTypes)[number]"
             },
             "description": "Type of the button\n@default 'primary'"
@@ -2406,7 +2406,7 @@
           "variant": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "buttonVariants[number]",
               "raw": "(typeof buttonVariants)[number]"
             },
             "description": "Visual variant of the button\n@default 'filled'",
@@ -2418,7 +2418,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "buttonSizes[number]",
               "raw": "(typeof buttonSizes)[number]"
             },
             "description": "Size of the button\n@default 'medium'",
@@ -2503,7 +2503,7 @@
           "type": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "cableTypes[number]",
               "raw": "(typeof cableTypes)[number]"
             },
             "description": "Kind of cable; sets the color.\n@default 'general'",
@@ -2515,7 +2515,7 @@
           "line": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "cableLines[number]",
               "raw": "(typeof cableLines)[number]"
             },
             "description": "Line style, for the status of the cable, e.g. deployed (`solid`), planned (`dotted`)\nor in design (`dashed`).\n@default 'solid'",
@@ -2792,7 +2792,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "cardSizes[number]",
               "raw": "(typeof cardSizes)[number]"
             },
             "description": "Card size variant\n@default 'medium'",
@@ -3026,7 +3026,7 @@
           "variant": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "checkboxVariants[number]",
               "raw": "(typeof checkboxVariants)[number]"
             },
             "description": "Visual variant of the checkbox",
@@ -3038,7 +3038,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "checkboxSizes[number]",
               "raw": "(typeof checkboxSizes)[number]"
             },
             "description": "",
@@ -3453,7 +3453,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "chipSizes[number]",
               "raw": "(typeof chipSizes)[number]"
             },
             "description": "Size of the chip\n@default 'medium'",
@@ -3577,7 +3577,7 @@
           "type": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "codeChipTypes[number]",
               "raw": "(typeof codeChipTypes)[number]"
             },
             "description": "`variable` is resolved at runtime, `literal` is passed on unchanged. The chip\ndoes not read it from `value`; derive it from the stored value yourself.\n@default 'variable'",
@@ -3607,7 +3607,7 @@
                 "arguments": [
                   {
                     "type": {
-                      "name": "unknown[number]",
+                      "name": "codeChipTypes[number]",
                       "raw": "(typeof codeChipTypes)[number]"
                     },
                     "name": "type"
@@ -3711,7 +3711,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "codeInputSizes[number]",
               "raw": "(typeof codeInputSizes)[number]"
             },
             "description": "@default default",
@@ -5094,7 +5094,7 @@
           "actionsVisibility": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "commentCardActionsVisibilities[number]",
               "raw": "(typeof commentCardActionsVisibilities)[number]"
             },
             "description": "When the card actions are visible. `hover` also shows them on keyboard focus; use `always`\nfor touch users.\n@default 'hover'",
@@ -6344,7 +6344,7 @@
           "status": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "contentIndicationStatuses[number]",
               "raw": "(typeof contentIndicationStatuses)[number]"
             },
             "description": "State of the content area the dot marks: `empty` has no content yet,\n`success` has valid content, `error` has invalid or incomplete content,\n`active` is highlighted.\n@default 'empty'",
@@ -6498,7 +6498,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "dsDapIconSizes[number]",
               "raw": "(typeof dsDapIconSizes)[number]"
             },
             "description": "`small` is 16 px, `medium` is 32 px. Each size has its own optically tuned glyph.\n@default 'medium'",
@@ -6510,7 +6510,7 @@
           "color": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "dsDapIconColors[number]",
               "raw": "(typeof dsDapIconColors)[number]"
             },
             "description": "Use `dark-blue` on light surfaces and `white` on dark or colored ones.\n@default 'dark-blue'",
@@ -7211,7 +7211,7 @@
           "orientation": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "dateRangePickerOrientations[number]",
               "raw": "(typeof dateRangePickerOrientations)[number]"
             },
             "description": "Layout orientation of the two pickers\n@default 'horizontal'",
@@ -7765,7 +7765,7 @@
                       "name": "Record",
                       "elements": [
                         {
-                          "name": "unknown[number]",
+                          "name": "breakpoints[number]",
                           "raw": "(typeof breakpoints)[number]"
                         },
                         {
@@ -8418,7 +8418,7 @@
           "variant": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "dsEmptyStateVariants[number]",
               "raw": "(typeof dsEmptyStateVariants)[number]"
             },
             "description": "Which empty-state reason to present.\n@default 'noData'",
@@ -8981,7 +8981,7 @@
           "status": {
             "required": true,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "filterStatuses[number]",
               "raw": "(typeof filterStatuses)[number]"
             },
             "description": "The filter status type"
@@ -9000,7 +9000,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "iconSizes[number]",
               "raw": "(typeof iconSizes)[number]"
             },
             "description": "Icon size\n@default 'small'",
@@ -9196,7 +9196,7 @@
           "view": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "filtersBarViews[number]",
               "raw": "(typeof filtersBarViews)[number]"
             },
             "description": "Shown view. A view missing from `views` falls back to the first of `views`. Pair with\n`onViewChange`."
@@ -9204,7 +9204,7 @@
           "defaultView": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "filtersBarViews[number]",
               "raw": "(typeof filtersBarViews)[number]"
             },
             "description": "@default 'filters'",
@@ -9219,7 +9219,7 @@
               "name": "ReadonlyArray",
               "elements": [
                 {
-                  "name": "unknown[number]",
+                  "name": "filtersBarViews[number]",
                   "raw": "(typeof filtersBarViews)[number]"
                 }
               ],
@@ -9444,7 +9444,7 @@
                 "arguments": [
                   {
                     "type": {
-                      "name": "unknown[number]",
+                      "name": "filtersBarViews[number]",
                       "raw": "(typeof filtersBarViews)[number]"
                     },
                     "name": "view"
@@ -9605,7 +9605,7 @@
           "status": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "controlStatuses[number]",
               "raw": "(typeof controlStatuses)[number]"
             },
             "description": "Visual status"
@@ -9793,7 +9793,7 @@
           "status": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "controlStatuses[number]",
               "raw": "(typeof controlStatuses)[number]"
             },
             "description": "Visual status"
@@ -10011,7 +10011,7 @@
           "status": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "controlStatuses[number]",
               "raw": "(typeof controlStatuses)[number]"
             },
             "description": "Visual status"
@@ -10205,7 +10205,7 @@
           "status": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "controlStatuses[number]",
               "raw": "(typeof controlStatuses)[number]"
             },
             "description": "Visual status"
@@ -10405,7 +10405,7 @@
           "status": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "controlStatuses[number]",
               "raw": "(typeof controlStatuses)[number]"
             },
             "description": "Visual status"
@@ -10605,7 +10605,7 @@
           "status": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "controlStatuses[number]",
               "raw": "(typeof controlStatuses)[number]"
             },
             "description": "Visual status"
@@ -10805,7 +10805,7 @@
           "status": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "controlStatuses[number]",
               "raw": "(typeof controlStatuses)[number]"
             },
             "description": "Visual status"
@@ -11005,7 +11005,7 @@
           "status": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "controlStatuses[number]",
               "raw": "(typeof controlStatuses)[number]"
             },
             "description": "Visual status"
@@ -11199,7 +11199,7 @@
           "status": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "controlStatuses[number]",
               "raw": "(typeof controlStatuses)[number]"
             },
             "description": "Visual status"
@@ -11729,7 +11729,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "iconSizes[number]",
               "raw": "(typeof iconSizes)[number]"
             },
             "description": "The size of the icon\n@default 'medium'",
@@ -11741,7 +11741,7 @@
           "variant": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "iconVariants[number]",
               "raw": "(typeof iconVariants)[number]"
             },
             "description": "The variant of the Material Icon\n@default 'outlined'",
@@ -11764,11 +11764,25 @@
               "raw": "IconColor | (string & {})",
               "elements": [
                 {
-                  "name": "unknown[number]",
+                  "name": "iconColors[number]",
                   "raw": "(typeof iconColors)[number]"
                 },
                 {
-                  "name": "unknown"
+                  "name": "intersection",
+                  "raw": "string & {}",
+                  "elements": [
+                    {
+                      "name": "string"
+                    },
+                    {
+                      "name": "signature",
+                      "type": "object",
+                      "raw": "{}",
+                      "signature": {
+                        "properties": []
+                      }
+                    }
+                  ]
                 }
               ]
             },
@@ -11885,7 +11899,7 @@
           "variant": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "dsIllustrationVariants[number]",
               "raw": "(typeof dsIllustrationVariants)[number]"
             },
             "description": "Which empty-screen tile to render.\n@default 'no-tasks'",
@@ -12005,7 +12019,7 @@
           "orientation": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "dsKeyValuePairOrientations[number]",
               "raw": "(typeof dsKeyValuePairOrientations)[number]"
             },
             "description": "Layout orientation:\n- `vertical`: key stacked above value\n- `horizontal`: key and value side-by-side\n@default 'vertical'",
@@ -12421,7 +12435,7 @@
           "variant": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "loaderVariants[number]",
               "raw": "(typeof loaderVariants)[number]"
             },
             "description": "Loader variant\n@default 'spinner'",
@@ -12531,7 +12545,7 @@
           "variant": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "mainMenuVariants[number]",
               "raw": "(typeof mainMenuVariants)[number]"
             },
             "description": "Layout of the menu items. `'compact'` renders square icon tiles in a grid;\n`'expanded'` renders wide cards with an icon, heading, and `description`.\nChosen once per menu — the two layouts are never mixed.\n@default 'compact'",
@@ -12610,7 +12624,7 @@
           "side": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "popoverSides[number]",
               "raw": "(typeof popoverSides)[number]"
             },
             "description": "Preferred side of the trigger to render the panel against.\n@default 'bottom'",
@@ -12622,7 +12636,7 @@
           "align": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "popoverAligns[number]",
               "raw": "(typeof popoverAligns)[number]"
             },
             "description": "Alignment of the panel along the trigger edge.\n@default 'start'",
@@ -12799,7 +12813,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "mapPinSizes[number]",
               "raw": "(typeof mapPinSizes)[number]"
             },
             "description": "Use one size per kind of location so pins stay comparable on the map.\n@default 'medium'",
@@ -12811,7 +12825,7 @@
           "color": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "mapPinColors[number]",
               "raw": "(typeof mapPinColors)[number]"
             },
             "description": "Core color. Map each kind of location to one color and keep it consistent across the map.\n@default 'blue'",
@@ -12823,7 +12837,7 @@
           "ring": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "mapPinRings[number]",
               "raw": "(typeof mapPinRings)[number]"
             },
             "description": "Ring around the core, in the core color, for a secondary status such as planned (`dotted`)\nor in design (`dashed`).\n@default 'none'",
@@ -12856,7 +12870,7 @@
           "badgeBorder": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "mapPinBadgeBorders[number]",
               "raw": "(typeof mapPinBadgeBorders)[number]"
             },
             "description": "Border of the badge, for the status of what it marks, e.g. planned (`dotted`) or in design (`dashed`).\nSet it independently of `ring`.\n@default 'solid'",
@@ -13277,7 +13291,7 @@
           "tone": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "netGenLogoTones[number]",
               "raw": "(typeof netGenLogoTones)[number]"
             },
             "description": "`greyscale` signals that NetGen is unavailable or the entry point is disabled.\n@default 'color'",
@@ -14077,7 +14091,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "mapPinSizes[number]",
               "raw": "(typeof mapPinSizes)[number]"
             },
             "description": "Size of the pin under the card.\n@default 'large'",
@@ -14089,7 +14103,7 @@
           "color": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "mapPinColors[number]",
               "raw": "(typeof mapPinColors)[number]"
             },
             "description": "Color of the pin and of the selected card's border.\n@default 'blue'",
@@ -14101,7 +14115,7 @@
           "ring": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "mapPinRings[number]",
               "raw": "(typeof mapPinRings)[number]"
             },
             "description": "Ring around the pin's core, for a secondary status of the location.\n@default 'none'",
@@ -14127,7 +14141,7 @@
           "badgeBorder": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "mapPinBadgeBorders[number]",
               "raw": "(typeof mapPinBadgeBorders)[number]"
             },
             "description": "Border of the pin's badge.\n@default 'solid'",
@@ -14532,7 +14546,7 @@
           "align": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "popoverAligns[number]",
               "raw": "(typeof popoverAligns)[number]"
             },
             "description": "@default 'center'",
@@ -14544,7 +14558,7 @@
           "side": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "popoverSides[number]",
               "raw": "(typeof popoverSides)[number]"
             },
             "description": "@default 'top'",
@@ -14625,7 +14639,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "progressArcSizes[number]",
               "raw": "(typeof progressArcSizes)[number]"
             },
             "description": "Size of the arc progress indicator\n@default 'medium'",
@@ -14637,7 +14651,7 @@
           "variant": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "progressArcVariants[number]",
               "raw": "(typeof progressArcVariants)[number]"
             },
             "description": "Visual variant of the arc progress indicator\n@default 'default'",
@@ -14738,7 +14752,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "progressDonutSizes[number]",
               "raw": "(typeof progressDonutSizes)[number]"
             },
             "description": "Size of the donut progress indicator\n@default 'medium'",
@@ -14750,7 +14764,7 @@
           "variant": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "progressDonutVariants[number]",
               "raw": "(typeof progressDonutVariants)[number]"
             },
             "description": "Visual variant of the donut progress indicator\n@default 'default'",
@@ -14885,7 +14899,7 @@
           "variant": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "progressLinearVariants[number]",
               "raw": "(typeof progressLinearVariants)[number]"
             },
             "description": "The visual variant controlling bar color and caption styling\n@default 'progress'",
@@ -14897,7 +14911,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "progressLinearSizes[number]",
               "raw": "(typeof progressLinearSizes)[number]"
             },
             "description": "The size of the progress bar track\n@default 'medium'",
@@ -15336,7 +15350,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "segmentGroupSizes[number]",
               "raw": "(typeof segmentGroupSizes)[number]"
             },
             "description": "Size variant of the segment group\n@default 'default'",
@@ -15538,7 +15552,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "selectSizes[number]",
               "raw": "(typeof selectSizes)[number]"
             },
             "description": "The size of the select component\n@default 'default'"
@@ -15821,7 +15835,7 @@
           "state": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "siteNodeStates[number]",
               "raw": "(typeof siteNodeStates)[number]"
             },
             "description": "Scope/selection state within the site hierarchy path.\n`overflow` renders a collapsed summary node (no tier/site code).",
@@ -15948,7 +15962,7 @@
           "color": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "skeletonColorVariants[number]",
               "raw": "(typeof skeletonColorVariants)[number]"
             },
             "description": "Color variant of the skeleton\n@default 'gray'",
@@ -16023,7 +16037,7 @@
               "raw": "SkeletonRadiusVariant | number",
               "elements": [
                 {
-                  "name": "unknown[number]",
+                  "name": "skeletonRadiusVariants[number]",
                   "raw": "(typeof skeletonRadiusVariants)[number]"
                 },
                 {
@@ -16105,7 +16119,7 @@
           "type": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "sliderTypes[number]",
               "raw": "(typeof sliderTypes)[number]"
             },
             "description": "Selection mode: a single value or a `[min, max]` interval.\n@default 'value'",
@@ -16117,7 +16131,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "sliderSizes[number]",
               "raw": "(typeof sliderSizes)[number]"
             },
             "description": "Drives thumb and track sizing together (S/M/L → 16/20/24px thumb, 2/4/8px track).\nAccepts a responsive value (e.g. `{ md: 'small', lg: 'medium' }`).\n@default 'medium'",
@@ -16491,7 +16505,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "spinnerSizes[number]",
               "raw": "(typeof spinnerSizes)[number]"
             },
             "description": "The size of the spinner\n@default 'medium'",
@@ -16592,7 +16606,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "splitButtonSizes[number]",
               "raw": "(typeof splitButtonSizes)[number]"
             },
             "description": "Visual size applied to both the button and select slots.\n@default medium",
@@ -16805,7 +16819,7 @@
           "phase": {
             "required": true,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "statusBadgeV2Phases[number]",
               "raw": "(typeof statusBadgeV2Phases)[number]"
             },
             "description": "Lifecycle phase that determines color and default icon.\nEach phase maps to a color palette and a default Material Symbols icon."
@@ -16820,7 +16834,7 @@
           "variant": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "statusBadgeV2Variants[number]",
               "raw": "(typeof statusBadgeV2Variants)[number]"
             },
             "description": "Visual variant controlling background treatment.\n- `'primary'`: tinted background pill or circle\n- `'secondary'`: no background, inline presentation\n@default 'primary'",
@@ -16832,7 +16846,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "statusBadgeV2Sizes[number]",
               "raw": "(typeof statusBadgeV2Sizes)[number]"
             },
             "description": "Badge size controlling height, padding, and icon dimensions. Responsive.\n@default 'medium'",
@@ -16971,7 +16985,7 @@
           "status": {
             "required": true,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "dsStatuses[number]",
               "raw": "(typeof dsStatuses)[number]"
             },
             "description": "The value of the status badge"
@@ -17015,7 +17029,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "statusBadgeSizes[number]",
               "raw": "(typeof statusBadgeSizes)[number]"
             },
             "description": "Size of the status badge\n@default 'medium'",
@@ -17176,7 +17190,7 @@
           "status": {
             "required": true,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "systemStatuses[number]",
               "raw": "(typeof systemStatuses)[number]"
             },
             "description": "The status of the system"
@@ -17535,7 +17549,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(row: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "row"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -17612,7 +17641,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(rowData: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "rowData"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -18798,7 +18842,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(row: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "row"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -18875,7 +18934,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(rowData: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "rowData"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -20047,7 +20121,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(row: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "row"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -20124,7 +20213,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(rowData: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "rowData"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -21294,7 +21398,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(row: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "row"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -21371,7 +21490,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(rowData: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "rowData"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -22562,7 +22696,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(row: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "row"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -22639,7 +22788,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(rowData: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "rowData"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -23847,7 +24011,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(row: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "row"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -23924,7 +24103,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(rowData: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "rowData"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -25107,7 +25301,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(row: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "row"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -25184,7 +25393,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(rowData: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "rowData"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -26373,7 +26597,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(row: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "row"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -26450,7 +26689,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(rowData: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "rowData"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -27622,7 +27876,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(row: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "row"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -27699,7 +27968,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(rowData: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "rowData"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -28901,7 +29185,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(row: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "row"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -28978,7 +29277,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(rowData: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "rowData"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -30198,7 +30512,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(row: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "row"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -30275,7 +30604,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(rowData: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "rowData"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -31447,7 +31791,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(row: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "row"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -31524,7 +31883,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(rowData: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "rowData"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -32719,7 +33093,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(row: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "row"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -32796,7 +33185,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(rowData: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "rowData"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -33980,7 +34384,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(row: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "row"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -34057,7 +34476,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(rowData: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "rowData"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -35283,7 +35717,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(row: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "row"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -35360,7 +35809,22 @@
                   "name": "boolean"
                 },
                 {
-                  "name": "unknown"
+                  "name": "signature",
+                  "type": "function",
+                  "raw": "(rowData: TData) => boolean",
+                  "signature": {
+                    "arguments": [
+                      {
+                        "type": {
+                          "name": "TData"
+                        },
+                        "name": "rowData"
+                      }
+                    ],
+                    "return": {
+                      "name": "boolean"
+                    }
+                  }
                 }
               ]
             },
@@ -36929,7 +37393,7 @@
           "type": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "technologyTypes[number]",
               "raw": "(typeof technologyTypes)[number]"
             },
             "description": "Technology the path belongs to. Sets the line color, which is fixed per type.\n@default 'och'",
@@ -36941,7 +37405,7 @@
           "stage": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "technologyStages[number]",
               "raw": "(typeof technologyStages)[number]"
             },
             "description": "Lifecycle stage of the path: `deployed` is solid, `planned` is dotted, `designed` is dashed.\n@default 'deployed'",
@@ -37114,7 +37578,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "textInputSizes[number]",
               "raw": "(typeof textInputSizes)[number]"
             },
             "description": "The size of the input field\n@default default",
@@ -38072,7 +38536,7 @@
           "variant": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "toastVariants[number]",
               "raw": "(typeof toastVariants)[number]"
             },
             "description": "Toast type that determines styling and icon",
@@ -38302,7 +38766,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "toggleSizes[number]",
               "raw": "(typeof toggleSizes)[number]"
             },
             "description": "Visual size of the toggle",
@@ -38625,7 +39089,7 @@
           "placement": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "tooltipPlacements[number]",
               "raw": "(typeof tooltipPlacements)[number]"
             },
             "description": "Placement relative to the trigger; `-start` / `-end` align to that edge.",
@@ -38937,7 +39401,7 @@
           "size": {
             "required": false,
             "tsType": {
-              "name": "unknown[number]",
+              "name": "dsTreeSizes[number]",
               "raw": "(typeof dsTreeSizes)[number]"
             },
             "description": "Controls visual density of tree rows.\n@default medium",
@@ -39341,11 +39805,25 @@
               "raw": "TypographyColor | (string & {})",
               "elements": [
                 {
-                  "name": "unknown[number]",
+                  "name": "typographyColors[number]",
                   "raw": "(typeof typographyColors)[number]"
                 },
                 {
-                  "name": "unknown"
+                  "name": "intersection",
+                  "raw": "string & {}",
+                  "elements": [
+                    {
+                      "name": "string"
+                    },
+                    {
+                      "name": "signature",
+                      "type": "object",
+                      "raw": "{}",
+                      "signature": {
+                        "properties": []
+                      }
+                    }
+                  ]
                 }
               ]
             },
@@ -39800,6 +40278,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 2890
+    "durationMs": 4408
   }
 }

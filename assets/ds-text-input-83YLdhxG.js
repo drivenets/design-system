@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{i as e,t}from"./ds-text-input.types-BwdkCdJK.js";function r(){return(r=n((()=>{e(),t()})))()}export{r as t};

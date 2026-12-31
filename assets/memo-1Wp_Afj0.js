@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{n as e,t}from"./equal-DLfLT_xt.js";function r(n,t,r){let i=[],a;return o=>{let s=n(o);return(s.length!==i.length||s.some((n,t)=>!e(i[t],n)))&&(i=s,a=t(s,o),r?.onChange?.(a)),a}}function i(){return(i=n((()=>{t()})))()}export{r as n,i as t};

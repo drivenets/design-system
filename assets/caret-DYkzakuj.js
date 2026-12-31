@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";function t(n){if(n)try{if(n.ownerDocument.activeElement!==n)return;let t=n.value.length;n.setSelectionRange(t,t)}catch{}}function e(){return(e=n((()=>{})))()}export{t as n,e as t};

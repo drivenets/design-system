@@ -1,0 +1,9 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";import{n as r}from"./iframe-7GlpQ3Ue.js";import{n as e,t}from"./runtime-CYU-3j_U.js";import{_,a,c,d,g,l,o,s,u}from"./ds-breadcrumb-FxK7GEcW.js";import{n as p,t as m}from"./ds-breadcrumb-pNOYsUgB.js";var h,f,i,v,y,b,x,S;function C(){return(C=n((()=>{t(),_(),d(),c(),o(),m(),h=r(),e(),{fn:f}=__STORYBOOK_MODULE_TEST__,i=n=>{let r=l({component:()=>h.jsx(n,{})}),e=u({getParentRoute:()=>r,path:`/inventory`,component:()=>null}),t=u({getParentRoute:()=>r,path:`/inventory/catalog`,component:()=>null}),_=s({routeTree:r.addChildren([e,t]),history:g({initialEntries:[`/inventory/catalog`]}),scrollRestoration:()=>!1});return h.jsx(a,{router:_})},v={title:`Components/BreadcrumbBack`,component:p,parameters:{layout:`centered`},argTypes:{className:{table:{disable:!0}}}},y={args:{onClick:f()}},b={decorators:[i],args:{href:`/inventory`}},x={args:{locale:{label:`Back to list`}}},S=[`Default`,`Link`,`Localized`],y.parameters={...y.parameters,docs:{...y.parameters?.docs,source:{originalSource:`{
+	args: { onClick: fn() },
+}`,...y.parameters?.docs?.source},description:{story:`A standalone back crumb for drawer and modal drill-down headers. It looks like a breadcrumb
+item but is not part of a trail.`,...y.parameters?.docs?.description}}},b.parameters={...b.parameters,docs:{...b.parameters?.docs,source:{originalSource:`{
+	decorators: [withTanStackRouter],
+	args: { href: '/inventory' },
+}`,...b.parameters?.docs?.source},description:{story:"Pass `href` to render it as a router link to the parent page.",...b.parameters?.docs?.description}}},x.parameters={...x.parameters,docs:{...x.parameters?.docs,source:{originalSource:`{
+	args: { locale: { label: 'Back to list' } },
+}`,...x.parameters?.docs?.source},description:{story:"Translate the label through `locale`; it is also the accessible name.",...x.parameters?.docs?.description}}}})))()}C();export{y as Default,b as Link,x as Localized,S as __namedExportsOrder,v as default};

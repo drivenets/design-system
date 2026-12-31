@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Dxh6kD9_.js";function t(n){let t=new Map;return function(e,r){let i=e+(r?Object.entries(r).sort((n,t)=>n[0]<t[0]?-1:1).join():``);if(t.has(i))return t.get(i);let a=new n(e,r);return t.set(i,a),a}}function e(){return(e=n((()=>{})))()}export{e as n,t};
