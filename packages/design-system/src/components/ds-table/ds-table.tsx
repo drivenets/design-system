@@ -67,6 +67,7 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 		rowSelection: externalRowSelection,
 		defaultRowSelection,
 		initialSorting,
+		enableSortingRemoval,
 		onSortingChange,
 		onScroll,
 		actions,
@@ -279,6 +280,7 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 
 			table.baseAtoms.rowSelection.set((old) => functionalUpdate(updater, old));
 		},
+		enableSortingRemoval,
 		enableRowSelection: typeof selectable === 'function' ? (row) => selectable(row.original) : selectable,
 	});
 
@@ -372,6 +374,7 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 							) : (
 								<MemoizedDsTableRowsBody
 									table={table}
+									loading={loading}
 									rowSelection={rowSelection}
 									emptyState={resolvedEmptyState}
 									SortableWrapper={SortableWrapper}
@@ -406,6 +409,7 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 
 interface DsTableRowsBodyProps<TData extends { id: string }> {
 	table: DsTableInstance<TData>;
+	loading: boolean;
 	rowSelection: RowSelectionState;
 	emptyState?: React.ReactNode;
 	SortableWrapper: React.ComponentType<React.PropsWithChildren>;
@@ -413,6 +417,7 @@ interface DsTableRowsBodyProps<TData extends { id: string }> {
 
 const DsTableRowsBody = <TData extends { id: string }>({
 	table,
+	loading,
 	rowSelection,
 	emptyState,
 	SortableWrapper,
@@ -421,7 +426,7 @@ const DsTableRowsBody = <TData extends { id: string }>({
 	const columnCount = table.getVisibleLeafColumns().length;
 
 	return (
-		<TableBody>
+		<TableBody aria-busy={loading || undefined}>
 			<SortableWrapper>
 				{rows.length ? (
 					rows.map((row) => <DsTableRow key={row.id} row={row} isSelected={!!rowSelection[row.id]} />)

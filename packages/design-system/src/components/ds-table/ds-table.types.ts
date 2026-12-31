@@ -53,8 +53,10 @@ export interface DsTableStickyUtilityColumns {
  * Overridable, user-facing strings used by the table (e.g. accessible labels for
  * the column-group collapse toggle). Pass a partial object via the `locale` prop
  * to localize.
+ *
+ * @template TData - The type of data items in the table
  */
-export interface DsTableLocale {
+export interface DsTableLocale<TData = unknown> {
 	/**
 	 * Accessible label for the toggle that collapses a column group.
 	 */
@@ -125,6 +127,18 @@ export interface DsTableLocale {
 	 * Visually hidden header label for the selection column when `showSelectAllCheckbox` is off.
 	 */
 	rowSelection: string;
+
+	/**
+	 * Accessible name for the button that expands a collapsed row. Pass a function
+	 * to name it from the row's data.
+	 */
+	expandRow: string | ((row: TData) => string);
+
+	/**
+	 * Accessible name for the button that collapses an expanded row. Pass a
+	 * function to name it from the row's data.
+	 */
+	collapseRow: string | ((row: TData) => string);
 }
 
 /**
@@ -145,6 +159,8 @@ export const defaultDsTableLocale: DsTableLocale = Object.freeze({
 	selectAllRows: 'Select all rows',
 	selectRow: 'Select row',
 	rowSelection: 'Row selection',
+	expandRow: 'Expand row',
+	collapseRow: 'Collapse row',
 });
 
 /**
@@ -611,6 +627,15 @@ export interface DsDataTableProps<TData extends RowData, TValue> {
 	initialSorting?: SortingState;
 
 	/**
+	 * Whether clicking a sorted header past its second direction clears the sort. Set to `false` to
+	 * make header clicks only switch between ascending and descending, e.g. for a table with a
+	 * meaningful default order. `setSorting([])` on `ref` clears the sort either way.
+	 *
+	 * @default true
+	 */
+	enableSortingRemoval?: boolean;
+
+	/**
 	 * Function to handle sorting change
 	 */
 	onSortingChange?: (sorting: SortingState) => void;
@@ -847,7 +872,7 @@ export interface DsDataTableProps<TData extends RowData, TValue> {
 	 * Overrides for user-facing strings (e.g. column-group toggle labels). Merged
 	 * over the built-in English defaults.
 	 */
-	locale?: Partial<DsTableLocale>;
+	locale?: Partial<DsTableLocale<TData>>;
 
 	/**
 	 * Commits an edited cell value. Runs when the user confirms (check button or

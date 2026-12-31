@@ -82,12 +82,22 @@ export interface InfiniteScrollConfig {
 	onLoadMore: (() => void) | (() => Promise<unknown>);
 
 	/**
-	 * Whether a fetch is currently in flight. While `true`, the Table will not
-	 * call `onLoadMore` again. Set this synchronously inside your handler (or
-	 * track it with a state hook flipped before the fetch starts) if
-	 * `onLoadMore` is not idempotent and you need one-call-per-page semantics;
-	 * consumers using idempotent fetchers (e.g. React Query's `fetchNextPage`)
-	 * can safely leave this unset.
+	 * Whether the next page is being fetched. While `true`, the Table will not call
+	 * `onLoadMore` again and, if `hasMore` is `true`, shows a loading row below the
+	 * last row, built from each column's `loadingCell` (a text skeleton by default).
+	 * Set `loadingComponent` to show your own content instead.
+	 *
+	 * Pass a next-page flag (e.g. React Query's `isFetchingNextPage`) rather than a
+	 * general fetching flag, so a refetch does not show the loading row. To keep a
+	 * page request from cancelling a refetch in progress, call React Query's
+	 * `fetchNextPage({ cancelRefetch: false })`; the request is then skipped until
+	 * the next scroll or data change.
+	 *
+	 * Set this synchronously inside your handler (or track it with a state hook
+	 * flipped before the fetch starts) if `onLoadMore` is not idempotent and you
+	 * need one-call-per-page semantics. Consumers using idempotent fetchers (e.g.
+	 * React Query's `fetchNextPage`) can leave this unset, but then no loading row
+	 * is shown.
 	 *
 	 * @default false
 	 */
@@ -109,4 +119,32 @@ export interface InfiniteScrollConfig {
 	 * @default true
 	 */
 	autoFill?: boolean;
+
+	/**
+	 * Content shown below the last row, inside the scroll area, in place of the
+	 * built-in loading row: a spinner with text, a "Load more" button, an end-of-list
+	 * message. It stays there until you change it, whatever `hasMore` and
+	 * `isLoadingMore` are, so pass the content that fits the current state.
+	 * To load pages only from a button in it, keep `hasMore` `false`, so scrolling
+	 * requests nothing.
+	 *
+	 * `undefined` keeps the built-in loading row; `null` and `false` show nothing. It
+	 * is hidden while the whole table is `loading`. A table without rows, also when
+	 * filters hide them all, shows it only while the next page is loading, and its
+	 * `emptyState` otherwise.
+	 *
+	 * `thresholdPx` is measured from below this content, so tall content delays the
+	 * next `onLoadMore`.
+	 *
+	 * @example
+	 * ```tsx
+	 * infiniteScroll={{
+	 *   hasMore,
+	 *   isLoadingMore,
+	 *   onLoadMore: fetchNextPage,
+	 *   loadingComponent: hasMore ? undefined : 'End of list',
+	 * }}
+	 * ```
+	 */
+	loadingComponent?: ReactNode;
 }
