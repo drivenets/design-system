@@ -11,9 +11,21 @@
 }
 
 .paused {
-	color: var(--color-dap-purple-600);
+	color: var(--icon-paused);
+}
+
+.success {
+	color: var(--icon-success);
+}
+
+.info {
+	color: var(--icon-main);
 }
 
 .inactive {
 	color: var(--font-disabled);
+}
+
+.inverse {
+	color: var(--icon-inverse);
 }

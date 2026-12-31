@@ -8,14 +8,20 @@ const instance = figma.selectedInstance;
 const status = instance.getEnum('type', {
 	running: 'running',
 	warning: 'warning',
-	failed: 'failed',
-	paused: 'paused',
+	failure: 'failed',
+	pause: 'paused',
+	success: 'success',
+	info: 'info',
 });
-const active = instance.getEnum('state', { active: true, 'non-active': false });
-const activeProp = active ? '' : ' active={false}';
+const state = instance.getEnum('state', {
+	active: '',
+	'non-active': ' state="inactive"',
+	inverse: ' state="inverse"',
+	outline: ' state="outline"',
+});
 
 export default {
-	example: figma.code`<DsFilterStatusIcon status="${status}"${activeProp} />`,
+	example: figma.code`<DsFilterStatusIcon status="${status}"${state} />`,
 	imports: ["import { DsFilterStatusIcon } from '@drivenets/design-system';"],
 	id: 'ds-filter-status-icon',
 	metadata: { nestable: true },

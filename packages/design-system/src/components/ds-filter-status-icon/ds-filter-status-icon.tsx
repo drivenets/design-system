@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 import styles from './ds-filter-status-icon.module.scss';
-import type { DsFilterStatusIconProps } from './ds-filter-status-icon.types';
+import type { DsFilterStatusIconProps, FilterStatus } from './ds-filter-status-icon.types';
 import { DsIcon } from '../ds-icon';
 
 const iconMap = {
@@ -8,7 +8,18 @@ const iconMap = {
 	warning: 'special-warning',
 	failed: 'special-failed',
 	paused: 'special-paused',
-} as const;
+	success: 'special-success',
+	info: 'special-info',
+} as const satisfies Record<FilterStatus, string>;
+
+const outlineIconMap = {
+	running: 'special-running-outline',
+	warning: 'special-warning-outline',
+	failed: 'special-failed-outline',
+	paused: 'special-paused-outline',
+	success: 'special-success-outline',
+	info: 'special-info-outline',
+} as const satisfies Record<FilterStatus, string>;
 
 /**
  * Design system Filter Status Icon component
@@ -17,17 +28,26 @@ const iconMap = {
 export const DsFilterStatusIcon = ({
 	status,
 	active = true,
+	state: stateProp,
 	size = 'small',
 	className,
 	style,
 }: DsFilterStatusIconProps) => {
-	const statusLabel = active ? `${status} status` : `${status} status (inactive)`;
+	const state = stateProp ?? (active ? 'active' : 'inactive');
+	const statusLabel = state === 'inactive' ? `${status} status (inactive)` : `${status} status`;
 
 	return (
 		<DsIcon
-			className={classNames(active ? styles[status] : styles.inactive, className)}
+			className={classNames(
+				{
+					[styles[status]]: state === 'active' || state === 'outline',
+					[styles.inactive]: state === 'inactive',
+					[styles.inverse]: state === 'inverse',
+				},
+				className,
+			)}
 			style={style}
-			icon={iconMap[status]}
+			icon={state === 'outline' ? outlineIconMap[status] : iconMap[status]}
 			size={size}
 			aria-label={statusLabel}
 		/>
