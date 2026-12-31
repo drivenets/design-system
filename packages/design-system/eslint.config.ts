@@ -47,6 +47,15 @@ export default defineConfig(
 	},
 
 	{
+		name: 'design-system/storybook-visual-setup-overrides',
+		files: ['.storybook/vitest.visual.setup.ts'],
+		rules: {
+			// Fontsource 6 types every CSS subpath with one shared `index.d.css.ts`, so each weight import reads as a duplicate.
+			'import-x/no-duplicates': 'off',
+		},
+	},
+
+	{
 		name: 'design-system/general-overrides',
 		settings: {
 			react: {

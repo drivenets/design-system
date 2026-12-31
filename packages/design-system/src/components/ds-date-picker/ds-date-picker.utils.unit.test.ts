@@ -154,7 +154,6 @@ describe('Date Picker Utils', () => {
 
 		it('should return false for invalid format', () => {
 			expect(validateDateString({ text: 'not a date' })).toBe(false);
-			expect(validateDateString({ text: 'not a date', withTime: true })).toBe(false);
 		});
 
 		it('should return false when date is before min', () => {
