@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">119 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">70/119 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/119 without API description</a><span class="filter-pill ok" aria-disabled="true">780 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/780 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">119 components ok</span><a class="filter-pill info" data-k="infos" href="#filter-infos">70/119 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/119 without API description</a><span class="filter-pill ok" aria-disabled="true">781 stories ok</span><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">13/781 incomplete snippets</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">8 docs ok</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>3.8s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>2.8s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -6986,7 +6986,8 @@ header.</div>
             <pre><code>Component: src/components/ds-comment-card/ds-comment-card.tsx::DsCommentCard</code></pre>
             <pre><code>Props:</code></pre>
             <pre><code>/**
- * When the card actions are visible. Use `always` for touch and keyboard users.
+ * When the card actions are visible. `hover` also shows them on keyboard focus; use `always`
+ * for touch users.
  * @default &#39;hover&#39;
  */
 actionsVisibility?: (typeof commentCardActionsVisibilities)[number] = &#39;hover&#39;
@@ -7118,7 +7119,7 @@ onUnresolve?: (...args: Args) =&gt; unknown
 overflow?: &#39;hidden&#39; | &#39;displayed&#39; = &#39;hidden&#39;
 
 /**
- * Ref forwarded to the card root button element
+ * Ref forwarded to the button that opens the comment. It fills the card, whose root is a `&lt;div&gt;`.
  */
 ref?: Ref&lt;HTMLButtonElement&gt;
 
@@ -7131,7 +7132,6 @@ selected?: boolean = false
 slots?: {
 	/**
 	 * Extra actions shown before the built-in ones. Clicking them does not call `onClick`.
-	 * They sit inside the card&#39;s `&lt;button&gt;`, so screen readers may not announce them separately.
 	 */
 	actions?: ReactNode;
 }
@@ -7491,7 +7491,7 @@ read-only.</div>
               </div>
               
               <div class="hint">Add your own actions with `slots.actions`. With `actionsVisibility=&quot;always&quot;` they do not
-depend on hover, which touch and keyboard users do not have.</div>
+depend on hover, which touch users do not have.</div>
               <pre><code>const WithCustomActions = () =&gt; (
   &lt;DsCommentCard
     onClick={fn()}
@@ -7594,9 +7594,9 @@ depend on hover, which touch and keyboard users do not have.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsCommentIndicator</h2>
       <div class="badges">
-        <label for="c-23-components-comments-commentindicator-props" class="badge ok as-toggle">7 prop types</label>
+        <label for="c-23-components-comments-commentindicator-props" class="badge ok as-toggle">25 prop types</label>
         <label for="c-23-components-comments-commentindicator-info" class="badge info as-toggle">1 info</label>
-        <label for="c-23-components-comments-commentindicator-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-23-components-comments-commentindicator-stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -7630,11 +7630,25 @@ depend on hover, which touch and keyboard users do not have.</div>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">7 prop types</span>
+              <span class="badge ok">25 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-comment-indicator/ds-comment-indicator.tsx::DsCommentIndicator</code></pre>
             <pre><code>Props:</code></pre>
-            <pre><code>/**
+            <pre><code>aria-controls?: string
+
+aria-describedby?: string
+
+aria-expanded?: AriaAttributes[&#39;aria-expanded&#39;]
+
+aria-haspopup?: AriaAttributes[&#39;aria-haspopup&#39;]
+
+/**
+ * Accessible name.
+ * @default &#39;Add comment&#39; for `placeholder`, otherwise &#39;View comment&#39;
+ */
+aria-label?: string
+
+/**
  * Author display name used to derive fallback avatar initials when `avatarSrc`
  * is not provided
  */
@@ -7650,10 +7664,34 @@ avatarSrc?: string
  */
 className?: string
 
+data-state?: string
+
+dir?: &#39;ltr&#39; | &#39;rtl&#39;
+
+id?: string
+
+onBlur?: FocusEventHandler&lt;T&gt;
+
 /**
  * Called when the indicator is clicked (e.g., to open the comment bubble)
  */
-onClick?: () =&gt; void
+onClick?: DsAsChildTriggerProps&lt;HTMLButtonElement&gt;[&#39;onClick&#39;]
+
+onFocus?: FocusEventHandler&lt;T&gt;
+
+onKeyDown?: KeyboardEventHandler&lt;T&gt;
+
+onPointerCancel?: PointerEventHandler&lt;T&gt;
+
+onPointerDown?: PointerEventHandler&lt;T&gt;
+
+onPointerEnter?: PointerEventHandler&lt;T&gt;
+
+onPointerLeave?: PointerEventHandler&lt;T&gt;
+
+onPointerMove?: PointerEventHandler&lt;T&gt;
+
+onPointerOver?: PointerEventHandler&lt;T&gt;
 
 /**
  * Ref forwarded to the indicator root button element
@@ -7665,14 +7703,16 @@ ref?: Ref&lt;HTMLButtonElement&gt;
  */
 style?: CSSProperties
 
+tabIndex?: number
+
 /**
  * Visual state of the indicator:
  * - `placeholder`: dashed outline for &quot;click here to add a comment&quot; affordances
  * - `default`: filled pin showing an existing comment
  * - `action-required`: emphasized pin for comments flagged as requiring action
- * @default default
+ * @default placeholder
  */
-type?: &#39;placeholder&#39; | &#39;default&#39; | &#39;action-required&#39; = &#39;placeholder&#39;</code></pre>
+type?: &#39;placeholder&#39; | &#39;default&#39; | &#39;action-required&#39;</code></pre>
           </div>
         </div>
     
@@ -7684,7 +7724,7 @@ type?: &#39;placeholder&#39; | &#39;default&#39; | &#39;action-required&#39; = &
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { DsCommentBubble, DsCommentIndicator, DsStack, DsTypography } from '@drivenets/design-system';
+                <pre><code>import { DsCommentBubble, DsCommentIndicator, DsStack, DsTooltip, DsTypography } from '@drivenets/design-system';
 import { fn } from 'storybook/test';</code></pre>
               </div>
           
@@ -7734,6 +7774,22 @@ regular threads.</div>
     avatarSrc=&quot;https://i.pravatar.cc/40?img=2&quot;
   /&gt;
 );</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Tooltip</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Wrap the indicator in `DsTooltip` to show your own hint instead of the author&#39;s name.</div>
+              <pre><code>const WithTooltip = () =&gt; &lt;DsTooltip content=&quot;2 unread replies&quot;&gt;
+	&lt;DsCommentIndicator
+	  onClick={fn()}
+	  type=&quot;default&quot;
+	  avatarSrc=&quot;https://i.pravatar.cc/40?img=1&quot;
+	/&gt;
+&lt;/DsTooltip&gt;;</code></pre>
               
             </div>
         </div>
@@ -7797,7 +7853,8 @@ regular threads.</div>
             <pre><code>Component: src/components/ds-comments-drawer/ds-comments-drawer.tsx::DsCommentsDrawer</code></pre>
             <pre><code>Props:</code></pre>
             <pre><code>/**
- * When the card actions are visible. Use `always` for touch and keyboard users.
+ * When the card actions are visible. `hover` also shows them on keyboard focus; use `always`
+ * for touch users.
  * @default &#39;hover&#39;
  */
 actionsVisibility?: DsCommentCardProps[&#39;actionsVisibility&#39;]
@@ -7916,11 +7973,11 @@ overflow?: DsCommentCardProps[&#39;overflow&#39;] = &#39;displayed&#39;
 /**
  * Ref forwarded to the drawer root element
  */
-ref?: Ref&lt;HTMLElement&gt;
+ref?: Ref&lt;HTMLDivElement&gt;
 
 /**
- * Renders extra actions on a card, before the built-in ones. They sit inside the card&#39;s
- * `&lt;button&gt;`, so screen readers may not announce them separately.
+ * Renders extra actions on a card, before the built-in ones. Clicking them does not call
+ * `onCommentClick`.
  */
 renderCardActions?: (comment: CommentData) =&gt; ReactNode
 
@@ -10365,7 +10422,7 @@ style?: React.CSSProperties</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DsDrawer</h2>
       <div class="badges">
-        <label for="c-34-components-drawer-props" class="badge ok as-toggle">12 prop types</label>
+        <label for="c-34-components-drawer-props" class="badge ok as-toggle">13 prop types</label>
         <label for="c-34-components-drawer-info" class="badge info as-toggle">1 info</label>
         <label for="c-34-components-drawer-stories" class="badge ok as-toggle">8 stories · 1 incomplete</label>
         
@@ -10401,7 +10458,7 @@ style?: React.CSSProperties</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">12 prop types</span>
+              <span class="badge ok">13 prop types</span>
             </div>
             <pre><code>Component: src/components/ds-drawer/ds-drawer.tsx</code></pre>
             <pre><code>Props:</code></pre>
@@ -10461,6 +10518,11 @@ portal?: boolean = false
  * @default &#39;end&#39;
  */
 position?: &#39;start&#39; | &#39;end&#39; = &#39;end&#39;
+
+/**
+ * Ref to the dialog element
+ */
+ref?: Ref&lt;HTMLDivElement&gt;
 
 /**
  * Additional CSS styles

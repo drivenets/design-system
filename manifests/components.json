@@ -5038,7 +5038,7 @@
               ],
               "raw": "Ref<HTMLButtonElement>"
             },
-            "description": "Ref forwarded to the card root button element"
+            "description": "Ref forwarded to the button that opens the comment. It fills the card, whose root is a `<div>`."
           },
           "comment": {
             "required": true,
@@ -5097,7 +5097,7 @@
               "name": "unknown[number]",
               "raw": "(typeof commentCardActionsVisibilities)[number]"
             },
-            "description": "When the card actions are visible. Use `always` for touch and keyboard users.\n@default 'hover'",
+            "description": "When the card actions are visible. `hover` also shows them on keyboard focus; use `always`\nfor touch users.\n@default 'hover'",
             "defaultValue": {
               "value": "'hover'",
               "computed": false
@@ -5115,7 +5115,7 @@
             "tsType": {
               "name": "signature",
               "type": "object",
-              "raw": "{\n\t/**\n\t * Extra actions shown before the built-in ones. Clicking them does not call `onClick`.\n\t * They sit inside the card's `<button>`, so screen readers may not announce them separately.\n\t */\n\tactions?: ReactNode;\n}",
+              "raw": "{\n\t/**\n\t * Extra actions shown before the built-in ones. Clicking them does not call `onClick`.\n\t */\n\tactions?: ReactNode;\n}",
               "signature": {
                 "properties": [
                   {
@@ -5124,7 +5124,7 @@
                       "name": "ReactNode",
                       "required": false
                     },
-                    "description": "Extra actions shown before the built-in ones. Clicking them does not call `onClick`.\nThey sit inside the card's `<button>`, so screen readers may not announce them separately."
+                    "description": "Extra actions shown before the built-in ones. Clicking them does not call `onClick`."
                   }
                 ]
               }
@@ -5383,7 +5383,7 @@
           "id": "components-comments-commentcard--with-custom-actions",
           "name": "With Custom Actions",
           "snippet": "const WithCustomActions = () => (\n  <DsCommentCard\n    onClick={fn()}\n    onResolve={fn()}\n    onUnresolve={fn()}\n    onEdit={fn()}\n    onDelete={fn()}\n    actionsVisibility=\"always\"\n    slots={{\n    \tactions: <DsButtonV3 variant=\"tertiary\" size=\"tiny\" icon=\"keep\" aria-label=\"Pin comment\" />,\n    }}\n    comment={{\n    \tid: 'comment-1',\n    \tnumericId: 63,\n    \tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n    \tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n    \tisResolved: false,\n    \tmessages: [\n    \t\t{\n    \t\t\tid: 'msg-1',\n    \t\t\tauthor: { id: 'user-1', name: 'Karen J.', avatarSrc: 'https://i.pravatar.cc/40?img=1' },\n    \t\t\tcontent: 'We need to review the resource allocation for this project.',\n    \t\t\tcreatedAt: new Date('2026-02-09T09:00:00Z'),\n    \t\t\tisInitialMessage: true,\n    \t\t},\n    \t\t{\n    \t\t\tid: 'msg-2',\n    \t\t\tauthor: { id: 'user-2', name: 'John D.', avatarSrc: 'https://i.pravatar.cc/40?img=2' },\n    \t\t\tcontent: 'That makes sense. I can help coordinate with the team.',\n    \t\t\tcreatedAt: new Date('2026-02-09T11:00:00Z'),\n    \t\t},\n    \t],\n    }}\n  />\n);",
-          "description": "Add your own actions with `slots.actions`. With `actionsVisibility=\"always\"` they do not\ndepend on hover, which touch and keyboard users do not have."
+          "description": "Add your own actions with `slots.actions`. With `actionsVisibility=\"always\"` they do not\ndepend on hover, which touch users do not have."
         },
         {
           "id": "components-comments-commentcard--localized",
@@ -5407,6 +5407,213 @@
         "actualName": "DsCommentIndicator",
         "exportName": "DsCommentIndicator",
         "props": {
+          "id": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "ref": {
+            "required": false,
+            "tsType": {
+              "name": "Ref",
+              "elements": [
+                {
+                  "name": "HTMLButtonElement"
+                }
+              ],
+              "raw": "Ref<HTMLButtonElement>"
+            },
+            "description": "Ref forwarded to the indicator root button element"
+          },
+          "dir": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "'ltr' | 'rtl'",
+              "elements": [
+                {
+                  "name": "literal",
+                  "value": "'ltr'"
+                },
+                {
+                  "name": "literal",
+                  "value": "'rtl'"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "tabIndex": {
+            "required": false,
+            "tsType": {
+              "name": "number"
+            },
+            "description": ""
+          },
+          "aria-haspopup": {
+            "required": false,
+            "tsType": {
+              "name": "AriaAttributes['aria-haspopup']",
+              "raw": "AriaAttributes['aria-haspopup']"
+            },
+            "description": ""
+          },
+          "aria-expanded": {
+            "required": false,
+            "tsType": {
+              "name": "AriaAttributes['aria-expanded']",
+              "raw": "AriaAttributes['aria-expanded']"
+            },
+            "description": ""
+          },
+          "aria-controls": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "aria-describedby": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "data-state": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "onClick": {
+            "required": false,
+            "tsType": {
+              "name": "DsAsChildTriggerProps['onClick']",
+              "raw": "DsAsChildTriggerProps<HTMLButtonElement>['onClick']"
+            },
+            "description": "Called when the indicator is clicked (e.g., to open the comment bubble)"
+          },
+          "onPointerDown": {
+            "required": false,
+            "tsType": {
+              "name": "PointerEventHandler",
+              "elements": [
+                {
+                  "name": "HTMLButtonElement"
+                }
+              ],
+              "raw": "PointerEventHandler<T>"
+            },
+            "description": ""
+          },
+          "onPointerEnter": {
+            "required": false,
+            "tsType": {
+              "name": "PointerEventHandler",
+              "elements": [
+                {
+                  "name": "HTMLButtonElement"
+                }
+              ],
+              "raw": "PointerEventHandler<T>"
+            },
+            "description": ""
+          },
+          "onPointerLeave": {
+            "required": false,
+            "tsType": {
+              "name": "PointerEventHandler",
+              "elements": [
+                {
+                  "name": "HTMLButtonElement"
+                }
+              ],
+              "raw": "PointerEventHandler<T>"
+            },
+            "description": ""
+          },
+          "onPointerMove": {
+            "required": false,
+            "tsType": {
+              "name": "PointerEventHandler",
+              "elements": [
+                {
+                  "name": "HTMLButtonElement"
+                }
+              ],
+              "raw": "PointerEventHandler<T>"
+            },
+            "description": ""
+          },
+          "onPointerOver": {
+            "required": false,
+            "tsType": {
+              "name": "PointerEventHandler",
+              "elements": [
+                {
+                  "name": "HTMLButtonElement"
+                }
+              ],
+              "raw": "PointerEventHandler<T>"
+            },
+            "description": ""
+          },
+          "onPointerCancel": {
+            "required": false,
+            "tsType": {
+              "name": "PointerEventHandler",
+              "elements": [
+                {
+                  "name": "HTMLButtonElement"
+                }
+              ],
+              "raw": "PointerEventHandler<T>"
+            },
+            "description": ""
+          },
+          "onFocus": {
+            "required": false,
+            "tsType": {
+              "name": "FocusEventHandler",
+              "elements": [
+                {
+                  "name": "HTMLButtonElement"
+                }
+              ],
+              "raw": "FocusEventHandler<T>"
+            },
+            "description": ""
+          },
+          "onBlur": {
+            "required": false,
+            "tsType": {
+              "name": "FocusEventHandler",
+              "elements": [
+                {
+                  "name": "HTMLButtonElement"
+                }
+              ],
+              "raw": "FocusEventHandler<T>"
+            },
+            "description": ""
+          },
+          "onKeyDown": {
+            "required": false,
+            "tsType": {
+              "name": "KeyboardEventHandler",
+              "elements": [
+                {
+                  "name": "HTMLButtonElement"
+                }
+              ],
+              "raw": "KeyboardEventHandler<T>"
+            },
+            "description": ""
+          },
           "type": {
             "required": false,
             "tsType": {
@@ -5427,11 +5634,7 @@
                 }
               ]
             },
-            "description": "Visual state of the indicator:\n- `placeholder`: dashed outline for \"click here to add a comment\" affordances\n- `default`: filled pin showing an existing comment\n- `action-required`: emphasized pin for comments flagged as requiring action\n@default default",
-            "defaultValue": {
-              "value": "'placeholder'",
-              "computed": false
-            }
+            "description": "Visual state of the indicator:\n- `placeholder`: dashed outline for \"click here to add a comment\" affordances\n- `default`: filled pin showing an existing comment\n- `action-required`: emphasized pin for comments flagged as requiring action\n@default placeholder"
           },
           "avatarSrc": {
             "required": false,
@@ -5451,33 +5654,12 @@
               "computed": false
             }
           },
-          "onClick": {
+          "aria-label": {
             "required": false,
             "tsType": {
-              "name": "signature",
-              "type": "function",
-              "raw": "() => void",
-              "signature": {
-                "arguments": [],
-                "return": {
-                  "name": "void"
-                }
-              }
+              "name": "string"
             },
-            "description": "Called when the indicator is clicked (e.g., to open the comment bubble)"
-          },
-          "ref": {
-            "required": false,
-            "tsType": {
-              "name": "Ref",
-              "elements": [
-                {
-                  "name": "HTMLButtonElement"
-                }
-              ],
-              "raw": "Ref<HTMLButtonElement>"
-            },
-            "description": "Ref forwarded to the indicator root button element"
+            "description": "Accessible name.\n@default 'Add comment' for `placeholder`, otherwise 'View comment'"
           },
           "className": {
             "required": false,
@@ -5493,7 +5675,10 @@
             },
             "description": "Inline styles applied to the indicator root"
           }
-        }
+        },
+        "composes": [
+          "Omit"
+        ]
       },
       "stories": [
         {
@@ -5513,9 +5698,15 @@
           "name": "Action Required",
           "snippet": "const ActionRequired = () => (\n  <DsCommentIndicator\n    onClick={fn()}\n    type=\"action-required\"\n    avatarSrc=\"https://i.pravatar.cc/40?img=2\"\n  />\n);",
           "description": "Emphasized pin for comments flagged as requiring action, so they stand out from\nregular threads."
+        },
+        {
+          "id": "components-comments-commentindicator--with-tooltip",
+          "name": "With Tooltip",
+          "snippet": "const WithTooltip = () => <DsTooltip content=\"2 unread replies\">\n\t<DsCommentIndicator\n\t  onClick={fn()}\n\t  type=\"default\"\n\t  avatarSrc=\"https://i.pravatar.cc/40?img=1\"\n\t/>\n</DsTooltip>;",
+          "description": "Wrap the indicator in `DsTooltip` to show your own hint instead of the author's name."
         }
       ],
-      "import": "import { DsCommentBubble, DsCommentIndicator, DsStack, DsTypography } from '@drivenets/design-system';\nimport { fn } from 'storybook/test';"
+      "import": "import { DsCommentBubble, DsCommentIndicator, DsStack, DsTooltip, DsTypography } from '@drivenets/design-system';\nimport { fn } from 'storybook/test';"
     },
     "components-comments-commentsdrawer": {
       "id": "components-comments-commentsdrawer",
@@ -5536,10 +5727,10 @@
               "name": "Ref",
               "elements": [
                 {
-                  "name": "HTMLElement"
+                  "name": "HTMLDivElement"
                 }
               ],
-              "raw": "Ref<HTMLElement>"
+              "raw": "Ref<HTMLDivElement>"
             },
             "description": "Ref forwarded to the drawer root element"
           },
@@ -5618,7 +5809,7 @@
               "name": "DsCommentCardProps['actionsVisibility']",
               "raw": "DsCommentCardProps['actionsVisibility']"
             },
-            "description": "When the card actions are visible. Use `always` for touch and keyboard users.\n@default 'hover'"
+            "description": "When the card actions are visible. `hover` also shows them on keyboard focus; use `always`\nfor touch users.\n@default 'hover'"
           },
           "formatTimestamp": {
             "required": false,
@@ -5956,7 +6147,7 @@
                 }
               }
             },
-            "description": "Renders extra actions on a card, before the built-in ones. They sit inside the card's\n`<button>`, so screen readers may not announce them separately."
+            "description": "Renders extra actions on a card, before the built-in ones. Clicking them does not call\n`onCommentClick`."
           },
           "className": {
             "required": false,
@@ -7688,6 +7879,19 @@
               "value": "false",
               "computed": false
             }
+          },
+          "ref": {
+            "required": false,
+            "tsType": {
+              "name": "Ref",
+              "elements": [
+                {
+                  "name": "HTMLDivElement"
+                }
+              ],
+              "raw": "Ref<HTMLDivElement>"
+            },
+            "description": "Ref to the dialog element"
           },
           "style": {
             "required": false,
@@ -39596,6 +39800,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 3825
+    "durationMs": 2794
   }
 }
