@@ -416,6 +416,31 @@ describe('DsCommentCard', () => {
 		expect(onClick).not.toHaveBeenCalled();
 	});
 
+	it('should not pass clicks on its actions to elements around the card', async () => {
+		const onAncestorClick = vi.fn();
+		const onPin = vi.fn();
+		const onEdit = vi.fn();
+
+		await page.render(
+			<div role="presentation" onClick={onAncestorClick}>
+				<DsCommentCard
+					comment={createMockComment()}
+					onEdit={onEdit}
+					actionsVisibility="always"
+					slots={{ actions: <DsButtonV3 icon="keep" aria-label="Pin comment" onClick={onPin} /> }}
+				/>
+			</div>,
+		);
+
+		await page.getByRole('button', { name: 'Pin comment' }).click();
+		await page.getByRole('button', { name: 'More actions' }).click();
+		await page.getByRole('menuitem', { name: 'Edit' }).click();
+
+		expect(onPin).toHaveBeenCalledOnce();
+		expect(onEdit).toHaveBeenCalledOnce();
+		expect(onAncestorClick).not.toHaveBeenCalled();
+	});
+
 	it('should translate its texts and accessible names', async () => {
 		await page.render(
 			<DsCommentCard

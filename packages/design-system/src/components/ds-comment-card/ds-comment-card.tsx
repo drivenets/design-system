@@ -163,7 +163,9 @@ export const DsCommentCard = ({
 				className={classNames(styles.actions, {
 					[styles.actionsVisible]: actionsVisibility === 'always',
 				})}
+				role="presentation"
 				inert={disabled}
+				onClick={(event) => event.stopPropagation()}
 			>
 				{slots?.actions}
 

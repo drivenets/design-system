@@ -50,7 +50,6 @@ expect(card).toHaveClass('my-card');
 - `ref.current` is still the button, so `ref.current.click()` and `ref.current.focus()` work as before. Code that reads `className`, `style` or `dataset` from it must read them from the root.
 - `.click()` or `.focus()` on the element with your `className` no longer reaches the button. Use `ref`, or the `button` inside that element.
 - Padding that your class adds is outside the button, so clicking it no longer calls `onClick`.
-- Clicks on the menu and on `slots.actions` or `renderCardActions` now bubble to elements around the card. If one of those has its own `onClick`, ignore clicks that come from the actions.
 
 ## Changes from 0.34.0 that its release notes do not spell out
 
