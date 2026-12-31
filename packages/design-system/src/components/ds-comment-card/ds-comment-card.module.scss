@@ -38,7 +38,7 @@ $resolved-opacity: 0.7;
 		transition: opacity $transition-duration ease;
 	}
 
-	&:has(> .button:focus-visible) {
+	&:where(:has(> .button:focus-visible)) {
 		outline: auto 1px;
 		// Firefox does not know this color, so a shorthand would drop its whole ring.
 		outline-color: -webkit-focus-ring-color;

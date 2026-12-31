@@ -770,12 +770,9 @@ describe('DsCommentsDrawer', () => {
 		await expect.element(clearFilters).toBeInTheDocument();
 	});
 
-	it('should forward data attributes and ref to the drawer', async () => {
-		const ref = createRef<HTMLDivElement>();
-
+	it('should forward data attributes to the drawer', async () => {
 		await page.render(
 			<DsCommentsDrawer
-				ref={ref}
 				open
 				onOpenChange={vi.fn()}
 				comments={createMockComments()}
@@ -788,6 +785,20 @@ describe('DsCommentsDrawer', () => {
 
 		await expect.element(drawer).toHaveAttribute('data-testid', 'comments');
 		await expect.element(drawer).toHaveAttribute('data-tour', 'step-1');
-		expect(ref.current).toBe(drawer.element());
+	});
+
+	it('should fill a generic and a div ref with the drawer', async () => {
+		const elementRef = createRef<HTMLElement>();
+		const divRef = createRef<HTMLDivElement>();
+		const props = { open: true, onOpenChange: vi.fn(), comments: createMockComments() };
+
+		const { rerender } = await page.render(<DsCommentsDrawer {...props} ref={elementRef} />);
+		const drawer = page.getByRole('dialog', { name: '4 Comments' });
+
+		await expect.element(drawer).toBeVisible();
+		expect(elementRef.current).toBe(drawer.element());
+
+		await rerender(<DsCommentsDrawer {...props} ref={divRef} />);
+		expect(divRef.current).toBe(drawer.element());
 	});
 });

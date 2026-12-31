@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type Ref } from 'react';
 import styles from './ds-comments-drawer.module.scss';
 import type { DsCommentsDrawerLocale, DsCommentsDrawerProps } from './ds-comments-drawer.types';
 import { DsDrawer } from '../ds-drawer';
@@ -27,6 +27,7 @@ const defaultLocale: Required<Omit<DsCommentsDrawerLocale, 'filters' | 'card'>> 
 });
 
 export const DsCommentsDrawer = ({
+	ref,
 	open,
 	onOpenChange,
 	comments,
@@ -144,6 +145,7 @@ export const DsCommentsDrawer = ({
 		<>
 			<DsDrawer
 				{...rest}
+				ref={ref as Ref<HTMLDivElement>}
 				open={open}
 				onOpenChange={onOpenChange}
 				position="start"
