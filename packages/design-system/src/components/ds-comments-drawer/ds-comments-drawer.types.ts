@@ -37,7 +37,7 @@ export interface DsCommentsDrawerProps {
 	/**
 	 * Ref forwarded to the drawer root element
 	 */
-	ref?: Ref<HTMLDivElement>;
+	ref?: Ref<HTMLElement>;
 	/**
 	 * Whether the drawer is visible
 	 */
