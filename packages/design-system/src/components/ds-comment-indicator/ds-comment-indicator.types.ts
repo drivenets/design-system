@@ -1,7 +1,10 @@
-import type { ButtonHTMLAttributes, CSSProperties, Ref } from 'react';
+import type { ButtonHTMLAttributes, CSSProperties, MouseEvent, Ref } from 'react';
 import type { DsAsChildTriggerProps } from '../../utils/as-child-trigger-props';
 
 export type CommentIndicatorType = 'placeholder' | 'default' | 'action-required';
+
+// A method signature, like React's own handlers, so callers may omit the event and handlers may require it.
+type OptionalEventClickHandler = { handle(event?: MouseEvent): void }['handle'];
 
 /**
  * Also forwards button attributes and the props of a wrapping trigger, e.g. `DsTooltip`.
@@ -35,7 +38,7 @@ export interface DsCommentIndicatorProps
 	/**
 	 * Called when the indicator is clicked (e.g., to open the comment bubble)
 	 */
-	onClick?: DsAsChildTriggerProps<HTMLButtonElement>['onClick'];
+	onClick?: OptionalEventClickHandler;
 	/**
 	 * Ref forwarded to the indicator root button element
 	 */

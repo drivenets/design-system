@@ -1,7 +1,8 @@
 // cspell:ignore kommentar öffnen
+import type { MouseEvent } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
-import { DsCommentIndicator } from '../index';
+import { DsCommentIndicator, type DsCommentIndicatorProps } from '../index';
 import { DsPopover } from '../../ds-popover';
 import { DsTooltip } from '../../ds-tooltip';
 
@@ -94,5 +95,37 @@ describe('DsCommentIndicator', () => {
 		await page.render(<DsCommentIndicator type="default" aria-label={undefined} />);
 
 		await expect.element(page.getByRole('button', { name: 'View comment' })).toBeInTheDocument();
+	});
+
+	it('should let a wrapper call onClick without an event', async () => {
+		const Wrapper = ({ onClick }: DsCommentIndicatorProps) => (
+			<DsCommentIndicator type="default" onClick={() => onClick?.()} />
+		);
+		const onClick = vi.fn<() => void>();
+
+		await page.render(<Wrapper onClick={onClick} />);
+		await page.getByRole('button', { name: 'View comment' }).click();
+
+		expect(onClick).toHaveBeenCalledExactlyOnceWith();
+	});
+
+	it('should pass the click to onClick inside a tooltip and a popover trigger', async () => {
+		const onClick = vi.fn<(event: MouseEvent<HTMLButtonElement>) => void>();
+
+		await page.render(
+			<DsPopover.Root>
+				<DsPopover.Trigger>
+					<DsTooltip content="Open the comment">
+						<DsCommentIndicator type="default" onClick={onClick} />
+					</DsTooltip>
+				</DsPopover.Trigger>
+				<DsPopover.Panel aria-label="Comment">Content</DsPopover.Panel>
+			</DsPopover.Root>,
+		);
+
+		await page.getByRole('button', { name: 'View comment' }).click();
+
+		await expect.element(page.getByRole('dialog', { name: 'Comment' })).toBeVisible();
+		expect(onClick).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ type: 'click' }));
 	});
 });
