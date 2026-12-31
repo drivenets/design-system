@@ -61,6 +61,7 @@ export const DsCommentBubble = ({
 	referenceTag,
 	className,
 	style,
+	...rest
 }: DsCommentBubbleProps) => {
 	const labels = { ...defaultLocale, ...locale };
 	const hasThread = Boolean(comment?.messages.length);
@@ -151,7 +152,9 @@ export const DsCommentBubble = ({
 
 	return (
 		<div
+			{...rest}
 			ref={mergedRef}
+			data-comment-id={comment?.id}
 			className={classNames(
 				styles.bubble,
 				{

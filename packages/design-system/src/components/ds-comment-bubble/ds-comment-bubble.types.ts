@@ -39,6 +39,9 @@ export interface DsCommentBubbleLocale extends CommentActionsLocale {
 	message?: DsThreadItemProps['locale'];
 }
 
+/**
+ * Also forwards `data-*` attributes to the bubble. A thread has a `data-comment-id`, each message a `data-message-id`.
+ */
 export interface DsCommentBubbleProps {
 	/**
 	 * Ref forwarded to the bubble root element
