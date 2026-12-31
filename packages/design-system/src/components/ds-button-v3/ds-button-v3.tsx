@@ -31,6 +31,7 @@ const DsButtonV3 = ({
 	style,
 	children,
 	icon,
+	trailingIcon,
 	disabled,
 	loading = false,
 	color = 'default',
@@ -46,7 +47,7 @@ const DsButtonV3 = ({
 }: DsButtonV3BaseProps) => {
 	const tooltip = useContext(TooltipTriggerContext);
 	const descriptionId = useId();
-	const isIconOnly = icon !== undefined && !children;
+	const isIconOnly = icon !== undefined && !children && !trailingIcon;
 	// A natively disabled button gets no hover or focus, so its tooltip could never open.
 	const explainsDisabled = Boolean(disabled && id && id === tooltip?.triggerId);
 	// Zag links the tooltip only while it is open; link a hidden copy instead, so it is always read once.
@@ -80,8 +81,13 @@ const DsButtonV3 = ({
 			onClick={explainsDisabled ? blockClick : onClick}
 			{...rest}
 		>
-			{loading ? <DsSpinner /> : icon && <DsIcon icon={icon} size={iconSizeMap[size]} aria-hidden />}
+			{loading ? (
+				<DsSpinner className={styles.spinner} />
+			) : (
+				icon && <DsIcon icon={icon} size={iconSizeMap[size]} aria-hidden />
+			)}
 			{children}
+			{trailingIcon && <DsIcon icon={trailingIcon} size={iconSizeMap[size]} aria-hidden />}
 			{explainsDisabled && (
 				<span id={descriptionId} hidden>
 					{tooltip?.content}

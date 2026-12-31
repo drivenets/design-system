@@ -11,12 +11,6 @@
 	border-color: var(--blue-grad-2);
 }
 
-// `DsSpinner` sizes itself to `1em`, so the root font size is what keeps the loading spinner the
-// same size as the mark it replaces.
-.root[data-variant='primary-subtle'][data-size='small'] {
-	font-size: var(--ds-bot-button-mark-size);
-}
-
 .mark {
 	display: flex;
 	flex-shrink: 0;
