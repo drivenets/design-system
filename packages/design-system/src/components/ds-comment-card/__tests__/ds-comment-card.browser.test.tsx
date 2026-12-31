@@ -441,6 +441,30 @@ describe('DsCommentCard', () => {
 		expect(onAncestorClick).not.toHaveBeenCalled();
 	});
 
+	it('should draw the keyboard focus ring around the whole card', async () => {
+		await page.render(<DsCommentCard className="my-card" comment={createMockComment()} />);
+
+		await userEvent.tab();
+		await expect
+			.element(document.querySelector<HTMLElement>('.my-card'))
+			.toHaveStyle({ outlineStyle: 'auto' });
+	});
+
+	it('should let className replace the keyboard focus ring', async () => {
+		const { container } = await page.render(
+			<>
+				<style>{'.my-card:has(> button:focus-visible) { outline: 3px solid red; }'}</style>
+				<DsCommentCard className="my-card" comment={createMockComment()} />
+			</>,
+		);
+
+		await userEvent.tab();
+		await expect.element(page.getByRole('button', { name: /Comment #63/ })).toHaveFocus();
+		await expect
+			.element(container.querySelector<HTMLElement>('.my-card'))
+			.toHaveStyle({ outlineStyle: 'solid', outlineWidth: '3px' });
+	});
+
 	it('should translate its texts and accessible names', async () => {
 		await page.render(
 			<DsCommentCard

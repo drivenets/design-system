@@ -49,6 +49,8 @@ expect(card).toHaveClass('my-card');
 
 - `ref.current` is still the button, so `ref.current.click()` and `ref.current.focus()` work as before. Code that reads `className`, `style` or `dataset` from it must read them from the root.
 - `.click()` or `.focus()` on the element with your `className` no longer reaches the button. Use `ref`, or the `button` inside that element.
+- The root no longer clips its content. If your class sets a larger `border-radius`, add `overflow: hidden`.
+- The root is a grid instead of a flex container. Check classes that set `display`, `flex-direction` or `gap`.
 - Padding that your class adds is outside the button, so clicking it no longer calls `onClick`.
 
 ## Changes from 0.34.0 that its release notes do not spell out
