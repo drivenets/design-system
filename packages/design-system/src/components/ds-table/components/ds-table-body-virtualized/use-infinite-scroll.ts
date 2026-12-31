@@ -21,6 +21,7 @@ export const useInfiniteScroll = (
 	rowCount: number,
 	lastRowId: string | undefined,
 	config: InfiniteScrollConfig | undefined,
+	reservedSpace = 0,
 ): UseInfiniteScrollResult => {
 	const hasMore = config?.hasMore ?? false;
 	const isLoadingMore = config?.isLoadingMore ?? false;
@@ -34,7 +35,8 @@ export const useInfiniteScroll = (
 			return;
 		}
 
-		const isScrollable = el.scrollHeight > el.clientHeight;
+		// Space kept free below the rows (e.g. under the bulk actions bar) is not content to scroll to.
+		const isScrollable = el.scrollHeight - reservedSpace > el.clientHeight;
 		const distanceToBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
 		const isNearBottom = isScrollable && distanceToBottom <= thresholdPx;
 		const isNotScrollable = autoFill && !isScrollable;

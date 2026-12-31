@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import DsTable from '../ds-table';
-import type { DsTableApi } from '../ds-table.types';
+import type { Action, DsTableApi } from '../ds-table.types';
+import type { ScrollParams } from '../components/ds-table-body-virtualized';
+import { BULK_ACTIONS_RESERVED_SPACE } from '../utils/constants';
 import { columns, type Person } from '../stories/common/story-data';
 
 const statuses: Person['status'][] = ['single', 'relationship', 'complicated'];
@@ -256,5 +259,143 @@ describe('DsTable Virtualized', () => {
 
 		tableRef.current?.collapseAllRows();
 		await expect.element(page.getByText('Expanded: First2')).not.toBeInTheDocument();
+	});
+
+	describe('with the bulk actions bar', () => {
+		const bulkActions: Action<Person>[] = [{ icon: 'delete', label: 'Remove', onClick: () => {} }];
+
+		const getScrollContainer = () => {
+			const scrollContainer = document.querySelector('[class*="virtualizedContainer"]');
+			if (!scrollContainer) {
+				throw new Error('Expected the virtualized scroll container');
+			}
+
+			return scrollContainer;
+		};
+
+		const scrollToEnd = () => {
+			const scrollContainer = getScrollContainer();
+			scrollContainer.scrollTop = scrollContainer.scrollHeight;
+		};
+
+		it('keeps the last row above the bar at the end of the scroll', async () => {
+			await page.render(
+				<div style={{ height: '400px' }}>
+					<DsTable
+						columns={columns}
+						data={largeData.slice(0, 50)}
+						virtualized
+						selectable
+						defaultRowSelection={{ '1': true }}
+						actions={bulkActions}
+					/>
+				</div>,
+			);
+
+			const toolbar = page.getByRole('toolbar');
+			await expect.element(toolbar).toBeVisible();
+
+			await expect
+				.poll(() => {
+					scrollToEnd();
+
+					const lastRow = page.getByText('First50', { exact: true }).query()?.closest('tr');
+					if (!lastRow) {
+						return Number.POSITIVE_INFINITY;
+					}
+
+					return lastRow.getBoundingClientRect().bottom - toolbar.element().getBoundingClientRect().top;
+				})
+				.toBeLessThanOrEqual(0);
+		});
+
+		it('reports no space left below the content at the end of the scroll', async () => {
+			const onScroll = vi.fn<(params: ScrollParams) => void>();
+
+			await page.render(
+				<div style={{ height: '400px' }}>
+					<DsTable
+						columns={columns}
+						data={largeData.slice(0, 50)}
+						virtualized
+						selectable
+						defaultRowSelection={{ '1': true }}
+						actions={bulkActions}
+						onScroll={onScroll}
+					/>
+				</div>,
+			);
+
+			await expect.element(page.getByRole('toolbar')).toBeVisible();
+
+			await expect
+				.poll(() => {
+					scrollToEnd();
+					return Math.round(onScroll.mock.lastCall?.[0].bottomOffset ?? Number.NaN);
+				})
+				.toBe(0);
+		});
+
+		it('still loads more rows when the first page does not fill the table', async () => {
+			const onLoadMore = vi.fn();
+
+			await page.render(
+				<div style={{ height: '400px' }}>
+					<DsTable
+						columns={columns}
+						data={largeData.slice(0, 3)}
+						virtualized
+						selectable
+						defaultRowSelection={{ '1': true }}
+						actions={bulkActions}
+						infiniteScroll={{ hasMore: true, isLoadingMore: false, onLoadMore }}
+					/>
+				</div>,
+			);
+
+			await expect.element(page.getByRole('toolbar')).toBeVisible();
+			await expect.poll(() => onLoadMore.mock.calls.length).toBeGreaterThan(0);
+		});
+
+		it('keeps loading until the rows fill the table with a small threshold', async () => {
+			const PAGE_SIZE = 3;
+
+			const Paginated = () => {
+				const [count, setCount] = useState(PAGE_SIZE);
+				const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+				const loadMore = () => {
+					setIsLoadingMore(true);
+					setTimeout(() => {
+						setCount((current) => current + PAGE_SIZE);
+						setIsLoadingMore(false);
+					}, 10);
+				};
+
+				return (
+					<div style={{ height: '400px' }}>
+						<DsTable
+							columns={columns}
+							data={largeData.slice(0, count)}
+							virtualized
+							selectable
+							defaultRowSelection={{ '1': true }}
+							actions={bulkActions}
+							infiniteScroll={{ hasMore: count < 60, isLoadingMore, onLoadMore: loadMore, thresholdPx: 10 }}
+						/>
+					</div>
+				);
+			};
+
+			await page.render(<Paginated />);
+			await expect.element(page.getByRole('toolbar')).toBeVisible();
+
+			await expect
+				.poll(() => {
+					const scrollContainer = getScrollContainer();
+					return scrollContainer.scrollHeight - BULK_ACTIONS_RESERVED_SPACE > scrollContainer.clientHeight;
+				})
+				.toBe(true);
+		});
 	});
 });

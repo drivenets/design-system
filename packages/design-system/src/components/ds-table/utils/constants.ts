@@ -92,6 +92,13 @@ export const SKELETON_ROW_COUNT = 5;
 export const LOADING_ROW_ID = 'ds-table-loading-more';
 
 /**
+ * Space (in px) kept free below the last row while the bulk actions bar is
+ * visible, so the bar never covers it. Must match `$bulk-actions-reserved-space`
+ * in `ds-table.module.scss`.
+ */
+export const BULK_ACTIONS_RESERVED_SPACE = 80;
+
+/**
  * Virtualizer key of the row that holds `infiniteScroll.loadingComponent`.
  */
 export const LOADING_COMPONENT_KEY = 'ds-table-loading-component';

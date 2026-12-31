@@ -33,6 +33,7 @@ import { createSkeletonRows, getAugmentedColumns, toSkeletonColumns } from './ut
 import { createTableApi } from './utils/table-api';
 import { toRowSelectionState } from './utils/row-selection';
 import { areBodiesFrozen } from './utils/frozen-body';
+import { BULK_ACTIONS_RESERVED_SPACE } from './utils/constants';
 
 // Row size to pixel height mapping (matches CSS variables)
 const ROW_SIZE_HEIGHT_MAP: Record<DsTableRowSize, number> = {
@@ -367,6 +368,7 @@ const DsTable = <TData extends { id: string }, TValue>(props: DsDataTableProps<T
 									emptyState={resolvedEmptyState}
 									estimateSize={virtualizedOptions?.estimateSize || ROW_SIZE_HEIGHT_MAP[rowSize]}
 									overscan={virtualizedOptions?.overscan}
+									paddingEnd={isBulkActionsVisible ? BULK_ACTIONS_RESERVED_SPACE : 0}
 									onScroll={onScroll}
 									rowSelection={rowSelection}
 									infiniteScroll={infiniteScroll}

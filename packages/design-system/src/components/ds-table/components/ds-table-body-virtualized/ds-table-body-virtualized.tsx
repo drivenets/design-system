@@ -35,6 +35,7 @@ export const DsTableBodyVirtualized = <TData extends RowData>({
 	emptyState,
 	estimateSize,
 	overscan,
+	paddingEnd = 0,
 	onScroll,
 	rowSelection,
 	infiniteScroll,
@@ -91,6 +92,7 @@ export const DsTableBodyVirtualized = <TData extends RowData>({
 		rows.length,
 		rows.at(-1)?.id,
 		infiniteScroll,
+		paddingEnd,
 	);
 
 	const rowVirtualizer = useVirtualizer<HTMLElement, HTMLTableRowElement>({
@@ -103,6 +105,7 @@ export const DsTableBodyVirtualized = <TData extends RowData>({
 		getScrollElement: () => scrollContainerRef.current,
 		// Rows start below the sticky header inside the scroll container.
 		scrollMargin,
+		paddingEnd,
 		// measure dynamic row height, except in firefox because it measures table border height incorrectly
 		measureElement:
 			typeof window !== 'undefined' && navigator.userAgent.indexOf('Firefox') === -1
