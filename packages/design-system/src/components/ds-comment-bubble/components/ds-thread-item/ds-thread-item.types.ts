@@ -30,6 +30,9 @@ export interface DsThreadItemLocale extends Pick<
 	saveError?: string;
 }
 
+/**
+ * Also forwards `data-*` attributes to the message, which has a `data-message-id`.
+ */
 export interface DsThreadItemProps {
 	/**
 	 * Stable identifier for the message. Passed to callbacks to identify which

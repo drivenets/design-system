@@ -245,6 +245,50 @@ const CustomExpanderColumnWidth = () => (
   />
 );
 
+## Per Row Expander Names
+
+### Show code
+{
+	args: {
+		data: defaultData.slice(0, 5),
+		expandable: true,
+		renderExpandedRow: (row) => (
+			<DsTypography variant="body-sm-reg">
+				Details for {row.firstName} {row.lastName}
+			</DsTypography>
+		),
+		locale: {
+			expandRow: (row) => `Expand row ${row.firstName} ${row.lastName}`,
+			collapseRow: (row) => `Collapse row ${row.firstName} ${row.lastName}`,
+		},
+	},
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+}
+
+### MCP manifest
+const PerRowExpanderNames = () => (
+  <DsTable
+    columns={columns}
+    data={defaultData.slice(0, 5)}
+    stickyHeader
+    bordered
+    fullWidth
+    expandable
+    onRowClick={fn()}
+    renderExpandedRow={(row) => (
+    	<DsTypography variant="body-sm-reg">
+    		Details for {row.firstName} {row.lastName}
+    	</DsTypography>
+    )}
+    locale={{
+    	expandRow: (row) => `Expand row ${row.firstName} ${row.lastName}`,
+    	collapseRow: (row) => `Collapse row ${row.firstName} ${row.lastName}`,
+    }}
+  />
+);
+
 ## Programmatic Expansion
 
 ### Show code

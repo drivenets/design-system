@@ -22,6 +22,7 @@ const baseProps = {
 	rowsMapRef: { current: new Map() } as RefObject<Map<string, HTMLTableRowElement>>,
 	rowHeightsMapRef: { current: new Map() } as RefObject<Map<string, number>>,
 	rowSelection: {} as RowSelectionState,
+	columnCount: 1,
 	emptyState: <div>EMPTY_STATE_MARKER</div>,
 };
 
@@ -33,7 +34,7 @@ describe('DsTableBody (virtualized)', () => {
 					{...baseProps}
 					rowVirtualizer={createEmptyItemsVirtualizer()}
 					// data present (count > 0) — row content is never read in this branch
-					rowsAndExpandedRowContent={[{ row: {} as DsRow<Record<string, unknown>> }]}
+					items={[{ key: '1', row: {} as DsRow<Record<string, unknown>> }]}
 				/>
 			</table>,
 		);
@@ -44,11 +45,7 @@ describe('DsTableBody (virtualized)', () => {
 	it('renders the empty state only when there is genuinely no data', async () => {
 		await page.render(
 			<table>
-				<DsTableBody
-					{...baseProps}
-					rowVirtualizer={createEmptyItemsVirtualizer()}
-					rowsAndExpandedRowContent={[]}
-				/>
+				<DsTableBody {...baseProps} rowVirtualizer={createEmptyItemsVirtualizer()} items={[]} />
 			</table>,
 		);
 

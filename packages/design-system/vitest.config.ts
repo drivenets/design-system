@@ -145,6 +145,8 @@ export default defineConfig({
 					name: 'storybook-visual',
 					isolate: false,
 					testTimeout: 30000,
+					// `@storybook/addon-vitest` turns file writes off unless set here; `-u` needs them for baselines.
+					api: { allowWrite: true, allowExec: false },
 					browser: {
 						enabled: true,
 						headless: true,

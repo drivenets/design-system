@@ -14,11 +14,10 @@ import { isRowExpanded } from '../../utils/row-expansion';
 export const DsTableRowVirtualized = <TData extends RowData>({
 	row,
 	isSelected,
-	rowsMapRef,
-	rowHeightsMapRef,
-	rowVirtualizer,
+	rowRef,
 	virtualRow,
 	isExpandedRowContent,
+	isLoadingRow,
 }: DsTableRowVirtualizedProps<TData>) => {
 	const {
 		bordered,
@@ -31,7 +30,8 @@ export const DsTableRowVirtualized = <TData extends RowData>({
 		resizeSizingReady,
 		editing,
 	} = useDsTableContext<TData, unknown>();
-	const isExpanded = isRowExpanded(row);
+	const isExpanded = !isLoadingRow && isRowExpanded(row);
+	const isInteractive = !isExpandedRowContent && !isLoadingRow;
 	const isActive = activeRowId === row.id;
 	const visibleCells = row.getVisibleCells();
 	const groupBoundaryIds = getGroupBoundaryColumnIds(visibleCells.map((cell) => cell.column));
@@ -39,19 +39,8 @@ export const DsTableRowVirtualized = <TData extends RowData>({
 	return (
 		<TableRow
 			data-index={virtualRow.index}
-			ref={(row) => {
-				const key = String(virtualRow.key);
-
-				if (row) {
-					rowVirtualizer.measureElement(row); // measure dynamic row height
-					rowsMapRef.current.set(key, row); // store ref for virtualizer to apply scrolling transforms
-
-					const height = row.getBoundingClientRect().height;
-					rowHeightsMapRef.current.set(key, height); // store height for virtualizer to estimate size
-				} else {
-					rowsMapRef.current.delete(key);
-				}
-			}}
+			aria-hidden={isLoadingRow || undefined}
+			ref={rowRef}
 			data-state={isActive ? 'active' : isSelected ? 'selected' : undefined}
 			className={classnames(
 				styles.row,
@@ -62,13 +51,13 @@ export const DsTableRowVirtualized = <TData extends RowData>({
 					[styles.sizeAuto]: rowSize === 'auto',
 				},
 				isExpandedRowContent && styles.expandedRowContent,
-				onRowClick && styles.clickableRow,
+				onRowClick && !isLoadingRow && styles.clickableRow,
 				!bordered && styles.rowNoBorder,
 				isExpanded && styles.expanded,
-				loading && styles.loadingRow,
+				(loading || isLoadingRow) && styles.loadingRow,
 			)}
-			onClick={isExpandedRowContent ? undefined : () => onRowClick?.(row.original)}
-			onDoubleClick={isExpandedRowContent ? undefined : () => onRowDoubleClick?.(row.original)}
+			onClick={isInteractive ? () => onRowClick?.(row.original) : undefined}
+			onDoubleClick={isInteractive ? () => onRowDoubleClick?.(row.original) : undefined}
 		>
 			{isExpandedRowContent ? (
 				<TableCell>
@@ -91,10 +80,12 @@ export const DsTableRowVirtualized = <TData extends RowData>({
 									cell.column.id === SELECT_COLUMN_ID && styles.selectableCell,
 									cell.column.id === ROW_ACTIONS_COLUMN_ID && styles.rowActionsCell,
 									groupBoundaryIds.has(cell.column.id) && styles.groupStart,
-									typeof cell.column.columnDef.editCell === 'function' && styles.editableCell,
+									!isLoadingRow &&
+										typeof cell.column.columnDef.editCell === 'function' &&
+										styles.editableCell,
 								)}
 							>
-								<DsTableCell row={row} cell={cell} />
+								<DsTableCell row={row} cell={cell} isLoadingRow={isLoadingRow} />
 							</TableCell>
 						);
 					})}

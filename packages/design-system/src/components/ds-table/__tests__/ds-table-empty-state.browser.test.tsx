@@ -94,7 +94,7 @@ describe.each([{ virtualized: false }, { virtualized: true }])(
 				</div>,
 			);
 
-			await page.getByRole('button', { name: 'chevron_right' }).first().click();
+			await page.getByRole('button', { name: 'Expand row' }).first().click();
 			await expect.element(page.getByRole('status')).toBeInTheDocument();
 
 			const outerTable = page.getByRole('table').first();

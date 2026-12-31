@@ -5,7 +5,7 @@ import DsTable from '../ds-table';
 import type { DsTableApi } from '../ds-table.types';
 import { columns, defaultData, type Person } from '../stories/common/story-data';
 
-const EXPAND_BUTTON = { name: 'chevron_right' } as const;
+const EXPAND_BUTTON = { name: /^(Expand|Collapse) row$/ } as const;
 
 const createRef = () => {
 	const tableRef: { current: DsTableApi<Person> | null } = { current: null };
@@ -40,14 +40,14 @@ describe('DsTable Expansion', () => {
 			/>,
 		);
 
-		const expandButtons = page.getByRole('button', { name: 'chevron_right' }).all();
+		const expandButtons = page.getByRole('button', EXPAND_BUTTON).all();
 
 		expect(expandButtons).toHaveLength(4);
 
-		await page.getByRole('button', { name: 'chevron_right' }).nth(0).click();
+		await page.getByRole('button', EXPAND_BUTTON).nth(0).click();
 		await expect.element(page.getByText('Expanded details for Kevin')).toBeVisible();
 
-		await page.getByRole('button', { name: 'chevron_right' }).nth(0).click();
+		await page.getByRole('button', EXPAND_BUTTON).nth(0).click();
 		await expect.element(page.getByText('Expanded details for Kevin')).not.toBeInTheDocument();
 	});
 
@@ -120,7 +120,7 @@ describe('DsTable Expansion', () => {
 
 		await page.getByRole('button', { name: /^expand all$/i }).click();
 
-		const expandButtons = page.getByRole('button', { name: 'chevron_right' }).all();
+		const expandButtons = page.getByRole('button', EXPAND_BUTTON).all();
 
 		expect(expandButtons).toHaveLength(4);
 
@@ -162,8 +162,8 @@ describe('DsTable Expansion', () => {
 
 		expect(tableApi().getExpandedRowIds()).toEqual([]);
 
-		await page.getByRole('button', { name: 'chevron_right' }).nth(0).click();
-		await page.getByRole('button', { name: 'chevron_right' }).nth(1).click();
+		await page.getByRole('button', EXPAND_BUTTON).nth(0).click();
+		await page.getByRole('button', EXPAND_BUTTON).nth(1).click();
 		await expect.element(page.getByText('Expanded details for John')).toBeVisible();
 
 		const savedRowIds = tableApi().getExpandedRowIds();
@@ -445,5 +445,95 @@ describe('DsTable Expansion', () => {
 		);
 
 		await expect.element(page.getByText('Updated details for Tanner')).toBeVisible();
+	});
+
+	it('should name the expander and expose its state after a click', async () => {
+		await page.render(
+			<DsTable
+				columns={columns}
+				data={defaultData.slice(0, 1)}
+				expandable
+				renderExpandedRow={renderDetails}
+			/>,
+		);
+
+		const expander = page.getByRole('button');
+
+		await expect.element(expander).toHaveAccessibleName('Expand row');
+		await expect.element(expander).toHaveAttribute('aria-expanded', 'false');
+
+		await expander.click();
+		await expect.element(expander).toHaveAccessibleName('Collapse row');
+		await expect.element(expander).toHaveAttribute('aria-expanded', 'true');
+
+		await expander.click();
+		await expect.element(expander).toHaveAccessibleName('Expand row');
+		await expect.element(expander).toHaveAttribute('aria-expanded', 'false');
+	});
+
+	it('should keep aria-expanded in sync with the ref methods', async () => {
+		const { tableRef, tableApi } = createRef();
+
+		await page.render(
+			<DsTable
+				ref={tableRef}
+				columns={columns}
+				data={defaultData.slice(0, 2)}
+				expandable
+				renderExpandedRow={renderDetails}
+			/>,
+		);
+
+		const expanders = page.getByRole('button', EXPAND_BUTTON);
+
+		tableApi().expandRow('1');
+		await expect.element(expanders.nth(0)).toHaveAttribute('aria-expanded', 'true');
+		await expect.element(expanders.nth(1)).toHaveAttribute('aria-expanded', 'false');
+
+		tableApi().expandAllRows();
+		await expect.element(expanders.nth(1)).toHaveAttribute('aria-expanded', 'true');
+
+		tableApi().collapseRow('1');
+		await expect.element(expanders.nth(0)).toHaveAttribute('aria-expanded', 'false');
+		await expect.element(expanders.nth(1)).toHaveAttribute('aria-expanded', 'true');
+
+		tableApi().collapseAllRows();
+		await expect.element(expanders.nth(1)).toHaveAttribute('aria-expanded', 'false');
+	});
+
+	it('should replace the expander name through locale', async () => {
+		await page.render(
+			<DsTable
+				columns={columns}
+				data={defaultData.slice(0, 1)}
+				expandable
+				renderExpandedRow={renderDetails}
+				locale={{ expandRow: 'Show details', collapseRow: 'Hide details' }}
+			/>,
+		);
+
+		await page.getByRole('button', { name: 'Show details' }).click();
+		await expect.element(page.getByRole('button')).toHaveAccessibleName('Hide details');
+	});
+
+	it('should name the expander per row through locale functions', async () => {
+		await page.render(
+			<DsTable
+				columns={columns}
+				data={defaultData.slice(0, 2)}
+				expandable
+				renderExpandedRow={renderDetails}
+				locale={{
+					expandRow: (row) => `Expand row ${row.firstName}`,
+					collapseRow: (row) => `Collapse row ${row.firstName}`,
+				}}
+			/>,
+		);
+
+		await page.getByRole('button', { name: 'Expand row Kevin' }).click();
+
+		await expect.element(page.getByText('Details for Kevin')).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Collapse row Kevin' })).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Expand row Tanner' })).toBeVisible();
 	});
 });

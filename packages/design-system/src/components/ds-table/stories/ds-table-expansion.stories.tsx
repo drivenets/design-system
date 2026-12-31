@@ -86,6 +86,30 @@ export const CustomExpanderColumnWidth: Story = {
 };
 
 /**
+ * Name each expand button after its row, so screen reader users can tell the
+ * buttons apart. `expandRow` and `collapseRow` in `locale` take a string, for
+ * example a translation, or a function of the row.
+ */
+export const PerRowExpanderNames: Story = {
+	args: {
+		data: defaultData.slice(0, 5),
+		expandable: true,
+		renderExpandedRow: (row) => (
+			<DsTypography variant="body-sm-reg">
+				Details for {row.firstName} {row.lastName}
+			</DsTypography>
+		),
+		locale: {
+			expandRow: (row) => `Expand row ${row.firstName} ${row.lastName}`,
+			collapseRow: (row) => `Collapse row ${row.firstName} ${row.lastName}`,
+		},
+	},
+	parameters: {
+		docs: { source: { type: 'code' } },
+	},
+};
+
+/**
  * Drive expansion imperatively through the table ref. `expandRow`, `expandRows`,
  * `expandAllRows`, and `collapseAllRows` on `DsTableApi` let a parent expand or
  * collapse rows from outside the table.
