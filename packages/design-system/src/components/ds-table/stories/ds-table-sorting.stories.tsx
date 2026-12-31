@@ -44,6 +44,18 @@ export const InitialSorting: Story = {
 };
 
 /**
+ * Set `enableSortingRemoval` to `false` when the table has a meaningful default order that the user
+ * should not lose: header clicks then only switch between ascending and descending, and never
+ * return the table to unsorted.
+ */
+export const WithoutUnsortedState: Story = {
+	args: {
+		initialSorting: [{ id: 'age', desc: true }],
+		enableSortingRemoval: false,
+	},
+};
+
+/**
  * Save the sort with `onSortingChange` and give it back to `initialSorting` the next time the
  * table mounts, so the sort survives the table being unmounted, for example when the user opens a
  * detail view and comes back.
