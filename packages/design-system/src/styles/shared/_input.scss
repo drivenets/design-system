@@ -39,11 +39,11 @@ $textarea-height-default: 120px;
 	}
 
 	&::selection {
-		background: var(--form-control-selection-color, var(--background-secondary-hover));
+		background: var(--form-control-selection-color, var(--background-primary-subtle-hover));
 	}
 
 	&::-moz-selection {
-		background: var(--form-control-selection-color, var(--background-secondary-hover));
+		background: var(--form-control-selection-color, var(--background-primary-subtle-hover));
 	}
 }
 
@@ -222,11 +222,11 @@ $textarea-height-default: 120px;
 	@include input-states;
 
 	&::selection {
-		background: var(--form-control-selection-color, var(--background-secondary-hover));
+		background: var(--form-control-selection-color, var(--background-primary-subtle-hover));
 	}
 
 	&::-moz-selection {
-		background: var(--form-control-selection-color, var(--background-secondary-hover));
+		background: var(--form-control-selection-color, var(--background-primary-subtle-hover));
 	}
 }
 

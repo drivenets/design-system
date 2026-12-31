@@ -86,7 +86,7 @@ $code-surface-min-height: calc(var(--body-line-height-small) + 2 * var(--standar
 	outline: none;
 
 	&::selection {
-		background: var(--form-control-selection-color, var(--background-secondary-hover));
+		background: var(--form-control-selection-color, var(--background-primary-subtle-hover));
 	}
 
 	&:read-only,

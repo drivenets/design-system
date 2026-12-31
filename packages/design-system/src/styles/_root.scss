@@ -13,7 +13,9 @@
  *        - Color: Hex
  *        - Unit: px
  *        - Tick only "Use root alias".
- *   5. Copy the plugin output and paste it over the contents of this file.
+ *   5. Copy the plugin output and paste it over the contents of this file, below this comment.
+ *   6. Replace each `#NaNNaNNaNNaN` with the 8-digit hex from Figma. The plugin cannot export a
+ *      variable that references another one with its own opacity.
  */
 
 /* DAP-root-colors */
@@ -270,9 +272,11 @@
 	--background-light-secondary-selected: var(--color-dap-dark-blue-400);
 	--background-light-subtle: #ffffff1a;
 	--background-neutral: var(--color-dap-gray-600);
+	--background-orange: #ee6002;
 	--background-overlay: #001a4733;
 	--background-page: var(--color-dap-gray-100);
 	--background-pending: #e6e9fb;
+	--background-pink: #eb3693;
 	--background-primary: var(--color-dap-blue-700);
 	--background-primary-hover: var(--color-dap-blue-800);
 	--background-primary-selected: var(--color-dap-blue-900);
@@ -280,8 +284,9 @@
 	--background-primary-subtle-active: var(--color-dap-blue-100);
 	--background-primary-subtle-disabled: var(--color-dap-gray-100);
 	--background-primary-subtle-hover: var(--color-dap-blue-050);
+	--background-rack: var(--color-dap-gray-600);
 	--background-secondary: var(--color-dap-gray-100);
-	--background-secondary-hover: var(--color-dap-blue-050);
+	--background-secondary-hover: #001a470d;
 	--background-secondary-selected-weak: var(--color-dap-gray-100);
 	--background-secondary-subtle-light-active: #ffffff80;
 	--background-secondary-subtle-light-hover: #ffffff40;
@@ -289,7 +294,9 @@
 	--background-success-medium: var(--color-dap-green-500);
 	--background-success-strong: var(--color-dap-green-600);
 	--background-success-strong-hover: var(--color-dap-green-700);
+	--background-teal: #26a69a;
 	--background-tertiary: var(--color-dap-gray-200);
+	--background-tertiary-hover: #001a470d;
 	--background-tertiary-selected-weak: var(--color-dap-gray-200);
 	--background-transparent-active: #ffffff4d;
 	--background-transparent-hover: #ffffff26;
@@ -302,6 +309,10 @@
 	--border-action-primary-hover: var(--color-dap-blue-800);
 	--border-action-secondary: var(--color-dap-brand-500);
 	--border-action-secondary-hover: var(--color-dap-brand-400);
+	--border-cable-iof: #9c27b0;
+	--border-cable-loop: #8b98a6;
+	--border-cable-tie: #292b7f;
+	--border-cable-general: var(--color-dap-brand-400);
 	--border-contrast: var(--color-dap-gray-400);
 	--border-disabled: var(--color-dap-gray-300);
 	--border-error: var(--color-dap-red-400);
@@ -311,37 +322,48 @@
 	--border-field: var(--color-dap-gray-200);
 	--border-field-focus: var(--color-dap-blue-700);
 	--border-field-hover: var(--color-dap-brand-600);
+	--border-hover-overlay: #0000004d;
 	--border-inverse: var(--color-dap-gray-050);
 	--border-light: #ffffff7a;
 	--border-light-disabled: #415b9a;
-	--border-light-secondary: var(--color-dap-dark-blue-100);
+	--border-light-secondary: #ffffff40;
+	--border-orange: #ee6002;
+	--border-paused: var(--color-dap-data-purple);
+	--border-pink: #eb3693;
 	--border-secondary: var(--color-dap-gray-200);
 	--border-secondary-hover: var(--color-dap-dark-blue-100);
 	--border-success: var(--color-dap-green-600);
+	--border-teal: #26a69a;
+	--border-tech-carrier-ethernet-infra: #c0ca33;
+	--border-tech-carrier-ethernet-customer: #eb3693;
+	--border-tech-fbb-gpon: #26a69a;
+	--border-tech-fbb-pon-access: #eb8580;
+	--border-tech-fbb-pon-network: #00a8e0;
+	--border-tech-network-management: #5e9dff;
+	--border-tech-och: #6200ee;
+	--border-tech-odu: #d602ee;
+	--border-tech-oms: #3946d7;
+	--border-tech-ots: #ff9800;
 	--border-tertiary: var(--color-dap-gray-100);
 	--border-warning-strong: var(--color-dap-orange-600);
-	--dap-icons-0: var(--icon-inverse);
-	--dap-icons-50: var(--color-dap-blue-050);
-	--dap-icons-75: var(--color-dap-blue-075);
-	--dap-icons-100: var(--color-dap-blue-100);
-	--dap-icons-200: var(--color-dap-blue-200);
-	--dap-icons-300: var(--color-dap-blue-300);
-	--dap-icons-400: var(--color-dap-blue-400);
-	--dap-icons-500: var(--color-dap-blue-500);
-	--dap-icons-600: var(--color-dap-blue-600);
-	--dap-icons-700: var(--color-dap-blue-700);
-	--dap-icons-800: var(--color-dap-blue-800);
-	--dap-icons-900: var(--color-dap-blue-900);
-	--dap-icons-950: var(--color-dap-blue-950);
-	--dap-icons-grey: var(--icon-secondary);
+	--device-dark-pink: #ef1e6a;
+	--device-dark-pink-20: #ef1e6a33;
+	--device-gray: #a5afba;
+	--device-gray-20: #8b98a633;
 	--device-green: #39cea0;
 	--device-green-20: #39cea033;
 	--device-light-blue: #74b8f4;
+	--device-light-blue-10: #74b8f41a;
 	--device-light-blue-20: #74b8f433;
 	--device-orange: #ea8078;
 	--device-orange-20: #ea807833;
+	--device-pink: #ff00b7;
+	--device-pink-20: #ff00b733;
 	--device-purple: #9747ff;
+	--device-purple-10: #9747ff1a;
 	--device-purple-20: #9747ff33;
+	--device-teal: #26a69a;
+	--device-teal-20: #26a69a33;
 	--error: var(--color-dap-red-050);
 	--font-action: var(--color-dap-blue-800);
 	--font-action-hover: var(--color-dap-blue-900);
@@ -360,8 +382,8 @@
 	--font-success: var(--color-dap-green-700);
 	--font-warning: var(--color-dap-orange-700);
 	--icon-on-button: var(--color-dap-gray-050);
-	--icon-action: var(--color-dap-blue-700);
-	--icon-action-hover: var(--color-dap-blue-800);
+	--icon-action: var(--color-dap-blue-800);
+	--icon-action-hover: var(--color-dap-blue-900);
 	--icon-action-secondary: var(--color-dap-brand-500);
 	--icon-disabled: var(--color-dap-gray-300);
 	--icon-error: var(--color-dap-red-500);
@@ -371,7 +393,7 @@
 	--icon-inverse: var(--color-dap-gray-050);
 	--icon-main: var(--color-dap-gray-800);
 	--icon-on-dark-disabled: var(--color-dap-gray-500);
-	--icon-paused: var(--color-dap-purple-600);
+	--icon-paused: var(--color-dap-data-purple);
 	--icon-pending: #212b86;
 	--icon-secondary: var(--color-dap-gray-600);
 	--icon-success: var(--color-dap-green-700);
@@ -452,6 +474,7 @@
 	--dap-icons-300: var(--color-dap-blue-300);
 	--dap-icons-400: var(--color-dap-blue-400);
 	--dap-icons-50: var(--color-dap-blue-050);
+	--dap-icons-50-2: #a7d3ff4d;
 	--dap-icons-500: var(--color-dap-blue-500);
 	--dap-icons-600: var(--color-dap-blue-600);
 	--dap-icons-700: var(--color-dap-blue-700);
@@ -511,6 +534,7 @@
 	--font-weight-bold: 700;
 	--font-weight-extra-bold: 800;
 	/* string */
+	--body-style-italic: italic;
 	--font-family-base: Roboto;
 	--font-family-code: Fira Mono;
 	--font-family-heading: Poppins;

@@ -11,12 +11,10 @@
 		background-color: var(--background-secondary);
 	}
 
-	&[data-state='selected'] {
-		background-color: var(--background-secondary-hover);
-	}
-
+	// Sticky cells inherit this background, so it must be opaque.
+	&[data-state='selected'],
 	&[data-state='active'] {
-		background-color: var(--background-secondary-hover);
+		background-color: var(--background-primary-subtle-hover);
 	}
 
 	&:not(:last-child):not(.expandedRowContent) {
