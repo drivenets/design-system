@@ -1,5 +1,22 @@
 # @drivenets/design-system
 
+## 0.35.0
+
+### Minor Changes
+
+- 3a34717: Use `DsCommentIndicator` directly inside `DsTooltip` or a popover trigger, and pass it any button attribute.
+- 3a34717: Find comments and messages in tests by `data-comment-id` and `data-message-id`, and pass `data-*` attributes to `DsCommentsDrawer`, `DsCommentCard`, `DsCommentBubble`, `DsCommentThread` and `DsThreadItem`.
+- 3a34717: Pass `ref` and `data-*` attributes to `DsDrawer`.
+- a5e82e5: Show your own content below the last row of an infinite scroll `DsTable` with `infiniteScroll.loadingComponent`, in place of the built-in loading row.
+- 9b114ba: Name the `DsTable` row expand button "Expand row" / "Collapse row" (was "chevron_right") and expose its expanded state; override the names, also per row, through `expandRow` and `collapseRow` in `locale`.
+- da55384: Add `enableSortingRemoval` to `DsTable`; set it to `false` so header clicks only switch between ascending and descending.
+
+### Patch Changes
+
+- 3a34717: Show the actions of `DsCommentCard` and `DsCommentsDrawer` cards on keyboard focus, and let screen readers reach them. `className` and `style` now apply to a `<div>` around the button; `ref` still points to the button.
+- 3a34717: Fix `DsCommentsDrawer` ignoring `ref`, now typed as `Ref<HTMLDivElement>`.
+- 98835d0: Update dependencies
+
 ## 0.34.0
 
 ### Minor Changes

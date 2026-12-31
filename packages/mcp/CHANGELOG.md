@@ -1,5 +1,11 @@
 # @drivenets/design-system-mcp
 
+## 0.2.3
+
+### Patch Changes
+
+- 98835d0: Update dependencies
+
 ## 0.2.2
 
 ### Patch Changes
