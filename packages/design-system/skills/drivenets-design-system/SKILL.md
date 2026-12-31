@@ -90,7 +90,7 @@ This table is a starting point. Confirm the component and its props with step 1 
 | Deprecated                         | Use instead                                                |
 | ---------------------------------- | ---------------------------------------------------------- |
 | `DsDialog`, `DsConfirmation`       | `DsModal`                                                  |
-| `DsStatusBadge`, `DsSystemStatus`  | `DsStatusBadgeV2`                                          |
+| `DsStatusBadge`                    | `DsStatusBadgeV2`                                          |
 | `DsChip`                           | `DsTag`                                                    |
 | `DsChipGroup`                      | `DsTagFilter`                                              |
 | `DsDateInput`                      | `DsDatePicker` or `DsDateRangePicker`                      |
